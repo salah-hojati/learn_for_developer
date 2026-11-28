@@ -16,12 +16,15 @@ public class MarkdownMergerJavaCore {
     public static void main(String[] args) {
         // دریافت مسیر ورودی از کاربر
         try (var scanner = new java.util.Scanner(System.in)) {
-            System.out.print("لطفاً مسیر پوشه حاوی فایل‌های md را وارد کنید: ");
-         String inputPathString ="/home/salah/IdeaProjects/learn_for_developer/pragraming/java core" ;
+           // System.out.print("لطفاً مسیر پوشه حاوی فایل‌های md را وارد کنید: ");
+         String inputPathString =System.getProperty("user.dir")+ File.separator +
+                 "pragraming" +
+                 File.separator  +
+                 "javaCore" ;
 
            // String inputPathString ="C:\\Users\\salah1\\IdeaProjects\\learn_for_developer\\pragraming\\jee";
 
-            System.out.print("نام فایل خروجی را وارد کنید (مثلاً merged.md): ");
+           // System.out.print("نام فایل خروجی را وارد کنید (مثلاً merged.md): ");
             String outputFileName = "javaCore.md";
            // String outputFileName = "jee.md";
 
