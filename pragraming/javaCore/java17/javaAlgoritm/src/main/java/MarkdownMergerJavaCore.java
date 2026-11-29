@@ -92,6 +92,7 @@ public class MarkdownMergerJavaCore {
         // اضافه کردن یک جداکننده و نام فایل برای نظم در فایل نهایی (اختیاری)
         writer.write("\n\n<!-- SOURCE: " + file.getFileName() + " -->\n");
         writer.write("# File: " + file.getFileName() + "\n\n");
+        writer.write("# File: " + file.toAbsolutePath().toString().replace(System.getProperty("user.dir").toString(),"") + "\n\n");
 
         // خواندن تمام خطوط فایل و نوشتن در writer
         List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);

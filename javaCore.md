@@ -1,7 +1,5721 @@
 
 
+<!-- SOURCE: 0.md -->
+# File: 0.md
+
+# File: /pragraming/javaCore/RegularExpression/0.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+
+## 📚 ساختار پیشنهادی دوره
+
+**بخش ۱ — مبانی**
+1. Regex چیه و کجا به کار میاد
+2. کلاس‌های `Pattern` و `Matcher` در جاوا
+3. متدهای `matches()`, `find()`, `replaceAll()`, `split()`
+
+**بخش ۲ — نحو پایه Regex**
+4. کاراکترهای متنی و متاکاراکترها
+5. کلاس‌های کاراکتری: `[abc]`, `[^abc]`, `\d \w \s` و معادل‌هاشون
+6. کوانتیفایرها: `* + ? {n} {n,m}` و حالت‌های greedy/lazy/possessive
+7. لنگرها: `^ $ \b \B`
+8. گروه‌بندی `()` و انتخاب `|`
+9. Backreference ها (`\1`) و گروه‌های named در جاوا (`(?<name>...)`)
+
+**بخش ۳ — متوسط**
+10. Lookahead و Lookbehind (`(?=)`, `(?!)`, `(?<=)`, `(?<!)`)
+11. پرچم‌ها (Flags): `CASE_INSENSITIVE`, `MULTILINE`, `DOTALL`, `UNICODE_CASE`
+12. Unicode در جاوا و `\p{...}`
+
+**بخش ۴ — پیشرفته و کاربردی در جاوا**
+13. `Pattern.compile` و کش کردن الگوها (performance)
+14. `Matcher.group()`, `group(int)`, `start()`, `end()`
+15. `appendReplacement` و `appendTail`
+16. Atomic groups و possessive quantifiers
+17. Catastrophic backtracking و راه‌های جلوگیری
+18. Regex برای اعتبارسنجی (ایمیل، شماره، تاریخ و...)
+
+**بخش ۵ — پروژه‌های عملی**
+19. پارس کردن لاگ
+20. اعتبارسنجی فرم
+21. استخراج داده از HTML/JSON ساده
+22. Refactor کردن regex های بد
+
+---
+
+### 🎯 پیشنهاد شروع
+
+بیا **بخش ۱ رو همین الان با هم شروع کنیم**. من درس رو می‌دم، مثال جاوا می‌زنم، و آخرش ۲-۳ تا تمرین بهت می‌دم که خودت حل کنی و برام بفرستی تا بررسی کنیم.
+
+---
+
+**سوال قبل از شروع:**
+- سطح فعلی‌ت از Regex چقدره؟ (هیچ / مبتدی / متوسط)
+- هدف اصلیت چیه؟ (اعتبارسنجی، پردازش متن، مصاحبه شغلی، پروژه خاص)
+- ترجیح می‌دی هر جلسه **کوتاه و فشرده** باشه یا **مفصل با تمرین زیاد**؟
+
+جواب این ۳ تا رو بده تا دوره رو دقیقاً متناسب با تو بچینم. 🚀
+</div>
+
+
+
+<!-- SOURCE: 1.a.md -->
+# File: 1.a.md
+
+# File: /pragraming/javaCore/RegularExpression/1.a.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+عالی! 👌 پس پروفایل تو اینه:
+
+- **سطح:** ناقص/پراکنده → نیاز به منظم‌سازی پایه‌ها
+- **هدف:** اعتبارسنجی (validation) در جاوا
+- **سبک:** تمرین‌محور، هر جلسه با تمرین زیاد
+
+پس دوره رو **کوتاه‌تر و متمرکزتر روی اعتبارسنجی** می‌چینم و هر جلسه **۳ تا ۵ تمرین** داره. بریم!
+
+---
+
+# 🎓 جلسه ۱ — پایه‌ها و ذهنیت درست
+
+## ۱.۱ Regex در جاوا چطور کار می‌کنه؟
+
+سه راه اصلی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// ۱. ساده و سریع (برای یک بار استفاده)
+boolean ok = "abc123".matches("[a-z]+\\d+");
+
+// ۲. وقتی چند بار استفاده می‌کنی (بهتر برای performance)
+Pattern p = Pattern.compile("[a-z]+\\d+");
+Matcher m = p.matcher("abc123");
+boolean ok2 = m.matches();
+
+// ۳. متدهای راحتی روی String
+"a,b,c".split(",");
+"hello".replaceAll("l", "L");
+```
+
+</div>
+
+
+## ⚠️ نکته حیاتی #۱: `matches()` vs `find()`
+
+این بزرگ‌ترین اشتباه مبتدی‌هاست:
+
+| متد | معنی |
+|-----|------|
+| `matches()` | **کل** رشته باید با الگو مطابقت کنه |
+| `find()` | الگو **جایی داخل** رشته پیدا بشه کافیه |
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+Pattern p = Pattern.compile("\\d+");
+
+p.matcher("123").matches();     // true  (کل رشته عدد)
+p.matcher("abc123").matches();  // false (کل رشته عدد نیست)
+p.matcher("abc123").find();     // true  (یه عدد داخلش هست)
+```
+
+</div>
+
+
+👉 **برای اعتبارسنجی معمولاً `matches()` می‌خوای.** ولی `^...$` هم در `find()` همین کار رو می‌کنه.
+
+## ⚠️ نکته حیاتی #۲: `\` در جاوا دو تاست
+
+در Regex می‌نویسی `\d`، در جاوا باید بنویسی `"\\d"` چون `\` در String خودش escape character هست.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String regex = "\\d{3}-\\d{4}";  // در regex: \d{3}-\d{4}
+```
+
+</div>
+
+
+## ۱.۲ آناتومی یک regex برای اعتبارسنجی
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+Pattern.compile("^[a-z]{3}\\d{2}$")
+//              ^  ^^^  ^^^  ^
+//              |   |    |   └── پایان رشته
+//              |   |    └────── دقیقاً ۲ رقم
+//              |   └─────────── دقیقاً ۳ حرف کوچک
+//              └─────────────── شروع رشته
+```
+
+</div>
+
+
+---
+
+# 📝 تمرین‌های جلسه ۱
+
+برای هر کدوم، **کد جاوای کامل** بنویس (کلاس با `main`). سعی کن اول خودت، بعد جواب.
+
+### تمرین ۱
+رشته‌ای رو اعتبارسنجی کن که **فقط شامل حروف کوچک انگلیسی** باشه (`a-z`)، حداقل ۱ کاراکتر.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"abc"    → true
+"Abc"    → false
+"abc1"   → false
+""       → false
+```
+
+</div>
+
+
+### تمرین ۲
+کدی بنویس که چک کنه رشته **دقیقاً ۸ رقم** باشه (کد ملی ساده‌شده).
+
+### تمرین ۳
+شماره موبایل ایران: با `09` شروع بشه و بعدش **۹ رقم** (جمعاً ۱۱ رقم).
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"09123456789"  → true
+"0912345678"   → false (۱۰ رقم)
+"9123456789"   → false (با 9 شروع نشده)
+```
+
+</div>
+
+
+### تمرین ۴
+یک کد پستی: **دقیقاً ۱۰ رقم**، ولی می‌تونه بین رقم‌ها `-` داشته باشه (مثلاً `12345-6789`). یعنی `-` اختیاریه.
+
+### تمرین ۵
+نام کاربری: **بین ۳ تا ۱۶ کاراکتر**، فقط حروف انگلیسی بزرگ/کوچک، رقم، و `_`.
+
+---
+
+## 💡 راهنما (اگه گیر کردی)
+
+- `\d` = یک رقم، `\d{8}` = دقیقاً ۸ رقم
+- `[a-z]` = یک حرف کوچک، `[a-zA-Z0-9_]` = همه‌چیز مجاز
+- `{3,16}` = بین ۳ تا ۱۶
+- `-?` = صفر یا یک `-`
+
+---
+
+کدهای جوابت رو بفرست (حتی اگه ناقص یا اشتباه باشه — اشتباه بهترین جاست برای یاد گرفتن!). من بررسی می‌کنم، اشکالات رو می‌گم، و بعد می‌ریم جلسه ۲ که **کلاس‌های کاراکتری و کوانتیفایرها رو عمیق‌تر** کار می‌کنیم.
+
+آماده‌ای؟ 🚀
+</div>
+
+
+
+<!-- SOURCE: 1.md -->
+# File: 1.md
+
+# File: /pragraming/javaCore/RegularExpression/1.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+عالی بود! 👏 کدت کامپایل می‌شه و ساختار درستیه. الان دقیق بررسی می‌کنیم — **۳ تا از ۵ تا درسته، ۲ تا مشکل داره، و چند نکته سبک هم هست.**
+
+---
+
+## ✅ چی درست بود
+
+| تمرین | الگو | وضعیت |
+|-------|------|-------|
+| ۱ | `^[a-z]+$` | ✅ درست |
+| ۲ | `^\d{8}$` | ✅ درست |
+| ۳ | `^[0][9]\d{9}$` | ✅ درست (ولی می‌شد تمیزتر) |
+
+## ❌ تمرین ۴ — مشکل جدی
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String postalCode = "^[0-9-]{10}$";
+```
+
+</div>
+
+
+این الگو یعنی: **«دقیقاً ۱۰ کاراکتر از مجموعهٔ {رقم، خط تیره}»**. یعنی `-` رو به عنوان کاراکتر مجاز داخل `[]` گذاشتی — پس هر ترکیبی از ۱۰ تا رقم/دش قبول می‌شه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"----------"   → ✅ true  ❌ (فقط دش!)
+"1-2-3-4-56"   → ✅ true  ❌ (چند دش پشت هم)
+"-123456789"   → ✅ true  ❌ (شروع با دش)
+```
+
+</div>
+
+
+### چرا؟
+
+`[0-9-]` یعنی **یکی از این کاراکترها: ۰ تا ۹ یا `-`**. این «اختیاری بودن `-`» نیست — یعنی دش خودش یکی از گزینه‌های مجازه.
+
+اختیاری کردن باید **بیرون** از `[]` و با `?` انجام بشه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// ۵ رقم، خط تیرهٔ اختیاری، ۵ رقم = ۱۰ رقم + دش اختیاری بین‌شون
+String postalCode = "^\\d{5}-?\\d{5}$";
+```
+
+</div>
+
+
+**نکته:** توی صورت تمرین یه ناسازگاری کوچیک بود — گفتم «۱۰ رقم» ولی مثال `12345-6789` فقط ۹ رقمه. با الگوی بالا این‌ها قبول می‌شن:
+- `1234567890` ✅
+- `12345-67890` ✅
+- `12345-6789` ❌ (۹ رقمه)
+
+## ❌ تمرین ۵ — `$` فراموش شده
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String user = "^[A-Za-z0-9_]{3,16}";   // ← $ نداره
+```
+
+</div>
+
+
+اینجا **شانسی کار می‌کنه**، چون `matches()` خودش کل رشته رو چک می‌کنه. ولی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+Pattern.compile("^[A-Za-z0-9_]{3,16}").matcher("ali123_ali_with_extra").find();
+// true ❌ چون فقط پیشوند رو match کرده
+```
+
+</div>
+
+
+یعنی اگه یه روز از `find()` استفاده کنی، این باگ می‌شه. **همیشه `$` رو بذار.**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String user = "^[A-Za-z0-9_]{3,16}$";
+```
+
+</div>
+
+
+---
+
+## 💡 نکات سبک (خوبه بدونی، ضروری نیست)
+
+**۱. `[0][9]` عجیبه — بنویس `09` یا `0[9]`:**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String iranMobile = "^09\\d{9}$";   // ساده‌تر و خواناتر
+```
+
+</div>
+
+
+**۲. `[A-Za-z0-9_]` همون `\w` هست** (در جاوا پیش‌فرض ASCII):
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String user = "^\\w{3,16}$";
+```
+
+</div>
+
+
+⚠️ ولی حواست باشه: اگه بعداً پرچم `Pattern.UNICODE_CHARACTER_CLASS` رو فعال کنی، `\w` حروف فارسی و ... رو هم شامل می‌شه. برای اعتبارسنجی سختگیرانه ASCII، `[A-Za-z0-9_]` امن‌تره.
+
+**۳. `^...$` با `matches()` تکراریه ولی ضرر نداره.** من خودم همیشه می‌ذارم، چون:
+- خوندن کد رو شفاف می‌کنه (قصدت «کل رشته» است)
+- اگه یه روز به `find()` سوییچ کردی، امن می‌مونی
+
+---
+
+## 🔧 نسخهٔ نهایی همهٔ ۵ تمرین
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+public class Validators {
+    public static void main(String[] args) {
+        // ۱
+        String lowChar = "^[a-z]+$";
+        System.out.println("adc".matches(lowChar));           // true
+
+        // ۲
+        String nationalCode = "^\\d{8}$";
+        System.out.println("12345678".matches(nationalCode)); // true
+
+        // ۳
+        String iranMobile = "^09\\d{9}$";
+        System.out.println("09123456789".matches(iranMobile));// true
+
+        // ۴
+        String postalCode = "^\\d{5}-?\\d{5}$";
+        System.out.println("1234567890".matches(postalCode)); // true
+        System.out.println("12345-67890".matches(postalCode));// true
+        System.out.println("----------".matches(postalCode)); // false ✅
+
+        // ۵
+        String user = "^[A-Za-z0-9_]{3,16}$";
+        System.out.println("ali123_ali".matches(user));       // true
+        System.out.println("ab".matches(user));               // false
+        System.out.println("a".repeat(17).matches(user));     // false
+    }
+}
+```
+
+</div>
+
+
+---
+
+## 🎯 دو تمرین بونوس (کوتاه، قبل از جلسه ۲)
+
+### بونوس ۱
+شماره تلفن ثابت تهران: با `021` شروع بشه، بعدش **دقیقاً ۸ رقم**، و کاربر ممکنه با یا بدون خط تیره بنویسه:
+- `02112345678` ✅
+- `021-12345678` ✅
+- `0211234567` ❌ (۷ رقم)
+
+### بونوس ۲
+بفهم **چرا** این الگو همه‌چیز رو قبول می‌کنه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String bad = "^\\d*$";
+System.out.println("".matches(bad));       // ?
+System.out.println("12345".matches(bad));  // ?
+```
+
+</div>
+
+
+بعد بگو چطور می‌شه کاری کرد که **حداقل ۱ رقم** الزامی باشه.
+
+---
+
+## 📅 پیش‌نمایش جلسه ۲
+
+توی جلسهٔ بعد می‌ریم سراغ:
+
+1. **کوانتیفایرها** به طور کامل: `* + ? {n} {n,m}` و حالت‌های **greedy / lazy / possessive**
+2. **کلاس‌های کاراکتری** حرفه‌ای: `\d \w \s` و منفی‌هاشون `\D \W \S`، و تفاوت `[abc]` با `(abc)`
+3. **داکرمنت‌های واقعی اعتبارسنجی:** ایمیل، کد ملی ۱۰ رقمی با چک‌سام، شبا، کد پستی واقعی ایران
+4. **تله‌های رایج** مثل همون `[0-9-]` که امروز خوردی — چند تا هم از این جنس
+
+جواب بونوس‌ها رو بفرست تا بریم جلسه ۲. 🚀
+</div>
+
+
+
+<!-- SOURCE: 2.1.md -->
+# File: 2.1.md
+
+# File: /pragraming/javaCore/RegularExpression/2.1.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+# معنی `\\` در `"[a\\-z]"`
+
+## دو مرحله‌ی جدا
+
+رشته‌ی `"[a\\-z]"` در جاوا اول توسط **کامپایلر جاوا** پردازش می‌شود، بعد توسط **موتور regex**. پس باید دو لایه را از هم جدا کرد:
+
+| لایه | چیزی که می‌بیند | نتیجه |
+|---|---|---|
+| رشته‌ی جاوا | `[a\\-z]` | `\\` → یک بک‌اسلش `\` |
+| رشته‌ی واقعی (ورودی regex) | `[a\-z]` | `\-` → خط تیره‌ی literal |
+| معنای regex | یک کلاس کاراکتر شامل `a`، `-`، `z` | |
+
+## `\\` در جاوا چیست؟
+
+در رشته‌های جاوا، بک‌اسلش یک کاراکتر escape است. برای اینکه یک بک‌اسلش **واقعی** در رشته قرار بگیرد، باید دوتا بنویسید:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"\\"        // رشته‌ای با یک کاراکتر: \
+"\n"        // رشته‌ای با یک کاراکتر: newline
+"\-"        // ❌ خطای کامپایل: \- یک escape معتبر جاوا نیست
+```
+
+</div>
+
+
+پس `\\` صرفاً یعنی «یک بک‌اسلش به موتور regex بده».
+
+## `\-` در regex چه معنایی دارد؟
+
+داخل کلاس کاراکتر `[...]`، خط تیره `-` معمولاً **بازه** می‌سازد:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```regex
+[a-z]   → هر حرف کوچک از a تا z
+[0-9]   → هر رقم
+```
+
+</div>
+
+
+اگر بخواهید خود کاراکتر `-` را هم داخل کلاس داشته باشید، باید آن را escape کنید:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```regex
+[a\-z]  → دقیقاً یکی از سه کاراکتر: a ، - ، z
+```
+
+</div>
+
+
+پس `[a\-z]` یعنی «a یا خط تیره یا z» — نه بازه.
+
+> نکته: می‌توانستید `\-` را در جاوا به‌صورت `"[-az]"` هم بنویسید (خط تیره در ابتدا یا انتهای کلاس بازه نمی‌سازد). اما استفاده از `\\-` صریح‌تر است و بعضی سبک‌ها آن را ترجیح می‌دهند.
+
+## جدول معادل‌ها
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"[a\\-z]"   // regex: [a\-z]   → a یا - یا z
+"[a-z]"     // regex: [a-z]    → بازه‌ی a تا z
+"[a\\-z]" == "[a\\-z]"
+```
+
+</div>
+
+
+اگر کنجکاوید ببینید regex واقعی چیست:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+System.out.println("[a\\-z]");   // چاپ می‌کند: [a\-z]
+```
+
+</div>
+
+
+## چرا در کد قبلی `\\` زیاد دیدید؟
+
+در همان کد ادغام Markdown، الگوهایی مثل:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"(<img\\b[^>]*?\\bsrc\\s*=\\s*)([\"'])([^\"']+)\\2"
+```
+
+</div>
+
+
+هر `\\b`، `\\s`، `\\2` در واقع `\b`، `\s`، `\2` به موتور regex هستند. اگر `"\b"` می‌نوشتید، جاوا آن را «backspace» تفسیر می‌کرد و regex خراب می‌شد. به همین دلیل برای هر بک‌اسلشِ regex باید `\\` بنویسید.
+
+### جمع‌بندی
+
+- `\\` = escape جاوا برای تولید یک `\` واقعی
+- `\-` = escape regex برای اینکه `-` به‌عنوان کاراکتر literal در نظر گرفته شود، نه عملگر بازه
+- `[a\-z]` = مجموعه‌ی {a, -, z}
+</div>
+
+
+
+<!-- SOURCE: 2.2.md -->
+# File: 2.2.md
+
+# File: /pragraming/javaCore/RegularExpression/2.2.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+# regex کد ملی ایران (فقط قالب)
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```regex
+^(?!000)[0-9]{10}$
+```
+
+</div>
+
+
+## در جاوا
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+private static final Pattern IR_NATIONAL_CODE =
+        Pattern.compile("^(?!000)[0-9]{10}$");
+
+public static boolean isValidNationalCodeFormat(String code) {
+    return code != null && IR_NATIONAL_CODE.matcher(code).matches();
+}
+```
+
+</div>
+
+
+اگر بخواهید از `\d` استفاده کنید، در جاوا باید دوبار بک‌اسلش بنویسید:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?!000)\\d{10}$"
+```
+
+</div>
+
+
+اما `[0-9]` مطمئن‌تر است، چون `\d` در بعضی تنظیمات یونیکد ارقام غیرلاتین را هم می‌پذیرد.
+
+## توضیح اجزا
+
+| جزء | معنی |
+|---|---|
+| `^` | ابتدای رشته |
+| `(?!000)` | lookahead منفی: سه کاراکتر بعدی نباید دقیقاً `000` باشند |
+| `[0-9]{10}` | دقیقاً ۱۰ رقم ASCII |
+| `$` | انتهای رشته |
+
+## مثال
+
+| ورودی | نتیجه |
+|---|---|
+| `0012345678` | ✅ معتبر (سه رقم اول `001` است) |
+| `1234567890` | ✅ معتبر |
+| `0001234567` | ❌ نامعتبر (سه رقم اول `000`) |
+| `0000000000` | ❌ نامعتبر |
+| `123456789` | ❌ نامعتبر (۹ رقم) |
+| `12345678901` | ❌ نامعتبر (۱۱ رقم) |
+| `12345abcde` | ❌ نامعتبر (حرف دارد) |
+
+## نکته مهم
+
+این regex فقط **قالب** را بررسی می‌کند. کد ملی ایران یک **رقم کنترل** هم دارد (الگوریتم وزن‌دار). اگر اعتبارسنجی واقعی می‌خواهید، بعد از عبور از regex باید checksum را هم چک کنید:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+public static boolean isValidIranianNationalCode(String code) {
+    if (code == null || !code.matches("^(?!000)[0-9]{10}$")) return false;
+
+    int check = Character.getNumericValue(code.charAt(9));
+    int sum = 0;
+    for (int i = 0; i < 9; i++) {
+        sum += Character.getNumericValue(code.charAt(i)) * (10 - i);
+    }
+    int r = sum % 11;
+    return (r < 2 && check == r) || (r >= 2 && check == 11 - r);
+}
+```
+
+</div>
+
+
+اگر فقط همان دو شرطی که گفتید کافی است، همان regex بالا پاسخ کامل است.
+</div>
+
+
+
+<!-- SOURCE: 2.3.md -->
+# File: 2.3.md
+
+# File: /pragraming/javaCore/RegularExpression/2.3.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+# اشکالات الگوی `^.+@.+\..+$`
+
+این الگو **فقط یک ظاهر ساده** را چک می‌کند و خیلی چیزهای نامعتبر را می‌پذیرد. مهم‌ترین اشکالات:
+
+## ۱. چند `@` را قبول می‌کند
+
+`.+` حریص (greedy) است و محدودیتی روی `@` ندارد. پس این‌ها **match** می‌شوند:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+a@b@c.d      ✅ (ولی نامعتبر است)
+user@@x.com  ✅ (ولی نامعتبر است)
+@a.b         ✅ (local part خالی)
+a@.b         ✅ (دامنه با نقطه شروع می‌شود)
+```
+
+</div>
+
+
+دلیل: `^.+` می‌تواند تا آخرین `@` را ببلعد و بعد backtrack کند.
+
+## ۲. فاصله و کاراکترهای ممنوع را قبول می‌کند
+
+`"."` در regex هر کاراکتری جز newline است — از جمله **فاصله**:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"a b@c d.e f"   ✅ match می‌شود (کاملاً نامعتبر)
+"a\tb@c.d"      ✅
+"a\"b@c.d"      ✅
+```
+
+</div>
+
+
+کاراکترهای مجاز در local part (طبق RFC 5322) فقط این‌ها هستند:
+`a-z A-Z 0-9 ! # $ % & ' * + - / = ? ^ _ ` { | } ~ .`
+و کاراکترهایی مثل `"`, `(`, `)`, `,`, `:`, `;`, `<`, `>`, `@`, `[`, `\`, `]`, فاصله و کنترلی‌ها **ممنوع** هستند.
+
+## ۳. نقطه‌های پشت‌سرهم و ابتدا/انتها را قبول می‌کند
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"a..b@c.d"     ✅ (دو نقطه پشت‌سرهم در local part)
+".a@c.d"       ✅ (local با نقطه شروع)
+"a.@c.d"       ✅ (local با نقطه تمام)
+"a@b..c"       ✅ (دامنه با .. )
+"a@b.c."       ✅ (دامنه با نقطه تمام)
+```
+
+</div>
+
+
+## ۴. TLD را بی‌قید می‌پذیرد
+
+`\..+$` هر چیزی بعد از آخرین نقطه را قبول می‌کند:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"a@b.c"        ✅ (TLD یک‌حرفی)
+"a@b.1"        ✅ (TLD عددی)
+"a@b.-x"       ✅
+"a@b.c d"      ✅ (TLD با فاصله!)
+```
+
+</div>
+
+
+TLD معتبر: حداقل دو حرف alphabetic.
+
+## ۵. محدودیت طول ندارد
+
+RFC 5321 می‌گوید local part حداکثر ۶۴ و کل آدرس حداکثر ۲۵۴ کاراکتر است. `.+` این‌ها را چک نمی‌کند.
+
+## ۶. `$` در جاوا فقط «انتهای رشته» نیست
+
+در جاوا `$` قبل از newline پایانی هم match می‌شود. اگر از `find()` استفاده کنید:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+Pattern.compile("^.+@.+\\..+$").matcher("a@b.c\nX").find()  // true!
+```
+
+</div>
+
+
+اگر می‌خواهید مطمئن شوید کل رشته مصرف شده، از `\z` استفاده کنید یا از `matches()` که خودش کل رشته را anchor می‌کند.
+
+## ۷. `String` به‌جای `Pattern`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String email = "^.+@.+\\..+$";   // ❌ فقط رشته
+```
+
+</div>
+
+
+اگر در حلقه استفاده شود، هر بار دوباره کامپایل می‌شود. بهتر است `static final Pattern` باشد.
+
+---
+
+## نسخه‌ی بهتر (هنوز کامل نیست، ولی خیلی امن‌تر)
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+private static final Pattern EMAIL = Pattern.compile(
+    "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+" +
+    "(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*" +   // dot-atom
+    "@" +
+    "(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+" + // labels
+    "[A-Za-z]{2,63}\\z"                            // TLD
+);
+```
+
+</div>
+
+
+این نسخه:
+- فقط یک `@` می‌پذیرد
+- نقطه‌ی پشت‌سرهم / ابتدا / انتها را رد می‌کند
+- هر label دامنه را ۱ تا ۶۳ کاراکتر و بدون `-` در ابتدا/انتها چک می‌کند
+- TLD را حداقل ۲ حرف alphabetic می‌خواهد
+- با `\z` مطمئن می‌شود کل رشته مصرف شده
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+public static boolean isValidEmail(String s) {
+    return s != null && s.length() <= 254 && EMAIL.matcher(s).matches();
+}
+```
+
+</div>
+
+
+## نکته‌ی مهم
+
+**هیچ regex‌ای نمی‌تواند ایمیل را ۱۰۰٪ معتبرسنجی کند** — RFC 5322 کامل خیلی پیچیده است (quoted strings، comments، IP literals، …). رویکرد رایج و توصیه‌شده:
+
+1. یک regex **محافظه‌کارانه** مثل بالا برای رد کردن ورودی‌های بدیهی
+2. **تأیید واقعی** با ارسال ایمیل (verification link)
+3. (اختیاری) DNS/MX lookup روی دامنه
+
+اگر فقط می‌خواهید جلوی `"a@b"` و `"asdf"` را بگیرید، همان نسخه‌ی بالا کافی است.
+</div>
+
+
+
+<!-- SOURCE: 2.md -->
+# File: 2.md
+
+# File: /pragraming/javaCore/RegularExpression/2.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+
+
+# 🎓 جلسه ۲ — کوانتیفایرها و کلاس‌های کاراکتری (عمیق)
+
+این جلسه **قلب اعتبارسنجی**‌ه. اگه این رو کامل بفهمی، ۸۰٪ اعتبارسنجی‌ها رو راحت می‌نویسی.
+
+## ۲.۱ کوانتیفایرها — لیست کامل
+
+| کوانتیفایر | معنی | مثال | match می‌شه با |
+|-----------|------|------|---------------|
+| `?` | ۰ یا ۱ | `colou?r` | `color`, `colour` |
+| `*` | ۰ یا بیشتر | `ab*` | `a`, `ab`, `abb`, `abbb` |
+| `+` | ۱ یا بیشتر | `ab+` | `ab`, `abb` (نه `a`) |
+| `{n}` | دقیقاً n | `\d{3}` | `123` (نه `12`, نه `1234`) |
+| `{n,}` | حداقل n | `\d{3,}` | `123`, `1234`, `12345` |
+| `{n,m}` | بین n تا m | `\d{3,5}` | `123`, `1234`, `12345` |
+
+## ۲.۲ سه حالت کوانتیفایر — Greedy / Lazy / Possessive
+
+این بخشی‌ه که خیلی‌ها نمی‌دونن و بعداً باگ می‌سازه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String text = "<a><b><c>";
+```
+
+</div>
+
+
+| الگو | نتیجه | توضیح |
+|------|-------|-------|
+| `<.+>` (greedy) | `<a><b><c>` | بیشترین مقدار ممکن |
+| `<.+?>` (lazy) | `<a>`, `<b>`, `<c>` | کمترین مقدار ممکن |
+| `<.++>` (possessive) | `<a><b><c>` (بدون backtracking) | مثل greedy ولی بدون عقب‌گرد |
+
+**پیش‌فرض `greedy` هست.** برای اعتبارسنجی معمولاً همین خوبه. ولی برای **استخراج** (مثلاً از HTML یا لاگ) معمولاً `lazy` (`?`) می‌خوای.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// مثال واقعی: استخراج محتوای تگ <b>
+String html = "<b>سلام</b> و <b>خداحافظ</b>";
+Pattern.compile("<b>(.*?)</b>");   // lazy → دو تا match جدا
+Pattern.compile("<b>(.*)</b>");    // greedy → یک match بزرگ
+```
+
+</div>
+
+
+## ۲.۳ کلاس‌های کاراکتری — لیست کامل
+
+| نماد | معنی | معادل |
+|------|------|-------|
+| `\d` | یک رقم | `[0-9]` |
+| `\D` | غیر رقم | `[^0-9]` |
+| `\w` | word (حرف/رقم/_ ) | `[a-zA-Z0-9_]` (پیش‌فرض ASCII) |
+| `\W` | غیر word | `[^a-zA-Z0-9_]` |
+| `\s` | فضای خالی (space, tab, \n...) | `[ \t\n\x0B\f\r]` |
+| `\S` | غیر فضای خالی | — |
+| `.` | **هر** کاراکتری به‌جز newline | — |
+
+## ۲.۴ ⚠️ تله‌های رایج (این‌ها رو حفظ کن)
+
+**تله ۱: `.` با `matches()` و رشتهٔ خالی**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"".matches(".*");   // true ✅ (صفر کاراکتر)
+"".matches(".+");   // false ✅ (حداقل یک کاراکتر)
+```
+
+</div>
+
+
+**تله ۲: `.` شامل newline نمی‌شه**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"a\nb".matches("a.b");   // false ❌
+"a\nb".matches("a(?s).b"); // true (یا با Pattern.DOTALL)
+```
+
+</div>
+
+
+**تله ۳: `-` داخل `[]`**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"[a-z]"    // بازه: هر حرف کوچک ✅
+"[az-]"    // حرف a، حرف z، یا دش (چون آخر `[]` هست)
+"[-az]"    // همون بالا (چون اول `[]` هست)
+"[a\\-z]"  // حرف a، دش، حرف z (escape شده)
+```
+
+</div>
+
+دش در **وسط** `[]` معنی «بازه» می‌ده. این دقیقاً همون چیزیه که توی تمرین ۴ جلسهٔ قبل خوردی.
+
+**تله ۴: `^` داخل `[]` معنی نگاتیو داره**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"[abc]"    // a یا b یا c
+"[^abc]"   // هر چیزی به‌جز a, b, c (حداقل یک کاراکتر)
+```
+
+</div>
+
+
+**تله ۵: `\w` حروف فارسی رو نمی‌گیره (پیش‌فرض)**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"سلام".matches("\\w+");   // false ❌
+```
+
+</div>
+
+اگه لازم داری Unicode هم پشتیبانی بشه، `Pattern.UNICODE_CHARACTER_CLASS` یا `\p{L}` لازمه (جلسهٔ ۳).
+
+## ۲.۵ نکته‌ای که خیلی کمک می‌کنه: «چی مجاز نیست؟» رو بپرس
+
+برای اعتبارسنجی، دو طرز فکر:
+
+**الف) «چه چیزایی مجازه»** (whitelist — پیشنهادی):
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^[a-z]+$"   // فقط حروف کوچک
+```
+
+</div>
+
+
+**ب) «چه چیزایی مجاز نیست»** (blacklist — خطرناک):
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^[^0-9]+$"  // هر چیزی به‌جز رقم ← شامل فاصله، ایموجی، ...
+```
+
+</div>
+
+
+همیشه از **الف** استفاده کن. blacklist نشت داره.
+
+---
+
+## 📝 تمرین‌های جلسه ۲ (۶ تا — سخت‌تر از قبل)
+
+برای هرکدوم **الگو + یه تست کوچیک** بنویس.
+
+### تمرین ۱ — کوانتیفایر `*` و `+` (مفهومی، ولی بنویس)
+این‌ها true هستن یا false؟ چرا؟
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"".matches("a*")          // ?
+"".matches("a+")          // ?
+"aaa".matches("a{2,}")    // ?
+"aa".matches("a{2,}")     // ?
+"a".matches("a{2,}")      // ?
+"abcdef".matches("a.*f")  // ?
+"af".matches("a.*f")      // ?
+```
+
+</div>
+
+
+### تمرین ۲ — کد ملی ۱۰ رقمی واقعی
+کد ملی ایران: **دقیقاً ۱۰ رقم**. سه رقم اول **نباید همه صفر باشن** (مثل `0001234567` نامعتبره).
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"1234567890"  → true
+"0001234567"  → false
+"123456789"   → false (۹ رقم)
+"12345678901" → false (۱۱ رقم)
+```
+
+</div>
+
+
+**راهنما:** از lookahead منفی استفاده کن: `(?!...)` — در جلسهٔ ۳ مفصل می‌گم ولی توی این یه مورد می‌تونی امتحان کنی. یا از یه روش دیگه هم می‌شه (بدون lookahead) — هر دو درسته.
+
+### تمرین ۳ — کد ملی «با چک‌سام» (چالشی)
+فقط با Regex **نمی‌شه** چک‌سام کد ملی رو حساب کرد. پس:
+1. اول Regex بنویس که فقط ۱۰ رقم و سه رقم اول غیرصفر رو قبول کنه
+2. بعد یه متد جاوا بنویس که چک‌سام واقعی رو چک کنه (الگوریتم معروف: مجموع رقم‌ها × وزن، mod 11)
+
+این تمرین بهت یاد می‌ده **مرز Regex کجاست** — بخش مهمی از اعتبارسنجی درست.
+
+### تمرین ۴ — ایمیل (نسخهٔ کاربردی، نه استاندارد کامل)
+ایمیل: `username@domain.tld`
+- username: حروف انگلیسی، رقم، `.`، `_`، `-` (حداقل ۱ کاراکتر)
+- `@`
+- domain: حروف، رقم، `-` (حداقل ۱ کاراکتر)
+- `.`
+- tld: حروف (حداقل ۲ کاراکتر)
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"ali@gmail.com"        → true
+"ali.2000@test.co.uk"  → true
+"ali@"                 → false
+"@gmail.com"           → false
+"ali@gmail"            → false (tld نداره)
+```
+
+</div>
+
+
+### تمرین ۵ — این الگو چه اشکالی داره؟
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String email = "^.+@.+\\..+$";
+```
+
+</div>
+
+چرا این برای اعتبارسنجی **بد** هست؟ حداقل ۲ تا مشکل بگو. (نکته: از بحث blacklist vs whitelist کمک بگیر.)
+
+### تمرین ۶ — URL ساده
+URL که با `http://` یا `https://` شروع می‌شه، بعد domain (حروف/رقم/`-`/`.`، حداقل ۱ کاراکتر)، و اختیاراً یه `/path` با هر کاراکتری به‌جز فاصله.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"https://google.com"           → true
+"http://test.org/path/to/page" → true
+"ftp://google.com"             → false
+"google.com"                   → false
+```
+
+</div>
+
+
+---
+
+## 💡 راهنماها
+
+| چی می‌خوای | چطور |
+|-----------|------|
+| دقیقاً ۱۰ رقم | `\d{10}` |
+| سه رقم اول غیر از ۰۰۰ | `(?!000)` یا `[1-9]\d{2}` برای بخش اول + `\d{7}` |
+| حروف+رقم+بعضی نمادها | `[A-Za-z0-9._-]` |
+| اختیاری | `?` |
+| `(?!...)` = «از اینجا به بعد نباید شروع بشه با...» | جلسهٔ ۳ کامل می‌گم |
+| tld حداقل ۲ حرف | `[a-zA-Z]{2,}` |
+
+---
+
+هر ۶ تا رو بنویس. **مخصوصاً تمرین ۵ رو جدی بگیر** — این طرز فکر (چرا این الگو بد است؟) از هر تکنیک Regex مهم‌تره.
+
+بعد جلسه ۳ می‌ریم **lookahead/lookbehind** که برای اعتبارسنجی حرفه‌ای حیاتیه. 🚀
+</div>
+
+
+
+<!-- SOURCE: 3.md -->
+# File: 3.md
+
+# File: /pragraming/javaCore/RegularExpression/3.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+# 🎓 جلسه ۳ — Lookarounds و پرچم‌ها (قلب اعتبارسنجی حرفه‌ای)
+
+قبل از شروع، **جواب‌های سریع جلسهٔ ۲** رو بذارم که یه‌جا جمع‌بندی بشه (اگه هنوز تمرین‌ها رو نفرستادی، اول خودت تلاش کن، بعد بیا):
+
+<details>
+<summary>📋 کلید سریع جلسهٔ ۲ (کلیک کن)</summary>
+
+**تمرین ۱:** `true`، `false`، `true`، `true`، `false`، `true`، `true`
+
+**تمرین ۲:**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?!000)\\d{10}$"                          // با lookahead
+"^(?:[1-9]\\d{2}|0[1-9]\\d|00[1-9])\\d{7}$" // بدون lookahead
+```
+
+</div>
+
+
+**تمرین ۴:**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^[A-Za-z0-9._-]+@[A-Za-z0-9-]+\\.[A-Za-z]{2,}$"
+```
+
+</div>
+
+
+**تمرین ۵:** `^.+@.+\\..+$` ← `.+` هرچیزی به‌جز newline رو قبول می‌کنه (blacklist)، پس `a b c@x.y z` هم قبول می‌شه. راه‌حل: whitelist با `[A-Za-z0-9._-]`.
+
+**تمرین ۶:**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^https?://[A-Za-z0-9.-]+(/\\S*)?$"
+```
+
+</div>
+
+
+</details>
+
+الان بریم جلسهٔ ۳. این جلسه شاید **مهم‌ترین جلسهٔ کل دوره** باشه.
+
+---
+
+## ۳.۱ Lookaround چیه؟
+
+تا حالا هرچی خوندیم **کاراکتر مصرف می‌کرد** (یعنی قسمتی از رشته رو match می‌کرد). Lookaround ها **صفر کاراکتر مصرف می‌کنن** — فقط **نگاه می‌کنن** که چیزی هست یا نیست، ولی از روش رد نمی‌شن. به همین دلیل بهشون **zero-width assertion** (ادعای صفر-عرض) هم می‌گن.
+
+چهار نوع داریم:
+
+| نحو        | اسم                 | معنی                                      |
+|------------|---------------------|-------------------------------------------|
+| `(?=...)`  | Positive Lookahead  | «از اینجا به بعد باید با `...` شروع بشه»  |
+| `(?!...)`  | Negative Lookahead  | «از اینجا به بعد نباید با `...` شروع بشه» |
+| `(?<=...)` | Positive Lookbehind | «از اینجا به قبل باید `...` باشه»         |
+| `(?<!...)` | Negative Lookbehind | «از اینجا به قبل نباید `...` باشه»        |
+
+**Lookahead به راست نگاه می‌کنه، Lookbehind به چپ.** تفاوت `=` (positive) و `!` (negative) هم همون «هست/نیست» هست.
+
+---
+
+## ۳.۲ Positive Lookahead — `(?=...)`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// رقمی که بعدش «تومان» اومده باشه
+Pattern.compile("\\d+(?= تومان)").matcher("5000 تومان");
+// match: "5000" (بدون مصرف کردن " تومان")
+```
+
+</div>
+
+
+توجه کن: **فقط `5000` match می‌شه**، نه `5000 تومان`. چون `(?=...)` خودش صفر کاراکتره.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// اعتبارسنجی: رمز باید حداقل یه رقم داشته باشه (بدون اینکه بگیم کجا)
+"^(?=.*\\d).+$"
+```
+
+</div>
+
+
+## ۳.۳ Negative Lookahead — `(?!...)`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// ایمیل که با admin شروع نشه
+"^(?!admin)[A-Za-z0-9._-]+@[A-Za-z0-9-]+\\.[A-Za-z]{2,}$"
+```
+
+</div>
+
+`(?!admin)` یعنی: «سه‌چهار کاراکتر بعدی «admin» نباشه».
+
+**همین الگو رو توی تمرین ۲ جلسهٔ ۲ استفاده کردیم:** `^(?!000)\d{10}$` یعنی «۱۰ رقم، ولی سه رقم اولش ۰۰۰ نباشه».
+
+## ۳.۴ Positive Lookbehind — `(?<=...)`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// رقمی که قبلش $ اومده
+Pattern.compile("(?<=\\$)\\d+").matcher("$100 and $200");
+// match می‌کنه: 100 و 200 (بدون $)
+```
+
+</div>
+
+
+## ۳.۵ Negative Lookbehind — `(?<!...)`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// رقمی که قبلش $ نیومده
+Pattern.compile("(?<!\\$)\\d+").matcher("$100 and 200");
+// match می‌کنه: 200 (چون 100 قبلش $ داره)
+```
+
+</div>
+
+
+---
+
+## ۳.۶ ⚠️ محدودیت مهم جاوا در Lookbehind
+
+**در جاوا (برخلاف بعضی زبان‌ها)، Lookbehind باید طول محدود داشته باشه.** یعنی نمی‌تونی `+` یا `*` داخل `(?<=...)` بذاری:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// ❌ این کامپایل می‌شه ولی موقع اجرا throw می‌کنه:
+Pattern.compile("(?<=\\d+)abc");
+
+// ✅ باید بازهٔ محدود بدی:
+Pattern.compile("(?<=\\d{1,10})abc");
+
+// ✅ بدون کوانتیفایر هم درسته:
+Pattern.compile("(?<=\\$)\\d+");
+```
+
+</div>
+
+
+**قانون طلایی:** داخل `(?<=...)` فقط `{n}` یا `{n,m}` (با m مشخص) مجازه، نه `*` و `+` و `{n,}`.
+
+⚠️ این محدودیت فقط روی **Lookbehind** هست. **Lookahead مشکلی نداره** و می‌تونی `+` و `*` آزادانه بذاری.
+
+---
+
+## ۳.۷ الگوهای اعتبارسنجی واقعی با Lookahead
+
+این‌ها رو **حفظ کن** — در ۹۰٪ پروژه‌ها لازمت می‌شن:
+
+### رمز عبور قوی (بین ۸ تا ۲۰، حداقل یه رقم، یه حرف کوچک، یه حرف بزرگ، یه کاراکتر خاص)
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?]).{8,20}$"
+```
+
+</div>
+
+
+**چرا اینطوری؟** هر `(?=...)` از **ابتدای رشته** نگاه می‌کنه (`.*` یعنی «هرچیزی بین»)، بدون اینکه مصرف کنه. بعد آخرش `.{8,20}` کل رشته رو match می‌کنه.
+
+این تکنیک رو «**Lookahead chain**» یا «زنجیرهٔ lookahead» می‌گن — قدرتمندترین الگوی اعتبارسنجی چندشرطی.
+
+### کد ملی (۱۰ رقم، ۳ رقم اول غیر از ۰۰۰)
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?!000)\\d{10}$"
+```
+
+</div>
+
+
+### شبا (شماره شبا ایران: `IR` + ۲۴ رقم)
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^IR\\d{24}$"
+```
+
+</div>
+
+
+### کد پستی ایران (۱۰ رقم، بدون صفر ابتدایی، حداکثر ۵ رقم تکراری)
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?!0)(?!.*(\\d)\\1{4})\\d{10}$"
+```
+
+</div>
+
+`(?!.*(\\d)\\1{4})` یعنی: «از اینجا به بعد (تا آخر رشته) هیچ رقم چهارباری تکرار نشده باشه». `\\1` = backreference به گروه اول.
+
+### نام کاربری که با عدد شروع نشه
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?![0-9])[A-Za-z0-9_]{3,16}$"
+```
+
+</div>
+
+
+### پسورد بدون فاصله و بدون کاراکترهای خاص خطرناک
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?!.*[<>\"'])[\\x20-\\x7E]{8,20}$"   // فقط کاراکترهای چاپ‌شدنی ASCII به‌جز <>\"'
+```
+
+</div>
+
+
+---
+
+## ۳.۸ پرچم‌ها (Flags)
+
+Flag ها رفتار کلی Pattern رو تغییر می‌دن. یا موقع کامپایل می‌دی، یا **inline** داخل regex:
+
+| Flag                      | Inline | کار                                              |
+|---------------------------|--------|--------------------------------------------------|
+| `CASE_INSENSITIVE`        | `(?i)` | حساس نبودن به بزرگی/کوچکی                        |
+| `MULTILINE`               | `(?m)` | `^` و `$` به ابتدا/انتهای **هر خط** (نه کل رشته) |
+| `DOTALL`                  | `(?s)` | `.` با newline هم match می‌شه                    |
+| `UNICODE_CASE`            | `(?u)` | `(?i)` روی Unicode هم اعمال بشه                  |
+| `UNICODE_CHARACTER_CLASS` | `(?U)` | `\d` و `\w` و `\s` Unicode-aware بشن             |
+| `COMMENTS`                | `(?x)` | فضای خالی نادیده گرفته بشه، `#` کامنت بشه        |
+
+### نمونه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// inline
+"^(?i)abc$"      // ABC, abc, AbC, ... همه ok
+
+// با Pattern
+Pattern.compile("^abc$", Pattern.CASE_INSENSITIVE);
+
+// ترکیب
+Pattern.compile("^abc$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
+
+// inline ترکیبی
+"^(?im)^abc$"    // case-insensitive + multiline
+```
+
+</div>
+
+
+### `UNICODE_CHARACTER_CLASS` — نکتهٔ حیاتی برای فارسی
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// پیش‌فرض: \w فقط ASCII
+"سلام".matches("\\w+");   // false ❌
+
+// با (?U) یا Pattern.UNICODE_CHARACTER_CLASS
+Pattern.compile("\\w+", Pattern.UNICODE_CHARACTER_CLASS)
+       .matcher("سلام").matches();  // true ✅
+
+// یا inline:
+"سلام".matches("(?U)\\w+");  // true ✅
+```
+
+</div>
+
+
+---
+
+## ۳.۹ Unicode Properties — `\p{...}`
+
+برای کار با فارسی و زبان‌های غیرانگلیسی، `\p{...}` فوق‌العاده‌ست:
+
+| الگو           | معنی                              |
+|----------------|-----------------------------------|
+| `\p{L}`        | هر حرف (هر زبانی)                 |
+| `\p{Lu}`       | حرف بزرگ                          |
+| `\p{Ll}`       | حرف کوچک                          |
+| `\p{N}`        | هر رقم (هر زبانی، شامل ۰-۹ فارسی) |
+| `\p{Nd}`       | رقم اعشاری                        |
+| `\p{P}`        | نقطه‌گذاری                        |
+| `\p{IsArabic}` | اسکریپت عربی (فارسی هم داخلش)     |
+| `\p{IsLatin}`  | اسکریپت لاتین                     |
+
+### کاربرد عملی برای اعتبارسنجی نام فارسی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// فقط حروف فارسی/عربی (بدون اعداد و علائم)
+"^[\\p{IsArabic}\\s]{2,50}$"
+
+// یا با بازهٔ کد پوینت (کنترل دقیق‌تر)
+"^[\\u0600-\\u06FF\\s]{2,50}$"
+```
+
+</div>
+
+
+### پسوندهای حرف خاص فارسی:
+
+اگه می‌خوای فقط حروف رایج فارسی رو بپذیری (پ، چ، ژ، گ و ...):
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^[آ-ی\\s]{2,50}$"
+```
+
+</div>
+
+بازهٔ `آ-ی` (U+0622 تا U+06CC) تقریباً همهٔ حروف رایج فارسی رو شامل می‌شه.
+
+---
+
+## 📝 تمرین‌های جلسه ۳ (۷ تا)
+
+### تمرین ۱ — رمز عبور متوسط
+رمز: بین ۸ تا ۲۰ کاراکتر، **حداقل یه حرف** و **حداقل یه رقم**.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"abc12345"    → true
+"abcdefgh"    → false (رقم نداره)
+"12345678"    → false (حرف نداره)
+"abc123"      → false (کوتاه)
+```
+
+</div>
+
+
+### تمرین ۲ — نام کاربری که با رقم شروع نشه
+بین ۳ تا ۱۶ کاراکتر، حروف/رقم/`_`، **اولی نباید رقم باشه**.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"ali123"   → true
+"123ali"   → false
+"a_b"      → true
+"ab"       → false (کوتاه)
+```
+
+</div>
+
+
+### تمرین ۳ — پسورد با تمام شرط‌ها
+بین ۱۰ تا ۲۵ کاراکتر، **حداقل**:
+- یه حرف کوچک
+- یه حرف بزرگ
+- یه رقم
+- یه کاراکتر از `@#$%!`
+
+### تمرین ۴ — اعتبارسنجی با Lookbehind
+یک pattern بنویس که فقط **اعدادی که بعد از `$` اومدن** رو استخراج کنه.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String text = "قیمت: $100 و مالیات: $20 و تخفیف: 5";
+// چی استخراج می‌شه؟ فقط 100 و 20
+```
+
+</div>
+
+
+### تمرین ۵ — این الگو چرا کار نمی‌کنه؟
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String pwd = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Z]+$";
+```
+
+</div>
+
+(توضیح: کاربر انتظار داره پسورد حداقل یه حرف کوچک داشته باشه، ولی همچین چیزی هیچ‌وقت match نمی‌شه. چرا؟)
+
+### تمرین ۶ — ایمیل دقیق‌تر با Lookaround
+ایمیل استاندارد، ولی:
+- نقطه **نباید** اول یا آخر username باشه
+- username نمی‌تونه دو نقطهٔ پشت‌سرهم داشته باشه (`ali..reza` نامعتبر)
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"ali.reza@gmail.com"  → true
+".ali@gmail.com"      → false
+"ali.@gmail.com"      → false
+"ali..reza@gmail.com" → false
+```
+
+</div>
+
+
+**راهنما:** از lookahead استفاده کن: `(?![.])` و `(?!.*\\.\\.)`.
+
+### تمرین ۷ — پیچیده: اعتبارسنجی تاریخ میلادی
+تاریخ `YYYY-MM-DD`، ولی فقط خیلی ساده:
+- سال: ۴ رقم از ۱۹۰۰ تا ۲۰۹۹
+- ماه: ۰۱ تا ۱۲
+- روز: ۰۱ تا ۳۱
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"2024-03-15" → true
+"2024-13-01" → false (ماه ۱۳)
+"2024-03-32" → false (روز ۳۲)
+"1899-01-01" → false (سال قبل ۱۹۰۰)
+```
+
+</div>
+
+
+**راهنما:** `(?:19|20)\d{2}` برای سال. برای ماه و روز از `(?:0[1-9]|1[0-2])` و `(?:0[1-9]|[12]\d|3[01])` استفاده کن.
+
+---
+
+## 💡 راهنمای سريع
+
+| می‌خوای...                    | بنویس          |
+|-------------------------------|----------------|
+| حداقل یه رقم **جایی** در رشته | `^(?=.*\d)`    |
+| حداقل یه حرف بزرگ **جایی**    | `^(?=.*[A-Z])` |
+| رشته با X شروع نشه            | `^(?!X)`       |
+| رشته شامل Y نباشه             | `^(?!.*Y)`     |
+| اعداد بعد از `$`              | `(?<=\$)\d+`   |
+| اعداد قبل از `$`              | `\d+(?=\$)`    |
+| کاراکتر تکراری ۳ بار          | `(.)\1{2}`     |
+
+---
+
+## 📅 پیش‌نمایش جلسهٔ ۴
+
+- **گروه‌های نام‌دار** `(?<year>\d{4})` و `Matcher.group("year")`
+- **`appendReplacement` / `appendTail`** برای replace پیچیده
+- **Backreference ها** `\1` `\2`
+- **Atomic groups** `(?>...)` و **possessive quantifiers** `*+` `++` `?+`
+- **Catastrophic backtracking** — چرا بعضی regex ها سرور رو می‌کشن 💀
+- **Performance**: `Pattern` رو کش کن، از `String.matches` داخل حلقه بپرهیز
+
+---
+
+تمرین‌ها رو بفرست. **مخصوصاً ۳، ۶، ۷ رو جدی بگیر** — این‌ها ترکیب همهٔ چیزهاییه که تا حالا یاد گرفتی. 🚀
+</div>
+
+
+
+<!-- SOURCE: 4q.md -->
+# File: 4q.md
+
+# File: /pragraming/javaCore/RegularExpression/4q.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+# 🎓 جلسه ۴ — گروه‌ها، Backreference ها و Performance
+
+> ⚠️ **توجه:** تمرین‌های جلسهٔ ۳ رو نفرستادی. اگه دوست داری، بعد از این جلسه بفرست — ولی برای اینکه عقب نیفتی، بریم جلسهٔ ۴. اگه جایی از جلسهٔ ۳ گیج شدی، بگو تا برگردیم.
+
+این جلسه دو تا موضوع داره که **کاملاً متفاوت** به نظر می‌رسن ولی در واقع به هم وصلن:
+1. **گروه‌ها** — برای استخراج و جایگزینی هوشمند
+2. **Performance و backtracking** — چرا بعضی regex ها سرور رو می‌کشن 💀
+
+---
+
+## ۴.۱ گروه‌های شماره‌دار — یادآوری سریع
+
+هر `(...)` یه گروه می‌سازه که از ۱ شماره‌گذاری می‌شه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+Pattern p = Pattern.compile("(\\d{4})-(\\d{2})-(\\d{2})");
+Matcher m = p.matcher("2024-03-15");
+if (m.matches()) {
+    System.out.println(m.group(1));  // 2024
+    System.out.println(m.group(2));  // 03
+    System.out.println(m.group(3));  // 15
+    System.out.println(m.group(0));  // 2024-03-15 ← کل match
+}
+```
+
+</div>
+
+
+## ۴.۲ گروه‌های نام‌دار — `(?<name>...)`
+
+وقتی گروه‌ها زیاد می‌شن، شماره‌ها گیج‌کننده می‌شن. **گروه نام‌دار** بخونایی کد رو نجات می‌ده:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String regex = "(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})";
+Matcher m = Pattern.compile(regex).matcher("2024-03-15");
+if (m.matches()) {
+    System.out.println(m.group("year"));   // 2024
+    System.out.println(m.group("month"));  // 03
+    System.out.println(m.group("day"));    // 15
+}
+```
+
+</div>
+
+
+### ⚠️ نکتهٔ حیاتی: فقط حروف و رقم، بدون خط تیره
+
+نام گروه باید با **حرف** شروع بشه و فقط `[A-Za-z0-9]` داشته باشه. `(?<my-name>...)` **کار نمی‌کنه**، `(?<myName>...)` درسته.
+
+### پسوند جاوا (اختصاصی): `(?<name>...)` = `(?<name>...)`
+
+جاوا یه نحو جایگزین هم داره که استاندارد نیست:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"(?<year>\\d{4})"   // استاندارد
+"(?'year'\\d{4})"   // فقط در بعضی زبان‌ها، در جاوا هم کار می‌کنه ولی توصیه نمی‌شه
+```
+
+</div>
+
+
+فقط از `(?<name>...)` استفاده کن.
+
+### گروه بدون شمارش — `(?:...)`
+
+اگه فقط برای گروه‌بندی می‌خوای گروه بسازی و نمی‌خوای به شمارش اضافه بشه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// می‌خوای "cat" یا "dog" رو گروه‌بندی کنی ولی شماره‌گذاری رو به‌هم نزنی
+"^(?:cat|dog)s?$"   
+// match: cat, cats, dog, dogs — بدون گروه اضافی
+```
+
+</div>
+
+
+تفاوت:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"(cat|dog)"    // گروه ۱ = cat یا dog
+"(?:cat|dog)"  // گروه‌بندی ولی بدون شماره
+```
+
+</div>
+
+
+### گروه اتمیک — `(?>...)` (جلسهٔ بعد بیشتر ولی اینجا فقط معرفی)
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"(?>abc)"   // گروه اتمیک — بدون backtracking داخل گروه
+```
+
+</div>
+
+
+---
+
+## ۴.۳ Backreference ها — `\1`, `\2`, `\k<name>`
+
+**Backreference یعنی «دقیقاً همون چیزی که قبلاً match شده»** — نه یک الگوی مشابه، بلکه خودِ همون متن.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// تشخیص حرف تکراری پشت‌سرهم: aa, bb, ... ولی نه ab
+"(.)\\1"       // هر کاراکتری، بعد همون کاراکتر دوباره
+
+// سه‌بار تکرار: aaa, bbb
+"(.)\\1{2}"
+
+// چهار رقم تکراری (مثل 0000 یا 1111)
+"(\\d)\\1{3}"
+```
+
+</div>
+
+
+### کاربرد در اعتبارسنجی واقعی: کد پستی بدون ۴ رقم تکراری پشت‌سرهم
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?!.*(\\d)\\1{3})\\d{10}$"
+```
+
+</div>
+
+این می‌گه: «۱۰ رقم، به شرطی که هیچ‌جا ۴ رقم تکراری پشت‌سرهم نباشه»:
+- `1234567890` ✅
+- `1000012345` ❌ (چهار صفر پشت‌سرهم)
+
+### Backreference به گروه نام‌دار: `\k<name>`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// match: "abcabc" ولی نه "abcdef"
+"(?<word>[a-z]+)\\k<word>"
+```
+
+</div>
+
+
+### ⚠️ تلهٔ کلاسیک: Backreference در Java باید escape بشه
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"(.)\\1"        // درست (backslash دو تا)
+"(.)\1"         // غلط! کامپایل می‌شه ولی معنی octal escape می‌ده
+```
+
+</div>
+
+
+### Backreference در Replacement: `$1`, `$2`, `${name}`
+
+اینجا جای دیگه‌ای از regex-land هستیم — **در `replaceAll` و `appendReplacement`**:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// جابجایی اسم و فامیل
+"ali rezaei".replaceAll("(\\w+)\\s+(\\w+)", "$2, $1");
+// نتیجه: "rezaei, ali"
+
+// با گروه نام‌دار
+"2024-03-15".replaceAll(
+    "(?<y>\\d{4})-(?<m>\\d{2})-(?<d>\\d{2})",
+    "${d}/${m}/${y}"
+);
+// نتیجه: "15/03/2024"
+```
+
+</div>
+
+
+⚠️ بین `$1` و `${name}` فرق هست: `$1` **در جاوا** همیشه باید با `${...}` یا `$N` و بعدش کاراکتر غیر رقم نوشته بشه، وگرنه `$12` رو «گروه ۱۲» می‌خونه نه «گروه ۱ + ۲». پس:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"abc".replaceAll("(\\w)", "$10");    // خطا یا رفتار عجیب
+"abc".replaceAll("(\\w)", "${1}0");  // درست: "a0b0c0"
+```
+
+</div>
+
+
+---
+
+## ۴.۴ `appendReplacement` و `appendTail` — جایگزینی هوشمند
+
+`replaceAll` ساده‌ست، ولی وقتی می‌خوای **روی هر match محاسبه انجام بدی**، این دو متد لازم می‌شن:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// مثال: هر عدد رو دو برابر کن
+String input = "قیمت ۱۰۰ و ۲۰۰ و ۳۰۰";
+Pattern p = Pattern.compile("\\d+");
+Matcher m = p.matcher(input);
+StringBuilder sb = new StringBuilder();
+
+while (m.find()) {
+    int doubled = Integer.parseInt(m.group()) * 2;
+    m.appendReplacement(sb, String.valueOf(doubled));
+}
+m.appendTail(sb);
+
+System.out.println(sb);  // قیمت ۲۰۰ و ۴۰۰ و ۶۰۰
+```
+
+</div>
+
+
+### چرا این بهتر از `replaceAll` هست؟
+- `replaceAll` فقط یه string replacement قبول می‌کنه
+- `appendReplacement` اجازه می‌ده **مقدار رو از `Matcher` استخراج و محاسبه کنی**
+
+### ⚠️ تله: `$` و `\` در replacement
+
+داخل replacement، `$` و `\` کاراکتر خاصن. اگه می‌خوای عیناً چاپ بشن، باید escape بشن:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+m.appendReplacement(sb, "\\$" + m.group());  // دش $ قبلش
+```
+
+</div>
+
+
+یا بهتر:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+m.appendReplacement(sb, Matcher.quoteReplacement("$" + m.group()));
+```
+
+</div>
+
+
+**قانون:** همیشه وقتی مقدارت ممکنه `$` یا `\` داشته باشه، از `Matcher.quoteReplacement(...)` استفاده کن.
+
+---
+
+## ۴.۵ سه نوع کوانتیفایر — Greedy / Lazy / Possessive
+
+دوباره یادآوری، ولی این بار می‌خوام **تفاوت عملی** شون رو نشون بدم:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+String s = "<a><b>";
+
+// Greedy (پیش‌فرض) → بیشترین
+"<.+>".matcher       → match: "<a><b>"
+
+// Lazy → کمترین
+"<.+?>".matcher      → match: "<a>"، بعد "<b>"
+
+// Possessive → مثل greedy ولی بدون عقب‌گرد
+"<.++>".matcher      → match: "<a><b>" (بدون backtracking، سریع‌تر)
+```
+
+</div>
+
+
+**تفاوت Greedy و Possessive کجا معلوم می‌شه؟**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// هدف: <a>abc</a>
+"<.+>".matches("<a>abc</a>")    // ✅ true (greedy، backtrack می‌کنه)
+"<.++>".matches("<a>abc</a>")   // ❌ false (possessive، اول همه رو می‌خوره، بعد عقب نمی‌ره)
+```
+
+</div>
+
+
+پس **possessive می‌تونه منجر به شکست بشه** که greedy موفق می‌شد. ولی به قیمت **سرعت خیلی بیشتر و امنیت در برابر backtracking**.
+
+**قانون انتخاب:**
+- برای اعتبارسنجی ساده (کل رشته = الگو): هر سه کار می‌کنن
+- برای extraction: معمولاً lazy
+- برای performance-critical با رشتهٔ طولانی: possessive اگه امکانش هست
+- برای جلوگیری از catastrophic backtracking: possessive یا atomic
+
+---
+
+## ۴.۶ 💀 Catastrophic Backtracking — چرا بعضی regex ها سرور رو می‌کشن
+
+این بخش رو **جدی بگیر**. این یه حملهٔ واقعی (ReDoS) هست که سایت‌های بزرگ رو down کرده.
+
+### الگوی خطرناک:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(a+)+$".matches("aaaaaaaaaaaaaaaaaaaaaaaaaaaaX")
+```
+
+</div>
+
+
+این چه کار می‌کنه؟
+- `a+` اولین بار همه رو می‌خوره → به X می‌رسه → شکست
+- backtrack: یه `a` رو پس می‌ده، `a+` دوم رو امتحان می‌کنه → شکست
+- **یعنی برای n تا `a`، حدود 2^n حالت امتحان می‌شه**
+
+برای ۳۰ تا `a`، ۱ میلیارد حالت. برای ۴۰ تا، سرور می‌مره. **این یه حملهٔ DoS کاملاً واقعیه.**
+
+### چرا؟
+
+**کوانتیفایر تودرتو** با همون کاراکتر: `(a+)+` یا `(a*)*` یا `(\d+)+` روی رشته‌ای که match نمی‌شه.
+
+### سه راه‌حل:
+
+**۱. Possessive:**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(a++)+$"   // سریع، بدون backtracking
+```
+
+</div>
+
+
+**۲. Atomic group:**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?>a+)+$"  // همون کار
+```
+
+</div>
+
+
+**۳. بازنویسی الگو** (بهترین راه):
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^a+$"       // این اصلاً کوانتیفایر تودرتو نداره!
+```
+
+</div>
+
+
+### مثال واقعی از اعتبارسنجی ایمیل:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// 💀 خطرناک
+"^([a-zA-Z0-9]+)*@..."       // (X+)* = فاجعه
+
+// ✅ امن
+"^[a-zA-Z0-9]+@..."
+```
+
+</div>
+
+
+**قانون طلایی:** هیچ‌وقت `(X+)+` یا `(X*)*` ننویس. اگه یه `+` یا `*` داخل گروهه و بیرون گروه هم `+` یا `*` هست، ۹۹٪ باگه.
+
+### پسورد قوی — چرا امن هست؟
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,20}$"
+```
+
+</div>
+
+
+چرا این catastrophe نمی‌شه؟
+- `.{8,20}` محدوده (نه `*` بی‌نهایت)
+- `(?=.*...)` ها هم‌پوشانی ندارن (هر کدوم مستقل از هم نگاه می‌کنن)
+- طول رشته محدوده
+
+⚠️ ولی این **خطرناک** هست:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(.*[a-z].*[A-Z].*\\d.*)$"   // می‌تونه روی رشتهٔ طولانی کند شه
+```
+
+</div>
+
+
+### ابزار تست: **regex101.com** یا **regexr.com**
+
+هر دو یه بخش «debugger» دارن که می‌گن چند تا step انجام شده. اگه روی یه ورودی بد عدد انفجاری دیدی، الگو مشکل داره.
+
+---
+
+## ۴.۷ Performance در جاوا — ۵ قاعدهٔ طلایی
+
+### قاعده ۱: `Pattern` رو **یک بار** کامپایل کن و کش کن
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// ❌ بد — داخل حلقه Pattern هر بار کامپایل می‌شه
+for (String s : list) {
+    if (s.matches("^\\d+$")) { ... }   // کُنده!
+}
+
+// ✅ خوب — یک بار کامپایل
+private static final Pattern PHONE = Pattern.compile("^09\\d{9}$");
+for (String s : list) {
+    if (PHONE.matcher(s).matches()) { ... }
+}
+```
+
+</div>
+
+
+`String.matches()` همون `Pattern.compile().matcher().matches()` هست، **هر بار** کامپایل می‌کنه. برای اعتبارسنجی در حلقه یا endpoint، **همیشه** `Pattern` استاتیک.
+
+### قاعده ۲: `Pattern` immutable و thread-safe است — بذار `static final`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+public class Validators {
+    private static final Pattern EMAIL = Pattern.compile("^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+    private static final Pattern PHONE = Pattern.compile("^09\\d{9}$");
+    
+    public static boolean isEmail(String s) { return EMAIL.matcher(s).matches(); }
+    public static boolean isPhone(String s) { return PHONE.matcher(s).matches(); }
+}
+```
+
+</div>
+
+
+`Matcher` **thread-safe نیست** — پس `Matcher` رو local بساز، `Pattern` رو static بذار.
+
+### قاعده ۳: از `find()` استفاده کن نه `matches()` وقتی دنبال زیررشته‌ای
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// ❌ بد
+"^.*\\d+.*$".matcher("abc123").matches()
+
+// ✅ خوب
+"\\d+".matcher("abc123").find()
+```
+
+</div>
+
+دومی هم سریع‌تره هم خواناتر.
+
+### قاعده ۴: از `^` و `$` وقتی `matches()` استفاده می‌کنی می‌تونی صرف‌نظر کنی
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"\\d{8}".matcher("12345678").matches()   // true
+"^\\d{8}$".matcher("12345678").matches() // true — ولی ~۵٪ کندتر (کم، ولی در حلقه مهم)
+```
+
+</div>
+
+
+البته من **همیشه** پیشنهاد می‌کنم `^$` بذار — خوانایی مهم‌تره از ۵٪ micro-optimization، مگه اینکه bottleneck واقعی باشه.
+
+### قاعده ۵: `Pattern.LITERAL` برای رشته‌های literal
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// وقتی کاربر ورودی می‌ده که "regex نیست" — مثلاً جستجوی ساده
+Pattern.compile(Pattern.quote(userInput))   // امن
+Pattern.compile(userInput, Pattern.LITERAL) // حتی بهتر
+```
+
+</div>
+
+وگرنه اگه کاربر `.*` تایپ کنه، همه‌چیز رو match می‌کنه — **یه باگ امنیتی**.
+
+---
+
+## ۴.۸ 📌 چیت‌شیت نهایی جلسه
+
+| چی می‌خوای | نحو |
+|-----------|-----|
+| گروه شماره‌دار | `(...)` → `$1` یا `group(1)` |
+| گروه نام‌دار | `(?<name>...)` → `${name}` یا `group("name")` |
+| گروه بدون شمارش | `(?:...)` |
+| گروه اتمیک (بدون backtracking) | `(?>...)` |
+| Backreference در الگو | `\1`، `\k<name>` |
+| Backreference در replacement | `$1`، `${name}` |
+| Possessive quantifier | `*+`، `++`، `?+`، `{n,m}+` |
+| escape رشتهٔ replacement | `Matcher.quoteReplacement(s)` |
+| escape رشته در regex | `Pattern.quote(s)` |
+
+---
+
+## 📝 تمرین‌های جلسه ۴ (۷ تا)
+
+### تمرین ۱ — گروه‌های نام‌دار
+یه الگو برای `YYYY-MM-DD` با گروه‌های نام‌دار بنویس. از ورودی تاریخ بگیر و چاپ کن: `روز: 15، ماه: 03، سال: 2024`.
+
+### تمرین ۲ — Backreference
+الگویی بنویس که کلمات **تکراری پشت‌سرهم** رو تشخیص بده:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+"hello hello world"       → match: "hello hello"
+"the the cat and and dog" → match: "the the" و "and and"
+```
+
+</div>
+
+**راهنما:** `\b(\w+)\s+\1\b`
+
+### تمرین ۳ — جایگزینی با `$N`
+ورودی: `"ali rezaei"` → خروجی: `"rezaei, ali"`. با `replaceAll` و گروه‌ها.
+
+### تمرین ۴ — `appendReplacement` واقعی
+یه رشته با اعداد: `"قیمت 5000 و 3000"`. هر عدد رو با `قیمت اصلی + ۱۰٪ مالیات` جایگزین کن.
+خروجی: `"قیمت 5500 و 3300"`
+
+### تمرین ۵ — 💀 آیا این الگو خطرناکه؟
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(\\d+)*$"
+```
+
+</div>
+
+اگه بله، چرا؟ با چه ورودی‌ای مشکل می‌شه؟ چطور **دقیقاً** درستش می‌کنی؟
+
+### تمرین ۶ — Refactor برای performance
+این کد رو بازنویسی کن:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+public boolean isValidPhone(String s) {
+    if (s == null) return false;
+    for (int i = 0; i < 1000; i++) {
+        if (s.matches("^09\\d{9}$")) return true;
+    }
+    return false;
+}
+```
+
+</div>
+
+حداقل ۲ مشکل رو حل کن.
+
+### تمرین ۷ — چالش: کد ملی کامل
+یه کلاس `NationalCodeValidator` بنویس با:
+- `public static boolean isValidFormat(String code)` → regex-based: ۱۰ رقم، ۳ رقم اول غیر از ۰۰۰
+- `public static boolean isValid(String code)` → علاوه بر format، **چک‌سام** رو هم حساب کن (الگوریتم: هر رقم × وزن نزولی ۱۰ تا ۲، جمع، mod 11، مقایسه با رقم آخر — اگه mod == 10 یا mod+رقم آخر == 11، معتبره)
+- Test کن با `"1234567890"` و `"0001234567"` و چندتا معتبر/نامعتبر.
+
+این تمرین بهت یاد می‌ده **مرز regex کجاست** — بعضی چیزها اصلاً نباید با regex حل بشن.
+
+---
+
+## 💡 راهنمای سریع
+
+| می‌خوای... | بنویس |
+|-----------|-------|
+| گروه نام‌دار | `(?<y>\d{4})` |
+| بدون گروه‌بندی (فقط ترکیب) | `(?:...)` |
+| همون چیزِ قبلی | `\1` |
+| امن در replacement | `Matcher.quoteReplacement(...)` |
+| امن در الگو (ورودی کاربر) | `Pattern.quote(...)` |
+| Possessive | `++`, `*+`, `?+` |
+| الگوی امن `(X+)+` | `X+` (ساده‌اش کن!) |
+
+---
+
+## 📅 پیش‌نمایش جلسهٔ ۵ (آخری)
+
+- **Refactor کامل** یه کلاس اعتبارسنجی از صفر
+- **Validators واقعی** برای: ایمیل استاندارد، موبایل، کد ملی، شبا، کد پستی، تاریخ شمسی، نام فارسی
+- **Unit testing** regex ها در JUnit
+- **الگوهای ضدالگو (anti-patterns)** رایج در codebase ها
+- **ابزارها:** regex101، Debuggex، IntelliJ regex checker
+- یه **پروژهٔ کوچیک** کامل
+
+---
+
+تمرین‌ها رو بفرست! **مخصوصاً ۵، ۶، ۷ رو جدی بگیر.** 🚀
+</div>
+
+
+
+<!-- SOURCE: 5q.md -->
+# File: 5q.md
+
+# File: /pragraming/javaCore/RegularExpression/5q.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+# 🎓 جلسه ۵ — کارگاه نهایی: از تئوری به کد واقعی
+
+> ⚠️ **توجه:** تمرین‌های جلسهٔ ۲، ۳ و ۴ رو نفرستادی. این جلسه **آخرین جلسهٔ دوره** است و یه **پروژهٔ کامل** می‌سازیم. اگه بعدش تمرین‌ها رو بفرستی، بررسی می‌کنم. ولی این جلسه رو از دست نده — این جلسه همه‌چیز رو به هم وصل می‌کنه.
+
+---
+
+## ۵.۱ چرا این جلسه مهم‌ترین جلسه‌ست؟
+
+تا الان تکه‌تکه یاد گرفتی: کوانتیفایر، lookaround، گروه، backreference، performance. ولی **اعتبارسنجی واقعی** این‌ها رو با هم ترکیب می‌کنه و چندتا چیز دیگه هم اضافه می‌کنه:
+
+- ✅ **Null safety** — `matches()` روی `null` NPE می‌ده
+- ✅ **Trim** — کاربر `" ali "` می‌فرسته یا `"ali"`؟
+- ✅ **Unicode** — فارسی، عربی، ایموجی
+- ✅ **Normalization** — ارقام فارسی `۰۱۲` vs لاتین `012`
+- ✅ **Timeout** — جلوگیری از ReDoS
+- ✅ **Testing** — بدون unit test، regex = باگ خفته
+
+---
+
+## ۵.۲ کلاس `Validators` نهایی (production-ready)
+
+این کلاس رو **کپی کن**، تست کن، استفاده کن. همه چیزهایی که یاد گرفتی اینجاست:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+import java.util.regex.Pattern;
+
+public final class Validators {
+
+    private Validators() {}  // utility class
+
+    // ═══════════════════════════════════════════════
+    // الگوها — همه static final
+    // ═══════════════════════════════════════════════
+
+    // ایمیل کاربردی (نه RFC کامل، ولی ۹۹٪ موارد واقعی)
+    private static final Pattern EMAIL = Pattern.compile(
+        "^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?@" +
+        "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?" +
+        "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
+    );
+
+    // موبایل ایران
+    private static final Pattern MOBILE_IR = Pattern.compile("^09\\d{9}$");
+
+    // تلفن ثابت ایران (با کد شهر، ساده‌شده)
+    private static final Pattern PHONE_IR = Pattern.compile("^0\\d{2,3}-?\\d{7,8}$");
+
+    // کد ملی — فقط format، چک‌سام جدا
+    private static final Pattern NATIONAL_CODE_FORMAT =
+        Pattern.compile("^(?!000)\\d{10}$");
+
+    // کد پستی ایران: ۱۰ رقم، بدون صفر اول، بدون ۵ رقم تکراری پشت‌سرهم
+    private static final Pattern POSTAL_CODE_IR = Pattern.compile(
+        "^(?!0)(?!.*(\\d)\\1{4})\\d{10}$"
+    );
+
+    // شبا: IR + ۲۴ رقم
+    private static final Pattern SHEBA = Pattern.compile("^IR\\d{24}$");
+
+    // تاریخ شمسی YYYY/MM/DD یا YYYY-MM-DD
+    // سال ۱۳۰۰-۱۴۹۹، ماه ۰۱-۱۲، روز ۰۱-۳۱ (بدون دقت کامل تقویم)
+    private static final Pattern JALALI_DATE = Pattern.compile(
+        "^1[34]\\d{2}[-/]" +
+        "(?:0[1-9]|1[0-2])[-/]" +
+        "(?:0[1-9]|[12]\\d|3[01])$"
+    );
+
+    // نام فارسی: حداقل ۲ کاراکتر، فقط حروف فارسی + فاصله + ZWNJ (نیم‌فاصله)
+    private static final Pattern PERSIAN_NAME = Pattern.compile(
+        "^[\\u0600-\\u06FF\\u200c\\s]{2,50}$"
+    );
+
+    // رمز قوی: ۱۰-۲۵، حداقل یک حرف کوچک، یک حرف بزرگ، یک رقم، یک کاراکتر خاص
+    private static final Pattern STRONG_PASSWORD = Pattern.compile(
+        "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%!&*])[A-Za-z\\d@#$%!&*]{10,25}$"
+    );
+
+    // URL ساده http/https
+    private static final Pattern URL = Pattern.compile(
+        "^https?://[A-Za-z0-9.-]+(?::\\d{1,5})?(?:/\\S*)?$"
+    );
+
+    // ═══════════════════════════════════════════════
+    // متدهای public
+    // ═══════════════════════════════════════════════
+
+    public static boolean isEmail(String s) {
+        return matches(EMAIL, s);
+    }
+
+    public static boolean isMobileIR(String s) {
+        return matches(MOBILE_IR, s);
+    }
+
+    public static boolean isPhoneIR(String s) {
+        return matches(PHONE_IR, s);
+    }
+
+    public static boolean isPostalCodeIR(String s) {
+        return matches(POSTAL_CODE_IR, s);
+    }
+
+    public static boolean isSheba(String s) {
+        return matches(SHEBA, s);
+    }
+
+    public static boolean isJalaliDate(String s) {
+        return matches(JALALI_DATE, s);
+    }
+
+    public static boolean isPersianName(String s) {
+        return matches(PERSIAN_NAME, s);
+    }
+
+    public static boolean isStrongPassword(String s) {
+        return matches(STRONG_PASSWORD, s);
+    }
+
+    public static boolean isUrl(String s) {
+        return matches(URL, s);
+    }
+
+    /**
+     * کد ملی: format + چک‌سام
+     */
+    public static boolean isNationalCode(String s) {
+        if (!matches(NATIONAL_CODE_FORMAT, s)) return false;
+        return hasValidNationalCodeChecksum(s);
+    }
+
+    // ═══════════════════════════════════════════════
+    // helpers
+    // ═══════════════════════════════════════════════
+
+    private static boolean matches(Pattern p, String s) {
+        return s != null && p.matcher(s).matches();
+    }
+
+    /**
+     * الگوریتم چک‌سام کد ملی ایران.
+     * جمع (رقم[i] × (10-i)) برای i=0..8، mod 11.
+     * اگه mod >= 2 و mod != رقم آخر → invalid.
+     * اگه mod == 0 یا mod == 1 و رقم آخر == mod → valid.
+     */
+    private static boolean hasValidNationalCodeChecksum(String code) {
+        int sum = 0;
+        for (int i = 0; i < 9; i++) {
+            sum += (code.charAt(i) - '0') * (10 - i);
+        }
+        int r = sum % 11;
+        int last = code.charAt(9) - '0';
+        return (r < 2 && last == r) || (r >= 2 && last == 11 - r);
+    }
+}
+```
+
+</div>
+
+
+### نکات کلیدی این کلاس
+
+**۱. `s != null` قبل از `matcher`:** بدون این، `null` → NPE. هر validator حرفه‌ای اینو چک می‌کنه.
+
+**۲. `private constructor`:** utility class نباید نمونه‌سازی بشه.
+
+**۳. همه Pattern ها `static final`:** یک بار کامپایل، thread-safe.
+
+**۴. regex جدا از logic:** چک‌سام کد ملی در متد جدا. **regex نباید همه‌کاره باشه**.
+
+**۵. ایمیل واقعی:** `[A-Za-z0-9](?:[...]{0,62}[A-Za-z0-9])?` اجازه نمی‌ده نقطه اول/آخر باشه و از `..` پشت‌سرهم جلوگیری می‌کنه (تمرین ۶ جلسهٔ ۳ — بالاخره جواب!).
+
+---
+
+## ۵.۳ نکات پنهان که هیچ دوره‌ای بهت نمی‌گه
+
+### ۱. ارقام فارسی — دشمن خاموش اعتبارسنجی
+
+کاربر ایرانی ممکنه `۰۹۱۲۳۴۵۶۷۸۹` بفرسته، نه `09123456789`. اگه مستقیم `\d` بذاری، **fail می‌شه**. راه‌حل: **نرمال‌سازی قبل از اعتبارسنجی**.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+public static String normalizeDigits(String s) {
+    if (s == null) return null;
+    StringBuilder sb = new StringBuilder(s.length());
+    for (char c : s.toCharArray()) {
+        if (c >= '\u06F0' && c <= '\u06F9') {        // ارقام فارسی ۰-۹
+            sb.append((char) ('0' + (c - '\u06F0')));
+        } else if (c >= '\u0660' && c <= '\u0669') { // ارقام عربی ٠-٩
+            sb.append((char) ('0' + (c - '\u0660')));
+        } else {
+            sb.append(c);
+        }
+    }
+    return sb.toString();
+}
+```
+
+</div>
+
+
+حالا:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+public static boolean isMobileIR(String s) {
+    return matches(MOBILE_IR, normalizeDigits(s));
+}
+```
+
+</div>
+
+
+### ۲. Trim — کاربر همیشه فاصله می‌فرسته
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+private static boolean matches(Pattern p, String s) {
+    return s != null && p.matcher(s.strip()).matches();  // strip() ← نه trim()
+}
+```
+
+</div>
+
+
+⚠️ `trim()` فقط ASCII فاصله رو حذف می‌کنه؛ `strip()` Unicode-aware هست (NBSP، ZWNJ و ... رو هم می‌گیره). **همیشه `strip()`** — مگه در Java < 11 باشی.
+
+### ۳. Unicode Normalization — قاتل خاموش فارسی
+
+`"سلام"` و `"سَلام"` و `"سـلام"` ممکنه در برخی سیستم‌ها **بایت‌های متفاوت** داشته باشن. برای مقایسه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+import java.text.Normalizer;
+
+String normalized = Normalizer.normalize(input, Normalizer.Form.NFC);
+```
+
+</div>
+
+
+⚠️ ولی برای اعتبارسنجی **سختگیرانه** (که فقط حروف مجازن)، معمولاً NFC کافیه. برای ذخیره/مقایسه، **همیشه NFC**.
+
+### ۴. ZWNJ (نیم‌فاصله) — `\u200c`
+
+`"می‌روم"` vs `"میروم"` — دومی غلطه ولی کاربر ممکنه بفرسته. ZWNJ کاراکتر `U+200C` هست. توی `PERSIAN_NAME` با `\u200c` پشتیبانی می‌شه.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"می\u200cروم"   // با نیم‌فاصله
+"میروم"         // بدون
+```
+
+</div>
+
+
+### ۵. Timeout برای جلوگیری از ReDoS
+
+حتی اگه الگوت امن باشه، **دشمن می‌تونه ورودی طراحی کنه**. اگه اعتبارسنجی روی endpoint public هست، timeout بذار:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+import java.util.concurrent.*;
+
+public static boolean matchesSafe(Pattern p, String s, long timeoutMs) {
+    if (s == null) return false;
+    ExecutorService ex = Executors.newSingleThreadExecutor();
+    try {
+        Future<Boolean> f = ex.submit(() -> p.matcher(s.strip()).matches());
+        return f.get(timeoutMs, TimeUnit.MILLISECONDS);
+    } catch (TimeoutException e) {
+        return false;  // ورودی مشکوک، رد کن
+    } catch (Exception e) {
+        return false;
+    } finally {
+        ex.shutdownNow();
+    }
+}
+```
+
+</div>
+
+
+⚠️ این **thread pool جدید** می‌سازه — برای هر request گران هست. راه بهتر: **یک Executor مشترک** با thread محدود + صف، یا کتابخانه‌ای مثل **`com.google.re2j`** (regex خطی، بدون backtracking).
+
+### ۶. زمان استفاده از **کتابخانه** نه Regex دستی
+
+یه قانون طلایی: **اگه regex از ۸۰ کاراکتر گذشت، احتمالاً باید کتابخانه استفاده کنی.**
+
+| کار | کتابخانه |
+|-----|----------|
+| ایمیل (RFC کامل) | `commons-validator` (Apache) — `EmailValidator` |
+| URL | `java.net.URI` + `java.net.URL` — خود JDK |
+| تاریخ شمسی | `java.time.chrono.HijrahDate` یا کتابخانه‌های `jalali` |
+| اعتبارسنجی Bean | `jakarta.validation` + `@Pattern`, `@Email` |
+| کد ملی / شبا | خودت بنویس (معمولاً منطق چک‌سام هست) |
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// به جای regex دستی:
+try { new URI(input); return true; }
+catch (URISyntaxException e) { return false; }
+```
+
+</div>
+
+
+**اعتبارسنجی با URI و URL واقعاً درست‌تره چون استاندارد رو کامل پیاده کرده.**
+
+---
+
+## ۵.۴ Unit Testing — چرا و چطور
+
+بدون تست، regex خفته می‌مونه. یه تست کوچیک برای هر validator:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class ValidatorsTest {
+
+    @Test
+    void mobileIR_valid() {
+        assertTrue(Validators.isMobileIR("09123456789"));
+    }
+
+    @Test
+    void mobileIR_invalid() {
+        assertFalse(Validators.isMobileIR(null));
+        assertFalse(Validators.isMobileIR(""));
+        assertFalse(Validators.isMobileIR("0912345678"));    // ۱۰ رقم
+        assertFalse(Validators.isMobileIR("091234567890"));  // ۱۲ رقم
+        assertFalse(Validators.isMobileIR("08123456789"));   // با 08
+        assertFalse(Validators.isMobileIR("0912345678a"));   // حرف
+    }
+
+    @Test
+    void nationalCode_valid() {
+        assertTrue(Validators.isNationalCode("0499370899")); // کد معتبر واقعی
+        assertTrue(Validators.isNationalCode("0790419904"));
+    }
+
+    @Test
+    void nationalCode_invalidChecksum() {
+        assertFalse(Validators.isNationalCode("1234567890")); // چک‌سام نامعتبر
+        assertFalse(Validators.isNationalCode("0001234567")); // ۰۰۰ اول
+    }
+
+    @Test
+    void passwordReDoS_safe() {
+        // ورودی بد برای ReDoS — نباید بلاک بشه
+        String evil = "a".repeat(50) + "X";
+        long start = System.currentTimeMillis();
+        Validators.isStrongPassword(evil);
+        long elapsed = System.currentTimeMillis() - start;
+        assertTrue(elapsed < 100, "احتمال catastrophic backtracking");
+    }
+}
+```
+
+</div>
+
+
+### ✅ چه چیزهایی تست کنیم؟
+
+- **positive:** ورودی‌های معتبر (حداقل ۳ تا، مختلف‌الجنس)
+- **negative:** ورودی‌های نامعتبر (حداقل ۵ تا، هر حالت شکست)
+- **edge:** خالی، null، فقط فاصله، طولانه، Unicode، ارقام فارسی
+- **ReDoS:** ورودی طراحی‌شده، اجرا باید < 100ms بشه
+
+### ⚠️ تست کد ملی
+
+کدهای معتبر واقعی پیدا کن (گوشه و کنار اینترنت) و تست کن. **هیچ‌وقت به تست خودت اعتماد نکن بدون کد معتبر واقعی** — الگوریتم رو ممکنه اشتباه پیاده کنی و تست خودت هم تاییدش کنه.
+
+---
+
+## ۵.۵ Anti-pattern های واقعی (این‌ها رو در codebase ها می‌بینی)
+
+### ❌ Anti-pattern ۱: `matches()` داخل حلقه/endpoint
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// ❌ کامپایل در هر بار
+if (input.matches("^\\d+$")) { ... }
+
+// ✅
+private static final Pattern DIGITS = Pattern.compile("^\\d+$");
+if (DIGITS.matcher(input).matches()) { ... }
+```
+
+</div>
+
+
+### ❌ Anti-pattern ۲: `^...$` با `find()`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// اگه find() می‌خوای، ^$ لازم نیست ولی ضرر هم نداره
+"\\d+".matcher("abc123").find()   // ✅
+```
+
+</div>
+
+
+### ❌ Anti-pattern ۳: بازه‌های خیلی بزرگ
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// ❌ کند
+"^[\\u0000-\\uFFFF]+$"
+
+// ✅ مشخص کن چی مجازه
+"^[A-Za-z0-9_]+$"
+```
+
+</div>
+
+
+### ❌ Anti-pattern ۴: `.*` جایگزین `\w` یا `\d`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// ❌ هرچیزی مجازه
+"^.*@.*\\..*$"
+
+// ✅
+"^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+```
+
+</div>
+
+
+### ❌ Anti-pattern ۵: نبود `^$`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// ❌ فقط چک می‌کنه "شامل عدد هست"
+"\\d+".matches("abc123def")   // true ❌
+```
+
+</div>
+
+
+### ❌ Anti-pattern ۶: `(.*)*` یا `(a+)+` (ReDoS)
+
+### ❌ Anti-pattern ۷: Regex برای HTML
+
+**هرگز** HTML رو با regex پارس نکن. `Jsoup` یا `XML Parser` استفاده کن. regex برای HTML هم شکننده‌ست هم کند.
+
+### ❌ Anti-pattern ۸: Regex بی‌نهایت طولانی
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// اگه regex > ۸۰ کاراکتر شد، یا comment بذار یا بازش کن
+```
+
+</div>
+
+
+---
+
+## ۵.۶ 🔧 ابزارهایی که هر روز لازم داری
+
+| ابزار | کاربرد |
+|-------|--------|
+| **regex101.com** | بهترین دیباگر regex — step-by-step، توضیح هر بخش، تست ReDoS |
+| **regexr.com** | دیباگر زنده، با reference سریع |
+| **debuggex.com** | نمودار بصری regex |
+| **IntelliJ IDEA Regex Checker** | Alt+Enter روی regex → Check RegExp (فقط Ultimate) |
+| **`jshell`** | تست سریع در ترمینال (JDK 9+) |
+
+### jshell — تست سریع در ترمینال
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```bash
+$ jshell
+jshell> "09123456789".matches("^09\\d{9}$")
+$1 ==> true
+
+jshell> Pattern.compile("^\\d+$").matcher("123").matches()
+$2 ==> true
+```
+
+</div>
+
+
+**عادت کن قبل از نوشتن کد در IntelliJ، اول در jshell یا regex101 تست کنی.**
+
+---
+
+## ۵.۷ 🎯 پروژهٔ نهایی — `FormValidator` کامل
+
+یه کلاس `FormValidator` بنویس که یک **فرم ثبت‌نام** رو اعتبارسنجی کنه. سختگیرانه و با پیام خطای دقیق.
+
+### ورودی: یه `Map<String, String>`
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+Map<String, String> form = new HashMap<>();
+form.put("firstName", "علی");
+form.put("lastName", "رضایی");
+form.put("nationalCode", "0499370899");
+form.put("mobile", "09123456789");
+form.put("email", "ali.rezaei@gmail.com");
+form.put("password", "Abc12345@x");
+form.put("postalCode", "1234567890");
+form.put("birthDate", "1370/05/22");
+```
+
+</div>
+
+
+### خروجی: `List<String>` از پیام‌های خطا (خالی = معتبر)
+
+### قواعد:
+
+| فیلد | قاعده |
+|------|-------|
+| `firstName` / `lastName` | نام فارسی، ۲-۵۰ کاراکتر، حداقل ۲ کاراکتر غیرفاصله |
+| `nationalCode` | کد ملی کامل (format + چک‌سام) |
+| `mobile` | موبایل ایران |
+| `email` | ایمیل |
+| `password` | رمز قوی |
+| `postalCode` | کد پستی ایران |
+| `birthDate` | تاریخ شمسی، **سن بین ۱۸ تا ۱۰۰ سال** نسبت به امروز |
+
+### چالش اضافه:
+
+- ✅ همه ورودی‌ها رو `strip` و `normalizeDigits` کن
+- ✅ اگه فیلد null یا خالی، پیام «فیلد X الزامی است»
+- ✅ پیام خطا **دقیق** باشه، نه «مقدار نامعتبر»
+
+### نمونهٔ خروجی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+[ERROR] firstName: باید فقط شامل حروف فارسی باشد
+[ERROR] birthDate: سن باید بین ۱۸ تا ۱۰۰ سال باشد
+```
+
+</div>
+
+
+### راهنمای محاسبهٔ سن از تاریخ شمسی:
+
+از `java.time.chrono.HijrahDate` استفاده نکن (تقویم هجری قمری متفاوته). ساده‌ترین راه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+// تبدیل ساده: سال شمسی حدوداً = سال میلادی - 621
+int birthYear = Integer.parseInt(birthDate.substring(0, 4));
+int currentJalaliYear = 1403;  // یا محاسبه کن
+int age = currentJalaliYear - birthYear;
+```
+
+</div>
+
+
+(توجه: این تقریبیه. برای دقت کامل، از کتابخانهٔ `jalali` یا `persian-date` استفاده کن — این خودش یه درس بزرگه: **مرز regex کجاست**.)
+
+---
+
+## ۵.۸ 📌 جواب تمرین‌های قبلی (همه یک‌جا)
+
+بذار یه‌جا جواب همهٔ تمرین‌های ۲، ۳، ۴ رو بذارم تا اگه دوست داشتی مقایسه کنی:
+
+<details>
+<summary>🎯 جواب‌ها (کلیک)</summary>
+
+**جلسهٔ ۲ — تمرین ۲ (کد ملی format):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?!000)\\d{10}$"
+```
+
+</div>
+
+
+**جلسهٔ ۲ — تمرین ۴ (ایمیل):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^[A-Za-z0-9._-]+@[A-Za-z0-9-]+\\.[A-Za-z]{2,}$"
+```
+
+</div>
+
+
+**جلسهٔ ۲ — تمرین ۶ (URL):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^https?://[A-Za-z0-9.-]+(/\\S*)?$"
+```
+
+</div>
+
+
+**جلسهٔ ۳ — تمرین ۱ (رمز متوسط):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?=.*[A-Za-z])(?=.*\\d).{8,20}$"
+```
+
+</div>
+
+
+**جلسهٔ ۳ — تمرین ۳ (رمز قوی):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%!]).{10,25}$"
+```
+
+</div>
+
+
+**جلسهٔ ۳ — تمرین ۴ (اعداد بعد از $):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"(?<=\\$)\\d+"
+// یا:
+"\\$\\K\\d+"   // در جاوا \K کار نمی‌کنه، فقط PCRE
+```
+
+</div>
+
+
+**جلسهٔ ۳ — تمرین ۵ (چرا کار نمی‌کنه):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Z]+$"
+```
+
+</div>
+
+`[A-Z]+` فقط حرف بزرگ مجازه، ولی `(?=.*[a-z])` می‌خواد حرف کوچک هم باشه — تناقض. **هیچ‌وقت match نمی‌شه.** جواب درست:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Za-z\\d]+$"
+```
+
+</div>
+
+
+**جلسهٔ ۳ — تمرین ۶ (ایمیل بدون نقطهٔ اول/آخر و `..`):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?!.*\\.\\.)(?![.])[A-Za-z0-9._-]*[A-Za-z0-9](?:@)[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
+```
+
+</div>
+
+یا ساده‌تر (نسخهٔ نهایی جلسهٔ ۵):
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?@...$"
+```
+
+</div>
+
+
+**جلسهٔ ۳ — تمرین ۷ (تاریخ میلادی):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$"
+```
+
+</div>
+
+
+**جلسهٔ ۴ — تمرین ۲ (کلمات تکراری):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"\\b(\\w+)\\s+\\1\\b"
+```
+
+</div>
+
+
+**جلسهٔ ۴ — تمرین ۳ (جابجایی اسم و فامیل):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"ali rezaei".replaceAll("(\\w+)\\s+(\\w+)", "$2, $1")
+// → "rezaei, ali"
+```
+
+</div>
+
+
+**جلسهٔ ۴ — تمرین ۵ (ReDoS):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"^(\\d+)*$"   // 💀 روی "123...X" انفجاری
+// راه‌حل:
+"^\\d+$"      // کوانتیفایر تودرتو حذف
+// یا:
+"^(?:\\d+)*$"  // (بهتر، ولی بازم امن نیست اگه ) بعد از * باشه)
+// بهترین:
+"^\\d*$"
+```
+
+</div>
+
+
+**جلسهٔ ۴ — تمرین ۶ (performance):**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+private static final Pattern PHONE = Pattern.compile("^09\\d{9}$");
+public boolean isValidPhone(String s) {
+    if (s == null) return false;
+    String normalized = normalizeDigits(s.strip());
+    return PHONE.matcher(normalized).matches();  // خارج از حلقه
+}
+```
+
+</div>
+
+
+**جلسهٔ ۴ — تمرین ۷ (چک‌سام کد ملی):** ← همون `hasValidNationalCodeChecksum` جلسهٔ ۵.
+
+</details>
+
+---
+
+## ۵.۹ 🎓 نقشهٔ راه بعد از دوره
+
+تازه شروع کارته. چیزهایی که هنوز یاد نگرفتی:
+
+### سطح بعدی Regex:
+- **Conditional patterns:** `(?(1)yes|no)` — ولی جاوا پشتیبانی محدود داره
+- **Recursive patterns** — برای پارس ساختارهای تودرتو (JSON و ...)
+- **`\G`** — match پیوسته
+- **`Pattern.asPredicate()`** — برای Stream API
+- **`Pattern.splitAsStream()`** — برای split تنبل
+
+### دنیای بزرگ‌تر:
+- **`java.text.MessageFormat`** و `String.format` — جایگزین‌های بهتر برای خیلی کارها
+- **Bean Validation (jakarta.validation):** `@Pattern`, `@Email`, `@Size` — استاندارد اعتبارسنجی در Spring
+- **کتابخانه‌های اعتبارسنجی:** Apache Commons Validator، Hibernate Validator
+- **`re2j`** — Regex خطی، بدون ReDoS، برای endpoint های public
+- **`parboiled`** یا **`ANTLR`** — وقتی regex کافی نیست
+
+### منابع برای ادامه:
+- 📖 **Mastering Regular Expressions** (Jeffrey Friedl) — Bible regex
+- 🌐 **regular-expressions.info** — مرجع کامل
+- 🌐 **regex101.com** — هر روز یه regex واقعی تست کن
+- 💻 **JavaDoc:** `java.util.regex.Pattern` — همه‌چیز رو بخون
+
+---
+
+## ۵.۱۰ 🏁 جمع‌بندی: ۷ قانون طلایی اعتبارسنجی
+
+1. **`Pattern` استاتیک، `Matcher` local.** همیشه.
+2. **`^$` بذار، حتی با `matches()`.** خوندن کد رو نجات می‌ده.
+3. **Whitelist، نه blacklist.** «چی مجازه»، نه «چی مجاز نیست».
+4. **`s != null` چک کن** و `strip()` بزن.
+5. **`normalizeDigits()` قبل از اعتبارسنجی** — کاربر ایرانی ارقام فارسی می‌فرسته.
+6. **Regex = اعتبارسنجی فرمت، نه منطق.** چک‌سام، سن، منطق کسب‌وکار → کد جاوا.
+7. **تست کن، مخصوصاً ReDoS.** ورودی ۵۰ کاراکتری بد طراحی‌شده می‌تونه سرور رو بخوابونه.
+
+---
+
+## 🎯 تکلیف نهایی (اختیاری ولی خیلی پیشنهاد می‌کنم)
+
+**پروژهٔ ۵.۷ (کلاس `FormValidator`) رو کامل بنویس** و بفرست. این تنها تکلیف دوره‌ست که همه‌چیز رو با هم تست می‌کنه:
+
+- Regex (موبایل، ایمیل، کد ملی، کد پستی، تاریخ شمسی، رمز قوی)
+- Lookahead (`(?!000)`, `(?=.*\d)`)
+- Backreference (`(?!.*(\\d)\\1{4})`)
+- Null safety
+- `strip()` + `normalizeDigits()`
+- منطق جاوا (چک‌سام، سن)
+- پیام خطای دقیق
+
+وقتی این رو نوشتی و تست کردی، **رسماً از دورهٔ Regex جاوا فارغ‌التحصیل شدی**. 🎓
+
+---
+
+سوالی داری؟ هر جایی گیر کردی، هر تمرینی که خواستی جوابش رو ببینی، بپرس. من هستم.
+
+موفق باشی! 🚀
+</div>
+
+
+
+<!-- SOURCE: 6q.md -->
+# File: 6q.md
+
+# File: /pragraming/javaCore/RegularExpression/6q.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+# 🎓 آزمون جامع دورهٔ Regular Expression در جاوا
+
+**۴۰ سوال چهارگزینه‌ای** — از پایه تا پیشرفته، شامل همهٔ نکات و تله‌های دوره.
+
+---
+
+## 📋 دستورالعمل
+
+- برای هر سوال **یک گزینه** انتخاب کن
+- جواب‌ها در **انتهای آزمون** (بخش «کلید») هست — اول خودت جواب بده، بعد چک کن
+- زمان پیشنهادی: **۴۵ دقیقه**
+- نمرهٔ قبولی: **۲۸ از ۴۰** (۷۰٪)
+
+---
+
+## بخش ۱ — مبانی (سوال ۱ تا ۶)
+
+### سوال ۱
+تفاوت `matches()` و `find()` در جاوا چیست؟
+
+- الف) هیچ تفاوتی ندارند
+- ب) `matches()` کل رشته را با الگو مقایسه می‌کند، `find()` جستجو در زیررشته انجام می‌دهد
+- ج) `find()` فقط برای رشته‌های کوتاه است
+- د) `matches()` فقط برای الگوهای ساده است
+
+---
+
+### سوال ۲
+کدام‌یک از عبارت‌های زیر **true** برمی‌گرداند؟
+
+- الف) `"abc123".matches("\\d+")`
+- ب) `"".matches("\\d+")`
+- ج) `"abc123".matches(".*\\d+.*")`
+- د) `"abc123".matches("\\d")`
+
+---
+
+### سوال ۳
+برای نوشتن `\d` در یک String جاوا، چطور باید نوشت؟
+
+- الف) `"\d"`
+- ب) `"\\d"`
+- ج) `"\\\d"`
+- د) `"\d+"`
+
+---
+
+### سوال ۴
+کد زیر چه چیزی چاپ می‌کند؟
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+System.out.println("a,b,c".split(",").length);
+```
+
+</div>
+
+
+- الف) ۱
+- ب) ۲
+- ج) ۳
+- د) خطا می‌دهد
+
+---
+
+### سوال ۵
+کدام گزینه معادل `^abc$` با `matches()` است؟
+
+- الف) `"abc".matches("^abc$")` و `"abc".matches("abc")` هر دو true هستند
+- ب) فقط با `$` کار می‌کند
+- ج) فقط با `^` کار می‌کند
+- د) `matches()` بدون `^$` کار نمی‌کند
+
+---
+
+### سوال ۶
+کدام گزینه برای اعتبارسنجی «دقیقاً ۸ رقم» درست است؟
+
+- الف) `"^\\d+$"`
+- ب) `"^\\d{8}$"`
+- ج) `"[0-9]{8}"`
+- د) `"\\d{8}"`
+
+---
+
+## بخش ۲ — کلاس‌های کاراکتری و کوانتیفایر (سوال ۷ تا ۱۵)
+
+### سوال ۷
+تفاوت `*` و `+` در regex چیست؟
+
+- الف) هیچ تفاوتی ندارند
+- ب) `*` = صفر یا بیشتر، `+` = یک یا بیشتر
+- ج) `*` = یک یا بیشتر، `+` = صفر یا بیشتر
+- د) `*` فقط برای اعداد است
+
+---
+
+### سوال ۸
+`"".matches("a*")` چه برمی‌گرداند؟
+
+- الف) `true`
+- ب) `false`
+- ج) خطا
+- د) به طول رشته بستگی دارد
+
+---
+
+### سوال ۹
+کدام گزینه **همهٔ** حروف کوچک انگلیسی را match می‌کند؟
+
+- الف) `[a-Z]`
+- ب) `[A-z]`
+- ج) `[a-z]`
+- د) `[^A-Z]`
+
+---
+
+### سوال ۱۰
+کدام regex با `"hello"` **match نمی‌شود**؟
+
+- الف) `"^[a-z]+$"`
+- ب) `"^\\w+$"`
+- ج) `"^hello$"`
+- د) `"^\\d+$"`
+
+---
+
+### سوال ۱۱
+کد زیر چه چیزی چاپ می‌کند؟
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+System.out.println("12345".matches("^\\d{3,5}$"));
+```
+
+</div>
+
+
+- الف) `true`
+- ب) `false`
+- ج) خطا
+- د) `"12345"`
+
+---
+
+### سوال ۱۲
+تفاوت `[abc]` و `(abc)` چیست؟
+
+- الف) هیچ تفاوتی ندارند
+- ب) `[abc]` = یکی از a، b، c — `(abc)` = رشتهٔ "abc"
+- ج) `[abc]` فقط برای اعداد است
+- د) `(abc)` فقط برای گروه‌بندی است نه match
+
+---
+
+### سوال ۱۳
+کدام گزینه `-` را **به‌درستی** به‌عنوان کاراکتر مجاز در کد پستی (بین ارقام) استفاده می‌کند؟
+
+- الف) `[0-9-]{10}`
+- ب) `\d{5}-?\d{5}`
+- ج) `[0-9\-]{10}`
+- د) `\d+-?\d+`
+
+---
+
+### سوال ۱۴
+تفاوت `.*` و `.*?` چیست؟
+
+- الف) هیچ تفاوتی ندارند
+- ب) `.*` greedy (بیشترین)، `.*?` lazy (کمترین)
+- ج) `.*?` برای اعداد است
+- د) `.*` فقط برای یک خط است
+
+---
+
+### سوال ۱۵
+کدام گزینه `ab` یا `abb` یا `abbb` را match می‌کند ولی `a` را نه؟
+
+- الف) `ab*`
+- ب) `ab+`
+- ج) `ab?`
+- د) `a+b`
+
+---
+
+## بخش ۳ — گروه‌ها و Backreference (سوال ۱۶ تا ۲۱)
+
+### سوال ۱۶
+در regex `(\d{4})-(\d{2})-(\d{2})`، گروه ۲ چه چیزی را برمی‌گرداند؟
+
+- الف) سال
+- ب) ماه
+- ج) روز
+- د) کل تاریخ
+
+---
+
+### سوال ۱۷
+تفاوت `(abc)` و `(?:abc)` چیست؟
+
+- الف) هیچ تفاوتی ندارند
+- ب) `(abc)` گروه شماره‌دار می‌سازد، `(?:abc)` فقط گروه‌بندی بدون شمارش
+- ج) `(?:abc)` فقط در جاوا کار می‌کند
+- د) `(abc)` سریع‌تر است
+
+---
+
+### سوال ۱۸
+کدام گزینه برای استخراج نام گروه در جاوا درست است؟
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+Pattern p = Pattern.compile("(?<year>\\d{4})-(?<month>\\d{2})");
+Matcher m = p.matcher("2024-03");
+```
+
+</div>
+
+
+- الف) `m.group(1)`
+- ب) `m.group("year")`
+- ج) `m.get("year")`
+- د) `m.group(<year>)`
+
+---
+
+### سوال ۱۹
+الگوی `(.)\\1` چه چیزی را match می‌کند؟
+
+- الف) هر کاراکتر و بعدش یک رقم
+- ب) هر کاراکتر و بلافاصله همون کاراکتر دوباره (مثل `aa`, `bb`)
+- ج) هر کاراکتر دو بار جدا از هم
+- د) دو کاراکتر متفاوت
+
+---
+
+### سوال ۲۰
+در `replaceAll`، کدام گزینه گروه ۱ را به‌درستی استفاده می‌کند؟
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+"ali rezaei".replaceAll("(\\w+)\\s+(\\w+)", "???");
+```
+
+</div>
+
+
+- الف) `"$1, $2"`
+- ب) `"\\1, \\2"`
+- ج) `"$0, $1"`
+- د) `"\1, \2"`
+
+---
+
+### سوال ۲۱
+الگوی `^(?!000)\d{10}$` چه چیزی را اعتبارسنجی می‌کند؟
+
+- الف) ۱۰ رقم که با ۰۰۰ شروع نشود
+- ب) ۱۰ رقم که شامل ۰۰۰ نباشد
+- ج) ۱۰ رقم که با ۰۰۰ شروع شود
+- د) ۱۳ رقم
+
+---
+
+## بخش ۴ — Lookaround (سوال ۲۲ تا ۲۸)
+
+### سوال ۲۲
+تفاوت `(?=...)` و `(?!...)` چیست؟
+
+- الف) هر دو یکسان
+- ب) `(?=...)` = positive lookahead، `(?!...)` = negative lookahead
+- ج) `(?=...)` فقط برای lookbehind است
+- د) `(?!...)` در جاوا پشتیبانی نمی‌شود
+
+---
+
+### سوال ۲۳
+الگوی `"^(?=.*[A-Z])(?=.*\\d).{8,}$"` چه چیزی را الزام می‌کند؟
+
+- الف) فقط حرف بزرگ
+- ب) فقط رقم
+- ج) حداقل ۸ کاراکتر + حداقل یک حرف بزرگ + حداقل یک رقم
+- د) دقیقاً ۸ کاراکتر
+
+---
+
+### سوال ۲۴
+الگوی `(?<=\$)\d+` چه چیزی را match می‌کند؟
+
+- الف) `$` به‌تنهایی
+- ب) اعدادی که بعد از `$` می‌آیند (بدون match کردن `$`)
+- ج) اعدادی که قبل از `$` می‌آیند
+- د) هر چیزی بعد از `$`
+
+---
+
+### سوال ۲۵
+کدام گزینه در Lookbehind جاوا **خطا** ایجاد می‌کند؟
+
+- الف) `(?<=\$)\d+`
+- ب) `(?<=\\d{3})abc`
+- ج) `(?<=\\d+)abc`
+- د) `(?<=\\d{1,10})abc`
+
+---
+
+### سوال ۲۶
+الگوی `"^(?!.*[<>\"']).+$"` چه چیزی را رد می‌کند؟
+
+- الف) رشته‌هایی که شامل `<`، `>`، `"` یا `'` هستند
+- ب) رشته‌های خالی
+- ج) رشته‌هایی که با `<` شروع می‌شوند
+- د) رشته‌های بلند
+
+---
+
+### سوال ۲۷
+Lookahead و Lookbehind چه تفاوتی با `*` و `+` دارند؟
+
+- الف) هیچ تفاوتی ندارند
+- ب) Lookaround صفر کاراکتر مصرف می‌کند (zero-width)، کوانتیفایر کاراکتر مصرف می‌کند
+- ج) Lookaround سریع‌تر است
+- د) Lookaround فقط برای اعداد کار می‌کند
+
+---
+
+### سوال ۲۸
+الگوی `^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Z]+$` چه رفتاری دارد؟
+
+- الف) هر پسورد قوی را قبول می‌کند
+- ب) هیچ‌وقت match نمی‌شود (تناقض بین lookahead ها و `[A-Z]+`)
+- ج) فقط پسوردهای ساده را قبول می‌کند
+- د) فقط در جاوا کار می‌کند
+
+---
+
+## بخش ۵ — Flagها و Unicode (سوال ۲۹ تا ۳۲)
+
+### سوال ۲۹
+کدام Flag باعث می‌شود `.` با `\n` هم match کند؟
+
+- الف) `Pattern.MULTILINE`
+- ب) `Pattern.CASE_INSENSITIVE`
+- ج) `Pattern.DOTALL`
+- د) `Pattern.UNICODE_CASE`
+
+---
+
+### سوال ۳۰
+کد زیر چه چیزی چاپ می‌کند؟
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+System.out.println("سلام".matches("\\w+"));
+```
+
+</div>
+
+
+- الف) `true`
+- ب) `false` (چون `\w` پیش‌فرض فقط ASCII است)
+- ج) خطا
+- د) `"سلام"`
+
+---
+
+### سوال ۳۱
+کدام گزینه `\w` را Unicode-aware می‌کند؟
+
+- الف) `Pattern.MULTILINE`
+- ب) `Pattern.UNICODE_CHARACTER_CLASS` یا `(?U)`
+- ج) `Pattern.DOTALL`
+- د) `Pattern.CASE_INSENSITIVE`
+
+---
+
+### سوال ۳۲
+در `Pattern.CASE_INSENSITIVE`، برای اعمال روی حروف Unicode، به کدام Flag هم نیاز است؟
+
+- الف) `Pattern.MULTILINE`
+- ب) `Pattern.DOTALL`
+- ج) `Pattern.UNICODE_CASE`
+- د) `Pattern.LITERAL`
+
+---
+
+## بخش ۶ — Performance و ReDoS (سوال ۳۳ تا ۳۶)
+
+### سوال ۳۳
+کدام کد از نظر performance **بهتر** است برای اعتبارسنجی تکراری؟
+
+- الف) `input.matches("^\\d+$")` در هر بار
+- ب) `Pattern.compile("^\\d+$")` در هر بار
+- ج) `private static final Pattern P = Pattern.compile("^\\d+$");` و `P.matcher(input).matches()`
+- د) `input.contains("0")`
+
+---
+
+### سوال ۳۴
+کدام الگو **مستعد catastrophic backtracking** است؟
+
+- الف) `^\\d+$`
+- ب) `^(\\d+)+$`
+- ج) `^\\d{8}$`
+- د) `^[a-z]+$`
+
+---
+
+### سوال ۳۵
+کدام گزینه برای رفع ReDoS در `^(a+)+$` **بهترین** است؟
+
+- الف) `^(a++)+$` (possessive)
+- ب) `^(?>a+)+$` (atomic)
+- ج) `^a+$` (بازنویسی الگو)
+- د) هر سه کار می‌کنند، ولی «ج» بهترین است
+
+---
+
+### سوال ۳۶
+`Matcher` در جاوا چه ویژگی thread-safety دارد؟
+
+- الف) thread-safe است
+- ب) thread-safe نیست — باید local ساخته شود
+- ج) فقط با `synchronized` thread-safe می‌شود
+- د) فقط در یک thread اجرا می‌شود
+
+---
+
+## بخش ۷ — اعتبارسنجی واقعی و نکات عملی (سوال ۳۷ تا ۴۰)
+
+### سوال ۳۷
+قبل از اعتبارسنجی موبایل، چرا باید `normalizeDigits()` صدا زد؟
+
+- الف) چون `\d` فقط با ارقام فارسی کار می‌کند
+- ب) چون کاربر ایرانی ممکن است `۰۹۱۲۳...` (ارقام فارسی) بفرستد و `\d` پیش‌فرض فقط ASCII را می‌گیرد
+- ج) چون regex به ارقام فارسی حساس است
+- د) چون جاوا ارقام فارسی را پشتیبانی نمی‌کند
+
+---
+
+### سوال ۳۸
+تفاوت `trim()` و `strip()` در جاوا چیست؟
+
+- الف) هیچ تفاوتی ندارند
+- ب) `strip()` Unicode-aware است (NBSP و ... را هم حذف می‌کند)، `trim()` فقط ASCII
+- ج) `trim()` سریع‌تر است
+- د) `strip()` فقط در Java 8 است
+
+---
+
+### سوال ۳۹
+الگوی `^(?!000)\\d{10}$` برای کد ملی چرا **کافی نیست**؟
+
+- الف) طول را چک نمی‌کند
+- ب) فقط format را چک می‌کند، چک‌سام را نه — چک‌سام نیاز به منطق جاوا دارد
+- ج) با ارقام فارسی کار نمی‌کند
+- د) هیچ اشکالی ندارد
+
+---
+
+### سوال ۴۰
+بهترین راه برای جلوگیری از ReDoS در endpoint عمومی چیست؟
+
+- الف) ورودی را کوتاه کن
+- ب) از `matches()` استفاده کن
+- ج) از کتابخانه‌ای مثل `re2j` (regex خطی، بدون backtracking) یا timeout استفاده کن
+- د) فقط از `find()` استفاده کن
+
+---
+
+## 📊 کلید جواب‌ها
+
+<details>
+<summary>🎯 کلیک کن برای دیدن جواب‌ها و توضیحات</summary>
+
+| سوال | جواب | توضیح |
+|------|------|-------|
+| ۱ | **ب** | `matches()` = کل رشته، `find()` = زیررشته |
+| ۲ | **ج** | `.*\d+.*` یعنی «هرچیزی، رقم، هرچیزی» |
+| ۳ | **ب** | `\` در جاوا escape می‌شود → `"\\d"` |
+| ۴ | **ج** | `split(",")` روی `"a,b,c"` → ۳ عنصر |
+| ۵ | **الف** | `matches()` خودش anchor ذاتی دارد |
+| ۶ | **ب** | `^\d{8}$` = دقیقاً ۸ رقم |
+| ۷ | **ب** | `*` = ۰+، `+` = ۱+ |
+| ۸ | **الف** | `a*` = صفر یا بیشتر → رشته خالی هم می‌گیرد |
+| ۹ | **ج** | `[a-z]` = فقط حروف کوچک |
+| ۱۰ | **د** | `^\d+$` فقط ارقام، `hello` حرف است |
+| ۱۱ | **الف** | `\d{3,5}` = بین ۳ تا ۵ رقم، `12345` = ۵ رقم ✅ |
+| ۱۲ | **ب** | `[...]` = یکی از، `(...)` = گروه (رشته کامل) |
+| ۱۳ | **ب** | `-?` = خط تیرهٔ اختیاری، `[0-9-]` یعنی یکی از رقم یا دش |
+| ۱۴ | **ب** | `?` بعد از کوانتیفایر = lazy |
+| ۱۵ | **ب** | `+` = حداقل یکی، `a` تنها را match نمی‌کند |
+| ۱۶ | **ب** | گروه ۱ = سال، گروه ۲ = ماه، گروه ۳ = روز |
+| ۱۷ | **ب** | `(?:...)` = غیرشمارشی |
+| ۱۸ | **ب** | `m.group("year")` با گروه نام‌دار |
+| ۱۹ | **ب** | `\1` = backreference به همون کاراکتر |
+| ۲۰ | **الف** | `$1` و `$2` در replacement |
+| ۲۱ | **الف** | `(?!000)` = «با ۰۰۰ شروع نشو» |
+| ۲۲ | **ب** | `=` positive، `!` negative |
+| ۲۳ | **ج** | دو lookahead + `.{8,}` = حداقل ۸ + شرط‌ها |
+| ۲۴ | **ب** | Lookbehind به چپ نگاه می‌کند، `$` را match نمی‌کند |
+| ۲۵ | **ج** | Lookbehind با `+` در جاوا طول نامحدود → خطا |
+| ۲۶ | **الف** | `(?!.*[<>"'])` = «نباید هیچ‌جا این‌ها باشند» |
+| ۲۷ | **ب** | Lookaround = zero-width |
+| ۲۸ | **ب** | `[A-Z]+` یعنی فقط حروف بزرگ، ولی `(?=.*[a-z])` حرف کوچک می‌خواهد → تناقض |
+| ۲۹ | **ج** | `DOTALL` = `.` با `\n` |
+| ۳۰ | **ب** | `\w` پیش‌فرض ASCII، `سلام` فارسی = false |
+| ۳۱ | **ب** | `UNICODE_CHARACTER_CLASS` یا `(?U)` |
+| ۳۲ | **ج** | `UNICODE_CASE` لازم است |
+| ۳۳ | **ج** | `static final Pattern` = کامپایل یک‌بار |
+| ۳۴ | **ب** | `(\d+)+` = کوانتیفایر تودرتو با همون کاراکتر → ReDoS |
+| ۳۵ | **د** | هر سه کار می‌کنند، ولی بازنویسی ساده‌ترین و امن‌ترین است |
+| ۳۶ | **ب** | `Matcher` thread-safe نیست |
+| ۳۷ | **ب** | `\d` پیش‌فرض ASCII است، ارقام فارسی متفاوت |
+| ۳۸ | **ب** | `strip()` (Java 11+) Unicode-aware |
+| ۳۹ | **ب** | `(?!000)` فقط format، چک‌سام نیاز به کد دارد |
+| ۴۰ | **ج** | `re2j` یا timeout |
+
+</details>
+
+---
+
+## 🏆 نحوهٔ ارزیابی
+
+| نمره | سطح |
+|------|-----|
+| ۳۶-۴۰ | **استاد** — می‌توانی codebase اعتبارسنجی یک پروژه را refactor کنی |
+| ۳۰-۳۵ | **حرفه‌ای** — آماده کار در production |
+| ۲۴-۲۹ | **خوب** — پایه محکم، فقط چند نکته را مرور کن |
+| ۱۶-۲۳ | **متوسط** — جلسه‌های ۳ و ۴ را دوباره بخوان |
+| < ۱۶ | **مبتدی** — دوره را از جلسهٔ ۱ دوباره شروع کن |
+
+---
+
+## 🎯 بعد از آزمون
+
+هر سوالی که اشتباه زدی، **همون جلسه** رو دوباره بخون:
+
+| سوال اشتباه | مرور کن |
+|-------------|---------|
+| ۱-۶ | جلسهٔ ۱ |
+| ۷-۱۵ | جلسهٔ ۲ |
+| ۱۶-۲۱ | جلسهٔ ۴ |
+| ۲۲-۲۸ | جلسهٔ ۳ |
+| ۲۹-۳۲ | جلسهٔ ۳ |
+| ۳۳-۳۶ | جلسهٔ ۴ |
+| ۳۷-۴۰ | جلسهٔ ۵ |
+
+---
+
+موفق باشی! 💪
+
+نمره‌ات رو بفرست یا هر سوالی که اشتباه زدی، بگو تا دقیق‌تر توضیح بدم. 🚀
+</div>
+
+
+
+<!-- SOURCE: 7q.md -->
+# File: 7q.md
+
+# File: /pragraming/javaCore/RegularExpression/7q.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+# 📚 ۳۰۰ مثال Regular Expression در جاوا
+
+> ⚠️ **نکته مهم:** تمام الگوها در **فرم raw** نمایش داده شده‌اند. در String جاوا، هر `\` را باید `\\` بنویسی.
+> مثال: `\d{8}` در جاوا `"\\d{8}"` نوشته می‌شود.
+
+---
+
+## 📊 بخش ۱ — اعداد (۱ تا ۳۵)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۱ | یک رقم | `\d` | `5` ✅ |
+| ۲ | عدد صحیح با علامت | `-?\d+` | `-42` ✅ |
+| ۳ | فقط عدد مثبت | `\d+` | `123` ✅ |
+| ۴ | عدد اعشاری | `-?\d+\.\d+` | `3.14` ✅ |
+| ۵ | عدد با کاما | `\d{1,3}(,\d{3})*` | `1,234,567` ✅ |
+| ۶ | عدد با + یا - | `[+-]?\d+` | `+42` ✅ |
+| ۷ | عدد علمی | `-?\d+(\.\d+)?[eE][+-]?\d+` | `1.5e10` ✅ |
+| ۸ | باینری | `^[01]+$` | `1010` ✅ |
+| ۹ | هگز | `^0x[0-9A-Fa-f]+$` | `0xFF` ✅ |
+| ۱۰ | اکتال | `^0[0-7]+$` | `0755` ✅ |
+| ۱۱ | عدد مثبت بدون صفر اول | `^[1-9]\d*$` | `42` ✅ |
+| ۱۲ | عدد ۰ تا ۱۰۰ | `^(100\|[1-9]?\d)$` | `100` ✅ |
+| ۱۳ | عدد ۱ تا ۱۰۰۰ | `^([1-9]\d{0,2}\|1000)$` | `1000` ✅ |
+| ۱۴ | دقیقاً ۳ رقم | `^\d{3}$` | `123` ✅ |
+| ۱۵ | قیمت با ۲ اعشار | `^\d+(\.\d{1,2})?$` | `99.99` ✅ |
+| ۱۶ | رقم رومی | `^[IVXLCDM]+$` | `XIV` ✅ |
+| ۱۷ | درصد | `^\d+(\.\d+)?%$` | `75%` ✅ |
+| ۱۸ | قیمت با تومان | `^\d+\s*(تومان\|ریال)$` | `5000 تومان` ✅ |
+| ۱۹ | عدد با صفر اول | `^0\d+$` | `007` ✅ |
+| ۲۰ | IP ساده | `^(\d{1,3}\.){3}\d{1,3}$` | `192.168.1.1` ✅ |
+| ۲۱ | IP معتبر | `^((25[0-5]\|2[0-4]\d\|1?\d?\d)\.){3}(25[0-5]\|2[0-4]\d\|1?\d?\d)$` | `192.168.1.1` ✅ |
+| ۲۲ | پورت | `^\d{1,5}$` | `8080` ✅ |
+| ۲۳ | سال میلادی | `^(19\|20)\d{2}$` | `2024` ✅ |
+| ۲۴ | ماه | `^(0?[1-9]\|1[0-2])$` | `12` ✅ |
+| ۲۵ | روز | `^(0?[1-9]\|[12]\d\|3[01])$` | `31` ✅ |
+| ۲۶ | کد ملی ۱۰ رقمی | `^\d{10}$` | `1234567890` ✅ |
+| ۲۷ | کارت بانکی | `^\d{16}$` | `6037991234567890` ✅ |
+| ۲۸ | CVV | `^\d{3,4}$` | `123` ✅ |
+| ۲۹ | عدد بزرگ با کاما | `^\d{1,3}(,\d{3})*(\.\d+)?$` | `1,234.56` ✅ |
+| ۳۰ | تلفن بین‌المللی | `^\+?\d{10,15}$` | `+989121234567` ✅ |
+| ۳۱ | سریال با خط تیره | `^\d{3}-\d{4}$` | `123-4567` ✅ |
+| ۳۲ | کد پستی آمریکا | `^\d{5}(-\d{4})?$` | `12345-6789` ✅ |
+| ۳۳ | عدد درصددار | `^[+-]?\d+(\.\d+)?%$` | `-5%` ✅ |
+| ۳۴ | شماره پاسپورت | `^[A-Z]\d{8}$` | `A12345678` ✅ |
+| ۳۵ | شماره بین دو عدد | `^\d+-\d+$` | `5-10` ✅ |
+
+---
+
+## 📊 بخش ۲ — حروف و کاراکترها (۳۶ تا ۶۰)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۳۶ | هر حرف انگلیسی | `^[a-zA-Z]+$` | `Hello` ✅ |
+| ۳۷ | فقط حروف کوچک | `^[a-z]+$` | `hello` ✅ |
+| ۳۸ | فقط حروف بزرگ | `^[A-Z]+$` | `HELLO` ✅ |
+| ۳۹ | حروف و اعداد | `^[a-zA-Z0-9]+$` | `abc123` ✅ |
+| ۴۰ | word (حرف/رقم/_) | `^\w+$` | `a_1` ✅ |
+| ۴۱ | غیر word | `^\W+$` | `!@#` ✅ |
+| ۴۲ | فضای خالی | `^\s+$` | `  \t\n` ✅ |
+| ۴۳ | غیر فضای خالی | `^\S+$` | `abc` ✅ |
+| ۴۴ | فقط ASCII | `^[\x00-\x7F]+$` | `abc` ✅ |
+| ۴۵ | کاراکتر کنترلی | `[\x00-\x1F\x7F]` | `\n` ✅ |
+| ۴۶ | حروف فارسی | `^[\u0600-\u06FF]+$` | `سلام` ✅ |
+| ۴۷ | حروف عربی+فارسی | `^[\u0600-\u06FF\u0750-\u077F]+$` | `سلام` ✅ |
+| ۴۸ | ایموجی | `[\uD800-\uDBFF][\uDC00-\uDFFF]` | `😀` ✅ |
+| ۴۹ | کلمه حداقل ۳ حرف | `\b\w{3,}\b` | `hello` ✅ |
+| ۵۰ | کلمه با A | `\bA\w*\b` | `Apple` ✅ |
+| ۵۱ | کاراکتر تکراری | `(.)\1` | `aa` ✅ |
+| ۵۲ | کاراکتر ۳ باره | `(.)\1{2}` | `aaa` ✅ |
+| ۵۳ | صدای انگلیسی | `^[aeiou]+$` | `aeiou` ✅ |
+| ۵۴ | صامت انگلیسی | `^[bcdfghjklmnpqrstvwxyz]+$` | `bcdf` ✅ |
+| ۵۵ | فقط حروف | `^[a-zA-Z]+$` | `Test` ✅ |
+| ۵۶ | حروف فارسی + فاصله | `^[\u0600-\u06FF\s]+$` | `سلام دنیا` ✅ |
+| ۵۷ | محتوای b (bold) | `<b>.*?</b>` | `<b>bold</b>` ✅ |
+| ۵۸ | حذف کاراکترهای کنترلی | `[\x00-\x1F]` | `\x00` ✅ |
+| ۵۹ | کلمه با حرف بزرگ | `\b[A-Z]\w*\b` | `Hello` ✅ |
+| ۶۰ | حرف یونیکد | `^\p{L}+$` | `سلام` ✅ (با UNICODE) |
+
+---
+
+## 📊 بخش ۳ — اعتبارسنجی کاربر (۶۱ تا ۱۰۰)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۶۱ | ایمیل ساده | `^[^\s@]+@[^\s@]+\.[^\s@]+$` | `a@b.com` ✅ |
+| ۶۲ | ایمیل کاربردی | `^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$` | `ali@test.com` ✅ |
+| ۶۳ | ایمیل سختگیرانه | `^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$` | `ali.r@gmail.com` ✅ |
+| ۶۴ | نام کاربری | `^[a-zA-Z0-9_]{3,16}$` | `ali_123` ✅ |
+| ۶۵ | نام کاربری بدون شروع با عدد | `^(?![0-9])\w{3,16}$` | `ali123` ✅ |
+| ۶۶ | رمز ۸+ | `^.{8,}$` | `password` ✅ |
+| ۶۷ | رمز متوسط | `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$` | `Pass1234` ✅ |
+| ۶۸ | رمز قوی | `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$` | `Pa$$1234` ✅ |
+| ۶۹ | رمز محدوده | `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$` | `Pa$$word1` ✅ |
+| ۷۰ | موبایل ایران | `^09\d{9}$` | `09123456789` ✅ |
+| ۷۱ | موبایل +98 | `^\+989\d{9}$` | `+989121234567` ✅ |
+| ۷۲ | تلفن ثابت | `^0\d{2,3}-?\d{7,8}$` | `021-12345678` ✅ |
+| ۷۳ | کد ملی format | `^(?!000)\d{10}$` | `1234567890` ✅ |
+| ۷۴ | کد پستی ایران | `^(?!0)(?!.*(\d)\1{4})\d{10}$` | `1234567890` ✅ |
+| ۷۵ | شبا | `^IR\d{24}$` | `IR123456789012345678901234` ✅ |
+| ۷۶ | URL ساده | `^https?://[^\s]+$` | `https://a.com` ✅ |
+| ۷۷ | URL دقیق | `^https?://[\w-]+(\.[\w-]+)+([\w.,@?^=%&:/~+#-]*[\w@?^=%&/~+#-])?$` | `https://a.com/x` ✅ |
+| ۷۸ | دامنه | `^([a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,}$` | `sub.test.com` ✅ |
+| ۷۹ | زیردامنه | `^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$` | `a.b.c` ✅ |
+| ۸۰ | کد پستی کانادا | `^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$` | `K1A 0B1` ✅ |
+| ۸۱ | SSN آمریکا | `^\d{3}-\d{2}-\d{4}$` | `123-45-6789` ✅ |
+| ۸۲ | نام انگلیسی | `^[A-Za-z][A-Za-z\s'-]{1,49}$` | `Ali Rezaei` ✅ |
+| ۸۳ | نام فارسی | `^[\u0600-\u06FF\s]{2,50}$` | `علی رضایی` ✅ |
+| ۸۴ | تاریخ تولد | `^(19\|20)\d{2}-(0[1-9]\|1[0-2])-(0[1-9]\|[12]\d\|3[01])$` | `1990-05-20` ✅ |
+| ۸۵ | کد امنیتی | `^\d{4,6}$` | `1234` ✅ |
+| ۸۶ | ISBN-10 | `^\d{9}[\dX]$` | `0306406152` ✅ |
+| ۸۷ | ISBN-13 | `^97[89]\d{10}$` | `9780306406157` ✅ |
+| ۸۸ | کارت ویزا | `^4\d{12}(\d{3})?$` | `4111111111111111` ✅ |
+| ۸۹ | کارت MasterCard | `^5[1-5]\d{14}$` | `5111111111111111` ✅ |
+| ۹۰ | American Express | `^3[47]\d{13}$` | `378282246310005` ✅ |
+| ۹۱ | کد ارز | `^[A-Z]{3}$` | `USD` ✅ |
+| ۹۲ | کد کشور | `^[A-Z]{2}$` | `IR` ✅ |
+| ۹۳ | نام فایل | `^[\w\-. ]{1,255}$` | `my-file.txt` ✅ |
+| ۹۴ | کد تخفیف | `^[A-Z0-9]{6,12}$` | `SAVE2024` ✅ |
+| ۹۵ | هشتگ | `^#[A-Za-z0-9_]+$` | `#java` ✅ |
+| ۹۶ | mention | `^@[A-Za-z0-9_]+$` | `@user` ✅ |
+| ۹۷ | slug | `^[a-z0-9]+(?:-[a-z0-9]+)*$` | `my-post-title` ✅ |
+| ۹۸ | پایتخت | `^تهران$` | `تهران` ✅ |
+| ۹۹ | OTP ۶ رقمی | `^\d{6}$` | `123456` ✅ |
+| ۱۰۰ | PIN ۴ رقمی | `^\d{4}$` | `1234` ✅ |
+
+---
+
+## 📊 بخش ۴ — تاریخ و زمان (۱۰۱ تا ۱۲۰)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۱۰۱ | YYYY-MM-DD ساده | `^\d{4}-\d{2}-\d{2}$` | `2024-03-15` ✅ |
+| ۱۰۲ | تاریخ معتبر | `^\d{4}-(0[1-9]\|1[0-2])-(0[1-9]\|[12]\d\|3[01])$` | `2024-03-15` ✅ |
+| ۱۰۳ | YYYY/MM/DD | `^\d{4}/\d{2}/\d{2}$` | `2024/03/15` ✅ |
+| ۱۰۴ | DD/MM/YYYY | `^(0[1-9]\|[12]\d\|3[01])/(0[1-9]\|1[0-2])/\d{4}$` | `15/03/2024` ✅ |
+| ۱۰۵ | MM/DD/YYYY | `^(0[1-9]\|1[0-2])/(0[1-9]\|[12]\d\|3[01])/\d{4}$` | `03/15/2024` ✅ |
+| ۱۰۶ | تاریخ شمسی | `^1[34]\d{2}[-/](0[1-9]\|1[0-2])[-/](0[1-9]\|[12]\d\|3[01])$` | `1403/05/22` ✅ |
+| ۱۰۷ | HH:MM | `^([01]\d\|2[0-3]):[0-5]\d$` | `23:59` ✅ |
+| ۱۰۸ | HH:MM:SS | `^([01]\d\|2[0-3]):[0-5]\d:[0-5]\d$` | `23:59:59` ✅ |
+| ۱۰۹ | 12 ساعته | `^(0?[1-9]\|1[0-2]):[0-5]\d\s?[AP]M$` | `3:30 PM` ✅ |
+| ۱۱۰ | ISO 8601 | `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z\|[+-]\d{2}:\d{2})?$` | `2024-03-15T10:30:00Z` ✅ |
+| ۱۱۱ | تاریخ + زمان | `^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$` | `2024-03-15 10:30:00` ✅ |
+| ۱۱۲ | فقط سال | `^(19\|20\|21)\d{2}$` | `2024` ✅ |
+| ۱۱۳ | فقط ماه | `^(0?[1-9]\|1[0-2])$` | `12` ✅ |
+| ۱۱۴ | فقط روز | `^(0?[1-9]\|[12]\d\|3[01])$` | `31` ✅ |
+| ۱۱۵ | بازه زمانی | `^([01]\d\|2[0-3]):[0-5]\d\s*-\s*([01]\d\|2[0-3]):[0-5]\d$` | `09:00-17:00` ✅ |
+| ۱۱۶ | تاریخ نسبی | `^\d+\s+(روز\|هفته\|ماه\|سال)\s+پیش$` | `3 روز پیش` ✅ |
+| ۱۱۷ | ماه اسمی | `^(January\|February\|March\|April\|May\|June\|July\|August\|September\|October\|November\|December)\s+\d{1,2},?\s+\d{4}$` | `March 15, 2024` ✅ |
+| ۱۱۸ | مدت زمان | `^(\d+h)?\s*(\d+m)?\s*(\d+s)?$` | `1h 30m` ✅ |
+| ۱۱۹ | timestamp ۱۳ رقمی | `^\d{13}$` | `1700000000000` ✅ |
+| ۱۲۰ | timestamp ۱۰ رقمی | `^\d{10}$` | `1700000000` ✅ |
+
+---
+
+## 📊 بخش ۵ — اعتبارسنجی ایرانی (۱۲۱ تا ۱۴۵)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۱۲۱ | کد ملی | `^\d{10}$` | `0499370899` ✅ |
+| ۱۲۲ | کد ملی format | `^(?!000)\d{10}$` | `1234567890` ✅ |
+| ۱۲۳ | کد ملی کامل | (format + چک‌سام — نیاز به کد) | — |
+| ۱۲۴ | موبایل | `^09\d{9}$` | `09123456789` ✅ |
+| ۱۲۵ | موبایل کامل | `^(\+98\|0098\|98\|0)?9\d{9}$` | `+989121234567` ✅ |
+| ۱۲۶ | موبایل با فاصله | `^(\+98\|0098\|98\|0)?[\s-]?9\d{2}[\s-]?\d{3}[\s-]?\d{4}$` | `0912-345-6789` ✅ |
+| ۱۲۷ | تلفن تهران | `^021\d{8}$` | `02112345678` ✅ |
+| ۱۲۸ | تلفن تهران با خط | `^021-?\d{8}$` | `021-12345678` ✅ |
+| ۱۲۹ | تلفن ثابت ایران | `^0\d{2,3}-?\d{7,8}$` | `031-12345678` ✅ |
+| ۱۳۰ | کد پستی ۱۰ رقمی | `^\d{10}$` | `1234567890` ✅ |
+| ۱۳۱ | کد پستی معتبر | `^(?!0)\d{10}$` | `1234567890` ✅ |
+| ۱۳۲ | کد پستی سختگیر | `^(?!0)(?!.*(\d)\1{4})\d{10}$` | `1234567890` ✅ |
+| ۱۳۳ | شبا | `^IR\d{24}$` | `IR123456789012345678901234` ✅ |
+| ۱۳۴ | شبا با فاصله | `^IR[\d\s]{24,30}$` | `IR12 3456 7890...` ✅ |
+| ۱۳۵ | کارت ۱۶ رقمی | `^\d{16}$` | `6037991234567890` ✅ |
+| ۱۳۶ | کارت با فاصله | `^\d{4}\s?\d{4}\s?\d{4}\s?\d{4}$` | `6037 9912 3456 7890` ✅ |
+| ۱۳۷ | CVV2 | `^\d{3,4}$` | `123` ✅ |
+| ۱۳۸ | تاریخ انقضای کارت | `^(0[1-9]\|1[0-2])\/\d{2}$` | `12/25` ✅ |
+| ۱۳۹ | کد اقتصادی | `^\d{14}$` | `12345678901234` ✅ |
+| ۱۴۰ | شناسه ملی | `^\d{11}$` | `12345678901` ✅ |
+| ۱۴۱ | کد ملی یا شناسه | `^\d{10,11}$` | `1234567890` ✅ |
+| ۱۴۲ | پلاک خودرو ایران | `^\d{2}\s?[ب-ی]\s?\d{3}\s?[ب-ی]{2}\s?\d{2}$` | `12 ب 345 ی 67` ✅ |
+| ۱۴۳ | پلاک ساده | `^\d{2}[الف-ی]\d{3}[الف-ی]{2}\d{2}$` | `12ب345یی67` ✅ |
+| ۱۴۴ | کد بورسی | `^[A-Z0-9]{8,12}$` | `ABCD123456` ✅ |
+| ۱۴۵ | شماره بیمه | `^\d{10}$` | `1234567890` ✅ |
+
+---
+
+## 📊 بخش ۶ — مسیر فایل و URL (۱۴۶ تا ۱۷۰)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۱۴۶ | مسیر Unix ساده | `^(/[^/]+)+$` | `/home/user` ✅ |
+| ۱۴۷ | مسیر Unix کامل | `^\/([\w-]+\/)*[\w-]*$` | `/home/user/file.txt` ✅ |
+| ۱۴۸ | مسیر Windows | `^[A-Za-z]:\\(?:[^\\/:*?"<>|\r\n]+\\)*[^\\/:*?"<>|\r\n]*$` | `C:\Users\a.txt` ✅ |
+| ۱۴۹ | نام فایل | `^[^/\\:*?"<>|]+$` | `myfile.txt` ✅ |
+| ۱۵۰ | نام فایل محدود | `^[\w\-. ]{1,255}$` | `my-file.txt` ✅ |
+| ۱۵۱ | پسوند txt | `\.txt$` | `a.txt` ✅ |
+| ۱۵۲ | پسوند تصویر | `\.(jpg\|jpeg\|png\|gif\|bmp\|webp)$` | `a.jpg` ✅ |
+| ۱۵۳ | پسوند ویدیو | `\.(mp4\|avi\|mkv\|mov\|wmv)$` | `a.mp4` ✅ |
+| ۱۵۴ | پسوند صوتی | `\.(mp3\|wav\|flac\|aac\|ogg)$` | `a.mp3` ✅ |
+| ۱۵۵ | پسوند سند | `\.(pdf\|doc\|docx\|xls\|xlsx\|ppt\|pptx)$` | `a.pdf` ✅ |
+| ۱۵۶ | پسوند فشرده | `\.(zip\|rar\|7z\|tar\|gz)$` | `a.zip` ✅ |
+| ۱۵۷ | هر پسوند | `^.+\.([a-zA-Z0-9]+)$` | `a.pdf` ✅ |
+| ۱۵۸ | URL http(s) | `^https?:\/\/.+$` | `https://a.com` ✅ |
+| ۱۵۹ | URL با پورت | `^https?:\/\/[^:\/]+(:\d+)?(\/.*)?$` | `http://a.com:8080/x` ✅ |
+| ۱۶۰ | FTP | `^ftp:\/\/.+$` | `ftp://a.com` ✅ |
+| ۱۶۱ | URL با query | `^https?:\/\/[^?]+\?([^=]+=[^&]*&?)+$` | `http://a.com?x=1` ✅ |
+| ۱۶۲ | hash در URL | `#[^#]*$` | `http://a.com#sec` ✅ |
+| ۱۶۳ | mailto | `^mailto:.+@.+$` | `mailto:a@b.com` ✅ |
+| ۱۶۴ | SSH | `^ssh:\/\/.+$` | `ssh://a.com` ✅ |
+| ۱۶۵ | دامنه .com | `\.com$` | `google.com` ✅ |
+| ۱۶۶ | دامنه .ir | `\.ir$` | `test.ir` ✅ |
+| ۱۶۷ | زیردامنه ساده | `^[\w-]+(\.[\w-]+)+$` | `a.b.com` ✅ |
+| ۱۶۸ | IP:Port | `^\d{1,3}(\.\d{1,3}){3}:\d{1,5}$` | `192.168.1.1:80` ✅ |
+| ۱۶۹ | IPv6 ساده | `^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$` | `2001:db8::1` ✅ |
+| ۱۷۰ | MAC | `^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$` | `00:11:22:33:44:55` ✅ |
+
+---
+
+## 📊 بخش ۷ — HTML / XML / JSON (۱۷۱ تا ۱۹۰)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۱۷۱ | تگ ساده | `<[^>]+>` | `<div>` ✅ |
+| ۱۷۲ | تگ باز | `<\w+>` | `<div>` ✅ |
+| ۱۷۳ | تگ بسته | `</\w+>` | `</div>` ✅ |
+| ۱۷۴ | تگ با ویژگی | `<\w+(\s+\w+="[^"]*")*\s*/?>` | `<a href="x">` ✅ |
+| ۱۷۵ | حذف تگ‌ها | `<[^>]*>` | `</p>` ✅ |
+| ۱۷۶ | href | `href="([^"]*)"` | `href="x.com"` ✅ |
+| ۱۷۷ | متن لینک | `<a[^>]*>(.*?)</a>` | `<a>click</a>` ✅ |
+| ۱۷۸ | src تصویر | `<img[^>]*src="([^"]*)"[^>]*>` | `<img src="a.jpg">` ✅ |
+| ۱۷۹ | تگ script | `<script[^>]*>[\s\S]*?</script>` | `<script>x</script>` ✅ |
+| ۱۸۰ | تگ style | `<style[^>]*>[\s\S]*?</style>` | `<style>a{}</style>` ✅ |
+| ۱۸۱ | کامنت HTML | `<!--[\s\S]*?-->` | `<!-- x -->` ✅ |
+| ۱۸۲ | XML declaration | `<\?xml[^>]*\?>` | `<?xml?>` ✅ |
+| ۱۸۳ | CDATA | `<!\[CDATA\[[\s\S]*?\]\]>` | `<![CDATA[x]]>` ✅ |
+| ۱۸۴ | JSON string | `"([^"\\]\|\\.)*"` | `"key"` ✅ |
+| ۱۸۵ | JSON number | `-?\d+(\.\d+)?([eE][+-]?\d+)?` | `3.14` ✅ |
+| ۱۸۶ | JSON key | `"([^"\\]\|\\.)*"\s*:` | `"name":` ✅ |
+| ۱۸۷ | boolean | `\b(true\|false)\b` | `true` ✅ |
+| ۱۸۸ | null | `\bnull\b` | `null` ✅ |
+| ۱۸۹ | JSON array | `\[[^\[\]]*\]` | `[1,2,3]` ✅ |
+| ۱۹۰ | JSON object | `\{[^{}]*\}` | `{"a":1}` ✅ |
+
+---
+
+## 📊 بخش ۸ — لاگ و پردازش متن (۱۹۱ تا ۲۱۰)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۱۹۱ | IP در ابتدای لاگ | `^\d{1,3}(\.\d{1,3}){3}` | `192.168.1.1 - ...` ✅ |
+| ۱۹۲ | timestamp لاگ | `\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\]` | `[2024-03-15 10:30:00]` ✅ |
+| ۱۹۳ | سطح لاگ | `\b(DEBUG\|INFO\|WARN\|ERROR\|FATAL)\b` | `ERROR` ✅ |
+| ۱۹۴ | HTTP method | `\b(GET\|POST\|PUT\|DELETE\|PATCH)\b` | `POST` ✅ |
+| ۱۹۵ | HTTP status | `\b([1-5]\d{2})\b` | `404` ✅ |
+| ۱۹۶ | user agent | `"([^"]*)"\s*$` | `"Mozilla..."` ✅ |
+| ۱۹۷ | URL در لاگ | `(GET\|POST)\s+(\S+)` | `GET /api/x` ✅ |
+| ۱۹۸ | JSON در لاگ | `\{.*\}` | `{"x":1}` ✅ |
+| ۱۹۹ | Exception | `\b\w+Exception\b` | `NullPointerException` ✅ |
+| ۲۰۰ | stack trace | `\bat [\w.$]+\([\w.]+:\d+\)` | `at a.B.c(F:10)` ✅ |
+| ۲۰۱ | CVE | `CVE-\d{4}-\d{4,}` | `CVE-2024-12345` ✅ |
+| ۲۰۲ | UUID | `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` | `550e8400-e29b-41d4-a716-446655440000` ✅ |
+| ۲۰۳ | MD5 | `^[a-f0-9]{32}$` | `d41d8cd98f00b204e9800998ecf8427e` ✅ |
+| ۲۰۴ | SHA1 | `^[a-f0-9]{40}$` | `da39a3ee5e6b4b0d...` ✅ |
+| ۲۰۵ | SHA256 | `^[a-f0-9]{64}$` | `e3b0c44298fc1c14...` ✅ |
+| ۲۰۶ | SHA512 | `^[a-f0-9]{128}$` | `cf83e1357eefb8bd...` ✅ |
+| ۲۰۷ | base64 | `^[A-Za-z0-9+/]*={0,2}$` | `SGVsbG8=` ✅ |
+| ۲۰۸ | hex string | `^[0-9a-fA-F]+$` | `deadbeef` ✅ |
+| ۲۰۹ | خط خالی | `^\s*$` | `   ` ✅ |
+| ۲۱۰ | جمله | `^[A-Z][^.!?]*[.!?]$` | `Hello world.` ✅ |
+
+---
+
+## 📊 بخش ۹ — کد و برنامه‌نویسی (۲۱۱ تا ۲۳۵)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۲۱۱ | identifier جاوا | `^[a-zA-Z_$][a-zA-Z0-9_$]*$` | `myVar_1` ✅ |
+| ۲۱۲ | نام کلاس | `^[A-Z][a-zA-Z0-9]*$` | `MyClass` ✅ |
+| ۲۱۳ | نام متد | `^[a-z][a-zA-Z0-9]*$` | `getUser` ✅ |
+| ۲۱۴ | ثابت | `^[A-Z][A-Z0-9_]*$` | `MAX_SIZE` ✅ |
+| ۲۱۵ | import | `^import\s+[\w.]+;?$` | `import java.util.*;` ✅ |
+| ۲۱۶ | package | `^package\s+[\w.]+;?$` | `package com.a.b;` ✅ |
+| ۲۱۷ | تعریف کلاس | `\bclass\s+(\w+)` | `class Foo` ✅ |
+| ۲۱۸ | تعریف متد | `\b(public\|private\|protected)?\s*(static\s+)?\w+\s+(\w+)\s*\(` | `public void run()` ✅ |
+| ۲۱۹ | کامنت خطی | `//.*$` | `// comment` ✅ |
+| ۲۲۰ | کامنت بلوکی | `/\*[\s\S]*?\*/` | `/* x */` ✅ |
+| ۲۲۱ | string تک‌کوتیشنی | `'([^'\\]\|\\.)*'` | `'x'` ✅ |
+| ۲۲۲ | string دوکوتیشنی | `"([^"\\]\|\\.)*"` | `"x"` ✅ |
+| ۲۲۳ | عدد در کد | `\b\d+(\.\d+)?([eE][+-]?\d+)?\b` | `3.14` ✅ |
+| ۲۲۴ | annotation | `@\w+(\([^)]*\))?` | `@Override` ✅ |
+| ۲۲۵ | generic | `<[A-Z]\w*(,\s*[A-Z]\w*)*>` | `<String, Integer>` ✅ |
+| ۲۲۶ | lambda | `\([^)]*\)\s*->\s*.+` | `(a) -> a+1` ✅ |
+| ۲۲۷ | ternary | `\?[^:]+:` | `x ? y :` ✅ |
+| ۲۲۸ | SQL SELECT | `(?i)^\s*SELECT\s+.+\s+FROM\s+` | `SELECT * FROM t` ✅ |
+| ۲۲۹ | SQL INSERT | `(?i)^\s*INSERT\s+INTO\s+` | `INSERT INTO t` ✅ |
+| ۲۳۰ | SQL UPDATE | `(?i)^\s*UPDATE\s+\w+\s+SET\s+` | `UPDATE t SET x` ✅ |
+| ۲۳۱ | SQL DELETE | `(?i)^\s*DELETE\s+FROM\s+` | `DELETE FROM t` ✅ |
+| ۲۳۲ | نام جدول SQL | `(?:FROM\|JOIN)\s+(\w+)` | `FROM users` ✅ |
+| ۲۳۳ | XML tag | `<\/?[a-zA-Z_][\w.-]*` | `<user-name>` ✅ |
+| ۲۳۴ | CSS class | `\.[\w-]+\s*\{` | `.btn {` ✅ |
+| ۲۳۵ | CSS id | `#[\w-]+\s*\{` | `#main {` ✅ |
+
+---
+
+## 📊 بخش ۱۰ — Lookaround و Backreference (۲۳۶ تا ۲۶۵)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۲۳۶ | رمز با رقم | `^(?=.*\d).+$` | `abc1` ✅ |
+| ۲۳۷ | رمز با بزرگ | `^(?=.*[A-Z]).+$` | `Abc` ✅ |
+| ۲۳۸ | رمز با نماد | `^(?=.*[!@#$%^&*]).+$` | `a!` ✅ |
+| ۲۳۹ | بدون فاصله | `^(?!.*\s).+$` | `abc` ✅ |
+| ۲۴۰ | بدون کاراکتر ۳باره | `^(?!.*(.)\1{2}).+$` | `abc` ✅ |
+| ۲۴۱ | بدون admin | `^(?!admin).+$` | `user` ✅ |
+| ۲۴۲ | بدون کلمات رزرو | `^(?!(admin\|root\|test\|guest)$).+$` | `ali` ✅ |
+| ۲۴۳ | بدون .exe | `^(?!.*\.exe$).+$` | `file.txt` ✅ |
+| ۲۴۴ | بعد از $ | `(?<=\$)\d+` | در `$100` → `100` ✅ |
+| ۲۴۵ | بعد از £ | `(?<=£)\d+` | در `£50` → `50` ✅ |
+| ۲۴۶ | بعد از @ | `(?<=@)\w+` | در `@user` → `user` ✅ |
+| ۲۴۷ | بعد از # | `(?<=#)\w+` | در `#java` → `java` ✅ |
+| ۲۴۸ | قبل از نقطه | `.(?=\.)` | در `a.b` → `a` ✅ |
+| ۲۴۹ | قبل از : | `\w+(?=:)` | در `key:value` → `key` ✅ |
+| ۲۵۰ | کاراکتر ۳باره | `(.)\1{2}` | `aaa` ✅ |
+| ۲۵۱ | کاراکتر ۴باره | `(.)\1{3}` | `aaaa` ✅ |
+| ۲۵۲ | کلمه تکراری | `\b(\w+)\s+\1\b` | `hello hello` ✅ |
+| ۲۵۳ | palindrome ۳ حرفی | `^(\w)\w?\1$` | `aba` ✅ |
+| ۲۵۴ | palindrome ۵ حرفی | `^(\w)(\w)\w?\2\1$` | `abcba` ✅ |
+| ۲۵۵ | حرف تکراری در کلمه | `\b\w*(\w)\1\w*\b` | `hello` ✅ |
+| ۲۵۶ | کاراکتر قبل از پایان | `\w(?=$)` | در `abc` → `c` ✅ |
+| ۲۵۷ | بدون رقم ۳باره | `^(?!.*(\d)\1{2}).+$` | `123` ✅ |
+| ۲۵۸ | zip بدون ۴ صفر | `^\d{5}(?!0000)$` | `12345` ✅ |
+| ۲۵۹ | بدون www | `^(?!www\.).+$` | `a.com` ✅ |
+| ۲۶۰ | بدون 30 Feb | `^(?!.*02-30)(?!.*02-31).+$` | `2024-02-15` ✅ |
+| ۲۶۱ | بدون صفر اول | `^(?!0)\d+$` | `42` ✅ |
+| ۲۶۲ | دو کلمه تکراری | `\b(\w+)\s+\1\b` | `the the` ✅ |
+| ۲۶۳ | حرف متوالی | `(.)\1` | `aa` ✅ |
+| ۲۶۴ | عدد بدون صفر | `^(?!0)\d+$` | `42` ✅ |
+| ۲۶۵ | کلمه با دو تکرار | `\b\w*(\w)\1\w*\b` | `book` ✅ |
+
+---
+
+## 📊 بخش ۱۱ — امنیت و توکن (۲۶۶ تا ۲۹۰)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۲۶۶ | پایتخت | `^تهران$` | `تهران` ✅ |
+| ۲۶۷ | کد امنیتی ۴ رقمی | `^\d{4}$` | `1234` ✅ |
+| ۲۶۸ | OTP ۶ رقمی | `^\d{6}$` | `123456` ✅ |
+| ۲۶۹ | رمز با بزرگ | `^(?=.*[A-Z]).+$` | `Abc` ✅ |
+| ۲۷۰ | بدون توالی | `^(?!.*(?:123\|abc\|qwe)).+$` | `xyz` ✅ |
+| ۲۷۱ | بدون سال | `^(?!.*\d{4}).+$` | `abc` ✅ |
+| ۲۷۲ | رمز قوی ۱۲+ | `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w]).{12,}$` | `Pa$$word123x` ✅ |
+| ۲۷۳ | PIN | `^\d{4}$` | `1234` ✅ |
+| ۲۷۴ | JWT | `^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$` | `a.b.c` ✅ |
+| ۲۷۵ | API key | `^[A-Za-z0-9]{32}$` | `abc...32chars` ✅ |
+| ۲۷۶ | Bearer | `^Bearer\s+[\w-]+\.?[\w-]*\.?[\w-]*$` | `Bearer x.y.z` ✅ |
+| ۲۷۷ | Basic auth | `^Basic\s+[A-Za-z0-9+/=]+$` | `Basic dXNlcg==` ✅ |
+| ۲۷۸ | CSRF token | `^[a-f0-9]{32,64}$` | `abc123...` ✅ |
+| ۲۷۹ | hex color | `^#([A-Fa-f0-9]{6}\|[A-Fa-f0-9]{3})$` | `#FF0000` ✅ |
+| ۲۸۰ | rgb color | `^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$` | `rgb(255,0,0)` ✅ |
+| ۲۸۱ | rgba | `^rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(0\|1\|0?\.\d+)\s*\)$` | `rgba(0,0,0,0.5)` ✅ |
+| ۲۸۲ | hsl | `^hsl\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%\s*\)$` | `hsl(120,100%,50%)` ✅ |
+| ۲۸۳ | slug | `^[a-z0-9]+(?:-[a-z0-9]+)*$` | `my-post` ✅ |
+| ۲۸۴ | UUID v4 | `^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$` | `550e8400-e29b-41d4-a716-446655440000` ✅ |
+| ۲۸۵ | MD5 | `^[a-f0-9]{32}$` | `d41d8cd9...` ✅ |
+| ۲۸۶ | SHA-256 | `^[a-f0-9]{64}$` | `e3b0c442...` ✅ |
+| ۲۸۷ | Base64 | `^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==\|[A-Za-z0-9+/]{3}=)?$` | `SGVsbG8=` ✅ |
+| ۲۸۸ | WhatsApp | `^\+?\d{10,15}$` | `+989121234567` ✅ |
+| ۲۸۹ | Telegram username | `^@?[A-Za-z0-9_]{5,32}$` | `@ali_123` ✅ |
+| ۲۹۰ | Bitcoin address | `^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$` | `1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2` ✅ |
+
+---
+
+## 📊 بخش ۱۲ — الگوهای روزمره (۲۹۱ تا ۳۰۰)
+
+| # | کاربرد | Regex | مثال |
+|---|--------|-------|------|
+| ۲۹۱ | هشتگ در متن | `#[A-Za-z0-9_]+` | `#java` ✅ |
+| ۲۹۲ | mention در متن | `@[A-Za-z0-9_]+` | `@user` ✅ |
+| ۲۹۳ | ایموجی | `[\uD800-\uDBFF][\uDC00-\uDFFF]` | `😀` ✅ |
+| ۲۹۴ | ساعت | `\d{1,2}:\d{2}` | `10:30` ✅ |
+| ۲۹۵ | قیمت با $ | `\$\d+(\.\d{2})?` | `$99.99` ✅ |
+| ۲۹۶ | درصد | `\d+(\.\d+)?%` | `75%` ✅ |
+| ۲۹۷ | کد کشور | `\+\d{1,3}` | `+98` ✅ |
+| ۲۹۸ | جمله با نقطه | `^[^.]*\.$` | `Hello.` ✅ |
+| ۲۹۹ | سوال | `^.+\?$` | `What?` ✅ |
+| ۳۰۰ | تعجب | `^.+!$` | `Wow!` ✅ |
+
+---
+
+## 🎯 جمع‌بندی و نکات استفاده
+
+### ✅ این مثال‌ها رو چطور استفاده کنی؟
+
+1. **کپی کن و در `Pattern.compile()` بذار** — ولی یادت باشه `\` را در جاوا `\\` کنی
+2. **همیشه تست کن** — در `regex101.com` یا `jshell`
+3. **`^$` را برای اعتبارسنجی ننداز** — امن‌تره
+4. **`static final Pattern`** برای استفاده مکرر
+5. **`normalizeDigits` + `strip()`** قبل از اعتبارسنجی
+
+### 🚨 تله‌های این لیست
+
+| الگو | تله |
+|------|-----|
+| `\d+` برای کد ملی | چک‌سام را چک نمی‌کند — کد جاوا لازمه |
+| `[0-9-]{10}` برای کد پستی | `-` را به عنوان کاراکتر مجاز می‌گیره — اشتباه |
+| `.*` در ایمیل | blacklist، ناامن — از whitelist استفاده کن |
+| `<.*>` برای HTML | greedy، همه را یک‌جا match می‌کنه — `.*?` lazy استفاده کن |
+| `(.*)+` | 💀 ReDoS |
+| `trim()` | Unicode-aware نیست — `strip()` استفاده کن |
+| `\w` پیش‌فرض | فارسی را نمی‌گیره — `(?U)` لازمه |
+| `matches()` روی `null` | NPE — اول null-check کن |
+
+### 📖 مرجع سریع
+
+| نماد | معنی |
+|------|------|
+| `\d` `\D` | رقم / غیر رقم |
+| `\w` `\W` | word / غیر word |
+| `\s` `\S` | space / غیر space |
+| `.` | هر کاراکتری (به‌جز newline) |
+| `*` `+` `?` | ۰+ / ۱+ / ۰ یا ۱ |
+| `{n}` `{n,m}` | دقیقاً n / بین n تا m |
+| `*?` `+?` | lazy |
+| `*+` `++` | possessive |
+| `()` `(?:)` `(?<name>)` | گروه شماره‌دار / بدون شمارش / نام‌دار |
+| `(?=)` `(?!)` | lookahead |
+| `(?<=)` `(?<!)` | lookbehind |
+| `\1` `\k<name>` | backreference |
+| `^` `$` | شروع / پایان |
+| `(?i)` `(?m)` `(?s)` `(?U)` | flagهای inline |
+
+---
+
+**موفق باشی!** 🚀
+
+اگه خواستی یه بخش خاص (مثلاً validation ایرانی یا URL) رو عمیق‌تر باز کنم، بگو.
+</div>
+
+
+
+<!-- SOURCE: 8q.md -->
+# File: 8q.md
+
+# File: /pragraming/javaCore/RegularExpression/8q.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+# 📦 کلاس `RegexPatterns` — ۳۰۰ الگوی آماده با JavaDoc
+
+این کلاس شامل تمام الگوهای دوره با **JavaDoc کامل**، سازمان‌دهی‌شده در **۱۲ زیرکلاس**، به‌همراه **متدهای کمکی** (null-safe، نرمال‌سازی ارقام فارسی، چک‌سام کد ملی).
+
+> 📌 **نکته:** اسم پکیج را مطابق پروژه‌ت تغییر بده. فایل را با انکودینگ **UTF-8** ذخیره کن (برای الگوهای فارسی مثل `تهران`).
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+package com.example.util.regex;
+
+import java.util.regex.Pattern;
+
+/**
+ * 300+ ready-to-use {@link Pattern} constants for common validation and
+ * extraction tasks in Java.
+ *
+ * <p><b>Design notes:</b></p>
+ * <ul>
+ *   <li>All {@code Pattern}s are pre-compiled, immutable, and thread-safe.</li>
+ *   <li>Reuse these constants instead of {@code String.matches()} (which recompiles on every call).</li>
+ *   <li>Always null-check input; use {@link #matches(Pattern, String)} for convenience.</li>
+ *   <li>For Persian input, call {@link #normalizeDigits(String)} before digit-based validators.</li>
+ *   <li>Use {@code String#strip()} (Unicode-aware), not {@code trim()} (ASCII-only).</li>
+ *   <li>Source file must be UTF-8 for patterns with Persian literals (e.g., {@code تهران}).</li>
+ * </ul>
+ *
+ * <h2>Quick Start</h2>
+ * <pre>{@code
+ * import static com.example.util.regex.RegexPatterns.Users.*;
+ *
+ * if (matches(EMAIL_PRACTICAL, input)) {
+ *     // ...
+ * }
+ * }</pre>
+ *
+ * @since 1.0
+ */
+public final class RegexPatterns {
+
+    private RegexPatterns() {
+        throw new AssertionError("Utility class - do not instantiate");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // Helper methods
+    // ═══════════════════════════════════════════════════════════════════
+
+    /**
+     * Null-safe equivalent of {@code pattern.matcher(input).matches()}.
+     *
+     * @param pattern the pattern
+     * @param input   the input; may be {@code null}
+     * @return {@code true} if input is non-null and matches
+     */
+    public static boolean matches(Pattern pattern, String input) {
+        return input != null && pattern.matcher(input).matches();
+    }
+
+    /**
+     * Null-safe {@code String.strip()}.
+     *
+     * @param input the input; may be {@code null}
+     * @return stripped string, or {@code null}
+     */
+    public static String safeStrip(String input) {
+        return input == null ? null : input.strip();
+    }
+
+    /**
+     * Converts Persian ({@code ۰-۹}) and Arabic ({@code ٠-٩}) digits to
+     * ASCII ({@code 0-9}). Other characters are preserved.
+     *
+     * @param input the input; may be {@code null}
+     * @return normalized string, or {@code null}
+     */
+    public static String normalizeDigits(String input) {
+        if (input == null) return null;
+        StringBuilder sb = new StringBuilder(input.length());
+        for (char c : input.toCharArray()) {
+            if (c >= '\u06F0' && c <= '\u06F9')      sb.append((char) ('0' + (c - '\u06F0')));
+            else if (c >= '\u0660' && c <= '\u0669') sb.append((char) ('0' + (c - '\u0660')));
+            else                                     sb.append(c);
+        }
+        return sb.toString();
+    }
+
+    /**
+     * Validates an Iranian national code (10 digits + checksum).
+     * Handles Persian/Arabic digits via {@link #normalizeDigits(String)}.
+     *
+     * @param code the national code
+     * @return {@code true} if format and checksum are valid
+     */
+    public static boolean isValidNationalCode(String code) {
+        if (code == null) return false;
+        String n = normalizeDigits(code.strip());
+        if (!Iranian.NATIONAL_CODE.matcher(n).matches()) return false;
+        int sum = 0;
+        for (int i = 0; i < 9; i++) sum += (n.charAt(i) - '0') * (10 - i);
+        int r = sum % 11, last = n.charAt(9) - '0';
+        return (r < 2 && last == r) || (r >= 2 && last == 11 - r);
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 1. NUMBERS (1-35)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Numeric patterns. */
+    public static final class Numbers {
+        private Numbers() { throw new AssertionError(); }
+
+        /** A single digit {@code 0-9}. Example: {@code 5}. */
+        public static final Pattern DIGIT = Pattern.compile("\\d");
+        /** Signed integer. Example: {@code -42}. */
+        public static final Pattern SIGNED_INTEGER = Pattern.compile("-?\\d+");
+        /** Unsigned integer. Example: {@code 123}. */
+        public static final Pattern UNSIGNED_INTEGER = Pattern.compile("\\d+");
+        /** Decimal number. Example: {@code 3.14}. */
+        public static final Pattern DECIMAL = Pattern.compile("-?\\d+\\.\\d+");
+        /** Thousands-separated. Example: {@code 1,234,567}. */
+        public static final Pattern NUMBER_WITH_COMMA = Pattern.compile("\\d{1,3}(,\\d{3})*");
+        /** Number with optional sign. Example: {@code +42}. */
+        public static final Pattern SIGNED_NUMBER = Pattern.compile("[+-]?\\d+");
+        /** Scientific notation. Example: {@code 1.5e10}. */
+        public static final Pattern SCIENTIFIC = Pattern.compile("-?\\d+(\\.\\d+)?[eE][+-]?\\d+");
+        /** Binary. Example: {@code 1010}. */
+        public static final Pattern BINARY = Pattern.compile("^[01]+$");
+        /** Hexadecimal. Example: {@code 0xFF}. */
+        public static final Pattern HEX = Pattern.compile("^0x[0-9A-Fa-f]+$");
+        /** Octal. Example: {@code 0755}. */
+        public static final Pattern OCTAL = Pattern.compile("^0[0-7]+$");
+        /** Positive integer without leading zero. Example: {@code 42}. */
+        public static final Pattern POSITIVE_NO_LEADING_ZERO = Pattern.compile("^[1-9]\\d*$");
+        /** Integer 0-100. Example: {@code 100}. */
+        public static final Pattern RANGE_0_100 = Pattern.compile("^(100|[1-9]?\\d)$");
+        /** Integer 1-1000. Example: {@code 1000}. */
+        public static final Pattern RANGE_1_1000 = Pattern.compile("^([1-9]\\d{0,2}|1000)$");
+        /** Exactly 3 digits. Example: {@code 123}. */
+        public static final Pattern THREE_DIGITS = Pattern.compile("^\\d{3}$");
+        /** Price with up to 2 decimals. Example: {@code 99.99}. */
+        public static final Pattern PRICE_TWO_DECIMALS = Pattern.compile("^\\d+(\\.\\d{1,2})?$");
+        /** Roman numeral. Example: {@code XIV}. */
+        public static final Pattern ROMAN_NUMERAL = Pattern.compile("^[IVXLCDM]+$");
+        /** Percentage. Example: {@code 75%}. */
+        public static final Pattern PERCENTAGE = Pattern.compile("^\\d+(\\.\\d+)?%$");
+        /** Amount with unit. Example: {@code 5000 تومان}. */
+        public static final Pattern PRICE_WITH_UNIT = Pattern.compile("^\\d+\\s*(تومان|ریال)$");
+        /** Number with leading zeros. Example: {@code 007}. */
+        public static final Pattern LEADING_ZERO_NUMBER = Pattern.compile("^0\\d+$");
+        /** Simple IPv4 (no range check). Example: {@code 192.168.1.1}. */
+        public static final Pattern IP_SIMPLE = Pattern.compile("^(\\d{1,3}\\.){3}\\d{1,3}$");
+        /** Strict IPv4 (0-255 per octet). Example: {@code 192.168.1.1}. */
+        public static final Pattern IP_STRICT = Pattern.compile(
+            "^((25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1?\\d?\\d)$");
+        /** Network port. Example: {@code 8080}. */
+        public static final Pattern PORT = Pattern.compile("^\\d{1,5}$");
+        /** Year 1900-2099. Example: {@code 2024}. */
+        public static final Pattern YEAR = Pattern.compile("^(19|20)\\d{2}$");
+        /** Month 1-12. Example: {@code 12}. */
+        public static final Pattern MONTH = Pattern.compile("^(0?[1-9]|1[0-2])$");
+        /** Day 1-31. Example: {@code 31}. */
+        public static final Pattern DAY = Pattern.compile("^(0?[1-9]|[12]\\d|3[01])$");
+        /** Exactly 10 digits. Example: {@code 1234567890}. */
+        public static final Pattern TEN_DIGITS = Pattern.compile("^\\d{10}$");
+        /** 16-digit card number. Example: {@code 6037991234567890}. */
+        public static final Pattern CREDIT_CARD_16 = Pattern.compile("^\\d{16}$");
+        /** CVV (3-4 digits). Example: {@code 123}. */
+        public static final Pattern CVV = Pattern.compile("^\\d{3,4}$");
+        /** Large number with comma decimals. Example: {@code 1,234.56}. */
+        public static final Pattern LARGE_NUMBER = Pattern.compile("^\\d{1,3}(,\\d{3})*(\\.\\d+)?$");
+        /** International phone (10-15 digits, optional +). Example: {@code +989121234567}. */
+        public static final Pattern INTERNATIONAL_PHONE = Pattern.compile("^\\+?\\d{10,15}$");
+        /** Serial like XXX-XXXX. Example: {@code 123-4567}. */
+        public static final Pattern SERIAL_NUMBER = Pattern.compile("^\\d{3}-\\d{4}$");
+        /** US ZIP. Example: {@code 12345-6789}. */
+        public static final Pattern US_ZIP = Pattern.compile("^\\d{5}(-\\d{4})?$");
+        /** Signed percentage. Example: {@code -5%}. */
+        public static final Pattern SIGNED_PERCENTAGE = Pattern.compile("^[+-]?\\d+(\\.\\d+)?%$");
+        /** Passport number. Example: {@code A12345678}. */
+        public static final Pattern PASSPORT_NUMBER = Pattern.compile("^[A-Z]\\d{8}$");
+        /** Range like 5-10. Example: {@code 5-10}. */
+        public static final Pattern RANGE_TWO_NUMBERS = Pattern.compile("^\\d+-\\d+$");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 2. CHARACTERS (36-60)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Character class patterns. */
+    public static final class Characters {
+        private Characters() { throw new AssertionError(); }
+
+        /** English letters only. Example: {@code Hello}. */
+        public static final Pattern LETTERS = Pattern.compile("^[a-zA-Z]+$");
+        /** Lowercase only. Example: {@code hello}. */
+        public static final Pattern LOWERCASE = Pattern.compile("^[a-z]+$");
+        /** Uppercase only. Example: {@code HELLO}. */
+        public static final Pattern UPPERCASE = Pattern.compile("^[A-Z]+$");
+        /** Letters and digits. Example: {@code abc123}. */
+        public static final Pattern ALPHANUMERIC = Pattern.compile("^[a-zA-Z0-9]+$");
+        /** Word characters (ASCII). Example: {@code a_1}. */
+        public static final Pattern WORD = Pattern.compile("^\\w+$");
+        /** Non-word characters. Example: {@code !@#}. */
+        public static final Pattern NON_WORD = Pattern.compile("^\\W+$");
+        /** Whitespace only. Example: {@code \t\n}. */
+        public static final Pattern WHITESPACE = Pattern.compile("^\\s+$");
+        /** Non-whitespace. Example: {@code abc}. */
+        public static final Pattern NON_WHITESPACE = Pattern.compile("^\\S+$");
+        /** Printable ASCII. Example: {@code abc123}. */
+        public static final Pattern ASCII = Pattern.compile("^[\\x00-\\x7F]+$");
+        /** Control character. Example: {@code \n}. */
+        public static final Pattern CONTROL_CHAR = Pattern.compile("[\\x00-\\x1F\\x7F]");
+        /** Persian/Arabic letters. Example: {@code سلام}. */
+        public static final Pattern PERSIAN_LETTERS = Pattern.compile("^[\\u0600-\\u06FF]+$");
+        /** Arabic + extended block. Example: {@code سلام}. */
+        public static final Pattern ARABIC_PERSIAN_LETTERS = Pattern.compile("^[\\u0600-\\u06FF\\u0750-\\u077F]+$");
+        /** Emoji (surrogate pair). Example: {@code 😀}. */
+        public static final Pattern EMOJI = Pattern.compile("[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]");
+        /** Word with 3+ chars. Example: {@code hello}. */
+        public static final Pattern WORD_MIN_3 = Pattern.compile("\\b\\w{3,}\\b");
+        /** Word starting with 'A'. Example: {@code Apple}. */
+        public static final Pattern WORD_STARTING_A = Pattern.compile("\\bA\\w*\\b");
+        /** Any char repeated twice. Example: {@code aa}. */
+        public static final Pattern REPEATED_CHAR = Pattern.compile("(.)\\1");
+        /** Char repeated 3 times. Example: {@code aaa}. */
+        public static final Pattern CHAR_THREE_TIMES = Pattern.compile("(.)\\1{2}");
+        /** Vowels only. Example: {@code aeiou}. */
+        public static final Pattern VOWELS = Pattern.compile("^[aeiou]+$");
+        /** Consonants only. Example: {@code bcdf}. */
+        public static final Pattern CONSONANTS = Pattern.compile("^[bcdfghjklmnpqrstvwxyz]+$");
+        /** Any letters. Example: {@code Test}. */
+        public static final Pattern ONLY_LETTERS = Pattern.compile("^[a-zA-Z]+$");
+        /** Persian letters + whitespace. Example: {@code سلام دنیا}. */
+        public static final Pattern PERSIAN_WITH_SPACE = Pattern.compile("^[\\u0600-\\u06FF\\s]+$");
+        /** HTML bold content (lazy). Example: {@code <b>bold</b>}. */
+        public static final Pattern HTML_BOLD = Pattern.compile("<b>.*?</b>");
+        /** Control characters. Example: {@code \x00}. */
+        public static final Pattern CONTROL_CHARS = Pattern.compile("[\\x00-\\x1F]");
+        /** Capitalized word. Example: {@code Hello}. */
+        public static final Pattern WORD_CAPITALIZED = Pattern.compile("\\b[A-Z]\\w*\\b");
+        /** Unicode letters (works for Persian). Example: {@code سلام}. */
+        public static final Pattern UNICODE_LETTERS = Pattern.compile("^\\p{L}+$");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 3. USERS (61-100)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** User account validation patterns. */
+    public static final class Users {
+        private Users() { throw new AssertionError(); }
+
+        /** Simple email. Example: {@code a@b.com}. */
+        public static final Pattern EMAIL_SIMPLE = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
+        /** Practical email. Example: {@code ali@test.com}. */
+        public static final Pattern EMAIL_PRACTICAL = Pattern.compile(
+            "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
+        /** Strict email (no leading/trailing dot, no consecutive dots). */
+        public static final Pattern EMAIL_STRICT = Pattern.compile(
+            "^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?@" +
+            "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?" +
+            "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$");
+        /** Username (3-16 word chars). Example: {@code ali_123}. */
+        public static final Pattern USERNAME = Pattern.compile("^[a-zA-Z0-9_]{3,16}$");
+        /** Username not starting with a digit. Example: {@code ali123}. */
+        public static final Pattern USERNAME_NOT_STARTING_DIGIT = Pattern.compile("^(?![0-9])\\w{3,16}$");
+        /** Password min 8 chars. Example: {@code password}. */
+        public static final Pattern PASSWORD_MIN_8 = Pattern.compile("^.{8,}$");
+        /** Medium password: lower + upper + digit, min 8. Example: {@code Pass1234}. */
+        public static final Pattern PASSWORD_MEDIUM = Pattern.compile(
+            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$");
+        /** Strong: lower+upper+digit+symbol, min 8. Example: {@code Pa$$1234}. */
+        public static final Pattern PASSWORD_STRONG = Pattern.compile(
+            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&]).{8,}$");
+        /** Strong with bounded length 8-20. Example: {@code Pa$$word1}. */
+        public static final Pattern PASSWORD_STRONG_BOUNDED = Pattern.compile(
+            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,20}$");
+        /** Iranian mobile. Example: {@code 09123456789}. */
+        public static final Pattern IRAN_MOBILE = Pattern.compile("^09\\d{9}$");
+        /** Iranian mobile in intl format. Example: {@code +989121234567}. */
+        public static final Pattern IRAN_MOBILE_INTL = Pattern.compile("^\\+989\\d{9}$");
+        /** Iranian landline. Example: {@code 021-12345678}. */
+        public static final Pattern IRAN_LANDLINE = Pattern.compile("^0\\d{2,3}-?\\d{7,8}$");
+        /** Iranian national code format (10 digits, no 000 prefix). */
+        public static final Pattern NATIONAL_CODE_FORMAT = Pattern.compile("^(?!000)\\d{10}$");
+        /** Iranian postal code (no leading 0, no 5 repeated digits). */
+        public static final Pattern IRAN_POSTAL_CODE = Pattern.compile("^(?!0)(?!.*(\\d)\\1{4})\\d{10}$");
+        /** IBAN/Sheba (IR + 24 digits). Example: {@code IR123...}. */
+        public static final Pattern IRAN_SHEBA = Pattern.compile("^IR\\d{24}$");
+        /** Simple URL. Example: {@code https://a.com}. */
+        public static final Pattern URL_SIMPLE = Pattern.compile("^https?://[^\\s]+$");
+        /** Detailed URL. Example: {@code https://a.com/x?y=1}. */
+        public static final Pattern URL_DETAILED = Pattern.compile(
+            "^https?://[\\w-]+(\\.[\\w-]+)+([\\w.,@?^=%&:/~+#-]*[\\w@?^=%&/~+#-])?$");
+        /** Domain. Example: {@code sub.test.com}. */
+        public static final Pattern DOMAIN = Pattern.compile("^([a-z0-9]+(-[a-z0-9]+)*\\.)+[a-z]{2,}$");
+        /** Subdomain structure. Example: {@code a.b.c}. */
+        public static final Pattern SUBDOMAIN = Pattern.compile(
+            "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$");
+        /** Canadian postal code. Example: {@code K1A 0B1}. */
+        public static final Pattern CANADIAN_POSTAL = Pattern.compile("^[A-Za-z]\\d[A-Za-z] ?\\d[A-Za-z]\\d$");
+        /** US SSN. Example: {@code 123-45-6789}. */
+        public static final Pattern US_SSN = Pattern.compile("^\\d{3}-\\d{2}-\\d{4}$");
+        /** English name. Example: {@code Ali Rezaei}. */
+        public static final Pattern ENGLISH_NAME = Pattern.compile("^[A-Za-z][A-Za-z\\s'-]{1,49}$");
+        /** Persian name with spaces. Example: {@code علی رضایی}. */
+        public static final Pattern PERSIAN_NAME = Pattern.compile("^[\\u0600-\\u06FF\\s]{2,50}$");
+        /** Birth date YYYY-MM-DD. Example: {@code 1990-05-20}. */
+        public static final Pattern BIRTH_DATE = Pattern.compile(
+            "^(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$");
+        /** OTP/code 4-6 digits. Example: {@code 1234}. */
+        public static final Pattern OTP_4_6 = Pattern.compile("^\\d{4,6}$");
+        /** ISBN-10. Example: {@code 0306406152}. */
+        public static final Pattern ISBN_10 = Pattern.compile("^\\d{9}[\\dX]$");
+        /** ISBN-13. Example: {@code 9780306406157}. */
+        public static final Pattern ISBN_13 = Pattern.compile("^97[89]\\d{10}$");
+        /** Visa card. Example: {@code 4111111111111111}. */
+        public static final Pattern VISA = Pattern.compile("^4\\d{12}(\\d{3})?$");
+        /** MasterCard. Example: {@code 5111111111111111}. */
+        public static final Pattern MASTERCARD = Pattern.compile("^5[1-5]\\d{14}$");
+        /** American Express. Example: {@code 378282246310005}. */
+        public static final Pattern AMEX = Pattern.compile("^3[47]\\d{13}$");
+        /** Currency code (ISO 4217). Example: {@code USD}. */
+        public static final Pattern CURRENCY_CODE = Pattern.compile("^[A-Z]{3}$");
+        /** Country code (ISO 3166-1). Example: {@code IR}. */
+        public static final Pattern COUNTRY_CODE = Pattern.compile("^[A-Z]{2}$");
+        /** Filename safe. Example: {@code my-file.txt}. */
+        public static final Pattern FILENAME = Pattern.compile("^[\\w\\-. ]{1,255}$");
+        /** Discount code. Example: {@code SAVE2024}. */
+        public static final Pattern DISCOUNT_CODE = Pattern.compile("^[A-Z0-9]{6,12}$");
+        /** Hashtag. Example: {@code #java}. */
+        public static final Pattern HASHTAG = Pattern.compile("^#[A-Za-z0-9_]+$");
+        /** Mention. Example: {@code @user}. */
+        public static final Pattern MENTION = Pattern.compile("^@[A-Za-z0-9_]+$");
+        /** URL slug. Example: {@code my-post-title}. */
+        public static final Pattern SLUG = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
+        /** Persian capital city. Example: {@code تهران}. */
+        public static final Pattern PERSIAN_CAPITAL = Pattern.compile("^تهران$");
+        /** 6-digit OTP. Example: {@code 123456}. */
+        public static final Pattern OTP_6 = Pattern.compile("^\\d{6}$");
+        /** 4-digit PIN. Example: {@code 1234}. */
+        public static final Pattern PIN_4 = Pattern.compile("^\\d{4}$");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 4. DATE / TIME (101-120)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Date and time patterns. */
+    public static final class DateTime {
+        private DateTime() { throw new AssertionError(); }
+
+        /** Simple date. Example: {@code 2024-03-15}. */
+        public static final Pattern DATE_ISO_SIMPLE = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");
+        /** Validated date. Example: {@code 2024-03-15}. */
+        public static final Pattern DATE_VALID = Pattern.compile(
+            "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$");
+        /** Slash format. Example: {@code 2024/03/15}. */
+        public static final Pattern DATE_SLASH = Pattern.compile("^\\d{4}/\\d{2}/\\d{2}$");
+        /** DD/MM/YYYY. Example: {@code 15/03/2024}. */
+        public static final Pattern DATE_DMY = Pattern.compile(
+            "^(0[1-9]|[12]\\d|3[01])/(0[1-9]|1[0-2])/\\d{4}$");
+        /** MM/DD/YYYY. Example: {@code 03/15/2024}. */
+        public static final Pattern DATE_MDY = Pattern.compile(
+            "^(0[1-9]|1[0-2])/(0[1-9]|[12]\\d|3[01])/\\d{4}$");
+        /** Jalali date. Example: {@code 1403/05/22}. */
+        public static final Pattern DATE_JALALI = Pattern.compile(
+            "^1[34]\\d{2}[-/](0[1-9]|1[0-2])[-/](0[1-9]|[12]\\d|3[01])$");
+        /** HH:MM. Example: {@code 23:59}. */
+        public static final Pattern TIME_HH_MM = Pattern.compile("^([01]\\d|2[0-3]):[0-5]\\d$");
+        /** HH:MM:SS. Example: {@code 23:59:59}. */
+        public static final Pattern TIME_HH_MM_SS = Pattern.compile(
+            "^([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$");
+        /** 12-hour time. Example: {@code 3:30 PM}. */
+        public static final Pattern TIME_12H = Pattern.compile("^(0?[1-9]|1[0-2]):[0-5]\\d\\s?[AP]M$");
+        /** ISO-8601 datetime. Example: {@code 2024-03-15T10:30:00Z}. */
+        public static final Pattern ISO_8601 = Pattern.compile(
+            "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})?$");
+        /** Date + time. Example: {@code 2024-03-15 10:30:00}. */
+        public static final Pattern DATETIME = Pattern.compile(
+            "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$");
+        /** Year only. Example: {@code 2024}. */
+        public static final Pattern YEAR_4 = Pattern.compile("^(19|20|21)\\d{2}$");
+        /** Month number. Example: {@code 12}. */
+        public static final Pattern MONTH_NUM = Pattern.compile("^(0?[1-9]|1[0-2])$");
+        /** Day number. Example: {@code 31}. */
+        public static final Pattern DAY_NUM = Pattern.compile("^(0?[1-9]|[12]\\d|3[01])$");
+        /** Time range. Example: {@code 09:00-17:00}. */
+        public static final Pattern TIME_RANGE = Pattern.compile(
+            "^([01]\\d|2[0-3]):[0-5]\\d\\s*-\\s*([01]\\d|2[0-3]):[0-5]\\d$");
+        /** Relative date. Example: {@code 3 روز پیش}. */
+        public static final Pattern RELATIVE_DATE = Pattern.compile("^\\d+\\s+(روز|هفته|ماه|سال)\\s+پیش$");
+        /** Month name + date. Example: {@code March 15, 2024}. */
+        public static final Pattern MONTH_NAME_DATE = Pattern.compile(
+            "^(January|February|March|April|May|June|July|August|September|October|November|December)" +
+            "\\s+\\d{1,2},?\\s+\\d{4}$");
+        /** Duration. Example: {@code 1h 30m}. */
+        public static final Pattern DURATION = Pattern.compile("^(\\d+h)?\\s*(\\d+m)?\\s*(\\d+s)?$");
+        /** Millisecond timestamp (13 digits). Example: {@code 1700000000000}. */
+        public static final Pattern TIMESTAMP_13 = Pattern.compile("^\\d{13}$");
+        /** Second timestamp (10 digits). Example: {@code 1700000000}. */
+        public static final Pattern TIMESTAMP_10 = Pattern.compile("^\\d{10}$");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 5. IRANIAN (121-145)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Iran-specific validation patterns. */
+    public static final class Iranian {
+        private Iranian() { throw new AssertionError(); }
+
+        /** 10-digit national code (format only). Example: {@code 0499370899}. */
+        public static final Pattern NATIONAL_CODE = Pattern.compile("^(?!000)\\d{10}$");
+        /** Mobile simple. Example: {@code 09123456789}. */
+        public static final Pattern MOBILE = Pattern.compile("^09\\d{9}$");
+        /** Mobile with optional country code. Example: {@code +989121234567}. */
+        public static final Pattern MOBILE_FULL = Pattern.compile("^(\\+98|0098|98|0)?9\\d{9}$");
+        /** Mobile with optional spaces/dashes. Example: {@code 0912-345-6789}. */
+        public static final Pattern MOBILE_SPACED = Pattern.compile(
+            "^(\\+98|0098|98|0)?[\\s-]?9\\d{2}[\\s-]?\\d{3}[\\s-]?\\d{4}$");
+        /** Tehran landline. Example: {@code 02112345678}. */
+        public static final Pattern TEHRAN_PHONE = Pattern.compile("^021\\d{8}$");
+        /** Tehran landline with dash. Example: {@code 021-12345678}. */
+        public static final Pattern TEHRAN_PHONE_DASH = Pattern.compile("^021-?\\d{8}$");
+        /** All-Iran landline. Example: {@code 031-12345678}. */
+        public static final Pattern LANDLINE = Pattern.compile("^0\\d{2,3}-?\\d{7,8}$");
+        /** Postal code (10 digits). Example: {@code 1234567890}. */
+        public static final Pattern POSTAL_10 = Pattern.compile("^\\d{10}$");
+        /** Postal (no leading 0). Example: {@code 1234567890}. */
+        public static final Pattern POSTAL_NO_LEADING_ZERO = Pattern.compile("^(?!0)\\d{10}$");
+        /** Postal strict (no 5 repeated digits). Example: {@code 1234567890}. */
+        public static final Pattern POSTAL_STRICT = Pattern.compile("^(?!0)(?!.*(\\d)\\1{4})\\d{10}$");
+        /** Sheba. Example: {@code IR123456789012345678901234}. */
+        public static final Pattern SHEBA = Pattern.compile("^IR\\d{24}$");
+        /** Sheba with spaces. */
+        public static final Pattern SHEBA_SPACED = Pattern.compile("^IR[\\d\\s]{24,30}$");
+        /** 16-digit card. Example: {@code 6037991234567890}. */
+        public static final Pattern CARD_16 = Pattern.compile("^\\d{16}$");
+        /** Card with spaces. Example: {@code 6037 9912 3456 7890}. */
+        public static final Pattern CARD_SPACED = Pattern.compile("^\\d{4}\\s?\\d{4}\\s?\\d{4}\\s?\\d{4}$");
+        /** CVV2. Example: {@code 123}. */
+        public static final Pattern CVV2 = Pattern.compile("^\\d{3,4}$");
+        /** Card expiry MM/YY. Example: {@code 12/25}. */
+        public static final Pattern CARD_EXPIRY = Pattern.compile("^(0[1-9]|1[0-2])/\\d{2}$");
+        /** Economic code (14 digits). Example: {@code 12345678901234}. */
+        public static final Pattern ECONOMIC_CODE = Pattern.compile("^\\d{14}$");
+        /** National ID (11 digits). Example: {@code 12345678901}. */
+        public static final Pattern NATIONAL_ID = Pattern.compile("^\\d{11}$");
+        /** National code or ID. Example: {@code 1234567890}. */
+        public static final Pattern NATIONAL_CODE_OR_ID = Pattern.compile("^\\d{10,11}$");
+        /** Car plate with Persian letters. Example: {@code 12 ب 345 ی 67}. */
+        public static final Pattern CAR_PLATE_IR = Pattern.compile(
+            "^\\d{2}\\s?[ب-ی]\\s?\\d{3}\\s?[ب-ی]{2}\\s?\\d{2}$");
+        /** Car plate (no spaces). Example: {@code 12ب345یی67}. */
+        public static final Pattern CAR_PLATE_SIMPLE = Pattern.compile("^\\d{2}[ب-ی]\\d{3}[ب-ی]{2}\\d{2}$");
+        /** Stock trading code. Example: {@code ABCD123456}. */
+        public static final Pattern STOCK_CODE = Pattern.compile("^[A-Z0-9]{8,12}$");
+        /** Insurance number. Example: {@code 1234567890}. */
+        public static final Pattern INSURANCE_NUMBER = Pattern.compile("^\\d{10}$");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 6. FILES & URLS (146-170)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** File path, URL, and network patterns. */
+    public static final class Files {
+        private Files() { throw new AssertionError(); }
+
+        /** Unix simple path. Example: {@code /home/user}. */
+        public static final Pattern UNIX_PATH_SIMPLE = Pattern.compile("^(/[^/]+)+$");
+        /** Unix full path. Example: {@code /home/user/file.txt}. */
+        public static final Pattern UNIX_PATH = Pattern.compile("^/([\\w-]+/)*[\\w-]*$");
+        /** Windows path. Example: {@code C:\Users\a.txt}. */
+        public static final Pattern WINDOWS_PATH = Pattern.compile(
+            "^[A-Za-z]:\\\\(?:[^\\\\/:*?\"<>|\\r\\n]+\\\\)*[^\\\\/:*?\"<>|\\r\\n]*$");
+        /** Filename without separators. Example: {@code myfile.txt}. */
+        public static final Pattern FILENAME_SAFE = Pattern.compile("^[^/\\\\:*?\"<>|]+$");
+        /** Limited filename. Example: {@code my-file.txt}. */
+        public static final Pattern FILENAME_LIMITED = Pattern.compile("^[\\w\\-. ]{1,255}$");
+        /** .txt extension. Example: {@code a.txt}. */
+        public static final Pattern EXT_TXT = Pattern.compile("\\.txt$");
+        /** Image extension. Example: {@code a.jpg}. */
+        public static final Pattern EXT_IMAGE = Pattern.compile("\\.(jpg|jpeg|png|gif|bmp|webp)$");
+        /** Video extension. Example: {@code a.mp4}. */
+        public static final Pattern EXT_VIDEO = Pattern.compile("\\.(mp4|avi|mkv|mov|wmv)$");
+        /** Audio extension. Example: {@code a.mp3}. */
+        public static final Pattern EXT_AUDIO = Pattern.compile("\\.(mp3|wav|flac|aac|ogg)$");
+        /** Document extension. Example: {@code a.pdf}. */
+        public static final Pattern EXT_DOCUMENT = Pattern.compile(
+            "\\.(pdf|doc|docx|xls|xlsx|ppt|pptx)$");
+        /** Archive extension. Example: {@code a.zip}. */
+        public static final Pattern EXT_ARCHIVE = Pattern.compile("\\.(zip|rar|7z|tar|gz)$");
+        /** Any extension. Example: {@code a.pdf}. */
+        public static final Pattern ANY_EXTENSION = Pattern.compile("^.+\\.[a-zA-Z0-9]+$");
+        /** HTTP(S) URL. Example: {@code https://a.com}. */
+        public static final Pattern URL_HTTP = Pattern.compile("^https?://.+$");
+        /** URL with port. Example: {@code http://a.com:8080/x}. */
+        public static final Pattern URL_WITH_PORT = Pattern.compile("^https?://[^:/]+(:\\d+)?(/.*)?$");
+        /** FTP URL. Example: {@code ftp://a.com}. */
+        public static final Pattern URL_FTP = Pattern.compile("^ftp://.+$");
+        /** URL with query. Example: {@code http://a.com?x=1}. */
+        public static final Pattern URL_WITH_QUERY = Pattern.compile(
+            "^https?://[^?]+\\?([^=]+=[^&]*&?)+$");
+        /** URL hash fragment. Example: {@code http://a.com#sec}. */
+        public static final Pattern URL_HASH = Pattern.compile("#[^#]*$");
+        /** mailto link. Example: {@code mailto:a@b.com}. */
+        public static final Pattern URL_MAILTO = Pattern.compile("^mailto:.+@.+$");
+        /** SSH URL. Example: {@code ssh://a.com}. */
+        public static final Pattern URL_SSH = Pattern.compile("^ssh://.+$");
+        /** .com domain. Example: {@code google.com}. */
+        public static final Pattern DOMAIN_COM = Pattern.compile("\\.com$");
+        /** .ir domain. Example: {@code test.ir}. */
+        public static final Pattern DOMAIN_IR = Pattern.compile("\\.ir$");
+        /** IP:Port. Example: {@code 192.168.1.1:80}. */
+        public static final Pattern IP_PORT = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){3}:\\d{1,5}$");
+        /** Simple IPv6. Example: {@code 2001:db8::1}. */
+        public static final Pattern IPV6_SIMPLE = Pattern.compile(
+            "^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$");
+        /** MAC address. Example: {@code 00:11:22:33:44:55}. */
+        public static final Pattern MAC_ADDRESS = Pattern.compile(
+            "^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 7. MARKUP (HTML / XML / JSON) (171-190)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** HTML / XML / JSON patterns (basic; use a parser for anything serious). */
+    public static final class Markup {
+        private Markup() { throw new AssertionError(); }
+
+        /** Any HTML tag. Example: {@code <div>}. */
+        public static final Pattern HTML_TAG = Pattern.compile("<[^>]+>");
+        /** Open tag. Example: {@code <div>}. */
+        public static final Pattern HTML_OPEN_TAG = Pattern.compile("<\\w+>");
+        /** Close tag. Example: {@code </div>}. */
+        public static final Pattern HTML_CLOSE_TAG = Pattern.compile("</\\w+>");
+        /** Tag with attributes. Example: {@code <a href="x">}. */
+        public static final Pattern HTML_TAG_WITH_ATTRS = Pattern.compile(
+            "<\\w+(\\s+\\w+=\"[^\"]*\")*\\s*/?>");
+        /** Strip-all-tags fragment. Example: {@code </p>}. */
+        public static final Pattern HTML_STRIP_TAGS = Pattern.compile("<[^>]*>");
+        /** href value. Example: {@code href="x.com"}. */
+        public static final Pattern HTML_HREF = Pattern.compile("href=\"([^\"]*)\"");
+        /** Anchor text. Example: {@code <a>click</a>}. */
+        public static final Pattern HTML_LINK_TEXT = Pattern.compile("<a[^>]*>(.*?)</a>");
+        /** Image src. Example: {@code <img src="a.jpg">}. */
+        public static final Pattern HTML_IMG_SRC = Pattern.compile("<img[^>]*src=\"([^\"]*)\"[^>]*>");
+        /** script block. */
+        public static final Pattern HTML_SCRIPT = Pattern.compile("<script[^>]*>[\\s\\S]*?</script>");
+        /** style block. */
+        public static final Pattern HTML_STYLE = Pattern.compile("<style[^>]*>[\\s\\S]*?</style>");
+        /** HTML comment. Example: {@code <!-- x -->}. */
+        public static final Pattern HTML_COMMENT = Pattern.compile("<!--[\\s\\S]*?-->");
+        /** XML declaration. */
+        public static final Pattern XML_DECLARATION = Pattern.compile("<\\?xml[^>]*\\?>");
+        /** CDATA block. */
+        public static final Pattern XML_CDATA = Pattern.compile("<!\\[CDATA\\[[\\s\\S]*?\\]\\]>");
+        /** JSON string. */
+        public static final Pattern JSON_STRING = Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"");
+        /** JSON number. */
+        public static final Pattern JSON_NUMBER = Pattern.compile("-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?");
+        /** JSON key. Example: {@code "name":}. */
+        public static final Pattern JSON_KEY = Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"\\s*:");
+        /** JSON boolean. */
+        public static final Pattern JSON_BOOLEAN = Pattern.compile("\\b(true|false)\\b");
+        /** JSON null. */
+        public static final Pattern JSON_NULL = Pattern.compile("\\bnull\\b");
+        /** JSON flat array. Example: {@code [1,2,3]}. */
+        public static final Pattern JSON_ARRAY = Pattern.compile("\\[[^\\[\\]]*\\]");
+        /** JSON flat object. Example: {@code {"a":1}}. */
+        public static final Pattern JSON_OBJECT = Pattern.compile("\\{[^{}]*\\}");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 8. LOGS (191-210)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Log parsing patterns. */
+    public static final class Logs {
+        private Logs() { throw new AssertionError(); }
+
+        /** IP at start of log line. */
+        public static final Pattern LOG_IP_PREFIX = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){3}");
+        /** Log timestamp. Example: {@code [2024-03-15 10:30:00]}. */
+        public static final Pattern LOG_TIMESTAMP = Pattern.compile(
+            "\\[\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\]");
+        /** Log level. */
+        public static final Pattern LOG_LEVEL = Pattern.compile("\\b(DEBUG|INFO|WARN|ERROR|FATAL)\\b");
+        /** HTTP method. */
+        public static final Pattern HTTP_METHOD = Pattern.compile("\\b(GET|POST|PUT|DELETE|PATCH)\\b");
+        /** HTTP status. Example: {@code 404}. */
+        public static final Pattern HTTP_STATUS = Pattern.compile("\\b([1-5]\\d{2})\\b");
+        /** Quoted user agent. */
+        public static final Pattern USER_AGENT = Pattern.compile("\"([^\"]*)\"\\s*$");
+        /** URL in log. */
+        public static final Pattern LOG_URL = Pattern.compile("(GET|POST)\\s+(\\S+)");
+        /** JSON embedded in log. */
+        public static final Pattern LOG_JSON = Pattern.compile("\\{.*\\}");
+        /** Exception class name. */
+        public static final Pattern EXCEPTION_NAME = Pattern.compile("\\b\\w+Exception\\b");
+        /** Stack trace line. */
+        public static final Pattern STACK_TRACE = Pattern.compile("\\bat [\\w.$]+\\([\\w.]+:\\d+\\)");
+        /** CVE identifier. Example: {@code CVE-2024-12345}. */
+        public static final Pattern CVE = Pattern.compile("CVE-\\d{4}-\\d{4,}");
+        /** UUID. Example: {@code 550e8400-e29b-41d4-a716-446655440000}. */
+        public static final Pattern UUID = Pattern.compile(
+            "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
+        /** MD5 hash. */
+        public static final Pattern MD5_HASH = Pattern.compile("^[a-f0-9]{32}$");
+        /** SHA1 hash. */
+        public static final Pattern SHA1_HASH = Pattern.compile("^[a-f0-9]{40}$");
+        /** SHA256 hash. */
+        public static final Pattern SHA256_HASH = Pattern.compile("^[a-f0-9]{64}$");
+        /** SHA512 hash. */
+        public static final Pattern SHA512_HASH = Pattern.compile("^[a-f0-9]{128}$");
+        /** Base64. Example: {@code SGVsbG8=}. */
+        public static final Pattern BASE64 = Pattern.compile("^[A-Za-z0-9+/]*={0,2}$");
+        /** Hex string. Example: {@code deadbeef}. */
+        public static final Pattern HEX_STRING = Pattern.compile("^[0-9a-fA-F]+$");
+        /** Blank line (whitespace only). */
+        public static final Pattern EMPTY_LINE = Pattern.compile("^\\s*$");
+        /** Simple sentence ending with . ! ?. */
+        public static final Pattern SENTENCE = Pattern.compile("^[A-Z][^.!?]*[.!?]$");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 9. CODE (211-235)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Source code tokenizing patterns. */
+    public static final class Code {
+        private Code() { throw new AssertionError(); }
+
+        /** Java identifier. Example: {@code myVar_1}. */
+        public static final Pattern JAVA_IDENTIFIER = Pattern.compile("^[a-zA-Z_$][a-zA-Z0-9_$]*$");
+        /** Class name (UpperCamelCase). Example: {@code MyClass}. */
+        public static final Pattern CLASS_NAME = Pattern.compile("^[A-Z][a-zA-Z0-9]*$");
+        /** Method name (lowerCamelCase). Example: {@code getUser}. */
+        public static final Pattern METHOD_NAME = Pattern.compile("^[a-z][a-zA-Z0-9]*$");
+        /** Constant name (UPPER_SNAKE). Example: {@code MAX_SIZE}. */
+        public static final Pattern CONSTANT_NAME = Pattern.compile("^[A-Z][A-Z0-9_]*$");
+        /** import statement. */
+        public static final Pattern JAVA_IMPORT = Pattern.compile("^import\\s+[\\w.]+;?$");
+        /** package statement. */
+        public static final Pattern JAVA_PACKAGE = Pattern.compile("^package\\s+[\\w.]+;?$");
+        /** Class declaration. */
+        public static final Pattern CLASS_DEFINITION = Pattern.compile("\\bclass\\s+(\\w+)");
+        /** Method declaration. */
+        public static final Pattern METHOD_DEFINITION = Pattern.compile(
+            "\\b(public|private|protected)?\\s*(static\\s+)?\\w+\\s+(\\w+)\\s*\\(");
+        /** Line comment. */
+        public static final Pattern LINE_COMMENT = Pattern.compile("//.*$");
+        /** Block comment. */
+        public static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*[\\s\\S]*?\\*/");
+        /** Single-quoted string. */
+        public static final Pattern SINGLE_QUOTE_STRING = Pattern.compile("'([^'\\\\]|\\\\.)*'");
+        /** Double-quoted string. */
+        public static final Pattern DOUBLE_QUOTE_STRING = Pattern.compile("\"([^\"\\\\]|\\\\.)*\"");
+        /** Numeric literal in code. */
+        public static final Pattern NUMBER_IN_CODE = Pattern.compile("\\b\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\b");
+        /** Java annotation. */
+        public static final Pattern ANNOTATION = Pattern.compile("@\\w+(\\([^)]*\\))?");
+        /** Generic type. */
+        public static final Pattern GENERIC_TYPE = Pattern.compile("<[A-Z]\\w*(,\\s*[A-Z]\\w*)*>");
+        /** Lambda. */
+        public static final Pattern LAMBDA = Pattern.compile("\\([^)]*\\)\\s*->\\s*.+");
+        /** Ternary expression. */
+        public static final Pattern TERNARY = Pattern.compile("\\?[^:]+:");
+        /** SQL SELECT. */
+        public static final Pattern SQL_SELECT = Pattern.compile("(?i)^\\s*SELECT\\s+.+\\s+FROM\\s+");
+        /** SQL INSERT. */
+        public static final Pattern SQL_INSERT = Pattern.compile("(?i)^\\s*INSERT\\s+INTO\\s+");
+        /** SQL UPDATE. */
+        public static final Pattern SQL_UPDATE = Pattern.compile("(?i)^\\s*UPDATE\\s+\\w+\\s+SET\\s+");
+        /** SQL DELETE. */
+        public static final Pattern SQL_DELETE = Pattern.compile("(?i)^\\s*DELETE\\s+FROM\\s+");
+        /** SQL table name after FROM/JOIN. */
+        public static final Pattern SQL_TABLE_NAME = Pattern.compile("(?:FROM|JOIN)\\s+(\\w+)");
+        /** XML/HTML tag name. */
+        public static final Pattern XML_TAG_NAME = Pattern.compile("</?[a-zA-Z_][\\w.-]*");
+        /** CSS class selector. */
+        public static final Pattern CSS_CLASS = Pattern.compile("\\.[\\w-]+\\s*\\{");
+        /** CSS id selector. */
+        public static final Pattern CSS_ID = Pattern.compile("#[\\w-]+\\s*\\{");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 10. LOOKAROUND / BACKREFERENCE (236-265)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Zero-width assertion and backreference patterns. */
+    public static final class Lookaround {
+        private Lookaround() { throw new AssertionError(); }
+
+        /** Has at least one digit. */
+        public static final Pattern HAS_DIGIT = Pattern.compile("^(?=.*\\d).+$");
+        /** Has at least one uppercase letter. */
+        public static final Pattern HAS_UPPERCASE = Pattern.compile("^(?=.*[A-Z]).+$");
+        /** Has at least one symbol. */
+        public static final Pattern HAS_SYMBOL = Pattern.compile("^(?=.*[!@#$%^&*]).+$");
+        /** No whitespace anywhere. */
+        public static final Pattern NO_WHITESPACE = Pattern.compile("^(?!.*\\s).+$");
+        /** No char repeated 3+ times. */
+        public static final Pattern NO_TRIPLE_CHAR = Pattern.compile("^(?!.*(.)\\1{2}).+$");
+        /** Not prefixed with "admin". */
+        public static final Pattern NOT_ADMIN = Pattern.compile("^(?!admin).+$");
+        /** Not a reserved word. */
+        public static final Pattern NOT_RESERVED_WORD = Pattern.compile(
+            "^(?!(admin|root|test|guest)$).+$");
+        /** Not ending with .exe. */
+        public static final Pattern NOT_EXE = Pattern.compile("^(?!.*\\.exe$).+$");
+        /** Digits after {@code $}. Example: in {@code $100} → {@code 100}. */
+        public static final Pattern AFTER_DOLLAR = Pattern.compile("(?<=\\$)\\d+");
+        /** Digits after pound sign. */
+        public static final Pattern AFTER_POUND = Pattern.compile("(?<=\u00A3)\\d+");
+        /** Word after {@code @}. */
+        public static final Pattern AFTER_AT = Pattern.compile("(?<=@)\\w+");
+        /** Word after {@code #}. */
+        public static final Pattern AFTER_HASH = Pattern.compile("(?<=#)\\w+");
+        /** Char before dot. */
+        public static final Pattern BEFORE_DOT = Pattern.compile(".(?=\\.)");
+        /** Word before colon. */
+        public static final Pattern BEFORE_COLON = Pattern.compile("\\w+(?=:)");
+        /** Char repeated 3 times. */
+        public static final Pattern CHAR_3_REPEATED = Pattern.compile("(.)\\1{2}");
+        /** Char repeated 4 times. */
+        public static final Pattern CHAR_4_REPEATED = Pattern.compile("(.)\\1{3}");
+        /** Duplicate word. Example: {@code hello hello}. */
+        public static final Pattern DUPLICATE_WORD = Pattern.compile("\\b(\\w+)\\s+\\1\\b");
+        /** 3-char palindrome. */
+        public static final Pattern PALINDROME_3 = Pattern.compile("^(\\w)\\w?\\1$");
+        /** 5-char palindrome. */
+        public static final Pattern PALINDROME_5 = Pattern.compile("^(\\w)(\\w)\\w?\\2\\1$");
+        /** Word with a repeated letter. */
+        public static final Pattern REPEATED_LETTER_IN_WORD = Pattern.compile("\\b\\w*(\\w)\\1\\w*\\b");
+        /** Last char before end. */
+        public static final Pattern LAST_CHAR_BEFORE_END = Pattern.compile("\\w(?=$)");
+        /** No 3 repeated digits. */
+        public static final Pattern NO_TRIPLE_DIGIT = Pattern.compile("^(?!.*(\\d)\\1{2}).+$");
+        /** 5-digit zip not starting with 0000. */
+        public static final Pattern ZIP_NO_LEADING_0000 = Pattern.compile("^(?!0000)\\d{5}$");
+        /** Not starting with www. */
+        public static final Pattern NOT_WWW = Pattern.compile("^(?!www\\.).+$");
+        /** Not Feb 30/31. */
+        public static final Pattern NO_INVALID_FEB = Pattern.compile("^(?!.*02-30)(?!.*02-31).+$");
+        /** Positive integer without leading zero. */
+        public static final Pattern NO_LEADING_ZERO = Pattern.compile("^(?!0)\\d+$");
+        /** Any number not starting with zero. */
+        public static final Pattern NUMBER_NO_LEADING_ZERO = Pattern.compile("^(?!0)\\d+$");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 11. SECURITY (266-290)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Security and token patterns. */
+    public static final class Security {
+        private Security() { throw new AssertionError(); }
+
+        /** Captcha 4-digit. */
+        public static final Pattern CAPTCHA_4 = Pattern.compile("^\\d{4}$");
+        /** Password has uppercase. */
+        public static final Pattern PASSWORD_HAS_UPPER = Pattern.compile("^(?=.*[A-Z]).+$");
+        /** No common sequence. */
+        public static final Pattern NO_SEQUENCE = Pattern.compile("^(?!.*(?:123|abc|qwe)).+$");
+        /** No 4-digit year. */
+        public static final Pattern NO_YEAR = Pattern.compile("^(?!.*\\d{4}).+$");
+        /** Strong password 12+ with symbol. */
+        public static final Pattern PASSWORD_STRONG_12 = Pattern.compile(
+            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w]).{12,}$");
+        /** JWT token. */
+        public static final Pattern JWT = Pattern.compile(
+            "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$");
+        /** 32-char API key. */
+        public static final Pattern API_KEY_32 = Pattern.compile("^[A-Za-z0-9]{32}$");
+        /** Bearer token. */
+        public static final Pattern BEARER_TOKEN = Pattern.compile(
+            "^Bearer\\s+[\\w-]+\\.?[\\w-]*\\.?[\\w-]*$");
+        /** Basic auth header. */
+        public static final Pattern BASIC_AUTH = Pattern.compile("^Basic\\s+[A-Za-z0-9+/=]+$");
+        /** CSRF token. */
+        public static final Pattern CSRF_TOKEN = Pattern.compile("^[a-f0-9]{32,64}$");
+        /** Hex color. Example: {@code #FF0000}. */
+        public static final Pattern HEX_COLOR = Pattern.compile("^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$");
+        /** RGB color. */
+        public static final Pattern RGB_COLOR = Pattern.compile(
+            "^rgb\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*\\)$");
+        /** RGBA color. */
+        public static final Pattern RGBA_COLOR = Pattern.compile(
+            "^rgba\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*(0|1|0?\\.\\d+)\\s*\\)$");
+        /** HSL color. */
+        public static final Pattern HSL_COLOR = Pattern.compile(
+            "^hsl\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}%\\s*,\\s*\\d{1,3}%\\s*\\)$");
+        /** URL slug (duplicate location for grouping). */
+        public static final Pattern SLUG = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
+        /** UUID v4. */
+        public static final Pattern UUID_V4 = Pattern.compile(
+            "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$");
+        /** MD5 hash. */
+        public static final Pattern MD5 = Pattern.compile("^[a-f0-9]{32}$");
+        /** SHA-256 hash. */
+        public static final Pattern SHA256 = Pattern.compile("^[a-f0-9]{64}$");
+        /** Strict Base64. */
+        public static final Pattern BASE64_STRICT = Pattern.compile(
+            "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$");
+        /** WhatsApp number. */
+        public static final Pattern WHATSAPP = Pattern.compile("^\\+?\\d{10,15}$");
+        /** Telegram username. */
+        public static final Pattern TELEGRAM_USERNAME = Pattern.compile("^@?[A-Za-z0-9_]{5,32}$");
+        /** Bitcoin address (basic). */
+        public static final Pattern BITCOIN_ADDRESS = Pattern.compile(
+            "^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$");
+    }
+
+    // ═══════════════════════════════════════════════════════════════════
+    // 12. DAILY (291-300)
+    // ═══════════════════════════════════════════════════════════════════
+
+    /** Common everyday patterns. */
+    public static final class Daily {
+        private Daily() { throw new AssertionError(); }
+
+        /** Hashtag in text. */
+        public static final Pattern HASHTAG_IN_TEXT = Pattern.compile("#[A-Za-z0-9_]+");
+        /** Mention in text. */
+        public static final Pattern MENTION_IN_TEXT = Pattern.compile("@[A-Za-z0-9_]+");
+        /** Single emoji. */
+        public static final Pattern EMOJI_CHAR = Pattern.compile(
+            "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]");
+        /** Simple time HH:MM. */
+        public static final Pattern TIME_SIMPLE = Pattern.compile("\\d{1,2}:\\d{2}");
+        /** Dollar price. Example: {@code $99.99}. */
+        public static final Pattern DOLLAR_PRICE = Pattern.compile("\\$\\d+(\\.\\d{2})?");
+        /** Percent value. */
+        public static final Pattern PERCENT_VALUE = Pattern.compile("\\d+(\\.\\d+)?%");
+        /** Country code prefix. Example: {@code +98}. */
+        public static final Pattern COUNTRY_CODE_PREFIX = Pattern.compile("\\+\\d{1,3}");
+        /** Sentence ending with dot. */
+        public static final Pattern SENTENCE_ENDING_DOT = Pattern.compile("^[^.]*\\.$");
+        /** Question. */
+        public static final Pattern QUESTION = Pattern.compile("^.+\\?$");
+        /** Exclamation. */
+        public static final Pattern EXCLAMATION = Pattern.compile("^.+!$");
+    }
+}
+```
+
+</div>
+
+
+---
+
+## 🧪 نمونهٔ استفاده
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```java
+import static com.example.util.regex.RegexPatterns.*;
+import static com.example.util.regex.RegexPatterns.Users.*;
+
+public class Demo {
+    public static void main(String[] args) {
+        // موبایل با ارقام فارسی
+        String input = "۰۹۱۲۳۴۵۶۷۸۹";
+        String normalized = normalizeDigits(input);
+        System.out.println(matches(IRAN_MOBILE, normalized));  // true
+
+        // کد ملی با چک‌سام
+        System.out.println(isValidNationalCode("0499370899"));  // true
+        System.out.println(isValidNationalCode("1234567890"));  // false
+
+        // ایمیل
+        System.out.println(matches(EMAIL_PRACTICAL, "ali@test.com"));  // true
+
+        // رمز قوی
+        System.out.println(matches(PASSWORD_STRONG, "Pa$$1234"));  // true
+
+        // استخراج اعداد بعد از $
+        var m = Numbers.DIGIT.matcher("..."); // etc
+    }
+}
+```
+
+</div>
+
+
+---
+
+## 📋 نکات نگهداری این کلاس
+
+| نکته               | توضیح                                                                     |
+|--------------------|---------------------------------------------------------------------------|
+| **Static final**   | همه `Pattern` ها یک‌بار کامپایل می‌شن — thread-safe                       |
+| **Nested classes** | `import static RegexPatterns.Users.*` برای دسترسی سریع                    |
+| **Helper methods** | `matches()`, `safeStrip()`, `normalizeDigits()`, `isValidNationalCode()`  |
+| **JavaDoc**        | هر الگو یک example دارد — با IDE hover ببین                               |
+| **UTF-8**          | فایل را UTF-8 ذخیره کن (برای `تهران` و Persian literals)                  |
+| **`\u` escapes**   | در String دوبل بک‌اسلش (`\\u0600`) تا با unicode escape کامپایلر قاطی نشه |
+
+---
+
+## ⚠️ محدودیت‌هایی که باید بدونی
+
+1. **`isValidNationalCode`** چک‌سام کامل داره ولی **`isValidSheba`** نه — برای شبا باید `mod 97` حساب کنی (الگوریتم ISO 13616)
+2. **HTML/XML/JSON** این الگوها فقط **basic** هستن — برای کار واقعی از `Jsoup`، `Jackson` و ... استفاده کن
+3. **`EMAIL_STRICT`** نزدیک به RFC ولی نه کاملاً — برای ۹۹٪ کاربرد کافیه
+4. **الگوهای `find()`** (مثل `Logs.LOG_IP_PREFIX`) anchor ندارن — با `find()` استفاده کن نه `matches()`
+
+---
+
+اگه بخوای، می‌تونم:
+- ✅ **تست JUnit** براش بنویسم (همه ۳۰۰ الگو)
+- ✅ بخش‌هاش رو **چند کلاس جدا** کنم (`NumberPatterns`, `IranPatterns`, ...)
+- ✅ **`Validator` کلاس سطح بالا** با API fluent براش بسازم
+
+بگو کدوم رو می‌خوای! 🚀
+
+</div>
+
+
+
+<!-- SOURCE: ch1.md -->
+# File: ch1.md
+
+# File: /pragraming/javaCore/RegularExpression/ch1.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+باشه، بیا این موضوع رو **کاملاً از صفر و بدون اصطلاحات پیچیده** یاد بگیریم. فعلاً اصلاً به جدول نگاه نکن.
+
+## **۱. Regex قراره چی کار کنه؟**
+
+فرض کن این متن رو داریم:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+String text = "<a><b><c>";
+```
+
+</div>
+
+
+ما می‌خوای با Regex قسمت‌هایی رو که بین `<` و `>` هستند پیدا کنیم.
+
+مثلاً:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<a>
+<b>
+<c>
+```
+
+</div>
+
+
+اما Regex ما اینه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<.+>
+```
+
+</div>
+
+
+بیا ببینیم چرا این سه حالت نتیجه‌های متفاوتی می‌دن.
+
+## **۲. اول Greedy (حریص) رو یاد بگیر**
+
+این Regex رو ببین:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<.+>
+```
+
+</div>
+
+
+معنی اجزاش:
+
+| علامت | معنی                        |
+| ----- | --------------------------- |
+| `<`   | دقیقاً یک علامت `<` پیدا کن |
+| `.`   | هر کاراکتری                 |
+| `+`   | حداقل یک کاراکتر            |
+| `>`   | دقیقاً یک علامت `>`         |
+
+حالا Java سعی می‌کنه این الگو رو در متن پیدا کنه.
+
+## **متن ما**
+
+`<a><b><c>`
+
+Greedy می‌خواهد تا جای ممکن از متن را بگیرد.
+
+وقتی به اولین `<` می‌رسه، شروع می‌کنه به گرفتن کاراکترها.
+
+اول ممکنه این رو در نظر بگیریم:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<a>
+```
+
+</div>
+
+
+اما Greedy می‌گه:
+
+> چرا همین‌جا متوقف بشم؟ هنوز `<b><c>` هم وجود داره!
+
+پس تا آخر متن پیش می‌ره و آخرین `>` رو انتخاب می‌کنه.
+
+نتیجه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<a><b><c>
+```
+
+</div>
+
+
+یعنی **Greedy سعی می‌کنه بزرگ‌ترین Match ممکن رو پیدا کنه.**
+
+## **۳. Lazy (تنبل) دقیقاً برعکس عمل می‌کنه**
+
+حالا فقط یک `?` اضافه می‌کنیم:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<.+?>
+```
+
+</div>
+
+
+تفاوت این دو فقط همین علامت `?` هست.
+
+Lazy می‌گه:
+
+> من نمی‌خوام بیشتر از چیزی که لازم دارم کاراکتر بگیرم. همین که الگو کامل شد، متوقف می‌شم.
+
+از اول متن شروع می‌کنه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<a><b><c>
+```
+
+</div>
+
+
+به اولین `>` که می‌رسه، الگو کامل شده:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<a>
+```
+
+</div>
+
+
+پس متوقف می‌شه.
+
+بعد جستجو از ادامه متن:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<b><c>
+```
+
+</div>
+
+
+Match دوم:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<b>
+```
+
+</div>
+
+
+و بعد:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<c>
+```
+
+</div>
+
+
+نتیجه نهایی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<a>
+<b>
+<c>
+```
+
+</div>
+
+
+## **تفاوت اصلی**
+
+Greedy → تا جای ممکن می‌گیرد.
+
+Lazy → به محض اینکه بتواند Match شود، متوقف می‌شود.
+
+## **۴. حالا Possessive (بدون عقب‌گرد)**
+
+این قسمت رو فعلاً فقط با یک مثال یاد بگیر.
+
+فرض کن Regex ما اینه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<.++>
+```
+
+</div>
+
+
+این Regex از دو قسمت تشکیل شده:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<.++>
+```
+
+</div>
+
+
+- `<` علامت شروع رو پیدا می‌کنه.
+- `.++` یعنی یک یا چند کاراکتر را بگیر، اما **دیگه از کاراکترهایی که گرفتی عقب‌نشینی نکن**.
+- `>` باید در انتها Match بشه.
+
+در حالت Greedy، اگر الگو موفق نشه، Regex می‌تونه بعضی از کاراکترهایی رو که گرفته پس بده (به این می‌گیم Backtracking).
+
+اما Possessive می‌گه:
+
+> هرچی گرفتم، دیگه پس نمی‌دم!
+
+به همین دلیل در این مثال کل متن رو می‌گیره و عقب نمی‌ره.
+
+## **۵. با یک مثال ساده‌تر، Greedy و Lazy رو مقایسه کنیم**
+
+این مثال از همه مهم‌تره.
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+String text = "12345";
+```
+
+</div>
+
+
+Regex:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+\d+
+```
+
+</div>
+
+
+خروجی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+12345
+```
+
+</div>
+
+
+چون Greedy هست، تمام اعداد رو می‌گیره.
+
+حالا:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+\d+?
+```
+
+</div>
+
+
+اگر با `Matcher.find()` اجراش کنیم، خروجی تقریباً این می‌شه:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+1
+2
+3
+4
+5
+```
+
+</div>
+
+
+چرا؟ چون Lazy سعی می‌کنه کمترین تعداد ممکن رو بگیره؛ اینجا هر بار فقط یک رقم.
+
+## **۶. مثال واقعی Java (این قسمت مهمه)**
+
+فرض کن یک متن HTML داریم:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+String html = "<b>سلام</b> و <b>خداحافظ</b>";
+```
+
+</div>
+
+
+می‌خوای فقط متن داخل تگ `b` رو استخراج کنی.
+
+### **روش اول: Greedy**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+Pattern pattern = Pattern.compile("<b>(.*)</b>");
+Matcher matcher = pattern.matcher(html);
+
+while (matcher.find()) {
+    System.out.println(matcher.group(1));
+}
+```
+
+</div>
+
+
+خروجی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+سلام</b> و <b>خداحافظ
+```
+
+</div>
+
+
+چرا؟
+
+`.*` حریص هست. تا آخر متن می‌ره و آخرین `</b>` رو پیدا می‌کنه. در نتیجه دو تگ `b` رو به هم وصل می‌کنه و یک Match بزرگ تحویل می‌ده.
+
+### **روش دوم: Lazy**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+Pattern pattern = Pattern.compile("<b>(.*?)</b>");
+Matcher matcher = pattern.matcher(html);
+
+while (matcher.find()) {
+    System.out.println(matcher.group(1));
+}
+```
+
+</div>
+
+
+خروجی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+سلام
+خداحافظ
+```
+
+</div>
+
+
+اینجا `.*?` به محض اینکه به اولین `</b>` می‌رسه متوقف می‌شه.
+
+## **۷. فقط این رو فعلاً حفظ کن**
+
+## **خلاصه سه حالت**
+
+**Greedy**
+
+بیشترین مقدار ممکن
+
+**Lazy**
+
+کمترین مقدار لازم
+
+**Possessive**
+
+گرفتن و پس ندادن
+
+| حالت       | علامت | رفتار                                               |
+| ---------- | ----- | --------------------------------------------------- |
+| Greedy     | `+`   | حداکثر رو می‌گیره، اگر لازم باشه عقب می‌ره          |
+| Lazy       | `+?`  | ابتدا حداقل رو می‌گیره و در صورت نیاز بیشتر می‌گیره |
+| Possessive | `++`  | حداکثر رو می‌گیره و دیگه عقب نمی‌ره                 |
+
+### **یک جمله برای مصاحبه**
+
+> Greedy تا حد امکان Match می‌کند و در صورت نیاز Backtracking انجام می‌دهد. Lazy کمترین Match ممکن را انتخاب می‌کند و در صورت نیاز گسترش می‌دهد. Possessive مثل Greedy عمل می‌کند، اما Backtracking ندارد.
+
+اگر بخوای، در مرحله بعد می‌تونم با **۵ تمرین خیلی ساده و خروجی هر Regex** کاری کنم که این سه حالت کاملاً برات جا بیفته.
+</div>
+
+
+
+<!-- SOURCE: ch2.md -->
+# File: ch2.md
+
+# File: /pragraming/javaCore/RegularExpression/ch2.md
+
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+عالیه 👌 این ۵ تمرین رو از خیلی ساده به کمی چالشی می‌چینیم. **فعلاً جواب‌ها رو نگاه نکن؛ خودت حدس بزن هر Regex چه خروجی‌ای می‌ده.** بعد جواب هر سؤال رو باز کن و با توضیح مقایسه کن.
+
+# **تمرین ۱ — Greedy**
+
+فرض کن این کد رو داریم:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+String text = "12345";
+
+Pattern pattern = Pattern.compile("\\d+");
+Matcher matcher = pattern.matcher(text);
+
+while (matcher.find()) {
+    System.out.println(matcher.group());
+}
+```
+
+</div>
+
+
+❓ سؤال
+
+به نظرت خروجی کد چی می‌شه؟
+
+آیا ۵ عدد جدا چاپ می‌شوند یا کل عدد یک‌جا؟
+
+مشاهده جواب
+
+خروجی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+12345
+```
+
+</div>
+
+
+**چرا؟** `\d+` یعنی یک یا چند رقم. چون `+` به‌صورت Greedy است، همه رقم‌های متوالی را در یک Match می‌گیرد.
+
+# **تمرین ۲ — Lazy**
+
+این بار فقط یک `?` اضافه شده:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+String text = "12345";
+
+Pattern pattern = Pattern.compile("\\d+?");
+Matcher matcher = pattern.matcher(text);
+
+while (matcher.find()) {
+    System.out.println(matcher.group());
+}
+```
+
+</div>
+
+
+❓ سؤال
+
+این بار چند Match داریم؟
+
+آیا خروجی مثل تمرین قبلی است؟
+
+مشاهده جواب
+
+خروجی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+1
+2
+3
+4
+5
+```
+
+</div>
+
+
+**چرا؟** `\d+?` ابتدا کمترین تعداد رقم را می‌گیرد که یک رقم است. بعد `find()` جستجو را از ادامه متن انجام می‌دهد.
+
+# **تمرین ۳ — تفاوت Greedy و Lazy در تگ**
+
+متن:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+String text = "<a><b><c>";
+```
+
+</div>
+
+
+Regex:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+Pattern pattern = Pattern.compile("<.+>");
+Matcher matcher = pattern.matcher(text);
+
+while (matcher.find()) {
+    System.out.println(matcher.group());
+}
+```
+
+</div>
+
+
+❓ سؤال
+
+چند بار چاپ می‌شود؟
+
+یک بار کل متن یا سه بار هر تگ جداگانه؟
+
+مشاهده جواب
+
+خروجی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<a><b><c>
+```
+
+</div>
+
+
+**چرا؟** چون `.+` حریص است. اولین `<` را پیدا می‌کند، تا آخر متن پیش می‌رود و با آخرین `>` تطبیق را کامل می‌کند.
+
+# **تمرین ۴ — Lazy در تگ‌ها**
+
+همان متن قبلی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+String text = "<a><b><c>";
+```
+
+</div>
+
+
+اما این بار Regex:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+Pattern pattern = Pattern.compile("<.+?>");
+Matcher matcher = pattern.matcher(text);
+
+while (matcher.find()) {
+    System.out.println(matcher.group());
+}
+```
+
+</div>
+
+
+❓ سؤال
+
+چرا این Regex با تمرین ۳ متفاوت است، در حالی که فقط یک `?` اضافه شده؟
+
+مشاهده جواب
+
+خروجی:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+<a>
+<b>
+<c>
+```
+
+</div>
+
+
+**چرا؟** `.+?` از اولین `<` شروع می‌کند و به محض اینکه اولین `>` را پیدا کرد، Match را تمام می‌کند. سپس `find()` از ادامه متن جستجو می‌کند.
+
+# **تمرین ۵ — Possessive (مهم‌ترین تمرین)**
+
+اینجا یک مثال می‌بینیم که تفاوت واقعی Possessive با Greedy مشخص می‌شود.
+
+متن:
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+String text = "123abc";
+```
+
+</div>
+
+
+### **Regex اول — Greedy**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+Pattern pattern = Pattern.compile("\\d+\\d");
+Matcher matcher = pattern.matcher(text);
+
+System.out.println(matcher.find());
+```
+
+</div>
+
+
+**خروجی:**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+true
+```
+
+</div>
+
+
+**چرا؟**
+
+`\d+` ابتدا تمام ارقام `123` را می‌گیرد. اما Regex هنوز یک `\d` دیگر لازم دارد.
+
+Greedy می‌تواند Backtracking کند؛ یعنی یک رقم را پس بدهد تا `\d` آخر آن را مصرف کند.
+
+در نتیجه Match پیدا می‌شود: `12` به‌عنوان `\d+` و `3` به‌عنوان `\d` آخر.
+
+### **Regex دوم — Possessive**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+Pattern pattern = Pattern.compile("\\d++\\d");
+Matcher matcher = pattern.matcher(text);
+
+System.out.println(matcher.find());
+```
+
+</div>
+
+
+**خروجی:**
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+false
+```
+
+</div>
+
+
+**چرا؟**
+
+`\d++` تمام ارقام `123` را می‌گیرد و دیگر هیچ رقمی را پس نمی‌دهد.
+
+`\d` آخر نیاز به یک رقم دارد؛ ولی تمام رقم‌ها قبلاً گرفته شده‌اند و Possessive اجازه عقب‌گرد نمی‌دهد.
+
+پس Match شکست می‌خورد.
+
+# **خلاصه تصویری در ذهن**
+
+## **فرض کن ۵ تا توپ داری**
+
+### **1**
+
+### **2**
+
+### **3**
+
+### **4**
+
+### **5**
+
+**Greedy 🟠**
+
+همه ۵ توپ را برمی‌دارد؛ اگر لازم شود، یکی‌یکی پس می‌دهد.
+
+**Lazy 🟢**
+
+ابتدا یک توپ برمی‌دارد؛ اگر لازم باشد توپ‌های بیشتری برمی‌دارد.
+
+**Possessive 🔴**
+
+همه ۵ توپ را برمی‌دارد؛ ولی تحت هیچ شرایطی پس نمی‌دهد.
+
+| Regex  | معنی                                    |
+| ------ | --------------------------------------- |
+| `\d+`  | Greedy؛ یک یا چند رقم                   |
+| `\d+?` | Lazy؛ کمترین تعداد لازم، سپس گسترش      |
+| `\d++` | Possessive؛ یک یا چند رقم، بدون عقب‌گرد |
+| `.*`   | هر کاراکتری، Greedy                     |
+| `.*?`  | هر کاراکتری، Lazy                       |
+| `.*+`  | هر کاراکتری، Possessive                 |
+
+**یک نکته مهم برای مصاحبه:** Greedy و Lazy هر دو می‌توانند Backtracking انجام دهند؛ تفاوتشان در نحوه شروع Match است. Possessive Backtracking را در آن بخش از الگو ممنوع می‌کند.
+
+اگر بخواهی، مرحله بعد می‌توانیم همین مبحث را با ۵ سؤال تستی شبیه مصاحبه Java جلو ببریم که خودت خروجی Regexها را حدس بزنی و من جواب‌ها را بررسی کنم.
+</div>
+
+
+
 <!-- SOURCE: 1.r600.md -->
 # File: 1.r600.md
+
+# File: /pragraming/javaCore/collection/1.r600.md
 
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -156,6 +5870,8 @@
 
 <!-- SOURCE: 2.r601.md -->
 # File: 2.r601.md
+
+# File: /pragraming/javaCore/collection/2.r601.md
 
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -698,6 +6414,8 @@ wordCount.forEach((word, count) -> System.out.println(word + ": " + count));
 <!-- SOURCE: 1.md -->
 # File: 1.md
 
+# File: /pragraming/javaCore/java 11/1.md
+
 Moving from Java 8 to Java 11 is a significant step. While Java 8 introduced major language features like Lambdas and Streams, Java 11 consolidates many improvements made in versions 9 and 10, focusing on performance, modern APIs, and a leaner runtime. Here is a breakdown of the key differences.
 
 ### 🚀 Key Language & API Features
@@ -777,6 +6495,8 @@ Java 8 remains a stable and widely used platform, but it is no longer receiving 
 <!-- SOURCE: 1.md -->
 # File: 1.md
 
+# File: /pragraming/javaCore/java 21/1.md
+
 Java 21 is the successor to Java 17 as the latest Long-Term Support (LTS) release, and the jump between them represents one of the most significant upgrades in recent Java history. While both are LTS versions, Java 21 introduces transformative features—most notably **Virtual Threads**—that fundamentally change how you build concurrent applications, alongside major improvements to the language syntax and core libraries.
 
 ### 🚀 The Headline Act: Virtual Threads (Concurrency Reinvented)
@@ -842,6 +6562,8 @@ However, **Java 21 is the recommended upgrade for most teams**. The combination 
 <!-- SOURCE: 1.md -->
 # File: 1.md
 
+# File: /pragraming/javaCore/java 25/1.md
+
 Java 25 is the direct successor to Java 21, and both are **Long-Term Support (LTS)** releases. Moving from 21 to 25 isn't just a version bump; it brings a significant set of finalized language features, crucial concurrency fixes, and substantial performance improvements, often without requiring any code changes.
 
 Here is a breakdown of the key differences to help you understand what Java 25 offers over Java 21.
@@ -903,6 +6625,8 @@ In summary, Java 25 builds significantly on the foundation of Java 21. If your a
 
 <!-- SOURCE: 1.md -->
 # File: 1.md
+
+# File: /pragraming/javaCore/java17/doc/1.md
 
 
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
@@ -1101,6 +6825,8 @@ In summary, Java 25 builds significantly on the foundation of Java 21. If your a
 <!-- SOURCE: anagram.md -->
 # File: anagram.md
 
+# File: /pragraming/javaCore/java17/doc/anagram.md
+
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 ### معنی Anagram (آناگرام) چیست؟
@@ -1260,6 +6986,8 @@ def is_anagram(s, t):
 <!-- SOURCE: markdown.md -->
 # File: markdown.md
 
+# File: /pragraming/javaCore/java17/doc/markdown.md
+
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 
@@ -1304,6 +7032,8 @@ def is_anagram(s, t):
 
 <!-- SOURCE: template.md -->
 # File: template.md
+
+# File: /pragraming/javaCore/java17/doc/template.md
 
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 عالی! این یک قالب Markdown کامل است که می‌توانی برای هر روز استفاده کنی. پیشنهاد می‌کنم یک ریپو Git بسازی و ساختار زیر را پیاده کنی:
@@ -1716,6 +7446,8 @@ jshell --enable-preview
 <!-- SOURCE: week1.md -->
 # File: week1.md
 
+# File: /pragraming/javaCore/java17/doc/week1.md
+
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 باشه، پس از **هفته‌ی اول** شروع می‌کنیم و روز‌به‌روز با کد نمونه پیش می‌رویم. هدف این هفته این است که با `var`, Text Blocks, Records, Pattern Matching for `instanceof`, و Switch Expressions راحت شوی و همزمان ۷ مسئله‌ی آرایه/Two Pointers را با سبک Java 17 حل کنی.
 
@@ -2124,6 +7856,8 @@ public void moveZeroes(int[] nums) {
 
 <!-- SOURCE: week2.md -->
 # File: week2.md
+
+# File: /pragraming/javaCore/java17/doc/week2.md
 
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -2763,6 +8497,8 @@ public class Evaluator {
 
 <!-- SOURCE: week3.md -->
 # File: week3.md
+
+# File: /pragraming/javaCore/java17/doc/week3.md
 
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -3421,6 +9157,8 @@ public class EmployeeAnalytics {
 
 <!-- SOURCE: week4.md -->
 # File: week4.md
+
+# File: /pragraming/javaCore/java17/doc/week4.md
 
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -4314,6 +10052,8 @@ public class SortingVisualizer {
 
 <!-- SOURCE: week5.md -->
 # File: week5.md
+
+# File: /pragraming/javaCore/java17/doc/week5.md
 
 عالی! هفته‌ی پنجم روی **Pattern Matching for `switch`** (نسخه‌ی کامل)، **درخت‌ها** (Binary Tree, BST)، **Heap / PriorityQueue**، و **Trie** تمرکز دارد. این هفته وارد دنیای ساختارهای داده‌ی درختی می‌شویم که قلب مصاحبه‌های فنی است.
 
@@ -5227,6 +10967,8 @@ public class AutocompleteSystem {
 <!-- SOURCE: week6.md -->
 # File: week6.md
 
+# File: /pragraming/javaCore/java17/doc/week6.md
+
 عالی! هفته‌ی ششم روی **گراف** (BFS, DFS, Topological Sort)، **Union-Find**، **Dijkstra**، و **Module System + مهاجرت Java 8 → 17** تمرکز دارد. این هفته سنگین‌ترین هفته از نظر DSA است، ولی چون پایه‌ی خوبی داری، از پسش برمی‌آیی.
 
 ---
@@ -6110,6 +11852,8 @@ public class GraphPathFinder {
 
 <!-- SOURCE: week7.md -->
 # File: week7.md
+
+# File: /pragraming/javaCore/java17/doc/week7.md
 
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -7041,6 +12785,8 @@ public class JvmHealthMonitor {
 <!-- SOURCE: week8.md -->
 # File: week8.md
 
+# File: /pragraming/javaCore/java17/doc/week8.md
+
 عالی! هفته‌ی هشتم آخرین هفته است و روی **مرور جامع**، **Mock Interview**، و **پروژه‌ی نهایی** تمرکز دارد. این هفته، هفته‌ی تثبیت است — نه یادگیری چیز جدید، بلکه تبدیل دانش به مهارت.
 
 ---
@@ -7652,6 +13398,8 @@ public class CacheBuilder<K, V> {
 <!-- SOURCE: 1.md -->
 # File: 1.md
 
+# File: /pragraming/javaCore/java8/1.md
+
 Java 8 was a landmark release that fundamentally changed how Java developers write code, introducing functional programming concepts to the language. For a core review, it's essential to understand its most impactful features, which primarily center around **Lambda Expressions, the Stream API, and a suite of new APIs** for modern application development.
 
 ### 📝 Lambda Expressions & Functional Interfaces
@@ -7773,6 +13521,8 @@ If you'd like to dive deeper into any specific area, such as advanced Stream col
 
 <!-- SOURCE: 2.md -->
 # File: 2.md
+
+# File: /pragraming/javaCore/java8/2.md
 
 Great — here’s a deeper Java 8 core review focused on the two areas I mentioned: **advanced Stream collectors** and **CompletableFuture composition patterns**.
 
@@ -8111,6 +13861,8 @@ If you want, I can turn this into a set of practice questions or a compact cheat
 
 <!-- SOURCE: 3.md -->
 # File: 3.md
+
+# File: /pragraming/javaCore/java8/3.md
 
 # Java 8 Core — Complete Step-by-Step Review
 
@@ -9160,6 +14912,8 @@ This covers every Java 8 core feature end-to-end. If you want, I can now:
 <!-- SOURCE: 4.md -->
 # File: 4.md
 
+# File: /pragraming/javaCore/java8/4.md
+
 # Java 8 Core — Deep Dive, Step by Step (English)
 
 I'll continue from where I stopped (mid Step 3) and go deep on every step. Depth here means **JVM mechanics, source-level behavior, and production traps**, not usage recipes.
@@ -10026,6 +15780,8 @@ Just tell me which format and I'll produce it.
 <!-- SOURCE: 5.md -->
 # File: 5.md
 
+# File: /pragraming/javaCore/java8/5.md
+
 # Java 8 Core — Coding Quiz (30 Problems with Expected Output)
 
 Each problem is labeled with the step it tests. **Cover the "Expected Output" section, predict the answer, then check.** For compile errors, the expected output is `COMPILE ERROR: <message fragment>`.
@@ -10683,6 +16439,8 @@ Just pick the format.
 <!-- SOURCE: interView.r400.md -->
 # File: interView.r400.md
 
+# File: /pragraming/javaCore/java8/interView.r400.md
+
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 در ادامه، مجموعه‌ای جامع و طبقه‌بندی‌شده از سوالات مربوط به **جاوا ۸** برای آمادگی مصاحبه‌های فنی گردآوری شده است. این سوالات از منابع معتبر بین‌المللی و فارسی استخراج شده‌اند تا تمام جنبه‌های مهم این نسخه را پوشش دهند.
@@ -10933,6 +16691,8 @@ Just pick the format.
 
 <!-- SOURCE: 1.md -->
 # File: 1.md
+
+# File: /pragraming/javaCore/oop java/1.md
 
 # Learning OOP in Java — Step by Step
 
@@ -11312,6 +17072,8 @@ Want me to go deeper on any single stage (e.g., a full walkthrough of interfaces
 
 <!-- SOURCE: s1.md -->
 # File: s1.md
+
+# File: /pragraming/javaCore/oop java/s1.md
 
 # Stage 1 — Classes & Objects, In Depth
 
@@ -11771,6 +17533,8 @@ When you're ready, say **"Stage 2"** and I'll go just as deep — including the 
 
 <!-- SOURCE: s2.md -->
 # File: s2.md
+
+# File: /pragraming/javaCore/oop java/s2.md
 
 # Stage 2 — Encapsulation, In Depth
 
@@ -12579,6 +18343,8 @@ When you're ready, say **"Stage 3"** — I'll go equally deep on: `extends` mech
 
 <!-- SOURCE: s3.md -->
 # File: s3.md
+
+# File: /pragraming/javaCore/oop java/s3.md
 
 # Stage 3 — Inheritance, In Depth
 
@@ -13532,6 +19298,8 @@ When you're ready, say **"Stage 4"** — I'll go just as deep: runtime dispatch,
 <!-- SOURCE: s4.md -->
 # File: s4.md
 
+# File: /pragraming/javaCore/oop java/s4.md
+
 # Stage 4 — Polymorphism, In Depth
 
 Stage 3 taught you that `Car extends Vehicle` and `Car` can override `move()`. Stage 4 answers the question Stage 3 only hinted at: **why does it matter that a `Car` *is-a* `Vehicle`?** The answer is **polymorphism** — the ability to write one piece of code that works correctly for `Car`, `Bike`, and every future `Vehicle` subclass you haven't even thought of yet.
@@ -14358,6 +20126,8 @@ When you're ready, say **"Stage 5"** — I'll go all-in on `abstract` classes, `
 
 <!-- SOURCE: s5.md -->
 # File: s5.md
+
+# File: /pragraming/javaCore/oop java/s5.md
 
 # Stage 5 — Abstraction, In Depth
 
@@ -15255,6 +21025,8 @@ When you're ready, say **"Stage 6"** — I'll show you how the four pillars comb
 
 <!-- SOURCE: s6.md -->
 # File: s6.md
+
+# File: /pragraming/javaCore/oop java/s6.md
 
 # Stage 6 — Combining the Pillars: Composition, Patterns, and Seams
 
@@ -16337,6 +22109,8 @@ If you continue, say **"Stage 7"** — it's the most **Java-specific** stage, an
 
 <!-- SOURCE: s7.md -->
 # File: s7.md
+
+# File: /pragraming/javaCore/oop java/s7.md
 
 # Stage 7 — The Java-Specific Refinements
 
@@ -17876,5690 +23650,10 @@ If you want to continue this series, good next topics: **Streams** (functional-s
 
 
 
-<!-- SOURCE: 0.md -->
-# File: 0.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-
-## 📚 ساختار پیشنهادی دوره
-
-**بخش ۱ — مبانی**
-1. Regex چیه و کجا به کار میاد
-2. کلاس‌های `Pattern` و `Matcher` در جاوا
-3. متدهای `matches()`, `find()`, `replaceAll()`, `split()`
-
-**بخش ۲ — نحو پایه Regex**
-4. کاراکترهای متنی و متاکاراکترها
-5. کلاس‌های کاراکتری: `[abc]`, `[^abc]`, `\d \w \s` و معادل‌هاشون
-6. کوانتیفایرها: `* + ? {n} {n,m}` و حالت‌های greedy/lazy/possessive
-7. لنگرها: `^ $ \b \B`
-8. گروه‌بندی `()` و انتخاب `|`
-9. Backreference ها (`\1`) و گروه‌های named در جاوا (`(?<name>...)`)
-
-**بخش ۳ — متوسط**
-10. Lookahead و Lookbehind (`(?=)`, `(?!)`, `(?<=)`, `(?<!)`)
-11. پرچم‌ها (Flags): `CASE_INSENSITIVE`, `MULTILINE`, `DOTALL`, `UNICODE_CASE`
-12. Unicode در جاوا و `\p{...}`
-
-**بخش ۴ — پیشرفته و کاربردی در جاوا**
-13. `Pattern.compile` و کش کردن الگوها (performance)
-14. `Matcher.group()`, `group(int)`, `start()`, `end()`
-15. `appendReplacement` و `appendTail`
-16. Atomic groups و possessive quantifiers
-17. Catastrophic backtracking و راه‌های جلوگیری
-18. Regex برای اعتبارسنجی (ایمیل، شماره، تاریخ و...)
-
-**بخش ۵ — پروژه‌های عملی**
-19. پارس کردن لاگ
-20. اعتبارسنجی فرم
-21. استخراج داده از HTML/JSON ساده
-22. Refactor کردن regex های بد
-
----
-
-### 🎯 پیشنهاد شروع
-
-بیا **بخش ۱ رو همین الان با هم شروع کنیم**. من درس رو می‌دم، مثال جاوا می‌زنم، و آخرش ۲-۳ تا تمرین بهت می‌دم که خودت حل کنی و برام بفرستی تا بررسی کنیم.
-
----
-
-**سوال قبل از شروع:**
-- سطح فعلی‌ت از Regex چقدره؟ (هیچ / مبتدی / متوسط)
-- هدف اصلیت چیه؟ (اعتبارسنجی، پردازش متن، مصاحبه شغلی، پروژه خاص)
-- ترجیح می‌دی هر جلسه **کوتاه و فشرده** باشه یا **مفصل با تمرین زیاد**؟
-
-جواب این ۳ تا رو بده تا دوره رو دقیقاً متناسب با تو بچینم. 🚀
-</div>
-
-
-
-<!-- SOURCE: 1.a.md -->
-# File: 1.a.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-عالی! 👌 پس پروفایل تو اینه:
-
-- **سطح:** ناقص/پراکنده → نیاز به منظم‌سازی پایه‌ها
-- **هدف:** اعتبارسنجی (validation) در جاوا
-- **سبک:** تمرین‌محور، هر جلسه با تمرین زیاد
-
-پس دوره رو **کوتاه‌تر و متمرکزتر روی اعتبارسنجی** می‌چینم و هر جلسه **۳ تا ۵ تمرین** داره. بریم!
-
----
-
-# 🎓 جلسه ۱ — پایه‌ها و ذهنیت درست
-
-## ۱.۱ Regex در جاوا چطور کار می‌کنه؟
-
-سه راه اصلی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// ۱. ساده و سریع (برای یک بار استفاده)
-boolean ok = "abc123".matches("[a-z]+\\d+");
-
-// ۲. وقتی چند بار استفاده می‌کنی (بهتر برای performance)
-Pattern p = Pattern.compile("[a-z]+\\d+");
-Matcher m = p.matcher("abc123");
-boolean ok2 = m.matches();
-
-// ۳. متدهای راحتی روی String
-"a,b,c".split(",");
-"hello".replaceAll("l", "L");
-```
-
-</div>
-
-
-## ⚠️ نکته حیاتی #۱: `matches()` vs `find()`
-
-این بزرگ‌ترین اشتباه مبتدی‌هاست:
-
-| متد | معنی |
-|-----|------|
-| `matches()` | **کل** رشته باید با الگو مطابقت کنه |
-| `find()` | الگو **جایی داخل** رشته پیدا بشه کافیه |
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-Pattern p = Pattern.compile("\\d+");
-
-p.matcher("123").matches();     // true  (کل رشته عدد)
-p.matcher("abc123").matches();  // false (کل رشته عدد نیست)
-p.matcher("abc123").find();     // true  (یه عدد داخلش هست)
-```
-
-</div>
-
-
-👉 **برای اعتبارسنجی معمولاً `matches()` می‌خوای.** ولی `^...$` هم در `find()` همین کار رو می‌کنه.
-
-## ⚠️ نکته حیاتی #۲: `\` در جاوا دو تاست
-
-در Regex می‌نویسی `\d`، در جاوا باید بنویسی `"\\d"` چون `\` در String خودش escape character هست.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String regex = "\\d{3}-\\d{4}";  // در regex: \d{3}-\d{4}
-```
-
-</div>
-
-
-## ۱.۲ آناتومی یک regex برای اعتبارسنجی
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-Pattern.compile("^[a-z]{3}\\d{2}$")
-//              ^  ^^^  ^^^  ^
-//              |   |    |   └── پایان رشته
-//              |   |    └────── دقیقاً ۲ رقم
-//              |   └─────────── دقیقاً ۳ حرف کوچک
-//              └─────────────── شروع رشته
-```
-
-</div>
-
-
----
-
-# 📝 تمرین‌های جلسه ۱
-
-برای هر کدوم، **کد جاوای کامل** بنویس (کلاس با `main`). سعی کن اول خودت، بعد جواب.
-
-### تمرین ۱
-رشته‌ای رو اعتبارسنجی کن که **فقط شامل حروف کوچک انگلیسی** باشه (`a-z`)، حداقل ۱ کاراکتر.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"abc"    → true
-"Abc"    → false
-"abc1"   → false
-""       → false
-```
-
-</div>
-
-
-### تمرین ۲
-کدی بنویس که چک کنه رشته **دقیقاً ۸ رقم** باشه (کد ملی ساده‌شده).
-
-### تمرین ۳
-شماره موبایل ایران: با `09` شروع بشه و بعدش **۹ رقم** (جمعاً ۱۱ رقم).
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"09123456789"  → true
-"0912345678"   → false (۱۰ رقم)
-"9123456789"   → false (با 9 شروع نشده)
-```
-
-</div>
-
-
-### تمرین ۴
-یک کد پستی: **دقیقاً ۱۰ رقم**، ولی می‌تونه بین رقم‌ها `-` داشته باشه (مثلاً `12345-6789`). یعنی `-` اختیاریه.
-
-### تمرین ۵
-نام کاربری: **بین ۳ تا ۱۶ کاراکتر**، فقط حروف انگلیسی بزرگ/کوچک، رقم، و `_`.
-
----
-
-## 💡 راهنما (اگه گیر کردی)
-
-- `\d` = یک رقم، `\d{8}` = دقیقاً ۸ رقم
-- `[a-z]` = یک حرف کوچک، `[a-zA-Z0-9_]` = همه‌چیز مجاز
-- `{3,16}` = بین ۳ تا ۱۶
-- `-?` = صفر یا یک `-`
-
----
-
-کدهای جوابت رو بفرست (حتی اگه ناقص یا اشتباه باشه — اشتباه بهترین جاست برای یاد گرفتن!). من بررسی می‌کنم، اشکالات رو می‌گم، و بعد می‌ریم جلسه ۲ که **کلاس‌های کاراکتری و کوانتیفایرها رو عمیق‌تر** کار می‌کنیم.
-
-آماده‌ای؟ 🚀
-</div>
-
-
-
 <!-- SOURCE: 1.md -->
 # File: 1.md
 
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-عالی بود! 👏 کدت کامپایل می‌شه و ساختار درستیه. الان دقیق بررسی می‌کنیم — **۳ تا از ۵ تا درسته، ۲ تا مشکل داره، و چند نکته سبک هم هست.**
-
----
-
-## ✅ چی درست بود
-
-| تمرین | الگو | وضعیت |
-|-------|------|-------|
-| ۱ | `^[a-z]+$` | ✅ درست |
-| ۲ | `^\d{8}$` | ✅ درست |
-| ۳ | `^[0][9]\d{9}$` | ✅ درست (ولی می‌شد تمیزتر) |
-
-## ❌ تمرین ۴ — مشکل جدی
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String postalCode = "^[0-9-]{10}$";
-```
-
-</div>
-
-
-این الگو یعنی: **«دقیقاً ۱۰ کاراکتر از مجموعهٔ {رقم، خط تیره}»**. یعنی `-` رو به عنوان کاراکتر مجاز داخل `[]` گذاشتی — پس هر ترکیبی از ۱۰ تا رقم/دش قبول می‌شه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"----------"   → ✅ true  ❌ (فقط دش!)
-"1-2-3-4-56"   → ✅ true  ❌ (چند دش پشت هم)
-"-123456789"   → ✅ true  ❌ (شروع با دش)
-```
-
-</div>
-
-
-### چرا؟
-
-`[0-9-]` یعنی **یکی از این کاراکترها: ۰ تا ۹ یا `-`**. این «اختیاری بودن `-`» نیست — یعنی دش خودش یکی از گزینه‌های مجازه.
-
-اختیاری کردن باید **بیرون** از `[]` و با `?` انجام بشه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// ۵ رقم، خط تیرهٔ اختیاری، ۵ رقم = ۱۰ رقم + دش اختیاری بین‌شون
-String postalCode = "^\\d{5}-?\\d{5}$";
-```
-
-</div>
-
-
-**نکته:** توی صورت تمرین یه ناسازگاری کوچیک بود — گفتم «۱۰ رقم» ولی مثال `12345-6789` فقط ۹ رقمه. با الگوی بالا این‌ها قبول می‌شن:
-- `1234567890` ✅
-- `12345-67890` ✅
-- `12345-6789` ❌ (۹ رقمه)
-
-## ❌ تمرین ۵ — `$` فراموش شده
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String user = "^[A-Za-z0-9_]{3,16}";   // ← $ نداره
-```
-
-</div>
-
-
-اینجا **شانسی کار می‌کنه**، چون `matches()` خودش کل رشته رو چک می‌کنه. ولی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-Pattern.compile("^[A-Za-z0-9_]{3,16}").matcher("ali123_ali_with_extra").find();
-// true ❌ چون فقط پیشوند رو match کرده
-```
-
-</div>
-
-
-یعنی اگه یه روز از `find()` استفاده کنی، این باگ می‌شه. **همیشه `$` رو بذار.**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String user = "^[A-Za-z0-9_]{3,16}$";
-```
-
-</div>
-
-
----
-
-## 💡 نکات سبک (خوبه بدونی، ضروری نیست)
-
-**۱. `[0][9]` عجیبه — بنویس `09` یا `0[9]`:**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String iranMobile = "^09\\d{9}$";   // ساده‌تر و خواناتر
-```
-
-</div>
-
-
-**۲. `[A-Za-z0-9_]` همون `\w` هست** (در جاوا پیش‌فرض ASCII):
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String user = "^\\w{3,16}$";
-```
-
-</div>
-
-
-⚠️ ولی حواست باشه: اگه بعداً پرچم `Pattern.UNICODE_CHARACTER_CLASS` رو فعال کنی، `\w` حروف فارسی و ... رو هم شامل می‌شه. برای اعتبارسنجی سختگیرانه ASCII، `[A-Za-z0-9_]` امن‌تره.
-
-**۳. `^...$` با `matches()` تکراریه ولی ضرر نداره.** من خودم همیشه می‌ذارم، چون:
-- خوندن کد رو شفاف می‌کنه (قصدت «کل رشته» است)
-- اگه یه روز به `find()` سوییچ کردی، امن می‌مونی
-
----
-
-## 🔧 نسخهٔ نهایی همهٔ ۵ تمرین
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-public class Validators {
-    public static void main(String[] args) {
-        // ۱
-        String lowChar = "^[a-z]+$";
-        System.out.println("adc".matches(lowChar));           // true
-
-        // ۲
-        String nationalCode = "^\\d{8}$";
-        System.out.println("12345678".matches(nationalCode)); // true
-
-        // ۳
-        String iranMobile = "^09\\d{9}$";
-        System.out.println("09123456789".matches(iranMobile));// true
-
-        // ۴
-        String postalCode = "^\\d{5}-?\\d{5}$";
-        System.out.println("1234567890".matches(postalCode)); // true
-        System.out.println("12345-67890".matches(postalCode));// true
-        System.out.println("----------".matches(postalCode)); // false ✅
-
-        // ۵
-        String user = "^[A-Za-z0-9_]{3,16}$";
-        System.out.println("ali123_ali".matches(user));       // true
-        System.out.println("ab".matches(user));               // false
-        System.out.println("a".repeat(17).matches(user));     // false
-    }
-}
-```
-
-</div>
-
-
----
-
-## 🎯 دو تمرین بونوس (کوتاه، قبل از جلسه ۲)
-
-### بونوس ۱
-شماره تلفن ثابت تهران: با `021` شروع بشه، بعدش **دقیقاً ۸ رقم**، و کاربر ممکنه با یا بدون خط تیره بنویسه:
-- `02112345678` ✅
-- `021-12345678` ✅
-- `0211234567` ❌ (۷ رقم)
-
-### بونوس ۲
-بفهم **چرا** این الگو همه‌چیز رو قبول می‌کنه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String bad = "^\\d*$";
-System.out.println("".matches(bad));       // ?
-System.out.println("12345".matches(bad));  // ?
-```
-
-</div>
-
-
-بعد بگو چطور می‌شه کاری کرد که **حداقل ۱ رقم** الزامی باشه.
-
----
-
-## 📅 پیش‌نمایش جلسه ۲
-
-توی جلسهٔ بعد می‌ریم سراغ:
-
-1. **کوانتیفایرها** به طور کامل: `* + ? {n} {n,m}` و حالت‌های **greedy / lazy / possessive**
-2. **کلاس‌های کاراکتری** حرفه‌ای: `\d \w \s` و منفی‌هاشون `\D \W \S`، و تفاوت `[abc]` با `(abc)`
-3. **داکرمنت‌های واقعی اعتبارسنجی:** ایمیل، کد ملی ۱۰ رقمی با چک‌سام، شبا، کد پستی واقعی ایران
-4. **تله‌های رایج** مثل همون `[0-9-]` که امروز خوردی — چند تا هم از این جنس
-
-جواب بونوس‌ها رو بفرست تا بریم جلسه ۲. 🚀
-</div>
-
-
-
-<!-- SOURCE: 2.1.md -->
-# File: 2.1.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-# معنی `\\` در `"[a\\-z]"`
-
-## دو مرحله‌ی جدا
-
-رشته‌ی `"[a\\-z]"` در جاوا اول توسط **کامپایلر جاوا** پردازش می‌شود، بعد توسط **موتور regex**. پس باید دو لایه را از هم جدا کرد:
-
-| لایه | چیزی که می‌بیند | نتیجه |
-|---|---|---|
-| رشته‌ی جاوا | `[a\\-z]` | `\\` → یک بک‌اسلش `\` |
-| رشته‌ی واقعی (ورودی regex) | `[a\-z]` | `\-` → خط تیره‌ی literal |
-| معنای regex | یک کلاس کاراکتر شامل `a`، `-`، `z` | |
-
-## `\\` در جاوا چیست؟
-
-در رشته‌های جاوا، بک‌اسلش یک کاراکتر escape است. برای اینکه یک بک‌اسلش **واقعی** در رشته قرار بگیرد، باید دوتا بنویسید:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"\\"        // رشته‌ای با یک کاراکتر: \
-"\n"        // رشته‌ای با یک کاراکتر: newline
-"\-"        // ❌ خطای کامپایل: \- یک escape معتبر جاوا نیست
-```
-
-</div>
-
-
-پس `\\` صرفاً یعنی «یک بک‌اسلش به موتور regex بده».
-
-## `\-` در regex چه معنایی دارد؟
-
-داخل کلاس کاراکتر `[...]`، خط تیره `-` معمولاً **بازه** می‌سازد:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```regex
-[a-z]   → هر حرف کوچک از a تا z
-[0-9]   → هر رقم
-```
-
-</div>
-
-
-اگر بخواهید خود کاراکتر `-` را هم داخل کلاس داشته باشید، باید آن را escape کنید:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```regex
-[a\-z]  → دقیقاً یکی از سه کاراکتر: a ، - ، z
-```
-
-</div>
-
-
-پس `[a\-z]` یعنی «a یا خط تیره یا z» — نه بازه.
-
-> نکته: می‌توانستید `\-` را در جاوا به‌صورت `"[-az]"` هم بنویسید (خط تیره در ابتدا یا انتهای کلاس بازه نمی‌سازد). اما استفاده از `\\-` صریح‌تر است و بعضی سبک‌ها آن را ترجیح می‌دهند.
-
-## جدول معادل‌ها
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"[a\\-z]"   // regex: [a\-z]   → a یا - یا z
-"[a-z]"     // regex: [a-z]    → بازه‌ی a تا z
-"[a\\-z]" == "[a\\-z]"
-```
-
-</div>
-
-
-اگر کنجکاوید ببینید regex واقعی چیست:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-System.out.println("[a\\-z]");   // چاپ می‌کند: [a\-z]
-```
-
-</div>
-
-
-## چرا در کد قبلی `\\` زیاد دیدید؟
-
-در همان کد ادغام Markdown، الگوهایی مثل:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"(<img\\b[^>]*?\\bsrc\\s*=\\s*)([\"'])([^\"']+)\\2"
-```
-
-</div>
-
-
-هر `\\b`، `\\s`، `\\2` در واقع `\b`، `\s`، `\2` به موتور regex هستند. اگر `"\b"` می‌نوشتید، جاوا آن را «backspace» تفسیر می‌کرد و regex خراب می‌شد. به همین دلیل برای هر بک‌اسلشِ regex باید `\\` بنویسید.
-
-### جمع‌بندی
-
-- `\\` = escape جاوا برای تولید یک `\` واقعی
-- `\-` = escape regex برای اینکه `-` به‌عنوان کاراکتر literal در نظر گرفته شود، نه عملگر بازه
-- `[a\-z]` = مجموعه‌ی {a, -, z}
-</div>
-
-
-
-<!-- SOURCE: 2.2.md -->
-# File: 2.2.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-# regex کد ملی ایران (فقط قالب)
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```regex
-^(?!000)[0-9]{10}$
-```
-
-</div>
-
-
-## در جاوا
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-private static final Pattern IR_NATIONAL_CODE =
-        Pattern.compile("^(?!000)[0-9]{10}$");
-
-public static boolean isValidNationalCodeFormat(String code) {
-    return code != null && IR_NATIONAL_CODE.matcher(code).matches();
-}
-```
-
-</div>
-
-
-اگر بخواهید از `\d` استفاده کنید، در جاوا باید دوبار بک‌اسلش بنویسید:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?!000)\\d{10}$"
-```
-
-</div>
-
-
-اما `[0-9]` مطمئن‌تر است، چون `\d` در بعضی تنظیمات یونیکد ارقام غیرلاتین را هم می‌پذیرد.
-
-## توضیح اجزا
-
-| جزء | معنی |
-|---|---|
-| `^` | ابتدای رشته |
-| `(?!000)` | lookahead منفی: سه کاراکتر بعدی نباید دقیقاً `000` باشند |
-| `[0-9]{10}` | دقیقاً ۱۰ رقم ASCII |
-| `$` | انتهای رشته |
-
-## مثال
-
-| ورودی | نتیجه |
-|---|---|
-| `0012345678` | ✅ معتبر (سه رقم اول `001` است) |
-| `1234567890` | ✅ معتبر |
-| `0001234567` | ❌ نامعتبر (سه رقم اول `000`) |
-| `0000000000` | ❌ نامعتبر |
-| `123456789` | ❌ نامعتبر (۹ رقم) |
-| `12345678901` | ❌ نامعتبر (۱۱ رقم) |
-| `12345abcde` | ❌ نامعتبر (حرف دارد) |
-
-## نکته مهم
-
-این regex فقط **قالب** را بررسی می‌کند. کد ملی ایران یک **رقم کنترل** هم دارد (الگوریتم وزن‌دار). اگر اعتبارسنجی واقعی می‌خواهید، بعد از عبور از regex باید checksum را هم چک کنید:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-public static boolean isValidIranianNationalCode(String code) {
-    if (code == null || !code.matches("^(?!000)[0-9]{10}$")) return false;
-
-    int check = Character.getNumericValue(code.charAt(9));
-    int sum = 0;
-    for (int i = 0; i < 9; i++) {
-        sum += Character.getNumericValue(code.charAt(i)) * (10 - i);
-    }
-    int r = sum % 11;
-    return (r < 2 && check == r) || (r >= 2 && check == 11 - r);
-}
-```
-
-</div>
-
-
-اگر فقط همان دو شرطی که گفتید کافی است، همان regex بالا پاسخ کامل است.
-</div>
-
-
-
-<!-- SOURCE: 2.3.md -->
-# File: 2.3.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-# اشکالات الگوی `^.+@.+\..+$`
-
-این الگو **فقط یک ظاهر ساده** را چک می‌کند و خیلی چیزهای نامعتبر را می‌پذیرد. مهم‌ترین اشکالات:
-
-## ۱. چند `@` را قبول می‌کند
-
-`.+` حریص (greedy) است و محدودیتی روی `@` ندارد. پس این‌ها **match** می‌شوند:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-a@b@c.d      ✅ (ولی نامعتبر است)
-user@@x.com  ✅ (ولی نامعتبر است)
-@a.b         ✅ (local part خالی)
-a@.b         ✅ (دامنه با نقطه شروع می‌شود)
-```
-
-</div>
-
-
-دلیل: `^.+` می‌تواند تا آخرین `@` را ببلعد و بعد backtrack کند.
-
-## ۲. فاصله و کاراکترهای ممنوع را قبول می‌کند
-
-`"."` در regex هر کاراکتری جز newline است — از جمله **فاصله**:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"a b@c d.e f"   ✅ match می‌شود (کاملاً نامعتبر)
-"a\tb@c.d"      ✅
-"a\"b@c.d"      ✅
-```
-
-</div>
-
-
-کاراکترهای مجاز در local part (طبق RFC 5322) فقط این‌ها هستند:
-`a-z A-Z 0-9 ! # $ % & ' * + - / = ? ^ _ ` { | } ~ .`
-و کاراکترهایی مثل `"`, `(`, `)`, `,`, `:`, `;`, `<`, `>`, `@`, `[`, `\`, `]`, فاصله و کنترلی‌ها **ممنوع** هستند.
-
-## ۳. نقطه‌های پشت‌سرهم و ابتدا/انتها را قبول می‌کند
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"a..b@c.d"     ✅ (دو نقطه پشت‌سرهم در local part)
-".a@c.d"       ✅ (local با نقطه شروع)
-"a.@c.d"       ✅ (local با نقطه تمام)
-"a@b..c"       ✅ (دامنه با .. )
-"a@b.c."       ✅ (دامنه با نقطه تمام)
-```
-
-</div>
-
-
-## ۴. TLD را بی‌قید می‌پذیرد
-
-`\..+$` هر چیزی بعد از آخرین نقطه را قبول می‌کند:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"a@b.c"        ✅ (TLD یک‌حرفی)
-"a@b.1"        ✅ (TLD عددی)
-"a@b.-x"       ✅
-"a@b.c d"      ✅ (TLD با فاصله!)
-```
-
-</div>
-
-
-TLD معتبر: حداقل دو حرف alphabetic.
-
-## ۵. محدودیت طول ندارد
-
-RFC 5321 می‌گوید local part حداکثر ۶۴ و کل آدرس حداکثر ۲۵۴ کاراکتر است. `.+` این‌ها را چک نمی‌کند.
-
-## ۶. `$` در جاوا فقط «انتهای رشته» نیست
-
-در جاوا `$` قبل از newline پایانی هم match می‌شود. اگر از `find()` استفاده کنید:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-Pattern.compile("^.+@.+\\..+$").matcher("a@b.c\nX").find()  // true!
-```
-
-</div>
-
-
-اگر می‌خواهید مطمئن شوید کل رشته مصرف شده، از `\z` استفاده کنید یا از `matches()` که خودش کل رشته را anchor می‌کند.
-
-## ۷. `String` به‌جای `Pattern`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String email = "^.+@.+\\..+$";   // ❌ فقط رشته
-```
-
-</div>
-
-
-اگر در حلقه استفاده شود، هر بار دوباره کامپایل می‌شود. بهتر است `static final Pattern` باشد.
-
----
-
-## نسخه‌ی بهتر (هنوز کامل نیست، ولی خیلی امن‌تر)
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-private static final Pattern EMAIL = Pattern.compile(
-    "^[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+" +
-    "(?:\\.[A-Za-z0-9!#$%&'*+/=?^_`{|}~-]+)*" +   // dot-atom
-    "@" +
-    "(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+" + // labels
-    "[A-Za-z]{2,63}\\z"                            // TLD
-);
-```
-
-</div>
-
-
-این نسخه:
-- فقط یک `@` می‌پذیرد
-- نقطه‌ی پشت‌سرهم / ابتدا / انتها را رد می‌کند
-- هر label دامنه را ۱ تا ۶۳ کاراکتر و بدون `-` در ابتدا/انتها چک می‌کند
-- TLD را حداقل ۲ حرف alphabetic می‌خواهد
-- با `\z` مطمئن می‌شود کل رشته مصرف شده
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-public static boolean isValidEmail(String s) {
-    return s != null && s.length() <= 254 && EMAIL.matcher(s).matches();
-}
-```
-
-</div>
-
-
-## نکته‌ی مهم
-
-**هیچ regex‌ای نمی‌تواند ایمیل را ۱۰۰٪ معتبرسنجی کند** — RFC 5322 کامل خیلی پیچیده است (quoted strings، comments، IP literals، …). رویکرد رایج و توصیه‌شده:
-
-1. یک regex **محافظه‌کارانه** مثل بالا برای رد کردن ورودی‌های بدیهی
-2. **تأیید واقعی** با ارسال ایمیل (verification link)
-3. (اختیاری) DNS/MX lookup روی دامنه
-
-اگر فقط می‌خواهید جلوی `"a@b"` و `"asdf"` را بگیرید، همان نسخه‌ی بالا کافی است.
-</div>
-
-
-
-<!-- SOURCE: 2.md -->
-# File: 2.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-
-
-# 🎓 جلسه ۲ — کوانتیفایرها و کلاس‌های کاراکتری (عمیق)
-
-این جلسه **قلب اعتبارسنجی**‌ه. اگه این رو کامل بفهمی، ۸۰٪ اعتبارسنجی‌ها رو راحت می‌نویسی.
-
-## ۲.۱ کوانتیفایرها — لیست کامل
-
-| کوانتیفایر | معنی | مثال | match می‌شه با |
-|-----------|------|------|---------------|
-| `?` | ۰ یا ۱ | `colou?r` | `color`, `colour` |
-| `*` | ۰ یا بیشتر | `ab*` | `a`, `ab`, `abb`, `abbb` |
-| `+` | ۱ یا بیشتر | `ab+` | `ab`, `abb` (نه `a`) |
-| `{n}` | دقیقاً n | `\d{3}` | `123` (نه `12`, نه `1234`) |
-| `{n,}` | حداقل n | `\d{3,}` | `123`, `1234`, `12345` |
-| `{n,m}` | بین n تا m | `\d{3,5}` | `123`, `1234`, `12345` |
-
-## ۲.۲ سه حالت کوانتیفایر — Greedy / Lazy / Possessive
-
-این بخشی‌ه که خیلی‌ها نمی‌دونن و بعداً باگ می‌سازه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String text = "<a><b><c>";
-```
-
-</div>
-
-
-| الگو | نتیجه | توضیح |
-|------|-------|-------|
-| `<.+>` (greedy) | `<a><b><c>` | بیشترین مقدار ممکن |
-| `<.+?>` (lazy) | `<a>`, `<b>`, `<c>` | کمترین مقدار ممکن |
-| `<.++>` (possessive) | `<a><b><c>` (بدون backtracking) | مثل greedy ولی بدون عقب‌گرد |
-
-**پیش‌فرض `greedy` هست.** برای اعتبارسنجی معمولاً همین خوبه. ولی برای **استخراج** (مثلاً از HTML یا لاگ) معمولاً `lazy` (`?`) می‌خوای.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// مثال واقعی: استخراج محتوای تگ <b>
-String html = "<b>سلام</b> و <b>خداحافظ</b>";
-Pattern.compile("<b>(.*?)</b>");   // lazy → دو تا match جدا
-Pattern.compile("<b>(.*)</b>");    // greedy → یک match بزرگ
-```
-
-</div>
-
-
-## ۲.۳ کلاس‌های کاراکتری — لیست کامل
-
-| نماد | معنی | معادل |
-|------|------|-------|
-| `\d` | یک رقم | `[0-9]` |
-| `\D` | غیر رقم | `[^0-9]` |
-| `\w` | word (حرف/رقم/_ ) | `[a-zA-Z0-9_]` (پیش‌فرض ASCII) |
-| `\W` | غیر word | `[^a-zA-Z0-9_]` |
-| `\s` | فضای خالی (space, tab, \n...) | `[ \t\n\x0B\f\r]` |
-| `\S` | غیر فضای خالی | — |
-| `.` | **هر** کاراکتری به‌جز newline | — |
-
-## ۲.۴ ⚠️ تله‌های رایج (این‌ها رو حفظ کن)
-
-**تله ۱: `.` با `matches()` و رشتهٔ خالی**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"".matches(".*");   // true ✅ (صفر کاراکتر)
-"".matches(".+");   // false ✅ (حداقل یک کاراکتر)
-```
-
-</div>
-
-
-**تله ۲: `.` شامل newline نمی‌شه**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"a\nb".matches("a.b");   // false ❌
-"a\nb".matches("a(?s).b"); // true (یا با Pattern.DOTALL)
-```
-
-</div>
-
-
-**تله ۳: `-` داخل `[]`**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"[a-z]"    // بازه: هر حرف کوچک ✅
-"[az-]"    // حرف a، حرف z، یا دش (چون آخر `[]` هست)
-"[-az]"    // همون بالا (چون اول `[]` هست)
-"[a\\-z]"  // حرف a، دش، حرف z (escape شده)
-```
-
-</div>
-
-دش در **وسط** `[]` معنی «بازه» می‌ده. این دقیقاً همون چیزیه که توی تمرین ۴ جلسهٔ قبل خوردی.
-
-**تله ۴: `^` داخل `[]` معنی نگاتیو داره**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"[abc]"    // a یا b یا c
-"[^abc]"   // هر چیزی به‌جز a, b, c (حداقل یک کاراکتر)
-```
-
-</div>
-
-
-**تله ۵: `\w` حروف فارسی رو نمی‌گیره (پیش‌فرض)**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"سلام".matches("\\w+");   // false ❌
-```
-
-</div>
-
-اگه لازم داری Unicode هم پشتیبانی بشه، `Pattern.UNICODE_CHARACTER_CLASS` یا `\p{L}` لازمه (جلسهٔ ۳).
-
-## ۲.۵ نکته‌ای که خیلی کمک می‌کنه: «چی مجاز نیست؟» رو بپرس
-
-برای اعتبارسنجی، دو طرز فکر:
-
-**الف) «چه چیزایی مجازه»** (whitelist — پیشنهادی):
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^[a-z]+$"   // فقط حروف کوچک
-```
-
-</div>
-
-
-**ب) «چه چیزایی مجاز نیست»** (blacklist — خطرناک):
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^[^0-9]+$"  // هر چیزی به‌جز رقم ← شامل فاصله، ایموجی، ...
-```
-
-</div>
-
-
-همیشه از **الف** استفاده کن. blacklist نشت داره.
-
----
-
-## 📝 تمرین‌های جلسه ۲ (۶ تا — سخت‌تر از قبل)
-
-برای هرکدوم **الگو + یه تست کوچیک** بنویس.
-
-### تمرین ۱ — کوانتیفایر `*` و `+` (مفهومی، ولی بنویس)
-این‌ها true هستن یا false؟ چرا؟
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"".matches("a*")          // ?
-"".matches("a+")          // ?
-"aaa".matches("a{2,}")    // ?
-"aa".matches("a{2,}")     // ?
-"a".matches("a{2,}")      // ?
-"abcdef".matches("a.*f")  // ?
-"af".matches("a.*f")      // ?
-```
-
-</div>
-
-
-### تمرین ۲ — کد ملی ۱۰ رقمی واقعی
-کد ملی ایران: **دقیقاً ۱۰ رقم**. سه رقم اول **نباید همه صفر باشن** (مثل `0001234567` نامعتبره).
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"1234567890"  → true
-"0001234567"  → false
-"123456789"   → false (۹ رقم)
-"12345678901" → false (۱۱ رقم)
-```
-
-</div>
-
-
-**راهنما:** از lookahead منفی استفاده کن: `(?!...)` — در جلسهٔ ۳ مفصل می‌گم ولی توی این یه مورد می‌تونی امتحان کنی. یا از یه روش دیگه هم می‌شه (بدون lookahead) — هر دو درسته.
-
-### تمرین ۳ — کد ملی «با چک‌سام» (چالشی)
-فقط با Regex **نمی‌شه** چک‌سام کد ملی رو حساب کرد. پس:
-1. اول Regex بنویس که فقط ۱۰ رقم و سه رقم اول غیرصفر رو قبول کنه
-2. بعد یه متد جاوا بنویس که چک‌سام واقعی رو چک کنه (الگوریتم معروف: مجموع رقم‌ها × وزن، mod 11)
-
-این تمرین بهت یاد می‌ده **مرز Regex کجاست** — بخش مهمی از اعتبارسنجی درست.
-
-### تمرین ۴ — ایمیل (نسخهٔ کاربردی، نه استاندارد کامل)
-ایمیل: `username@domain.tld`
-- username: حروف انگلیسی، رقم، `.`، `_`، `-` (حداقل ۱ کاراکتر)
-- `@`
-- domain: حروف، رقم، `-` (حداقل ۱ کاراکتر)
-- `.`
-- tld: حروف (حداقل ۲ کاراکتر)
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"ali@gmail.com"        → true
-"ali.2000@test.co.uk"  → true
-"ali@"                 → false
-"@gmail.com"           → false
-"ali@gmail"            → false (tld نداره)
-```
-
-</div>
-
-
-### تمرین ۵ — این الگو چه اشکالی داره؟
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String email = "^.+@.+\\..+$";
-```
-
-</div>
-
-چرا این برای اعتبارسنجی **بد** هست؟ حداقل ۲ تا مشکل بگو. (نکته: از بحث blacklist vs whitelist کمک بگیر.)
-
-### تمرین ۶ — URL ساده
-URL که با `http://` یا `https://` شروع می‌شه، بعد domain (حروف/رقم/`-`/`.`، حداقل ۱ کاراکتر)، و اختیاراً یه `/path` با هر کاراکتری به‌جز فاصله.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"https://google.com"           → true
-"http://test.org/path/to/page" → true
-"ftp://google.com"             → false
-"google.com"                   → false
-```
-
-</div>
-
-
----
-
-## 💡 راهنماها
-
-| چی می‌خوای | چطور |
-|-----------|------|
-| دقیقاً ۱۰ رقم | `\d{10}` |
-| سه رقم اول غیر از ۰۰۰ | `(?!000)` یا `[1-9]\d{2}` برای بخش اول + `\d{7}` |
-| حروف+رقم+بعضی نمادها | `[A-Za-z0-9._-]` |
-| اختیاری | `?` |
-| `(?!...)` = «از اینجا به بعد نباید شروع بشه با...» | جلسهٔ ۳ کامل می‌گم |
-| tld حداقل ۲ حرف | `[a-zA-Z]{2,}` |
-
----
-
-هر ۶ تا رو بنویس. **مخصوصاً تمرین ۵ رو جدی بگیر** — این طرز فکر (چرا این الگو بد است؟) از هر تکنیک Regex مهم‌تره.
-
-بعد جلسه ۳ می‌ریم **lookahead/lookbehind** که برای اعتبارسنجی حرفه‌ای حیاتیه. 🚀
-</div>
-
-
-
-<!-- SOURCE: 3.md -->
-# File: 3.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-# 🎓 جلسه ۳ — Lookarounds و پرچم‌ها (قلب اعتبارسنجی حرفه‌ای)
-
-قبل از شروع، **جواب‌های سریع جلسهٔ ۲** رو بذارم که یه‌جا جمع‌بندی بشه (اگه هنوز تمرین‌ها رو نفرستادی، اول خودت تلاش کن، بعد بیا):
-
-<details>
-<summary>📋 کلید سریع جلسهٔ ۲ (کلیک کن)</summary>
-
-**تمرین ۱:** `true`، `false`، `true`، `true`، `false`، `true`، `true`
-
-**تمرین ۲:**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?!000)\\d{10}$"                          // با lookahead
-"^(?:[1-9]\\d{2}|0[1-9]\\d|00[1-9])\\d{7}$" // بدون lookahead
-```
-
-</div>
-
-
-**تمرین ۴:**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^[A-Za-z0-9._-]+@[A-Za-z0-9-]+\\.[A-Za-z]{2,}$"
-```
-
-</div>
-
-
-**تمرین ۵:** `^.+@.+\\..+$` ← `.+` هرچیزی به‌جز newline رو قبول می‌کنه (blacklist)، پس `a b c@x.y z` هم قبول می‌شه. راه‌حل: whitelist با `[A-Za-z0-9._-]`.
-
-**تمرین ۶:**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^https?://[A-Za-z0-9.-]+(/\\S*)?$"
-```
-
-</div>
-
-
-</details>
-
-الان بریم جلسهٔ ۳. این جلسه شاید **مهم‌ترین جلسهٔ کل دوره** باشه.
-
----
-
-## ۳.۱ Lookaround چیه؟
-
-تا حالا هرچی خوندیم **کاراکتر مصرف می‌کرد** (یعنی قسمتی از رشته رو match می‌کرد). Lookaround ها **صفر کاراکتر مصرف می‌کنن** — فقط **نگاه می‌کنن** که چیزی هست یا نیست، ولی از روش رد نمی‌شن. به همین دلیل بهشون **zero-width assertion** (ادعای صفر-عرض) هم می‌گن.
-
-چهار نوع داریم:
-
-| نحو        | اسم                 | معنی                                      |
-|------------|---------------------|-------------------------------------------|
-| `(?=...)`  | Positive Lookahead  | «از اینجا به بعد باید با `...` شروع بشه»  |
-| `(?!...)`  | Negative Lookahead  | «از اینجا به بعد نباید با `...` شروع بشه» |
-| `(?<=...)` | Positive Lookbehind | «از اینجا به قبل باید `...` باشه»         |
-| `(?<!...)` | Negative Lookbehind | «از اینجا به قبل نباید `...` باشه»        |
-
-**Lookahead به راست نگاه می‌کنه، Lookbehind به چپ.** تفاوت `=` (positive) و `!` (negative) هم همون «هست/نیست» هست.
-
----
-
-## ۳.۲ Positive Lookahead — `(?=...)`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// رقمی که بعدش «تومان» اومده باشه
-Pattern.compile("\\d+(?= تومان)").matcher("5000 تومان");
-// match: "5000" (بدون مصرف کردن " تومان")
-```
-
-</div>
-
-
-توجه کن: **فقط `5000` match می‌شه**، نه `5000 تومان`. چون `(?=...)` خودش صفر کاراکتره.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// اعتبارسنجی: رمز باید حداقل یه رقم داشته باشه (بدون اینکه بگیم کجا)
-"^(?=.*\\d).+$"
-```
-
-</div>
-
-
-## ۳.۳ Negative Lookahead — `(?!...)`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// ایمیل که با admin شروع نشه
-"^(?!admin)[A-Za-z0-9._-]+@[A-Za-z0-9-]+\\.[A-Za-z]{2,}$"
-```
-
-</div>
-
-`(?!admin)` یعنی: «سه‌چهار کاراکتر بعدی «admin» نباشه».
-
-**همین الگو رو توی تمرین ۲ جلسهٔ ۲ استفاده کردیم:** `^(?!000)\d{10}$` یعنی «۱۰ رقم، ولی سه رقم اولش ۰۰۰ نباشه».
-
-## ۳.۴ Positive Lookbehind — `(?<=...)`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// رقمی که قبلش $ اومده
-Pattern.compile("(?<=\\$)\\d+").matcher("$100 and $200");
-// match می‌کنه: 100 و 200 (بدون $)
-```
-
-</div>
-
-
-## ۳.۵ Negative Lookbehind — `(?<!...)`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// رقمی که قبلش $ نیومده
-Pattern.compile("(?<!\\$)\\d+").matcher("$100 and 200");
-// match می‌کنه: 200 (چون 100 قبلش $ داره)
-```
-
-</div>
-
-
----
-
-## ۳.۶ ⚠️ محدودیت مهم جاوا در Lookbehind
-
-**در جاوا (برخلاف بعضی زبان‌ها)، Lookbehind باید طول محدود داشته باشه.** یعنی نمی‌تونی `+` یا `*` داخل `(?<=...)` بذاری:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// ❌ این کامپایل می‌شه ولی موقع اجرا throw می‌کنه:
-Pattern.compile("(?<=\\d+)abc");
-
-// ✅ باید بازهٔ محدود بدی:
-Pattern.compile("(?<=\\d{1,10})abc");
-
-// ✅ بدون کوانتیفایر هم درسته:
-Pattern.compile("(?<=\\$)\\d+");
-```
-
-</div>
-
-
-**قانون طلایی:** داخل `(?<=...)` فقط `{n}` یا `{n,m}` (با m مشخص) مجازه، نه `*` و `+` و `{n,}`.
-
-⚠️ این محدودیت فقط روی **Lookbehind** هست. **Lookahead مشکلی نداره** و می‌تونی `+` و `*` آزادانه بذاری.
-
----
-
-## ۳.۷ الگوهای اعتبارسنجی واقعی با Lookahead
-
-این‌ها رو **حفظ کن** — در ۹۰٪ پروژه‌ها لازمت می‌شن:
-
-### رمز عبور قوی (بین ۸ تا ۲۰، حداقل یه رقم، یه حرف کوچک، یه حرف بزرگ، یه کاراکتر خاص)
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z])(?=.*[!@#$%^&*()_+\\-=\\[\\]{};':\"\\\\|,.<>\\/?]).{8,20}$"
-```
-
-</div>
-
-
-**چرا اینطوری؟** هر `(?=...)` از **ابتدای رشته** نگاه می‌کنه (`.*` یعنی «هرچیزی بین»)، بدون اینکه مصرف کنه. بعد آخرش `.{8,20}` کل رشته رو match می‌کنه.
-
-این تکنیک رو «**Lookahead chain**» یا «زنجیرهٔ lookahead» می‌گن — قدرتمندترین الگوی اعتبارسنجی چندشرطی.
-
-### کد ملی (۱۰ رقم، ۳ رقم اول غیر از ۰۰۰)
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?!000)\\d{10}$"
-```
-
-</div>
-
-
-### شبا (شماره شبا ایران: `IR` + ۲۴ رقم)
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^IR\\d{24}$"
-```
-
-</div>
-
-
-### کد پستی ایران (۱۰ رقم، بدون صفر ابتدایی، حداکثر ۵ رقم تکراری)
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?!0)(?!.*(\\d)\\1{4})\\d{10}$"
-```
-
-</div>
-
-`(?!.*(\\d)\\1{4})` یعنی: «از اینجا به بعد (تا آخر رشته) هیچ رقم چهارباری تکرار نشده باشه». `\\1` = backreference به گروه اول.
-
-### نام کاربری که با عدد شروع نشه
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?![0-9])[A-Za-z0-9_]{3,16}$"
-```
-
-</div>
-
-
-### پسورد بدون فاصله و بدون کاراکترهای خاص خطرناک
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?!.*[<>\"'])[\\x20-\\x7E]{8,20}$"   // فقط کاراکترهای چاپ‌شدنی ASCII به‌جز <>\"'
-```
-
-</div>
-
-
----
-
-## ۳.۸ پرچم‌ها (Flags)
-
-Flag ها رفتار کلی Pattern رو تغییر می‌دن. یا موقع کامپایل می‌دی، یا **inline** داخل regex:
-
-| Flag                      | Inline | کار                                              |
-|---------------------------|--------|--------------------------------------------------|
-| `CASE_INSENSITIVE`        | `(?i)` | حساس نبودن به بزرگی/کوچکی                        |
-| `MULTILINE`               | `(?m)` | `^` و `$` به ابتدا/انتهای **هر خط** (نه کل رشته) |
-| `DOTALL`                  | `(?s)` | `.` با newline هم match می‌شه                    |
-| `UNICODE_CASE`            | `(?u)` | `(?i)` روی Unicode هم اعمال بشه                  |
-| `UNICODE_CHARACTER_CLASS` | `(?U)` | `\d` و `\w` و `\s` Unicode-aware بشن             |
-| `COMMENTS`                | `(?x)` | فضای خالی نادیده گرفته بشه، `#` کامنت بشه        |
-
-### نمونه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// inline
-"^(?i)abc$"      // ABC, abc, AbC, ... همه ok
-
-// با Pattern
-Pattern.compile("^abc$", Pattern.CASE_INSENSITIVE);
-
-// ترکیب
-Pattern.compile("^abc$", Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
-
-// inline ترکیبی
-"^(?im)^abc$"    // case-insensitive + multiline
-```
-
-</div>
-
-
-### `UNICODE_CHARACTER_CLASS` — نکتهٔ حیاتی برای فارسی
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// پیش‌فرض: \w فقط ASCII
-"سلام".matches("\\w+");   // false ❌
-
-// با (?U) یا Pattern.UNICODE_CHARACTER_CLASS
-Pattern.compile("\\w+", Pattern.UNICODE_CHARACTER_CLASS)
-       .matcher("سلام").matches();  // true ✅
-
-// یا inline:
-"سلام".matches("(?U)\\w+");  // true ✅
-```
-
-</div>
-
-
----
-
-## ۳.۹ Unicode Properties — `\p{...}`
-
-برای کار با فارسی و زبان‌های غیرانگلیسی، `\p{...}` فوق‌العاده‌ست:
-
-| الگو           | معنی                              |
-|----------------|-----------------------------------|
-| `\p{L}`        | هر حرف (هر زبانی)                 |
-| `\p{Lu}`       | حرف بزرگ                          |
-| `\p{Ll}`       | حرف کوچک                          |
-| `\p{N}`        | هر رقم (هر زبانی، شامل ۰-۹ فارسی) |
-| `\p{Nd}`       | رقم اعشاری                        |
-| `\p{P}`        | نقطه‌گذاری                        |
-| `\p{IsArabic}` | اسکریپت عربی (فارسی هم داخلش)     |
-| `\p{IsLatin}`  | اسکریپت لاتین                     |
-
-### کاربرد عملی برای اعتبارسنجی نام فارسی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// فقط حروف فارسی/عربی (بدون اعداد و علائم)
-"^[\\p{IsArabic}\\s]{2,50}$"
-
-// یا با بازهٔ کد پوینت (کنترل دقیق‌تر)
-"^[\\u0600-\\u06FF\\s]{2,50}$"
-```
-
-</div>
-
-
-### پسوندهای حرف خاص فارسی:
-
-اگه می‌خوای فقط حروف رایج فارسی رو بپذیری (پ، چ، ژ، گ و ...):
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^[آ-ی\\s]{2,50}$"
-```
-
-</div>
-
-بازهٔ `آ-ی` (U+0622 تا U+06CC) تقریباً همهٔ حروف رایج فارسی رو شامل می‌شه.
-
----
-
-## 📝 تمرین‌های جلسه ۳ (۷ تا)
-
-### تمرین ۱ — رمز عبور متوسط
-رمز: بین ۸ تا ۲۰ کاراکتر، **حداقل یه حرف** و **حداقل یه رقم**.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"abc12345"    → true
-"abcdefgh"    → false (رقم نداره)
-"12345678"    → false (حرف نداره)
-"abc123"      → false (کوتاه)
-```
-
-</div>
-
-
-### تمرین ۲ — نام کاربری که با رقم شروع نشه
-بین ۳ تا ۱۶ کاراکتر، حروف/رقم/`_`، **اولی نباید رقم باشه**.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"ali123"   → true
-"123ali"   → false
-"a_b"      → true
-"ab"       → false (کوتاه)
-```
-
-</div>
-
-
-### تمرین ۳ — پسورد با تمام شرط‌ها
-بین ۱۰ تا ۲۵ کاراکتر، **حداقل**:
-- یه حرف کوچک
-- یه حرف بزرگ
-- یه رقم
-- یه کاراکتر از `@#$%!`
-
-### تمرین ۴ — اعتبارسنجی با Lookbehind
-یک pattern بنویس که فقط **اعدادی که بعد از `$` اومدن** رو استخراج کنه.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String text = "قیمت: $100 و مالیات: $20 و تخفیف: 5";
-// چی استخراج می‌شه؟ فقط 100 و 20
-```
-
-</div>
-
-
-### تمرین ۵ — این الگو چرا کار نمی‌کنه؟
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String pwd = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Z]+$";
-```
-
-</div>
-
-(توضیح: کاربر انتظار داره پسورد حداقل یه حرف کوچک داشته باشه، ولی همچین چیزی هیچ‌وقت match نمی‌شه. چرا؟)
-
-### تمرین ۶ — ایمیل دقیق‌تر با Lookaround
-ایمیل استاندارد، ولی:
-- نقطه **نباید** اول یا آخر username باشه
-- username نمی‌تونه دو نقطهٔ پشت‌سرهم داشته باشه (`ali..reza` نامعتبر)
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"ali.reza@gmail.com"  → true
-".ali@gmail.com"      → false
-"ali.@gmail.com"      → false
-"ali..reza@gmail.com" → false
-```
-
-</div>
-
-
-**راهنما:** از lookahead استفاده کن: `(?![.])` و `(?!.*\\.\\.)`.
-
-### تمرین ۷ — پیچیده: اعتبارسنجی تاریخ میلادی
-تاریخ `YYYY-MM-DD`، ولی فقط خیلی ساده:
-- سال: ۴ رقم از ۱۹۰۰ تا ۲۰۹۹
-- ماه: ۰۱ تا ۱۲
-- روز: ۰۱ تا ۳۱
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"2024-03-15" → true
-"2024-13-01" → false (ماه ۱۳)
-"2024-03-32" → false (روز ۳۲)
-"1899-01-01" → false (سال قبل ۱۹۰۰)
-```
-
-</div>
-
-
-**راهنما:** `(?:19|20)\d{2}` برای سال. برای ماه و روز از `(?:0[1-9]|1[0-2])` و `(?:0[1-9]|[12]\d|3[01])` استفاده کن.
-
----
-
-## 💡 راهنمای سريع
-
-| می‌خوای...                    | بنویس          |
-|-------------------------------|----------------|
-| حداقل یه رقم **جایی** در رشته | `^(?=.*\d)`    |
-| حداقل یه حرف بزرگ **جایی**    | `^(?=.*[A-Z])` |
-| رشته با X شروع نشه            | `^(?!X)`       |
-| رشته شامل Y نباشه             | `^(?!.*Y)`     |
-| اعداد بعد از `$`              | `(?<=\$)\d+`   |
-| اعداد قبل از `$`              | `\d+(?=\$)`    |
-| کاراکتر تکراری ۳ بار          | `(.)\1{2}`     |
-
----
-
-## 📅 پیش‌نمایش جلسهٔ ۴
-
-- **گروه‌های نام‌دار** `(?<year>\d{4})` و `Matcher.group("year")`
-- **`appendReplacement` / `appendTail`** برای replace پیچیده
-- **Backreference ها** `\1` `\2`
-- **Atomic groups** `(?>...)` و **possessive quantifiers** `*+` `++` `?+`
-- **Catastrophic backtracking** — چرا بعضی regex ها سرور رو می‌کشن 💀
-- **Performance**: `Pattern` رو کش کن، از `String.matches` داخل حلقه بپرهیز
-
----
-
-تمرین‌ها رو بفرست. **مخصوصاً ۳، ۶، ۷ رو جدی بگیر** — این‌ها ترکیب همهٔ چیزهاییه که تا حالا یاد گرفتی. 🚀
-</div>
-
-
-
-<!-- SOURCE: 4q.md -->
-# File: 4q.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-# 🎓 جلسه ۴ — گروه‌ها، Backreference ها و Performance
-
-> ⚠️ **توجه:** تمرین‌های جلسهٔ ۳ رو نفرستادی. اگه دوست داری، بعد از این جلسه بفرست — ولی برای اینکه عقب نیفتی، بریم جلسهٔ ۴. اگه جایی از جلسهٔ ۳ گیج شدی، بگو تا برگردیم.
-
-این جلسه دو تا موضوع داره که **کاملاً متفاوت** به نظر می‌رسن ولی در واقع به هم وصلن:
-1. **گروه‌ها** — برای استخراج و جایگزینی هوشمند
-2. **Performance و backtracking** — چرا بعضی regex ها سرور رو می‌کشن 💀
-
----
-
-## ۴.۱ گروه‌های شماره‌دار — یادآوری سریع
-
-هر `(...)` یه گروه می‌سازه که از ۱ شماره‌گذاری می‌شه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-Pattern p = Pattern.compile("(\\d{4})-(\\d{2})-(\\d{2})");
-Matcher m = p.matcher("2024-03-15");
-if (m.matches()) {
-    System.out.println(m.group(1));  // 2024
-    System.out.println(m.group(2));  // 03
-    System.out.println(m.group(3));  // 15
-    System.out.println(m.group(0));  // 2024-03-15 ← کل match
-}
-```
-
-</div>
-
-
-## ۴.۲ گروه‌های نام‌دار — `(?<name>...)`
-
-وقتی گروه‌ها زیاد می‌شن، شماره‌ها گیج‌کننده می‌شن. **گروه نام‌دار** بخونایی کد رو نجات می‌ده:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String regex = "(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})";
-Matcher m = Pattern.compile(regex).matcher("2024-03-15");
-if (m.matches()) {
-    System.out.println(m.group("year"));   // 2024
-    System.out.println(m.group("month"));  // 03
-    System.out.println(m.group("day"));    // 15
-}
-```
-
-</div>
-
-
-### ⚠️ نکتهٔ حیاتی: فقط حروف و رقم، بدون خط تیره
-
-نام گروه باید با **حرف** شروع بشه و فقط `[A-Za-z0-9]` داشته باشه. `(?<my-name>...)` **کار نمی‌کنه**، `(?<myName>...)` درسته.
-
-### پسوند جاوا (اختصاصی): `(?<name>...)` = `(?<name>...)`
-
-جاوا یه نحو جایگزین هم داره که استاندارد نیست:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"(?<year>\\d{4})"   // استاندارد
-"(?'year'\\d{4})"   // فقط در بعضی زبان‌ها، در جاوا هم کار می‌کنه ولی توصیه نمی‌شه
-```
-
-</div>
-
-
-فقط از `(?<name>...)` استفاده کن.
-
-### گروه بدون شمارش — `(?:...)`
-
-اگه فقط برای گروه‌بندی می‌خوای گروه بسازی و نمی‌خوای به شمارش اضافه بشه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// می‌خوای "cat" یا "dog" رو گروه‌بندی کنی ولی شماره‌گذاری رو به‌هم نزنی
-"^(?:cat|dog)s?$"   
-// match: cat, cats, dog, dogs — بدون گروه اضافی
-```
-
-</div>
-
-
-تفاوت:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"(cat|dog)"    // گروه ۱ = cat یا dog
-"(?:cat|dog)"  // گروه‌بندی ولی بدون شماره
-```
-
-</div>
-
-
-### گروه اتمیک — `(?>...)` (جلسهٔ بعد بیشتر ولی اینجا فقط معرفی)
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"(?>abc)"   // گروه اتمیک — بدون backtracking داخل گروه
-```
-
-</div>
-
-
----
-
-## ۴.۳ Backreference ها — `\1`, `\2`, `\k<name>`
-
-**Backreference یعنی «دقیقاً همون چیزی که قبلاً match شده»** — نه یک الگوی مشابه، بلکه خودِ همون متن.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// تشخیص حرف تکراری پشت‌سرهم: aa, bb, ... ولی نه ab
-"(.)\\1"       // هر کاراکتری، بعد همون کاراکتر دوباره
-
-// سه‌بار تکرار: aaa, bbb
-"(.)\\1{2}"
-
-// چهار رقم تکراری (مثل 0000 یا 1111)
-"(\\d)\\1{3}"
-```
-
-</div>
-
-
-### کاربرد در اعتبارسنجی واقعی: کد پستی بدون ۴ رقم تکراری پشت‌سرهم
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?!.*(\\d)\\1{3})\\d{10}$"
-```
-
-</div>
-
-این می‌گه: «۱۰ رقم، به شرطی که هیچ‌جا ۴ رقم تکراری پشت‌سرهم نباشه»:
-- `1234567890` ✅
-- `1000012345` ❌ (چهار صفر پشت‌سرهم)
-
-### Backreference به گروه نام‌دار: `\k<name>`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// match: "abcabc" ولی نه "abcdef"
-"(?<word>[a-z]+)\\k<word>"
-```
-
-</div>
-
-
-### ⚠️ تلهٔ کلاسیک: Backreference در Java باید escape بشه
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"(.)\\1"        // درست (backslash دو تا)
-"(.)\1"         // غلط! کامپایل می‌شه ولی معنی octal escape می‌ده
-```
-
-</div>
-
-
-### Backreference در Replacement: `$1`, `$2`, `${name}`
-
-اینجا جای دیگه‌ای از regex-land هستیم — **در `replaceAll` و `appendReplacement`**:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// جابجایی اسم و فامیل
-"ali rezaei".replaceAll("(\\w+)\\s+(\\w+)", "$2, $1");
-// نتیجه: "rezaei, ali"
-
-// با گروه نام‌دار
-"2024-03-15".replaceAll(
-    "(?<y>\\d{4})-(?<m>\\d{2})-(?<d>\\d{2})",
-    "${d}/${m}/${y}"
-);
-// نتیجه: "15/03/2024"
-```
-
-</div>
-
-
-⚠️ بین `$1` و `${name}` فرق هست: `$1` **در جاوا** همیشه باید با `${...}` یا `$N` و بعدش کاراکتر غیر رقم نوشته بشه، وگرنه `$12` رو «گروه ۱۲» می‌خونه نه «گروه ۱ + ۲». پس:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"abc".replaceAll("(\\w)", "$10");    // خطا یا رفتار عجیب
-"abc".replaceAll("(\\w)", "${1}0");  // درست: "a0b0c0"
-```
-
-</div>
-
-
----
-
-## ۴.۴ `appendReplacement` و `appendTail` — جایگزینی هوشمند
-
-`replaceAll` ساده‌ست، ولی وقتی می‌خوای **روی هر match محاسبه انجام بدی**، این دو متد لازم می‌شن:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// مثال: هر عدد رو دو برابر کن
-String input = "قیمت ۱۰۰ و ۲۰۰ و ۳۰۰";
-Pattern p = Pattern.compile("\\d+");
-Matcher m = p.matcher(input);
-StringBuilder sb = new StringBuilder();
-
-while (m.find()) {
-    int doubled = Integer.parseInt(m.group()) * 2;
-    m.appendReplacement(sb, String.valueOf(doubled));
-}
-m.appendTail(sb);
-
-System.out.println(sb);  // قیمت ۲۰۰ و ۴۰۰ و ۶۰۰
-```
-
-</div>
-
-
-### چرا این بهتر از `replaceAll` هست؟
-- `replaceAll` فقط یه string replacement قبول می‌کنه
-- `appendReplacement` اجازه می‌ده **مقدار رو از `Matcher` استخراج و محاسبه کنی**
-
-### ⚠️ تله: `$` و `\` در replacement
-
-داخل replacement، `$` و `\` کاراکتر خاصن. اگه می‌خوای عیناً چاپ بشن، باید escape بشن:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-m.appendReplacement(sb, "\\$" + m.group());  // دش $ قبلش
-```
-
-</div>
-
-
-یا بهتر:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-m.appendReplacement(sb, Matcher.quoteReplacement("$" + m.group()));
-```
-
-</div>
-
-
-**قانون:** همیشه وقتی مقدارت ممکنه `$` یا `\` داشته باشه، از `Matcher.quoteReplacement(...)` استفاده کن.
-
----
-
-## ۴.۵ سه نوع کوانتیفایر — Greedy / Lazy / Possessive
-
-دوباره یادآوری، ولی این بار می‌خوام **تفاوت عملی** شون رو نشون بدم:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-String s = "<a><b>";
-
-// Greedy (پیش‌فرض) → بیشترین
-"<.+>".matcher       → match: "<a><b>"
-
-// Lazy → کمترین
-"<.+?>".matcher      → match: "<a>"، بعد "<b>"
-
-// Possessive → مثل greedy ولی بدون عقب‌گرد
-"<.++>".matcher      → match: "<a><b>" (بدون backtracking، سریع‌تر)
-```
-
-</div>
-
-
-**تفاوت Greedy و Possessive کجا معلوم می‌شه؟**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// هدف: <a>abc</a>
-"<.+>".matches("<a>abc</a>")    // ✅ true (greedy، backtrack می‌کنه)
-"<.++>".matches("<a>abc</a>")   // ❌ false (possessive، اول همه رو می‌خوره، بعد عقب نمی‌ره)
-```
-
-</div>
-
-
-پس **possessive می‌تونه منجر به شکست بشه** که greedy موفق می‌شد. ولی به قیمت **سرعت خیلی بیشتر و امنیت در برابر backtracking**.
-
-**قانون انتخاب:**
-- برای اعتبارسنجی ساده (کل رشته = الگو): هر سه کار می‌کنن
-- برای extraction: معمولاً lazy
-- برای performance-critical با رشتهٔ طولانی: possessive اگه امکانش هست
-- برای جلوگیری از catastrophic backtracking: possessive یا atomic
-
----
-
-## ۴.۶ 💀 Catastrophic Backtracking — چرا بعضی regex ها سرور رو می‌کشن
-
-این بخش رو **جدی بگیر**. این یه حملهٔ واقعی (ReDoS) هست که سایت‌های بزرگ رو down کرده.
-
-### الگوی خطرناک:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(a+)+$".matches("aaaaaaaaaaaaaaaaaaaaaaaaaaaaX")
-```
-
-</div>
-
-
-این چه کار می‌کنه؟
-- `a+` اولین بار همه رو می‌خوره → به X می‌رسه → شکست
-- backtrack: یه `a` رو پس می‌ده، `a+` دوم رو امتحان می‌کنه → شکست
-- **یعنی برای n تا `a`، حدود 2^n حالت امتحان می‌شه**
-
-برای ۳۰ تا `a`، ۱ میلیارد حالت. برای ۴۰ تا، سرور می‌مره. **این یه حملهٔ DoS کاملاً واقعیه.**
-
-### چرا؟
-
-**کوانتیفایر تودرتو** با همون کاراکتر: `(a+)+` یا `(a*)*` یا `(\d+)+` روی رشته‌ای که match نمی‌شه.
-
-### سه راه‌حل:
-
-**۱. Possessive:**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(a++)+$"   // سریع، بدون backtracking
-```
-
-</div>
-
-
-**۲. Atomic group:**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?>a+)+$"  // همون کار
-```
-
-</div>
-
-
-**۳. بازنویسی الگو** (بهترین راه):
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^a+$"       // این اصلاً کوانتیفایر تودرتو نداره!
-```
-
-</div>
-
-
-### مثال واقعی از اعتبارسنجی ایمیل:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// 💀 خطرناک
-"^([a-zA-Z0-9]+)*@..."       // (X+)* = فاجعه
-
-// ✅ امن
-"^[a-zA-Z0-9]+@..."
-```
-
-</div>
-
-
-**قانون طلایی:** هیچ‌وقت `(X+)+` یا `(X*)*` ننویس. اگه یه `+` یا `*` داخل گروهه و بیرون گروه هم `+` یا `*` هست، ۹۹٪ باگه.
-
-### پسورد قوی — چرا امن هست؟
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,20}$"
-```
-
-</div>
-
-
-چرا این catastrophe نمی‌شه؟
-- `.{8,20}` محدوده (نه `*` بی‌نهایت)
-- `(?=.*...)` ها هم‌پوشانی ندارن (هر کدوم مستقل از هم نگاه می‌کنن)
-- طول رشته محدوده
-
-⚠️ ولی این **خطرناک** هست:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(.*[a-z].*[A-Z].*\\d.*)$"   // می‌تونه روی رشتهٔ طولانی کند شه
-```
-
-</div>
-
-
-### ابزار تست: **regex101.com** یا **regexr.com**
-
-هر دو یه بخش «debugger» دارن که می‌گن چند تا step انجام شده. اگه روی یه ورودی بد عدد انفجاری دیدی، الگو مشکل داره.
-
----
-
-## ۴.۷ Performance در جاوا — ۵ قاعدهٔ طلایی
-
-### قاعده ۱: `Pattern` رو **یک بار** کامپایل کن و کش کن
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// ❌ بد — داخل حلقه Pattern هر بار کامپایل می‌شه
-for (String s : list) {
-    if (s.matches("^\\d+$")) { ... }   // کُنده!
-}
-
-// ✅ خوب — یک بار کامپایل
-private static final Pattern PHONE = Pattern.compile("^09\\d{9}$");
-for (String s : list) {
-    if (PHONE.matcher(s).matches()) { ... }
-}
-```
-
-</div>
-
-
-`String.matches()` همون `Pattern.compile().matcher().matches()` هست، **هر بار** کامپایل می‌کنه. برای اعتبارسنجی در حلقه یا endpoint، **همیشه** `Pattern` استاتیک.
-
-### قاعده ۲: `Pattern` immutable و thread-safe است — بذار `static final`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-public class Validators {
-    private static final Pattern EMAIL = Pattern.compile("^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
-    private static final Pattern PHONE = Pattern.compile("^09\\d{9}$");
-    
-    public static boolean isEmail(String s) { return EMAIL.matcher(s).matches(); }
-    public static boolean isPhone(String s) { return PHONE.matcher(s).matches(); }
-}
-```
-
-</div>
-
-
-`Matcher` **thread-safe نیست** — پس `Matcher` رو local بساز، `Pattern` رو static بذار.
-
-### قاعده ۳: از `find()` استفاده کن نه `matches()` وقتی دنبال زیررشته‌ای
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// ❌ بد
-"^.*\\d+.*$".matcher("abc123").matches()
-
-// ✅ خوب
-"\\d+".matcher("abc123").find()
-```
-
-</div>
-
-دومی هم سریع‌تره هم خواناتر.
-
-### قاعده ۴: از `^` و `$` وقتی `matches()` استفاده می‌کنی می‌تونی صرف‌نظر کنی
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"\\d{8}".matcher("12345678").matches()   // true
-"^\\d{8}$".matcher("12345678").matches() // true — ولی ~۵٪ کندتر (کم، ولی در حلقه مهم)
-```
-
-</div>
-
-
-البته من **همیشه** پیشنهاد می‌کنم `^$` بذار — خوانایی مهم‌تره از ۵٪ micro-optimization، مگه اینکه bottleneck واقعی باشه.
-
-### قاعده ۵: `Pattern.LITERAL` برای رشته‌های literal
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// وقتی کاربر ورودی می‌ده که "regex نیست" — مثلاً جستجوی ساده
-Pattern.compile(Pattern.quote(userInput))   // امن
-Pattern.compile(userInput, Pattern.LITERAL) // حتی بهتر
-```
-
-</div>
-
-وگرنه اگه کاربر `.*` تایپ کنه، همه‌چیز رو match می‌کنه — **یه باگ امنیتی**.
-
----
-
-## ۴.۸ 📌 چیت‌شیت نهایی جلسه
-
-| چی می‌خوای | نحو |
-|-----------|-----|
-| گروه شماره‌دار | `(...)` → `$1` یا `group(1)` |
-| گروه نام‌دار | `(?<name>...)` → `${name}` یا `group("name")` |
-| گروه بدون شمارش | `(?:...)` |
-| گروه اتمیک (بدون backtracking) | `(?>...)` |
-| Backreference در الگو | `\1`، `\k<name>` |
-| Backreference در replacement | `$1`، `${name}` |
-| Possessive quantifier | `*+`، `++`، `?+`، `{n,m}+` |
-| escape رشتهٔ replacement | `Matcher.quoteReplacement(s)` |
-| escape رشته در regex | `Pattern.quote(s)` |
-
----
-
-## 📝 تمرین‌های جلسه ۴ (۷ تا)
-
-### تمرین ۱ — گروه‌های نام‌دار
-یه الگو برای `YYYY-MM-DD` با گروه‌های نام‌دار بنویس. از ورودی تاریخ بگیر و چاپ کن: `روز: 15، ماه: 03، سال: 2024`.
-
-### تمرین ۲ — Backreference
-الگویی بنویس که کلمات **تکراری پشت‌سرهم** رو تشخیص بده:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-"hello hello world"       → match: "hello hello"
-"the the cat and and dog" → match: "the the" و "and and"
-```
-
-</div>
-
-**راهنما:** `\b(\w+)\s+\1\b`
-
-### تمرین ۳ — جایگزینی با `$N`
-ورودی: `"ali rezaei"` → خروجی: `"rezaei, ali"`. با `replaceAll` و گروه‌ها.
-
-### تمرین ۴ — `appendReplacement` واقعی
-یه رشته با اعداد: `"قیمت 5000 و 3000"`. هر عدد رو با `قیمت اصلی + ۱۰٪ مالیات` جایگزین کن.
-خروجی: `"قیمت 5500 و 3300"`
-
-### تمرین ۵ — 💀 آیا این الگو خطرناکه؟
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(\\d+)*$"
-```
-
-</div>
-
-اگه بله، چرا؟ با چه ورودی‌ای مشکل می‌شه؟ چطور **دقیقاً** درستش می‌کنی؟
-
-### تمرین ۶ — Refactor برای performance
-این کد رو بازنویسی کن:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-public boolean isValidPhone(String s) {
-    if (s == null) return false;
-    for (int i = 0; i < 1000; i++) {
-        if (s.matches("^09\\d{9}$")) return true;
-    }
-    return false;
-}
-```
-
-</div>
-
-حداقل ۲ مشکل رو حل کن.
-
-### تمرین ۷ — چالش: کد ملی کامل
-یه کلاس `NationalCodeValidator` بنویس با:
-- `public static boolean isValidFormat(String code)` → regex-based: ۱۰ رقم، ۳ رقم اول غیر از ۰۰۰
-- `public static boolean isValid(String code)` → علاوه بر format، **چک‌سام** رو هم حساب کن (الگوریتم: هر رقم × وزن نزولی ۱۰ تا ۲، جمع، mod 11، مقایسه با رقم آخر — اگه mod == 10 یا mod+رقم آخر == 11، معتبره)
-- Test کن با `"1234567890"` و `"0001234567"` و چندتا معتبر/نامعتبر.
-
-این تمرین بهت یاد می‌ده **مرز regex کجاست** — بعضی چیزها اصلاً نباید با regex حل بشن.
-
----
-
-## 💡 راهنمای سریع
-
-| می‌خوای... | بنویس |
-|-----------|-------|
-| گروه نام‌دار | `(?<y>\d{4})` |
-| بدون گروه‌بندی (فقط ترکیب) | `(?:...)` |
-| همون چیزِ قبلی | `\1` |
-| امن در replacement | `Matcher.quoteReplacement(...)` |
-| امن در الگو (ورودی کاربر) | `Pattern.quote(...)` |
-| Possessive | `++`, `*+`, `?+` |
-| الگوی امن `(X+)+` | `X+` (ساده‌اش کن!) |
-
----
-
-## 📅 پیش‌نمایش جلسهٔ ۵ (آخری)
-
-- **Refactor کامل** یه کلاس اعتبارسنجی از صفر
-- **Validators واقعی** برای: ایمیل استاندارد، موبایل، کد ملی، شبا، کد پستی، تاریخ شمسی، نام فارسی
-- **Unit testing** regex ها در JUnit
-- **الگوهای ضدالگو (anti-patterns)** رایج در codebase ها
-- **ابزارها:** regex101، Debuggex، IntelliJ regex checker
-- یه **پروژهٔ کوچیک** کامل
-
----
-
-تمرین‌ها رو بفرست! **مخصوصاً ۵، ۶، ۷ رو جدی بگیر.** 🚀
-</div>
-
-
-
-<!-- SOURCE: 5q.md -->
-# File: 5q.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-# 🎓 جلسه ۵ — کارگاه نهایی: از تئوری به کد واقعی
-
-> ⚠️ **توجه:** تمرین‌های جلسهٔ ۲، ۳ و ۴ رو نفرستادی. این جلسه **آخرین جلسهٔ دوره** است و یه **پروژهٔ کامل** می‌سازیم. اگه بعدش تمرین‌ها رو بفرستی، بررسی می‌کنم. ولی این جلسه رو از دست نده — این جلسه همه‌چیز رو به هم وصل می‌کنه.
-
----
-
-## ۵.۱ چرا این جلسه مهم‌ترین جلسه‌ست؟
-
-تا الان تکه‌تکه یاد گرفتی: کوانتیفایر، lookaround، گروه، backreference، performance. ولی **اعتبارسنجی واقعی** این‌ها رو با هم ترکیب می‌کنه و چندتا چیز دیگه هم اضافه می‌کنه:
-
-- ✅ **Null safety** — `matches()` روی `null` NPE می‌ده
-- ✅ **Trim** — کاربر `" ali "` می‌فرسته یا `"ali"`؟
-- ✅ **Unicode** — فارسی، عربی، ایموجی
-- ✅ **Normalization** — ارقام فارسی `۰۱۲` vs لاتین `012`
-- ✅ **Timeout** — جلوگیری از ReDoS
-- ✅ **Testing** — بدون unit test، regex = باگ خفته
-
----
-
-## ۵.۲ کلاس `Validators` نهایی (production-ready)
-
-این کلاس رو **کپی کن**، تست کن، استفاده کن. همه چیزهایی که یاد گرفتی اینجاست:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-import java.util.regex.Pattern;
-
-public final class Validators {
-
-    private Validators() {}  // utility class
-
-    // ═══════════════════════════════════════════════
-    // الگوها — همه static final
-    // ═══════════════════════════════════════════════
-
-    // ایمیل کاربردی (نه RFC کامل، ولی ۹۹٪ موارد واقعی)
-    private static final Pattern EMAIL = Pattern.compile(
-        "^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?@" +
-        "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?" +
-        "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$"
-    );
-
-    // موبایل ایران
-    private static final Pattern MOBILE_IR = Pattern.compile("^09\\d{9}$");
-
-    // تلفن ثابت ایران (با کد شهر، ساده‌شده)
-    private static final Pattern PHONE_IR = Pattern.compile("^0\\d{2,3}-?\\d{7,8}$");
-
-    // کد ملی — فقط format، چک‌سام جدا
-    private static final Pattern NATIONAL_CODE_FORMAT =
-        Pattern.compile("^(?!000)\\d{10}$");
-
-    // کد پستی ایران: ۱۰ رقم، بدون صفر اول، بدون ۵ رقم تکراری پشت‌سرهم
-    private static final Pattern POSTAL_CODE_IR = Pattern.compile(
-        "^(?!0)(?!.*(\\d)\\1{4})\\d{10}$"
-    );
-
-    // شبا: IR + ۲۴ رقم
-    private static final Pattern SHEBA = Pattern.compile("^IR\\d{24}$");
-
-    // تاریخ شمسی YYYY/MM/DD یا YYYY-MM-DD
-    // سال ۱۳۰۰-۱۴۹۹، ماه ۰۱-۱۲، روز ۰۱-۳۱ (بدون دقت کامل تقویم)
-    private static final Pattern JALALI_DATE = Pattern.compile(
-        "^1[34]\\d{2}[-/]" +
-        "(?:0[1-9]|1[0-2])[-/]" +
-        "(?:0[1-9]|[12]\\d|3[01])$"
-    );
-
-    // نام فارسی: حداقل ۲ کاراکتر، فقط حروف فارسی + فاصله + ZWNJ (نیم‌فاصله)
-    private static final Pattern PERSIAN_NAME = Pattern.compile(
-        "^[\\u0600-\\u06FF\\u200c\\s]{2,50}$"
-    );
-
-    // رمز قوی: ۱۰-۲۵، حداقل یک حرف کوچک، یک حرف بزرگ، یک رقم، یک کاراکتر خاص
-    private static final Pattern STRONG_PASSWORD = Pattern.compile(
-        "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%!&*])[A-Za-z\\d@#$%!&*]{10,25}$"
-    );
-
-    // URL ساده http/https
-    private static final Pattern URL = Pattern.compile(
-        "^https?://[A-Za-z0-9.-]+(?::\\d{1,5})?(?:/\\S*)?$"
-    );
-
-    // ═══════════════════════════════════════════════
-    // متدهای public
-    // ═══════════════════════════════════════════════
-
-    public static boolean isEmail(String s) {
-        return matches(EMAIL, s);
-    }
-
-    public static boolean isMobileIR(String s) {
-        return matches(MOBILE_IR, s);
-    }
-
-    public static boolean isPhoneIR(String s) {
-        return matches(PHONE_IR, s);
-    }
-
-    public static boolean isPostalCodeIR(String s) {
-        return matches(POSTAL_CODE_IR, s);
-    }
-
-    public static boolean isSheba(String s) {
-        return matches(SHEBA, s);
-    }
-
-    public static boolean isJalaliDate(String s) {
-        return matches(JALALI_DATE, s);
-    }
-
-    public static boolean isPersianName(String s) {
-        return matches(PERSIAN_NAME, s);
-    }
-
-    public static boolean isStrongPassword(String s) {
-        return matches(STRONG_PASSWORD, s);
-    }
-
-    public static boolean isUrl(String s) {
-        return matches(URL, s);
-    }
-
-    /**
-     * کد ملی: format + چک‌سام
-     */
-    public static boolean isNationalCode(String s) {
-        if (!matches(NATIONAL_CODE_FORMAT, s)) return false;
-        return hasValidNationalCodeChecksum(s);
-    }
-
-    // ═══════════════════════════════════════════════
-    // helpers
-    // ═══════════════════════════════════════════════
-
-    private static boolean matches(Pattern p, String s) {
-        return s != null && p.matcher(s).matches();
-    }
-
-    /**
-     * الگوریتم چک‌سام کد ملی ایران.
-     * جمع (رقم[i] × (10-i)) برای i=0..8، mod 11.
-     * اگه mod >= 2 و mod != رقم آخر → invalid.
-     * اگه mod == 0 یا mod == 1 و رقم آخر == mod → valid.
-     */
-    private static boolean hasValidNationalCodeChecksum(String code) {
-        int sum = 0;
-        for (int i = 0; i < 9; i++) {
-            sum += (code.charAt(i) - '0') * (10 - i);
-        }
-        int r = sum % 11;
-        int last = code.charAt(9) - '0';
-        return (r < 2 && last == r) || (r >= 2 && last == 11 - r);
-    }
-}
-```
-
-</div>
-
-
-### نکات کلیدی این کلاس
-
-**۱. `s != null` قبل از `matcher`:** بدون این، `null` → NPE. هر validator حرفه‌ای اینو چک می‌کنه.
-
-**۲. `private constructor`:** utility class نباید نمونه‌سازی بشه.
-
-**۳. همه Pattern ها `static final`:** یک بار کامپایل، thread-safe.
-
-**۴. regex جدا از logic:** چک‌سام کد ملی در متد جدا. **regex نباید همه‌کاره باشه**.
-
-**۵. ایمیل واقعی:** `[A-Za-z0-9](?:[...]{0,62}[A-Za-z0-9])?` اجازه نمی‌ده نقطه اول/آخر باشه و از `..` پشت‌سرهم جلوگیری می‌کنه (تمرین ۶ جلسهٔ ۳ — بالاخره جواب!).
-
----
-
-## ۵.۳ نکات پنهان که هیچ دوره‌ای بهت نمی‌گه
-
-### ۱. ارقام فارسی — دشمن خاموش اعتبارسنجی
-
-کاربر ایرانی ممکنه `۰۹۱۲۳۴۵۶۷۸۹` بفرسته، نه `09123456789`. اگه مستقیم `\d` بذاری، **fail می‌شه**. راه‌حل: **نرمال‌سازی قبل از اعتبارسنجی**.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-public static String normalizeDigits(String s) {
-    if (s == null) return null;
-    StringBuilder sb = new StringBuilder(s.length());
-    for (char c : s.toCharArray()) {
-        if (c >= '\u06F0' && c <= '\u06F9') {        // ارقام فارسی ۰-۹
-            sb.append((char) ('0' + (c - '\u06F0')));
-        } else if (c >= '\u0660' && c <= '\u0669') { // ارقام عربی ٠-٩
-            sb.append((char) ('0' + (c - '\u0660')));
-        } else {
-            sb.append(c);
-        }
-    }
-    return sb.toString();
-}
-```
-
-</div>
-
-
-حالا:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-public static boolean isMobileIR(String s) {
-    return matches(MOBILE_IR, normalizeDigits(s));
-}
-```
-
-</div>
-
-
-### ۲. Trim — کاربر همیشه فاصله می‌فرسته
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-private static boolean matches(Pattern p, String s) {
-    return s != null && p.matcher(s.strip()).matches();  // strip() ← نه trim()
-}
-```
-
-</div>
-
-
-⚠️ `trim()` فقط ASCII فاصله رو حذف می‌کنه؛ `strip()` Unicode-aware هست (NBSP، ZWNJ و ... رو هم می‌گیره). **همیشه `strip()`** — مگه در Java < 11 باشی.
-
-### ۳. Unicode Normalization — قاتل خاموش فارسی
-
-`"سلام"` و `"سَلام"` و `"سـلام"` ممکنه در برخی سیستم‌ها **بایت‌های متفاوت** داشته باشن. برای مقایسه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-import java.text.Normalizer;
-
-String normalized = Normalizer.normalize(input, Normalizer.Form.NFC);
-```
-
-</div>
-
-
-⚠️ ولی برای اعتبارسنجی **سختگیرانه** (که فقط حروف مجازن)، معمولاً NFC کافیه. برای ذخیره/مقایسه، **همیشه NFC**.
-
-### ۴. ZWNJ (نیم‌فاصله) — `\u200c`
-
-`"می‌روم"` vs `"میروم"` — دومی غلطه ولی کاربر ممکنه بفرسته. ZWNJ کاراکتر `U+200C` هست. توی `PERSIAN_NAME` با `\u200c` پشتیبانی می‌شه.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"می\u200cروم"   // با نیم‌فاصله
-"میروم"         // بدون
-```
-
-</div>
-
-
-### ۵. Timeout برای جلوگیری از ReDoS
-
-حتی اگه الگوت امن باشه، **دشمن می‌تونه ورودی طراحی کنه**. اگه اعتبارسنجی روی endpoint public هست، timeout بذار:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-import java.util.concurrent.*;
-
-public static boolean matchesSafe(Pattern p, String s, long timeoutMs) {
-    if (s == null) return false;
-    ExecutorService ex = Executors.newSingleThreadExecutor();
-    try {
-        Future<Boolean> f = ex.submit(() -> p.matcher(s.strip()).matches());
-        return f.get(timeoutMs, TimeUnit.MILLISECONDS);
-    } catch (TimeoutException e) {
-        return false;  // ورودی مشکوک، رد کن
-    } catch (Exception e) {
-        return false;
-    } finally {
-        ex.shutdownNow();
-    }
-}
-```
-
-</div>
-
-
-⚠️ این **thread pool جدید** می‌سازه — برای هر request گران هست. راه بهتر: **یک Executor مشترک** با thread محدود + صف، یا کتابخانه‌ای مثل **`com.google.re2j`** (regex خطی، بدون backtracking).
-
-### ۶. زمان استفاده از **کتابخانه** نه Regex دستی
-
-یه قانون طلایی: **اگه regex از ۸۰ کاراکتر گذشت، احتمالاً باید کتابخانه استفاده کنی.**
-
-| کار | کتابخانه |
-|-----|----------|
-| ایمیل (RFC کامل) | `commons-validator` (Apache) — `EmailValidator` |
-| URL | `java.net.URI` + `java.net.URL` — خود JDK |
-| تاریخ شمسی | `java.time.chrono.HijrahDate` یا کتابخانه‌های `jalali` |
-| اعتبارسنجی Bean | `jakarta.validation` + `@Pattern`, `@Email` |
-| کد ملی / شبا | خودت بنویس (معمولاً منطق چک‌سام هست) |
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// به جای regex دستی:
-try { new URI(input); return true; }
-catch (URISyntaxException e) { return false; }
-```
-
-</div>
-
-
-**اعتبارسنجی با URI و URL واقعاً درست‌تره چون استاندارد رو کامل پیاده کرده.**
-
----
-
-## ۵.۴ Unit Testing — چرا و چطور
-
-بدون تست، regex خفته می‌مونه. یه تست کوچیک برای هر validator:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-import org.junit.jupiter.api.*;
-import static org.junit.jupiter.api.Assertions.*;
-
-class ValidatorsTest {
-
-    @Test
-    void mobileIR_valid() {
-        assertTrue(Validators.isMobileIR("09123456789"));
-    }
-
-    @Test
-    void mobileIR_invalid() {
-        assertFalse(Validators.isMobileIR(null));
-        assertFalse(Validators.isMobileIR(""));
-        assertFalse(Validators.isMobileIR("0912345678"));    // ۱۰ رقم
-        assertFalse(Validators.isMobileIR("091234567890"));  // ۱۲ رقم
-        assertFalse(Validators.isMobileIR("08123456789"));   // با 08
-        assertFalse(Validators.isMobileIR("0912345678a"));   // حرف
-    }
-
-    @Test
-    void nationalCode_valid() {
-        assertTrue(Validators.isNationalCode("0499370899")); // کد معتبر واقعی
-        assertTrue(Validators.isNationalCode("0790419904"));
-    }
-
-    @Test
-    void nationalCode_invalidChecksum() {
-        assertFalse(Validators.isNationalCode("1234567890")); // چک‌سام نامعتبر
-        assertFalse(Validators.isNationalCode("0001234567")); // ۰۰۰ اول
-    }
-
-    @Test
-    void passwordReDoS_safe() {
-        // ورودی بد برای ReDoS — نباید بلاک بشه
-        String evil = "a".repeat(50) + "X";
-        long start = System.currentTimeMillis();
-        Validators.isStrongPassword(evil);
-        long elapsed = System.currentTimeMillis() - start;
-        assertTrue(elapsed < 100, "احتمال catastrophic backtracking");
-    }
-}
-```
-
-</div>
-
-
-### ✅ چه چیزهایی تست کنیم؟
-
-- **positive:** ورودی‌های معتبر (حداقل ۳ تا، مختلف‌الجنس)
-- **negative:** ورودی‌های نامعتبر (حداقل ۵ تا، هر حالت شکست)
-- **edge:** خالی، null، فقط فاصله، طولانه، Unicode، ارقام فارسی
-- **ReDoS:** ورودی طراحی‌شده، اجرا باید < 100ms بشه
-
-### ⚠️ تست کد ملی
-
-کدهای معتبر واقعی پیدا کن (گوشه و کنار اینترنت) و تست کن. **هیچ‌وقت به تست خودت اعتماد نکن بدون کد معتبر واقعی** — الگوریتم رو ممکنه اشتباه پیاده کنی و تست خودت هم تاییدش کنه.
-
----
-
-## ۵.۵ Anti-pattern های واقعی (این‌ها رو در codebase ها می‌بینی)
-
-### ❌ Anti-pattern ۱: `matches()` داخل حلقه/endpoint
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// ❌ کامپایل در هر بار
-if (input.matches("^\\d+$")) { ... }
-
-// ✅
-private static final Pattern DIGITS = Pattern.compile("^\\d+$");
-if (DIGITS.matcher(input).matches()) { ... }
-```
-
-</div>
-
-
-### ❌ Anti-pattern ۲: `^...$` با `find()`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// اگه find() می‌خوای، ^$ لازم نیست ولی ضرر هم نداره
-"\\d+".matcher("abc123").find()   // ✅
-```
-
-</div>
-
-
-### ❌ Anti-pattern ۳: بازه‌های خیلی بزرگ
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// ❌ کند
-"^[\\u0000-\\uFFFF]+$"
-
-// ✅ مشخص کن چی مجازه
-"^[A-Za-z0-9_]+$"
-```
-
-</div>
-
-
-### ❌ Anti-pattern ۴: `.*` جایگزین `\w` یا `\d`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// ❌ هرچیزی مجازه
-"^.*@.*\\..*$"
-
-// ✅
-"^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
-```
-
-</div>
-
-
-### ❌ Anti-pattern ۵: نبود `^$`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// ❌ فقط چک می‌کنه "شامل عدد هست"
-"\\d+".matches("abc123def")   // true ❌
-```
-
-</div>
-
-
-### ❌ Anti-pattern ۶: `(.*)*` یا `(a+)+` (ReDoS)
-
-### ❌ Anti-pattern ۷: Regex برای HTML
-
-**هرگز** HTML رو با regex پارس نکن. `Jsoup` یا `XML Parser` استفاده کن. regex برای HTML هم شکننده‌ست هم کند.
-
-### ❌ Anti-pattern ۸: Regex بی‌نهایت طولانی
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// اگه regex > ۸۰ کاراکتر شد، یا comment بذار یا بازش کن
-```
-
-</div>
-
-
----
-
-## ۵.۶ 🔧 ابزارهایی که هر روز لازم داری
-
-| ابزار | کاربرد |
-|-------|--------|
-| **regex101.com** | بهترین دیباگر regex — step-by-step، توضیح هر بخش، تست ReDoS |
-| **regexr.com** | دیباگر زنده، با reference سریع |
-| **debuggex.com** | نمودار بصری regex |
-| **IntelliJ IDEA Regex Checker** | Alt+Enter روی regex → Check RegExp (فقط Ultimate) |
-| **`jshell`** | تست سریع در ترمینال (JDK 9+) |
-
-### jshell — تست سریع در ترمینال
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```bash
-$ jshell
-jshell> "09123456789".matches("^09\\d{9}$")
-$1 ==> true
-
-jshell> Pattern.compile("^\\d+$").matcher("123").matches()
-$2 ==> true
-```
-
-</div>
-
-
-**عادت کن قبل از نوشتن کد در IntelliJ، اول در jshell یا regex101 تست کنی.**
-
----
-
-## ۵.۷ 🎯 پروژهٔ نهایی — `FormValidator` کامل
-
-یه کلاس `FormValidator` بنویس که یک **فرم ثبت‌نام** رو اعتبارسنجی کنه. سختگیرانه و با پیام خطای دقیق.
-
-### ورودی: یه `Map<String, String>`
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-Map<String, String> form = new HashMap<>();
-form.put("firstName", "علی");
-form.put("lastName", "رضایی");
-form.put("nationalCode", "0499370899");
-form.put("mobile", "09123456789");
-form.put("email", "ali.rezaei@gmail.com");
-form.put("password", "Abc12345@x");
-form.put("postalCode", "1234567890");
-form.put("birthDate", "1370/05/22");
-```
-
-</div>
-
-
-### خروجی: `List<String>` از پیام‌های خطا (خالی = معتبر)
-
-### قواعد:
-
-| فیلد | قاعده |
-|------|-------|
-| `firstName` / `lastName` | نام فارسی، ۲-۵۰ کاراکتر، حداقل ۲ کاراکتر غیرفاصله |
-| `nationalCode` | کد ملی کامل (format + چک‌سام) |
-| `mobile` | موبایل ایران |
-| `email` | ایمیل |
-| `password` | رمز قوی |
-| `postalCode` | کد پستی ایران |
-| `birthDate` | تاریخ شمسی، **سن بین ۱۸ تا ۱۰۰ سال** نسبت به امروز |
-
-### چالش اضافه:
-
-- ✅ همه ورودی‌ها رو `strip` و `normalizeDigits` کن
-- ✅ اگه فیلد null یا خالی، پیام «فیلد X الزامی است»
-- ✅ پیام خطا **دقیق** باشه، نه «مقدار نامعتبر»
-
-### نمونهٔ خروجی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-[ERROR] firstName: باید فقط شامل حروف فارسی باشد
-[ERROR] birthDate: سن باید بین ۱۸ تا ۱۰۰ سال باشد
-```
-
-</div>
-
-
-### راهنمای محاسبهٔ سن از تاریخ شمسی:
-
-از `java.time.chrono.HijrahDate` استفاده نکن (تقویم هجری قمری متفاوته). ساده‌ترین راه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-// تبدیل ساده: سال شمسی حدوداً = سال میلادی - 621
-int birthYear = Integer.parseInt(birthDate.substring(0, 4));
-int currentJalaliYear = 1403;  // یا محاسبه کن
-int age = currentJalaliYear - birthYear;
-```
-
-</div>
-
-
-(توجه: این تقریبیه. برای دقت کامل، از کتابخانهٔ `jalali` یا `persian-date` استفاده کن — این خودش یه درس بزرگه: **مرز regex کجاست**.)
-
----
-
-## ۵.۸ 📌 جواب تمرین‌های قبلی (همه یک‌جا)
-
-بذار یه‌جا جواب همهٔ تمرین‌های ۲، ۳، ۴ رو بذارم تا اگه دوست داشتی مقایسه کنی:
-
-<details>
-<summary>🎯 جواب‌ها (کلیک)</summary>
-
-**جلسهٔ ۲ — تمرین ۲ (کد ملی format):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?!000)\\d{10}$"
-```
-
-</div>
-
-
-**جلسهٔ ۲ — تمرین ۴ (ایمیل):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^[A-Za-z0-9._-]+@[A-Za-z0-9-]+\\.[A-Za-z]{2,}$"
-```
-
-</div>
-
-
-**جلسهٔ ۲ — تمرین ۶ (URL):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^https?://[A-Za-z0-9.-]+(/\\S*)?$"
-```
-
-</div>
-
-
-**جلسهٔ ۳ — تمرین ۱ (رمز متوسط):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?=.*[A-Za-z])(?=.*\\d).{8,20}$"
-```
-
-</div>
-
-
-**جلسهٔ ۳ — تمرین ۳ (رمز قوی):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@#$%!]).{10,25}$"
-```
-
-</div>
-
-
-**جلسهٔ ۳ — تمرین ۴ (اعداد بعد از $):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"(?<=\\$)\\d+"
-// یا:
-"\\$\\K\\d+"   // در جاوا \K کار نمی‌کنه، فقط PCRE
-```
-
-</div>
-
-
-**جلسهٔ ۳ — تمرین ۵ (چرا کار نمی‌کنه):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Z]+$"
-```
-
-</div>
-
-`[A-Z]+` فقط حرف بزرگ مجازه، ولی `(?=.*[a-z])` می‌خواد حرف کوچک هم باشه — تناقض. **هیچ‌وقت match نمی‌شه.** جواب درست:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Za-z\\d]+$"
-```
-
-</div>
-
-
-**جلسهٔ ۳ — تمرین ۶ (ایمیل بدون نقطهٔ اول/آخر و `..`):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?!.*\\.\\.)(?![.])[A-Za-z0-9._-]*[A-Za-z0-9](?:@)[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$"
-```
-
-</div>
-
-یا ساده‌تر (نسخهٔ نهایی جلسهٔ ۵):
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?@...$"
-```
-
-</div>
-
-
-**جلسهٔ ۳ — تمرین ۷ (تاریخ میلادی):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])$"
-```
-
-</div>
-
-
-**جلسهٔ ۴ — تمرین ۲ (کلمات تکراری):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"\\b(\\w+)\\s+\\1\\b"
-```
-
-</div>
-
-
-**جلسهٔ ۴ — تمرین ۳ (جابجایی اسم و فامیل):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"ali rezaei".replaceAll("(\\w+)\\s+(\\w+)", "$2, $1")
-// → "rezaei, ali"
-```
-
-</div>
-
-
-**جلسهٔ ۴ — تمرین ۵ (ReDoS):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"^(\\d+)*$"   // 💀 روی "123...X" انفجاری
-// راه‌حل:
-"^\\d+$"      // کوانتیفایر تودرتو حذف
-// یا:
-"^(?:\\d+)*$"  // (بهتر، ولی بازم امن نیست اگه ) بعد از * باشه)
-// بهترین:
-"^\\d*$"
-```
-
-</div>
-
-
-**جلسهٔ ۴ — تمرین ۶ (performance):**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-private static final Pattern PHONE = Pattern.compile("^09\\d{9}$");
-public boolean isValidPhone(String s) {
-    if (s == null) return false;
-    String normalized = normalizeDigits(s.strip());
-    return PHONE.matcher(normalized).matches();  // خارج از حلقه
-}
-```
-
-</div>
-
-
-**جلسهٔ ۴ — تمرین ۷ (چک‌سام کد ملی):** ← همون `hasValidNationalCodeChecksum` جلسهٔ ۵.
-
-</details>
-
----
-
-## ۵.۹ 🎓 نقشهٔ راه بعد از دوره
-
-تازه شروع کارته. چیزهایی که هنوز یاد نگرفتی:
-
-### سطح بعدی Regex:
-- **Conditional patterns:** `(?(1)yes|no)` — ولی جاوا پشتیبانی محدود داره
-- **Recursive patterns** — برای پارس ساختارهای تودرتو (JSON و ...)
-- **`\G`** — match پیوسته
-- **`Pattern.asPredicate()`** — برای Stream API
-- **`Pattern.splitAsStream()`** — برای split تنبل
-
-### دنیای بزرگ‌تر:
-- **`java.text.MessageFormat`** و `String.format` — جایگزین‌های بهتر برای خیلی کارها
-- **Bean Validation (jakarta.validation):** `@Pattern`, `@Email`, `@Size` — استاندارد اعتبارسنجی در Spring
-- **کتابخانه‌های اعتبارسنجی:** Apache Commons Validator، Hibernate Validator
-- **`re2j`** — Regex خطی، بدون ReDoS، برای endpoint های public
-- **`parboiled`** یا **`ANTLR`** — وقتی regex کافی نیست
-
-### منابع برای ادامه:
-- 📖 **Mastering Regular Expressions** (Jeffrey Friedl) — Bible regex
-- 🌐 **regular-expressions.info** — مرجع کامل
-- 🌐 **regex101.com** — هر روز یه regex واقعی تست کن
-- 💻 **JavaDoc:** `java.util.regex.Pattern` — همه‌چیز رو بخون
-
----
-
-## ۵.۱۰ 🏁 جمع‌بندی: ۷ قانون طلایی اعتبارسنجی
-
-1. **`Pattern` استاتیک، `Matcher` local.** همیشه.
-2. **`^$` بذار، حتی با `matches()`.** خوندن کد رو نجات می‌ده.
-3. **Whitelist، نه blacklist.** «چی مجازه»، نه «چی مجاز نیست».
-4. **`s != null` چک کن** و `strip()` بزن.
-5. **`normalizeDigits()` قبل از اعتبارسنجی** — کاربر ایرانی ارقام فارسی می‌فرسته.
-6. **Regex = اعتبارسنجی فرمت، نه منطق.** چک‌سام، سن، منطق کسب‌وکار → کد جاوا.
-7. **تست کن، مخصوصاً ReDoS.** ورودی ۵۰ کاراکتری بد طراحی‌شده می‌تونه سرور رو بخوابونه.
-
----
-
-## 🎯 تکلیف نهایی (اختیاری ولی خیلی پیشنهاد می‌کنم)
-
-**پروژهٔ ۵.۷ (کلاس `FormValidator`) رو کامل بنویس** و بفرست. این تنها تکلیف دوره‌ست که همه‌چیز رو با هم تست می‌کنه:
-
-- Regex (موبایل، ایمیل، کد ملی، کد پستی، تاریخ شمسی، رمز قوی)
-- Lookahead (`(?!000)`, `(?=.*\d)`)
-- Backreference (`(?!.*(\\d)\\1{4})`)
-- Null safety
-- `strip()` + `normalizeDigits()`
-- منطق جاوا (چک‌سام، سن)
-- پیام خطای دقیق
-
-وقتی این رو نوشتی و تست کردی، **رسماً از دورهٔ Regex جاوا فارغ‌التحصیل شدی**. 🎓
-
----
-
-سوالی داری؟ هر جایی گیر کردی، هر تمرینی که خواستی جوابش رو ببینی، بپرس. من هستم.
-
-موفق باشی! 🚀
-</div>
-
-
-
-<!-- SOURCE: 6q.md -->
-# File: 6q.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-# 🎓 آزمون جامع دورهٔ Regular Expression در جاوا
-
-**۴۰ سوال چهارگزینه‌ای** — از پایه تا پیشرفته، شامل همهٔ نکات و تله‌های دوره.
-
----
-
-## 📋 دستورالعمل
-
-- برای هر سوال **یک گزینه** انتخاب کن
-- جواب‌ها در **انتهای آزمون** (بخش «کلید») هست — اول خودت جواب بده، بعد چک کن
-- زمان پیشنهادی: **۴۵ دقیقه**
-- نمرهٔ قبولی: **۲۸ از ۴۰** (۷۰٪)
-
----
-
-## بخش ۱ — مبانی (سوال ۱ تا ۶)
-
-### سوال ۱
-تفاوت `matches()` و `find()` در جاوا چیست؟
-
-- الف) هیچ تفاوتی ندارند
-- ب) `matches()` کل رشته را با الگو مقایسه می‌کند، `find()` جستجو در زیررشته انجام می‌دهد
-- ج) `find()` فقط برای رشته‌های کوتاه است
-- د) `matches()` فقط برای الگوهای ساده است
-
----
-
-### سوال ۲
-کدام‌یک از عبارت‌های زیر **true** برمی‌گرداند؟
-
-- الف) `"abc123".matches("\\d+")`
-- ب) `"".matches("\\d+")`
-- ج) `"abc123".matches(".*\\d+.*")`
-- د) `"abc123".matches("\\d")`
-
----
-
-### سوال ۳
-برای نوشتن `\d` در یک String جاوا، چطور باید نوشت؟
-
-- الف) `"\d"`
-- ب) `"\\d"`
-- ج) `"\\\d"`
-- د) `"\d+"`
-
----
-
-### سوال ۴
-کد زیر چه چیزی چاپ می‌کند؟
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-System.out.println("a,b,c".split(",").length);
-```
-
-</div>
-
-
-- الف) ۱
-- ب) ۲
-- ج) ۳
-- د) خطا می‌دهد
-
----
-
-### سوال ۵
-کدام گزینه معادل `^abc$` با `matches()` است؟
-
-- الف) `"abc".matches("^abc$")` و `"abc".matches("abc")` هر دو true هستند
-- ب) فقط با `$` کار می‌کند
-- ج) فقط با `^` کار می‌کند
-- د) `matches()` بدون `^$` کار نمی‌کند
-
----
-
-### سوال ۶
-کدام گزینه برای اعتبارسنجی «دقیقاً ۸ رقم» درست است؟
-
-- الف) `"^\\d+$"`
-- ب) `"^\\d{8}$"`
-- ج) `"[0-9]{8}"`
-- د) `"\\d{8}"`
-
----
-
-## بخش ۲ — کلاس‌های کاراکتری و کوانتیفایر (سوال ۷ تا ۱۵)
-
-### سوال ۷
-تفاوت `*` و `+` در regex چیست؟
-
-- الف) هیچ تفاوتی ندارند
-- ب) `*` = صفر یا بیشتر، `+` = یک یا بیشتر
-- ج) `*` = یک یا بیشتر، `+` = صفر یا بیشتر
-- د) `*` فقط برای اعداد است
-
----
-
-### سوال ۸
-`"".matches("a*")` چه برمی‌گرداند؟
-
-- الف) `true`
-- ب) `false`
-- ج) خطا
-- د) به طول رشته بستگی دارد
-
----
-
-### سوال ۹
-کدام گزینه **همهٔ** حروف کوچک انگلیسی را match می‌کند؟
-
-- الف) `[a-Z]`
-- ب) `[A-z]`
-- ج) `[a-z]`
-- د) `[^A-Z]`
-
----
-
-### سوال ۱۰
-کدام regex با `"hello"` **match نمی‌شود**؟
-
-- الف) `"^[a-z]+$"`
-- ب) `"^\\w+$"`
-- ج) `"^hello$"`
-- د) `"^\\d+$"`
-
----
-
-### سوال ۱۱
-کد زیر چه چیزی چاپ می‌کند؟
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-System.out.println("12345".matches("^\\d{3,5}$"));
-```
-
-</div>
-
-
-- الف) `true`
-- ب) `false`
-- ج) خطا
-- د) `"12345"`
-
----
-
-### سوال ۱۲
-تفاوت `[abc]` و `(abc)` چیست؟
-
-- الف) هیچ تفاوتی ندارند
-- ب) `[abc]` = یکی از a، b، c — `(abc)` = رشتهٔ "abc"
-- ج) `[abc]` فقط برای اعداد است
-- د) `(abc)` فقط برای گروه‌بندی است نه match
-
----
-
-### سوال ۱۳
-کدام گزینه `-` را **به‌درستی** به‌عنوان کاراکتر مجاز در کد پستی (بین ارقام) استفاده می‌کند؟
-
-- الف) `[0-9-]{10}`
-- ب) `\d{5}-?\d{5}`
-- ج) `[0-9\-]{10}`
-- د) `\d+-?\d+`
-
----
-
-### سوال ۱۴
-تفاوت `.*` و `.*?` چیست؟
-
-- الف) هیچ تفاوتی ندارند
-- ب) `.*` greedy (بیشترین)، `.*?` lazy (کمترین)
-- ج) `.*?` برای اعداد است
-- د) `.*` فقط برای یک خط است
-
----
-
-### سوال ۱۵
-کدام گزینه `ab` یا `abb` یا `abbb` را match می‌کند ولی `a` را نه؟
-
-- الف) `ab*`
-- ب) `ab+`
-- ج) `ab?`
-- د) `a+b`
-
----
-
-## بخش ۳ — گروه‌ها و Backreference (سوال ۱۶ تا ۲۱)
-
-### سوال ۱۶
-در regex `(\d{4})-(\d{2})-(\d{2})`، گروه ۲ چه چیزی را برمی‌گرداند؟
-
-- الف) سال
-- ب) ماه
-- ج) روز
-- د) کل تاریخ
-
----
-
-### سوال ۱۷
-تفاوت `(abc)` و `(?:abc)` چیست؟
-
-- الف) هیچ تفاوتی ندارند
-- ب) `(abc)` گروه شماره‌دار می‌سازد، `(?:abc)` فقط گروه‌بندی بدون شمارش
-- ج) `(?:abc)` فقط در جاوا کار می‌کند
-- د) `(abc)` سریع‌تر است
-
----
-
-### سوال ۱۸
-کدام گزینه برای استخراج نام گروه در جاوا درست است؟
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-Pattern p = Pattern.compile("(?<year>\\d{4})-(?<month>\\d{2})");
-Matcher m = p.matcher("2024-03");
-```
-
-</div>
-
-
-- الف) `m.group(1)`
-- ب) `m.group("year")`
-- ج) `m.get("year")`
-- د) `m.group(<year>)`
-
----
-
-### سوال ۱۹
-الگوی `(.)\\1` چه چیزی را match می‌کند؟
-
-- الف) هر کاراکتر و بعدش یک رقم
-- ب) هر کاراکتر و بلافاصله همون کاراکتر دوباره (مثل `aa`, `bb`)
-- ج) هر کاراکتر دو بار جدا از هم
-- د) دو کاراکتر متفاوت
-
----
-
-### سوال ۲۰
-در `replaceAll`، کدام گزینه گروه ۱ را به‌درستی استفاده می‌کند؟
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-"ali rezaei".replaceAll("(\\w+)\\s+(\\w+)", "???");
-```
-
-</div>
-
-
-- الف) `"$1, $2"`
-- ب) `"\\1, \\2"`
-- ج) `"$0, $1"`
-- د) `"\1, \2"`
-
----
-
-### سوال ۲۱
-الگوی `^(?!000)\d{10}$` چه چیزی را اعتبارسنجی می‌کند؟
-
-- الف) ۱۰ رقم که با ۰۰۰ شروع نشود
-- ب) ۱۰ رقم که شامل ۰۰۰ نباشد
-- ج) ۱۰ رقم که با ۰۰۰ شروع شود
-- د) ۱۳ رقم
-
----
-
-## بخش ۴ — Lookaround (سوال ۲۲ تا ۲۸)
-
-### سوال ۲۲
-تفاوت `(?=...)` و `(?!...)` چیست؟
-
-- الف) هر دو یکسان
-- ب) `(?=...)` = positive lookahead، `(?!...)` = negative lookahead
-- ج) `(?=...)` فقط برای lookbehind است
-- د) `(?!...)` در جاوا پشتیبانی نمی‌شود
-
----
-
-### سوال ۲۳
-الگوی `"^(?=.*[A-Z])(?=.*\\d).{8,}$"` چه چیزی را الزام می‌کند؟
-
-- الف) فقط حرف بزرگ
-- ب) فقط رقم
-- ج) حداقل ۸ کاراکتر + حداقل یک حرف بزرگ + حداقل یک رقم
-- د) دقیقاً ۸ کاراکتر
-
----
-
-### سوال ۲۴
-الگوی `(?<=\$)\d+` چه چیزی را match می‌کند؟
-
-- الف) `$` به‌تنهایی
-- ب) اعدادی که بعد از `$` می‌آیند (بدون match کردن `$`)
-- ج) اعدادی که قبل از `$` می‌آیند
-- د) هر چیزی بعد از `$`
-
----
-
-### سوال ۲۵
-کدام گزینه در Lookbehind جاوا **خطا** ایجاد می‌کند؟
-
-- الف) `(?<=\$)\d+`
-- ب) `(?<=\\d{3})abc`
-- ج) `(?<=\\d+)abc`
-- د) `(?<=\\d{1,10})abc`
-
----
-
-### سوال ۲۶
-الگوی `"^(?!.*[<>\"']).+$"` چه چیزی را رد می‌کند؟
-
-- الف) رشته‌هایی که شامل `<`، `>`، `"` یا `'` هستند
-- ب) رشته‌های خالی
-- ج) رشته‌هایی که با `<` شروع می‌شوند
-- د) رشته‌های بلند
-
----
-
-### سوال ۲۷
-Lookahead و Lookbehind چه تفاوتی با `*` و `+` دارند؟
-
-- الف) هیچ تفاوتی ندارند
-- ب) Lookaround صفر کاراکتر مصرف می‌کند (zero-width)، کوانتیفایر کاراکتر مصرف می‌کند
-- ج) Lookaround سریع‌تر است
-- د) Lookaround فقط برای اعداد کار می‌کند
-
----
-
-### سوال ۲۸
-الگوی `^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Z]+$` چه رفتاری دارد؟
-
-- الف) هر پسورد قوی را قبول می‌کند
-- ب) هیچ‌وقت match نمی‌شود (تناقض بین lookahead ها و `[A-Z]+`)
-- ج) فقط پسوردهای ساده را قبول می‌کند
-- د) فقط در جاوا کار می‌کند
-
----
-
-## بخش ۵ — Flagها و Unicode (سوال ۲۹ تا ۳۲)
-
-### سوال ۲۹
-کدام Flag باعث می‌شود `.` با `\n` هم match کند؟
-
-- الف) `Pattern.MULTILINE`
-- ب) `Pattern.CASE_INSENSITIVE`
-- ج) `Pattern.DOTALL`
-- د) `Pattern.UNICODE_CASE`
-
----
-
-### سوال ۳۰
-کد زیر چه چیزی چاپ می‌کند؟
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-System.out.println("سلام".matches("\\w+"));
-```
-
-</div>
-
-
-- الف) `true`
-- ب) `false` (چون `\w` پیش‌فرض فقط ASCII است)
-- ج) خطا
-- د) `"سلام"`
-
----
-
-### سوال ۳۱
-کدام گزینه `\w` را Unicode-aware می‌کند؟
-
-- الف) `Pattern.MULTILINE`
-- ب) `Pattern.UNICODE_CHARACTER_CLASS` یا `(?U)`
-- ج) `Pattern.DOTALL`
-- د) `Pattern.CASE_INSENSITIVE`
-
----
-
-### سوال ۳۲
-در `Pattern.CASE_INSENSITIVE`، برای اعمال روی حروف Unicode، به کدام Flag هم نیاز است؟
-
-- الف) `Pattern.MULTILINE`
-- ب) `Pattern.DOTALL`
-- ج) `Pattern.UNICODE_CASE`
-- د) `Pattern.LITERAL`
-
----
-
-## بخش ۶ — Performance و ReDoS (سوال ۳۳ تا ۳۶)
-
-### سوال ۳۳
-کدام کد از نظر performance **بهتر** است برای اعتبارسنجی تکراری؟
-
-- الف) `input.matches("^\\d+$")` در هر بار
-- ب) `Pattern.compile("^\\d+$")` در هر بار
-- ج) `private static final Pattern P = Pattern.compile("^\\d+$");` و `P.matcher(input).matches()`
-- د) `input.contains("0")`
-
----
-
-### سوال ۳۴
-کدام الگو **مستعد catastrophic backtracking** است؟
-
-- الف) `^\\d+$`
-- ب) `^(\\d+)+$`
-- ج) `^\\d{8}$`
-- د) `^[a-z]+$`
-
----
-
-### سوال ۳۵
-کدام گزینه برای رفع ReDoS در `^(a+)+$` **بهترین** است؟
-
-- الف) `^(a++)+$` (possessive)
-- ب) `^(?>a+)+$` (atomic)
-- ج) `^a+$` (بازنویسی الگو)
-- د) هر سه کار می‌کنند، ولی «ج» بهترین است
-
----
-
-### سوال ۳۶
-`Matcher` در جاوا چه ویژگی thread-safety دارد؟
-
-- الف) thread-safe است
-- ب) thread-safe نیست — باید local ساخته شود
-- ج) فقط با `synchronized` thread-safe می‌شود
-- د) فقط در یک thread اجرا می‌شود
-
----
-
-## بخش ۷ — اعتبارسنجی واقعی و نکات عملی (سوال ۳۷ تا ۴۰)
-
-### سوال ۳۷
-قبل از اعتبارسنجی موبایل، چرا باید `normalizeDigits()` صدا زد؟
-
-- الف) چون `\d` فقط با ارقام فارسی کار می‌کند
-- ب) چون کاربر ایرانی ممکن است `۰۹۱۲۳...` (ارقام فارسی) بفرستد و `\d` پیش‌فرض فقط ASCII را می‌گیرد
-- ج) چون regex به ارقام فارسی حساس است
-- د) چون جاوا ارقام فارسی را پشتیبانی نمی‌کند
-
----
-
-### سوال ۳۸
-تفاوت `trim()` و `strip()` در جاوا چیست؟
-
-- الف) هیچ تفاوتی ندارند
-- ب) `strip()` Unicode-aware است (NBSP و ... را هم حذف می‌کند)، `trim()` فقط ASCII
-- ج) `trim()` سریع‌تر است
-- د) `strip()` فقط در Java 8 است
-
----
-
-### سوال ۳۹
-الگوی `^(?!000)\\d{10}$` برای کد ملی چرا **کافی نیست**؟
-
-- الف) طول را چک نمی‌کند
-- ب) فقط format را چک می‌کند، چک‌سام را نه — چک‌سام نیاز به منطق جاوا دارد
-- ج) با ارقام فارسی کار نمی‌کند
-- د) هیچ اشکالی ندارد
-
----
-
-### سوال ۴۰
-بهترین راه برای جلوگیری از ReDoS در endpoint عمومی چیست؟
-
-- الف) ورودی را کوتاه کن
-- ب) از `matches()` استفاده کن
-- ج) از کتابخانه‌ای مثل `re2j` (regex خطی، بدون backtracking) یا timeout استفاده کن
-- د) فقط از `find()` استفاده کن
-
----
-
-## 📊 کلید جواب‌ها
-
-<details>
-<summary>🎯 کلیک کن برای دیدن جواب‌ها و توضیحات</summary>
-
-| سوال | جواب | توضیح |
-|------|------|-------|
-| ۱ | **ب** | `matches()` = کل رشته، `find()` = زیررشته |
-| ۲ | **ج** | `.*\d+.*` یعنی «هرچیزی، رقم، هرچیزی» |
-| ۳ | **ب** | `\` در جاوا escape می‌شود → `"\\d"` |
-| ۴ | **ج** | `split(",")` روی `"a,b,c"` → ۳ عنصر |
-| ۵ | **الف** | `matches()` خودش anchor ذاتی دارد |
-| ۶ | **ب** | `^\d{8}$` = دقیقاً ۸ رقم |
-| ۷ | **ب** | `*` = ۰+، `+` = ۱+ |
-| ۸ | **الف** | `a*` = صفر یا بیشتر → رشته خالی هم می‌گیرد |
-| ۹ | **ج** | `[a-z]` = فقط حروف کوچک |
-| ۱۰ | **د** | `^\d+$` فقط ارقام، `hello` حرف است |
-| ۱۱ | **الف** | `\d{3,5}` = بین ۳ تا ۵ رقم، `12345` = ۵ رقم ✅ |
-| ۱۲ | **ب** | `[...]` = یکی از، `(...)` = گروه (رشته کامل) |
-| ۱۳ | **ب** | `-?` = خط تیرهٔ اختیاری، `[0-9-]` یعنی یکی از رقم یا دش |
-| ۱۴ | **ب** | `?` بعد از کوانتیفایر = lazy |
-| ۱۵ | **ب** | `+` = حداقل یکی، `a` تنها را match نمی‌کند |
-| ۱۶ | **ب** | گروه ۱ = سال، گروه ۲ = ماه، گروه ۳ = روز |
-| ۱۷ | **ب** | `(?:...)` = غیرشمارشی |
-| ۱۸ | **ب** | `m.group("year")` با گروه نام‌دار |
-| ۱۹ | **ب** | `\1` = backreference به همون کاراکتر |
-| ۲۰ | **الف** | `$1` و `$2` در replacement |
-| ۲۱ | **الف** | `(?!000)` = «با ۰۰۰ شروع نشو» |
-| ۲۲ | **ب** | `=` positive، `!` negative |
-| ۲۳ | **ج** | دو lookahead + `.{8,}` = حداقل ۸ + شرط‌ها |
-| ۲۴ | **ب** | Lookbehind به چپ نگاه می‌کند، `$` را match نمی‌کند |
-| ۲۵ | **ج** | Lookbehind با `+` در جاوا طول نامحدود → خطا |
-| ۲۶ | **الف** | `(?!.*[<>"'])` = «نباید هیچ‌جا این‌ها باشند» |
-| ۲۷ | **ب** | Lookaround = zero-width |
-| ۲۸ | **ب** | `[A-Z]+` یعنی فقط حروف بزرگ، ولی `(?=.*[a-z])` حرف کوچک می‌خواهد → تناقض |
-| ۲۹ | **ج** | `DOTALL` = `.` با `\n` |
-| ۳۰ | **ب** | `\w` پیش‌فرض ASCII، `سلام` فارسی = false |
-| ۳۱ | **ب** | `UNICODE_CHARACTER_CLASS` یا `(?U)` |
-| ۳۲ | **ج** | `UNICODE_CASE` لازم است |
-| ۳۳ | **ج** | `static final Pattern` = کامپایل یک‌بار |
-| ۳۴ | **ب** | `(\d+)+` = کوانتیفایر تودرتو با همون کاراکتر → ReDoS |
-| ۳۵ | **د** | هر سه کار می‌کنند، ولی بازنویسی ساده‌ترین و امن‌ترین است |
-| ۳۶ | **ب** | `Matcher` thread-safe نیست |
-| ۳۷ | **ب** | `\d` پیش‌فرض ASCII است، ارقام فارسی متفاوت |
-| ۳۸ | **ب** | `strip()` (Java 11+) Unicode-aware |
-| ۳۹ | **ب** | `(?!000)` فقط format، چک‌سام نیاز به کد دارد |
-| ۴۰ | **ج** | `re2j` یا timeout |
-
-</details>
-
----
-
-## 🏆 نحوهٔ ارزیابی
-
-| نمره | سطح |
-|------|-----|
-| ۳۶-۴۰ | **استاد** — می‌توانی codebase اعتبارسنجی یک پروژه را refactor کنی |
-| ۳۰-۳۵ | **حرفه‌ای** — آماده کار در production |
-| ۲۴-۲۹ | **خوب** — پایه محکم، فقط چند نکته را مرور کن |
-| ۱۶-۲۳ | **متوسط** — جلسه‌های ۳ و ۴ را دوباره بخوان |
-| < ۱۶ | **مبتدی** — دوره را از جلسهٔ ۱ دوباره شروع کن |
-
----
-
-## 🎯 بعد از آزمون
-
-هر سوالی که اشتباه زدی، **همون جلسه** رو دوباره بخون:
-
-| سوال اشتباه | مرور کن |
-|-------------|---------|
-| ۱-۶ | جلسهٔ ۱ |
-| ۷-۱۵ | جلسهٔ ۲ |
-| ۱۶-۲۱ | جلسهٔ ۴ |
-| ۲۲-۲۸ | جلسهٔ ۳ |
-| ۲۹-۳۲ | جلسهٔ ۳ |
-| ۳۳-۳۶ | جلسهٔ ۴ |
-| ۳۷-۴۰ | جلسهٔ ۵ |
-
----
-
-موفق باشی! 💪
-
-نمره‌ات رو بفرست یا هر سوالی که اشتباه زدی، بگو تا دقیق‌تر توضیح بدم. 🚀
-</div>
-
-
-
-<!-- SOURCE: 7q.md -->
-# File: 7q.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-# 📚 ۳۰۰ مثال Regular Expression در جاوا
-
-> ⚠️ **نکته مهم:** تمام الگوها در **فرم raw** نمایش داده شده‌اند. در String جاوا، هر `\` را باید `\\` بنویسی.
-> مثال: `\d{8}` در جاوا `"\\d{8}"` نوشته می‌شود.
-
----
-
-## 📊 بخش ۱ — اعداد (۱ تا ۳۵)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۱ | یک رقم | `\d` | `5` ✅ |
-| ۲ | عدد صحیح با علامت | `-?\d+` | `-42` ✅ |
-| ۳ | فقط عدد مثبت | `\d+` | `123` ✅ |
-| ۴ | عدد اعشاری | `-?\d+\.\d+` | `3.14` ✅ |
-| ۵ | عدد با کاما | `\d{1,3}(,\d{3})*` | `1,234,567` ✅ |
-| ۶ | عدد با + یا - | `[+-]?\d+` | `+42` ✅ |
-| ۷ | عدد علمی | `-?\d+(\.\d+)?[eE][+-]?\d+` | `1.5e10` ✅ |
-| ۸ | باینری | `^[01]+$` | `1010` ✅ |
-| ۹ | هگز | `^0x[0-9A-Fa-f]+$` | `0xFF` ✅ |
-| ۱۰ | اکتال | `^0[0-7]+$` | `0755` ✅ |
-| ۱۱ | عدد مثبت بدون صفر اول | `^[1-9]\d*$` | `42` ✅ |
-| ۱۲ | عدد ۰ تا ۱۰۰ | `^(100\|[1-9]?\d)$` | `100` ✅ |
-| ۱۳ | عدد ۱ تا ۱۰۰۰ | `^([1-9]\d{0,2}\|1000)$` | `1000` ✅ |
-| ۱۴ | دقیقاً ۳ رقم | `^\d{3}$` | `123` ✅ |
-| ۱۵ | قیمت با ۲ اعشار | `^\d+(\.\d{1,2})?$` | `99.99` ✅ |
-| ۱۶ | رقم رومی | `^[IVXLCDM]+$` | `XIV` ✅ |
-| ۱۷ | درصد | `^\d+(\.\d+)?%$` | `75%` ✅ |
-| ۱۸ | قیمت با تومان | `^\d+\s*(تومان\|ریال)$` | `5000 تومان` ✅ |
-| ۱۹ | عدد با صفر اول | `^0\d+$` | `007` ✅ |
-| ۲۰ | IP ساده | `^(\d{1,3}\.){3}\d{1,3}$` | `192.168.1.1` ✅ |
-| ۲۱ | IP معتبر | `^((25[0-5]\|2[0-4]\d\|1?\d?\d)\.){3}(25[0-5]\|2[0-4]\d\|1?\d?\d)$` | `192.168.1.1` ✅ |
-| ۲۲ | پورت | `^\d{1,5}$` | `8080` ✅ |
-| ۲۳ | سال میلادی | `^(19\|20)\d{2}$` | `2024` ✅ |
-| ۲۴ | ماه | `^(0?[1-9]\|1[0-2])$` | `12` ✅ |
-| ۲۵ | روز | `^(0?[1-9]\|[12]\d\|3[01])$` | `31` ✅ |
-| ۲۶ | کد ملی ۱۰ رقمی | `^\d{10}$` | `1234567890` ✅ |
-| ۲۷ | کارت بانکی | `^\d{16}$` | `6037991234567890` ✅ |
-| ۲۸ | CVV | `^\d{3,4}$` | `123` ✅ |
-| ۲۹ | عدد بزرگ با کاما | `^\d{1,3}(,\d{3})*(\.\d+)?$` | `1,234.56` ✅ |
-| ۳۰ | تلفن بین‌المللی | `^\+?\d{10,15}$` | `+989121234567` ✅ |
-| ۳۱ | سریال با خط تیره | `^\d{3}-\d{4}$` | `123-4567` ✅ |
-| ۳۲ | کد پستی آمریکا | `^\d{5}(-\d{4})?$` | `12345-6789` ✅ |
-| ۳۳ | عدد درصددار | `^[+-]?\d+(\.\d+)?%$` | `-5%` ✅ |
-| ۳۴ | شماره پاسپورت | `^[A-Z]\d{8}$` | `A12345678` ✅ |
-| ۳۵ | شماره بین دو عدد | `^\d+-\d+$` | `5-10` ✅ |
-
----
-
-## 📊 بخش ۲ — حروف و کاراکترها (۳۶ تا ۶۰)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۳۶ | هر حرف انگلیسی | `^[a-zA-Z]+$` | `Hello` ✅ |
-| ۳۷ | فقط حروف کوچک | `^[a-z]+$` | `hello` ✅ |
-| ۳۸ | فقط حروف بزرگ | `^[A-Z]+$` | `HELLO` ✅ |
-| ۳۹ | حروف و اعداد | `^[a-zA-Z0-9]+$` | `abc123` ✅ |
-| ۴۰ | word (حرف/رقم/_) | `^\w+$` | `a_1` ✅ |
-| ۴۱ | غیر word | `^\W+$` | `!@#` ✅ |
-| ۴۲ | فضای خالی | `^\s+$` | `  \t\n` ✅ |
-| ۴۳ | غیر فضای خالی | `^\S+$` | `abc` ✅ |
-| ۴۴ | فقط ASCII | `^[\x00-\x7F]+$` | `abc` ✅ |
-| ۴۵ | کاراکتر کنترلی | `[\x00-\x1F\x7F]` | `\n` ✅ |
-| ۴۶ | حروف فارسی | `^[\u0600-\u06FF]+$` | `سلام` ✅ |
-| ۴۷ | حروف عربی+فارسی | `^[\u0600-\u06FF\u0750-\u077F]+$` | `سلام` ✅ |
-| ۴۸ | ایموجی | `[\uD800-\uDBFF][\uDC00-\uDFFF]` | `😀` ✅ |
-| ۴۹ | کلمه حداقل ۳ حرف | `\b\w{3,}\b` | `hello` ✅ |
-| ۵۰ | کلمه با A | `\bA\w*\b` | `Apple` ✅ |
-| ۵۱ | کاراکتر تکراری | `(.)\1` | `aa` ✅ |
-| ۵۲ | کاراکتر ۳ باره | `(.)\1{2}` | `aaa` ✅ |
-| ۵۳ | صدای انگلیسی | `^[aeiou]+$` | `aeiou` ✅ |
-| ۵۴ | صامت انگلیسی | `^[bcdfghjklmnpqrstvwxyz]+$` | `bcdf` ✅ |
-| ۵۵ | فقط حروف | `^[a-zA-Z]+$` | `Test` ✅ |
-| ۵۶ | حروف فارسی + فاصله | `^[\u0600-\u06FF\s]+$` | `سلام دنیا` ✅ |
-| ۵۷ | محتوای b (bold) | `<b>.*?</b>` | `<b>bold</b>` ✅ |
-| ۵۸ | حذف کاراکترهای کنترلی | `[\x00-\x1F]` | `\x00` ✅ |
-| ۵۹ | کلمه با حرف بزرگ | `\b[A-Z]\w*\b` | `Hello` ✅ |
-| ۶۰ | حرف یونیکد | `^\p{L}+$` | `سلام` ✅ (با UNICODE) |
-
----
-
-## 📊 بخش ۳ — اعتبارسنجی کاربر (۶۱ تا ۱۰۰)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۶۱ | ایمیل ساده | `^[^\s@]+@[^\s@]+\.[^\s@]+$` | `a@b.com` ✅ |
-| ۶۲ | ایمیل کاربردی | `^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$` | `ali@test.com` ✅ |
-| ۶۳ | ایمیل سختگیرانه | `^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$` | `ali.r@gmail.com` ✅ |
-| ۶۴ | نام کاربری | `^[a-zA-Z0-9_]{3,16}$` | `ali_123` ✅ |
-| ۶۵ | نام کاربری بدون شروع با عدد | `^(?![0-9])\w{3,16}$` | `ali123` ✅ |
-| ۶۶ | رمز ۸+ | `^.{8,}$` | `password` ✅ |
-| ۶۷ | رمز متوسط | `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$` | `Pass1234` ✅ |
-| ۶۸ | رمز قوی | `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$` | `Pa$$1234` ✅ |
-| ۶۹ | رمز محدوده | `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,20}$` | `Pa$$word1` ✅ |
-| ۷۰ | موبایل ایران | `^09\d{9}$` | `09123456789` ✅ |
-| ۷۱ | موبایل +98 | `^\+989\d{9}$` | `+989121234567` ✅ |
-| ۷۲ | تلفن ثابت | `^0\d{2,3}-?\d{7,8}$` | `021-12345678` ✅ |
-| ۷۳ | کد ملی format | `^(?!000)\d{10}$` | `1234567890` ✅ |
-| ۷۴ | کد پستی ایران | `^(?!0)(?!.*(\d)\1{4})\d{10}$` | `1234567890` ✅ |
-| ۷۵ | شبا | `^IR\d{24}$` | `IR123456789012345678901234` ✅ |
-| ۷۶ | URL ساده | `^https?://[^\s]+$` | `https://a.com` ✅ |
-| ۷۷ | URL دقیق | `^https?://[\w-]+(\.[\w-]+)+([\w.,@?^=%&:/~+#-]*[\w@?^=%&/~+#-])?$` | `https://a.com/x` ✅ |
-| ۷۸ | دامنه | `^([a-z0-9]+(-[a-z0-9]+)*\.)+[a-z]{2,}$` | `sub.test.com` ✅ |
-| ۷۹ | زیردامنه | `^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$` | `a.b.c` ✅ |
-| ۸۰ | کد پستی کانادا | `^[A-Za-z]\d[A-Za-z] ?\d[A-Za-z]\d$` | `K1A 0B1` ✅ |
-| ۸۱ | SSN آمریکا | `^\d{3}-\d{2}-\d{4}$` | `123-45-6789` ✅ |
-| ۸۲ | نام انگلیسی | `^[A-Za-z][A-Za-z\s'-]{1,49}$` | `Ali Rezaei` ✅ |
-| ۸۳ | نام فارسی | `^[\u0600-\u06FF\s]{2,50}$` | `علی رضایی` ✅ |
-| ۸۴ | تاریخ تولد | `^(19\|20)\d{2}-(0[1-9]\|1[0-2])-(0[1-9]\|[12]\d\|3[01])$` | `1990-05-20` ✅ |
-| ۸۵ | کد امنیتی | `^\d{4,6}$` | `1234` ✅ |
-| ۸۶ | ISBN-10 | `^\d{9}[\dX]$` | `0306406152` ✅ |
-| ۸۷ | ISBN-13 | `^97[89]\d{10}$` | `9780306406157` ✅ |
-| ۸۸ | کارت ویزا | `^4\d{12}(\d{3})?$` | `4111111111111111` ✅ |
-| ۸۹ | کارت MasterCard | `^5[1-5]\d{14}$` | `5111111111111111` ✅ |
-| ۹۰ | American Express | `^3[47]\d{13}$` | `378282246310005` ✅ |
-| ۹۱ | کد ارز | `^[A-Z]{3}$` | `USD` ✅ |
-| ۹۲ | کد کشور | `^[A-Z]{2}$` | `IR` ✅ |
-| ۹۳ | نام فایل | `^[\w\-. ]{1,255}$` | `my-file.txt` ✅ |
-| ۹۴ | کد تخفیف | `^[A-Z0-9]{6,12}$` | `SAVE2024` ✅ |
-| ۹۵ | هشتگ | `^#[A-Za-z0-9_]+$` | `#java` ✅ |
-| ۹۶ | mention | `^@[A-Za-z0-9_]+$` | `@user` ✅ |
-| ۹۷ | slug | `^[a-z0-9]+(?:-[a-z0-9]+)*$` | `my-post-title` ✅ |
-| ۹۸ | پایتخت | `^تهران$` | `تهران` ✅ |
-| ۹۹ | OTP ۶ رقمی | `^\d{6}$` | `123456` ✅ |
-| ۱۰۰ | PIN ۴ رقمی | `^\d{4}$` | `1234` ✅ |
-
----
-
-## 📊 بخش ۴ — تاریخ و زمان (۱۰۱ تا ۱۲۰)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۱۰۱ | YYYY-MM-DD ساده | `^\d{4}-\d{2}-\d{2}$` | `2024-03-15` ✅ |
-| ۱۰۲ | تاریخ معتبر | `^\d{4}-(0[1-9]\|1[0-2])-(0[1-9]\|[12]\d\|3[01])$` | `2024-03-15` ✅ |
-| ۱۰۳ | YYYY/MM/DD | `^\d{4}/\d{2}/\d{2}$` | `2024/03/15` ✅ |
-| ۱۰۴ | DD/MM/YYYY | `^(0[1-9]\|[12]\d\|3[01])/(0[1-9]\|1[0-2])/\d{4}$` | `15/03/2024` ✅ |
-| ۱۰۵ | MM/DD/YYYY | `^(0[1-9]\|1[0-2])/(0[1-9]\|[12]\d\|3[01])/\d{4}$` | `03/15/2024` ✅ |
-| ۱۰۶ | تاریخ شمسی | `^1[34]\d{2}[-/](0[1-9]\|1[0-2])[-/](0[1-9]\|[12]\d\|3[01])$` | `1403/05/22` ✅ |
-| ۱۰۷ | HH:MM | `^([01]\d\|2[0-3]):[0-5]\d$` | `23:59` ✅ |
-| ۱۰۸ | HH:MM:SS | `^([01]\d\|2[0-3]):[0-5]\d:[0-5]\d$` | `23:59:59` ✅ |
-| ۱۰۹ | 12 ساعته | `^(0?[1-9]\|1[0-2]):[0-5]\d\s?[AP]M$` | `3:30 PM` ✅ |
-| ۱۱۰ | ISO 8601 | `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(Z\|[+-]\d{2}:\d{2})?$` | `2024-03-15T10:30:00Z` ✅ |
-| ۱۱۱ | تاریخ + زمان | `^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$` | `2024-03-15 10:30:00` ✅ |
-| ۱۱۲ | فقط سال | `^(19\|20\|21)\d{2}$` | `2024` ✅ |
-| ۱۱۳ | فقط ماه | `^(0?[1-9]\|1[0-2])$` | `12` ✅ |
-| ۱۱۴ | فقط روز | `^(0?[1-9]\|[12]\d\|3[01])$` | `31` ✅ |
-| ۱۱۵ | بازه زمانی | `^([01]\d\|2[0-3]):[0-5]\d\s*-\s*([01]\d\|2[0-3]):[0-5]\d$` | `09:00-17:00` ✅ |
-| ۱۱۶ | تاریخ نسبی | `^\d+\s+(روز\|هفته\|ماه\|سال)\s+پیش$` | `3 روز پیش` ✅ |
-| ۱۱۷ | ماه اسمی | `^(January\|February\|March\|April\|May\|June\|July\|August\|September\|October\|November\|December)\s+\d{1,2},?\s+\d{4}$` | `March 15, 2024` ✅ |
-| ۱۱۸ | مدت زمان | `^(\d+h)?\s*(\d+m)?\s*(\d+s)?$` | `1h 30m` ✅ |
-| ۱۱۹ | timestamp ۱۳ رقمی | `^\d{13}$` | `1700000000000` ✅ |
-| ۱۲۰ | timestamp ۱۰ رقمی | `^\d{10}$` | `1700000000` ✅ |
-
----
-
-## 📊 بخش ۵ — اعتبارسنجی ایرانی (۱۲۱ تا ۱۴۵)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۱۲۱ | کد ملی | `^\d{10}$` | `0499370899` ✅ |
-| ۱۲۲ | کد ملی format | `^(?!000)\d{10}$` | `1234567890` ✅ |
-| ۱۲۳ | کد ملی کامل | (format + چک‌سام — نیاز به کد) | — |
-| ۱۲۴ | موبایل | `^09\d{9}$` | `09123456789` ✅ |
-| ۱۲۵ | موبایل کامل | `^(\+98\|0098\|98\|0)?9\d{9}$` | `+989121234567` ✅ |
-| ۱۲۶ | موبایل با فاصله | `^(\+98\|0098\|98\|0)?[\s-]?9\d{2}[\s-]?\d{3}[\s-]?\d{4}$` | `0912-345-6789` ✅ |
-| ۱۲۷ | تلفن تهران | `^021\d{8}$` | `02112345678` ✅ |
-| ۱۲۸ | تلفن تهران با خط | `^021-?\d{8}$` | `021-12345678` ✅ |
-| ۱۲۹ | تلفن ثابت ایران | `^0\d{2,3}-?\d{7,8}$` | `031-12345678` ✅ |
-| ۱۳۰ | کد پستی ۱۰ رقمی | `^\d{10}$` | `1234567890` ✅ |
-| ۱۳۱ | کد پستی معتبر | `^(?!0)\d{10}$` | `1234567890` ✅ |
-| ۱۳۲ | کد پستی سختگیر | `^(?!0)(?!.*(\d)\1{4})\d{10}$` | `1234567890` ✅ |
-| ۱۳۳ | شبا | `^IR\d{24}$` | `IR123456789012345678901234` ✅ |
-| ۱۳۴ | شبا با فاصله | `^IR[\d\s]{24,30}$` | `IR12 3456 7890...` ✅ |
-| ۱۳۵ | کارت ۱۶ رقمی | `^\d{16}$` | `6037991234567890` ✅ |
-| ۱۳۶ | کارت با فاصله | `^\d{4}\s?\d{4}\s?\d{4}\s?\d{4}$` | `6037 9912 3456 7890` ✅ |
-| ۱۳۷ | CVV2 | `^\d{3,4}$` | `123` ✅ |
-| ۱۳۸ | تاریخ انقضای کارت | `^(0[1-9]\|1[0-2])\/\d{2}$` | `12/25` ✅ |
-| ۱۳۹ | کد اقتصادی | `^\d{14}$` | `12345678901234` ✅ |
-| ۱۴۰ | شناسه ملی | `^\d{11}$` | `12345678901` ✅ |
-| ۱۴۱ | کد ملی یا شناسه | `^\d{10,11}$` | `1234567890` ✅ |
-| ۱۴۲ | پلاک خودرو ایران | `^\d{2}\s?[ب-ی]\s?\d{3}\s?[ب-ی]{2}\s?\d{2}$` | `12 ب 345 ی 67` ✅ |
-| ۱۴۳ | پلاک ساده | `^\d{2}[الف-ی]\d{3}[الف-ی]{2}\d{2}$` | `12ب345یی67` ✅ |
-| ۱۴۴ | کد بورسی | `^[A-Z0-9]{8,12}$` | `ABCD123456` ✅ |
-| ۱۴۵ | شماره بیمه | `^\d{10}$` | `1234567890` ✅ |
-
----
-
-## 📊 بخش ۶ — مسیر فایل و URL (۱۴۶ تا ۱۷۰)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۱۴۶ | مسیر Unix ساده | `^(/[^/]+)+$` | `/home/user` ✅ |
-| ۱۴۷ | مسیر Unix کامل | `^\/([\w-]+\/)*[\w-]*$` | `/home/user/file.txt` ✅ |
-| ۱۴۸ | مسیر Windows | `^[A-Za-z]:\\(?:[^\\/:*?"<>|\r\n]+\\)*[^\\/:*?"<>|\r\n]*$` | `C:\Users\a.txt` ✅ |
-| ۱۴۹ | نام فایل | `^[^/\\:*?"<>|]+$` | `myfile.txt` ✅ |
-| ۱۵۰ | نام فایل محدود | `^[\w\-. ]{1,255}$` | `my-file.txt` ✅ |
-| ۱۵۱ | پسوند txt | `\.txt$` | `a.txt` ✅ |
-| ۱۵۲ | پسوند تصویر | `\.(jpg\|jpeg\|png\|gif\|bmp\|webp)$` | `a.jpg` ✅ |
-| ۱۵۳ | پسوند ویدیو | `\.(mp4\|avi\|mkv\|mov\|wmv)$` | `a.mp4` ✅ |
-| ۱۵۴ | پسوند صوتی | `\.(mp3\|wav\|flac\|aac\|ogg)$` | `a.mp3` ✅ |
-| ۱۵۵ | پسوند سند | `\.(pdf\|doc\|docx\|xls\|xlsx\|ppt\|pptx)$` | `a.pdf` ✅ |
-| ۱۵۶ | پسوند فشرده | `\.(zip\|rar\|7z\|tar\|gz)$` | `a.zip` ✅ |
-| ۱۵۷ | هر پسوند | `^.+\.([a-zA-Z0-9]+)$` | `a.pdf` ✅ |
-| ۱۵۸ | URL http(s) | `^https?:\/\/.+$` | `https://a.com` ✅ |
-| ۱۵۹ | URL با پورت | `^https?:\/\/[^:\/]+(:\d+)?(\/.*)?$` | `http://a.com:8080/x` ✅ |
-| ۱۶۰ | FTP | `^ftp:\/\/.+$` | `ftp://a.com` ✅ |
-| ۱۶۱ | URL با query | `^https?:\/\/[^?]+\?([^=]+=[^&]*&?)+$` | `http://a.com?x=1` ✅ |
-| ۱۶۲ | hash در URL | `#[^#]*$` | `http://a.com#sec` ✅ |
-| ۱۶۳ | mailto | `^mailto:.+@.+$` | `mailto:a@b.com` ✅ |
-| ۱۶۴ | SSH | `^ssh:\/\/.+$` | `ssh://a.com` ✅ |
-| ۱۶۵ | دامنه .com | `\.com$` | `google.com` ✅ |
-| ۱۶۶ | دامنه .ir | `\.ir$` | `test.ir` ✅ |
-| ۱۶۷ | زیردامنه ساده | `^[\w-]+(\.[\w-]+)+$` | `a.b.com` ✅ |
-| ۱۶۸ | IP:Port | `^\d{1,3}(\.\d{1,3}){3}:\d{1,5}$` | `192.168.1.1:80` ✅ |
-| ۱۶۹ | IPv6 ساده | `^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$` | `2001:db8::1` ✅ |
-| ۱۷۰ | MAC | `^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$` | `00:11:22:33:44:55` ✅ |
-
----
-
-## 📊 بخش ۷ — HTML / XML / JSON (۱۷۱ تا ۱۹۰)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۱۷۱ | تگ ساده | `<[^>]+>` | `<div>` ✅ |
-| ۱۷۲ | تگ باز | `<\w+>` | `<div>` ✅ |
-| ۱۷۳ | تگ بسته | `</\w+>` | `</div>` ✅ |
-| ۱۷۴ | تگ با ویژگی | `<\w+(\s+\w+="[^"]*")*\s*/?>` | `<a href="x">` ✅ |
-| ۱۷۵ | حذف تگ‌ها | `<[^>]*>` | `</p>` ✅ |
-| ۱۷۶ | href | `href="([^"]*)"` | `href="x.com"` ✅ |
-| ۱۷۷ | متن لینک | `<a[^>]*>(.*?)</a>` | `<a>click</a>` ✅ |
-| ۱۷۸ | src تصویر | `<img[^>]*src="([^"]*)"[^>]*>` | `<img src="a.jpg">` ✅ |
-| ۱۷۹ | تگ script | `<script[^>]*>[\s\S]*?</script>` | `<script>x</script>` ✅ |
-| ۱۸۰ | تگ style | `<style[^>]*>[\s\S]*?</style>` | `<style>a{}</style>` ✅ |
-| ۱۸۱ | کامنت HTML | `<!--[\s\S]*?-->` | `<!-- x -->` ✅ |
-| ۱۸۲ | XML declaration | `<\?xml[^>]*\?>` | `<?xml?>` ✅ |
-| ۱۸۳ | CDATA | `<!\[CDATA\[[\s\S]*?\]\]>` | `<![CDATA[x]]>` ✅ |
-| ۱۸۴ | JSON string | `"([^"\\]\|\\.)*"` | `"key"` ✅ |
-| ۱۸۵ | JSON number | `-?\d+(\.\d+)?([eE][+-]?\d+)?` | `3.14` ✅ |
-| ۱۸۶ | JSON key | `"([^"\\]\|\\.)*"\s*:` | `"name":` ✅ |
-| ۱۸۷ | boolean | `\b(true\|false)\b` | `true` ✅ |
-| ۱۸۸ | null | `\bnull\b` | `null` ✅ |
-| ۱۸۹ | JSON array | `\[[^\[\]]*\]` | `[1,2,3]` ✅ |
-| ۱۹۰ | JSON object | `\{[^{}]*\}` | `{"a":1}` ✅ |
-
----
-
-## 📊 بخش ۸ — لاگ و پردازش متن (۱۹۱ تا ۲۱۰)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۱۹۱ | IP در ابتدای لاگ | `^\d{1,3}(\.\d{1,3}){3}` | `192.168.1.1 - ...` ✅ |
-| ۱۹۲ | timestamp لاگ | `\[\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\]` | `[2024-03-15 10:30:00]` ✅ |
-| ۱۹۳ | سطح لاگ | `\b(DEBUG\|INFO\|WARN\|ERROR\|FATAL)\b` | `ERROR` ✅ |
-| ۱۹۴ | HTTP method | `\b(GET\|POST\|PUT\|DELETE\|PATCH)\b` | `POST` ✅ |
-| ۱۹۵ | HTTP status | `\b([1-5]\d{2})\b` | `404` ✅ |
-| ۱۹۶ | user agent | `"([^"]*)"\s*$` | `"Mozilla..."` ✅ |
-| ۱۹۷ | URL در لاگ | `(GET\|POST)\s+(\S+)` | `GET /api/x` ✅ |
-| ۱۹۸ | JSON در لاگ | `\{.*\}` | `{"x":1}` ✅ |
-| ۱۹۹ | Exception | `\b\w+Exception\b` | `NullPointerException` ✅ |
-| ۲۰۰ | stack trace | `\bat [\w.$]+\([\w.]+:\d+\)` | `at a.B.c(F:10)` ✅ |
-| ۲۰۱ | CVE | `CVE-\d{4}-\d{4,}` | `CVE-2024-12345` ✅ |
-| ۲۰۲ | UUID | `^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$` | `550e8400-e29b-41d4-a716-446655440000` ✅ |
-| ۲۰۳ | MD5 | `^[a-f0-9]{32}$` | `d41d8cd98f00b204e9800998ecf8427e` ✅ |
-| ۲۰۴ | SHA1 | `^[a-f0-9]{40}$` | `da39a3ee5e6b4b0d...` ✅ |
-| ۲۰۵ | SHA256 | `^[a-f0-9]{64}$` | `e3b0c44298fc1c14...` ✅ |
-| ۲۰۶ | SHA512 | `^[a-f0-9]{128}$` | `cf83e1357eefb8bd...` ✅ |
-| ۲۰۷ | base64 | `^[A-Za-z0-9+/]*={0,2}$` | `SGVsbG8=` ✅ |
-| ۲۰۸ | hex string | `^[0-9a-fA-F]+$` | `deadbeef` ✅ |
-| ۲۰۹ | خط خالی | `^\s*$` | `   ` ✅ |
-| ۲۱۰ | جمله | `^[A-Z][^.!?]*[.!?]$` | `Hello world.` ✅ |
-
----
-
-## 📊 بخش ۹ — کد و برنامه‌نویسی (۲۱۱ تا ۲۳۵)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۲۱۱ | identifier جاوا | `^[a-zA-Z_$][a-zA-Z0-9_$]*$` | `myVar_1` ✅ |
-| ۲۱۲ | نام کلاس | `^[A-Z][a-zA-Z0-9]*$` | `MyClass` ✅ |
-| ۲۱۳ | نام متد | `^[a-z][a-zA-Z0-9]*$` | `getUser` ✅ |
-| ۲۱۴ | ثابت | `^[A-Z][A-Z0-9_]*$` | `MAX_SIZE` ✅ |
-| ۲۱۵ | import | `^import\s+[\w.]+;?$` | `import java.util.*;` ✅ |
-| ۲۱۶ | package | `^package\s+[\w.]+;?$` | `package com.a.b;` ✅ |
-| ۲۱۷ | تعریف کلاس | `\bclass\s+(\w+)` | `class Foo` ✅ |
-| ۲۱۸ | تعریف متد | `\b(public\|private\|protected)?\s*(static\s+)?\w+\s+(\w+)\s*\(` | `public void run()` ✅ |
-| ۲۱۹ | کامنت خطی | `//.*$` | `// comment` ✅ |
-| ۲۲۰ | کامنت بلوکی | `/\*[\s\S]*?\*/` | `/* x */` ✅ |
-| ۲۲۱ | string تک‌کوتیشنی | `'([^'\\]\|\\.)*'` | `'x'` ✅ |
-| ۲۲۲ | string دوکوتیشنی | `"([^"\\]\|\\.)*"` | `"x"` ✅ |
-| ۲۲۳ | عدد در کد | `\b\d+(\.\d+)?([eE][+-]?\d+)?\b` | `3.14` ✅ |
-| ۲۲۴ | annotation | `@\w+(\([^)]*\))?` | `@Override` ✅ |
-| ۲۲۵ | generic | `<[A-Z]\w*(,\s*[A-Z]\w*)*>` | `<String, Integer>` ✅ |
-| ۲۲۶ | lambda | `\([^)]*\)\s*->\s*.+` | `(a) -> a+1` ✅ |
-| ۲۲۷ | ternary | `\?[^:]+:` | `x ? y :` ✅ |
-| ۲۲۸ | SQL SELECT | `(?i)^\s*SELECT\s+.+\s+FROM\s+` | `SELECT * FROM t` ✅ |
-| ۲۲۹ | SQL INSERT | `(?i)^\s*INSERT\s+INTO\s+` | `INSERT INTO t` ✅ |
-| ۲۳۰ | SQL UPDATE | `(?i)^\s*UPDATE\s+\w+\s+SET\s+` | `UPDATE t SET x` ✅ |
-| ۲۳۱ | SQL DELETE | `(?i)^\s*DELETE\s+FROM\s+` | `DELETE FROM t` ✅ |
-| ۲۳۲ | نام جدول SQL | `(?:FROM\|JOIN)\s+(\w+)` | `FROM users` ✅ |
-| ۲۳۳ | XML tag | `<\/?[a-zA-Z_][\w.-]*` | `<user-name>` ✅ |
-| ۲۳۴ | CSS class | `\.[\w-]+\s*\{` | `.btn {` ✅ |
-| ۲۳۵ | CSS id | `#[\w-]+\s*\{` | `#main {` ✅ |
-
----
-
-## 📊 بخش ۱۰ — Lookaround و Backreference (۲۳۶ تا ۲۶۵)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۲۳۶ | رمز با رقم | `^(?=.*\d).+$` | `abc1` ✅ |
-| ۲۳۷ | رمز با بزرگ | `^(?=.*[A-Z]).+$` | `Abc` ✅ |
-| ۲۳۸ | رمز با نماد | `^(?=.*[!@#$%^&*]).+$` | `a!` ✅ |
-| ۲۳۹ | بدون فاصله | `^(?!.*\s).+$` | `abc` ✅ |
-| ۲۴۰ | بدون کاراکتر ۳باره | `^(?!.*(.)\1{2}).+$` | `abc` ✅ |
-| ۲۴۱ | بدون admin | `^(?!admin).+$` | `user` ✅ |
-| ۲۴۲ | بدون کلمات رزرو | `^(?!(admin\|root\|test\|guest)$).+$` | `ali` ✅ |
-| ۲۴۳ | بدون .exe | `^(?!.*\.exe$).+$` | `file.txt` ✅ |
-| ۲۴۴ | بعد از $ | `(?<=\$)\d+` | در `$100` → `100` ✅ |
-| ۲۴۵ | بعد از £ | `(?<=£)\d+` | در `£50` → `50` ✅ |
-| ۲۴۶ | بعد از @ | `(?<=@)\w+` | در `@user` → `user` ✅ |
-| ۲۴۷ | بعد از # | `(?<=#)\w+` | در `#java` → `java` ✅ |
-| ۲۴۸ | قبل از نقطه | `.(?=\.)` | در `a.b` → `a` ✅ |
-| ۲۴۹ | قبل از : | `\w+(?=:)` | در `key:value` → `key` ✅ |
-| ۲۵۰ | کاراکتر ۳باره | `(.)\1{2}` | `aaa` ✅ |
-| ۲۵۱ | کاراکتر ۴باره | `(.)\1{3}` | `aaaa` ✅ |
-| ۲۵۲ | کلمه تکراری | `\b(\w+)\s+\1\b` | `hello hello` ✅ |
-| ۲۵۳ | palindrome ۳ حرفی | `^(\w)\w?\1$` | `aba` ✅ |
-| ۲۵۴ | palindrome ۵ حرفی | `^(\w)(\w)\w?\2\1$` | `abcba` ✅ |
-| ۲۵۵ | حرف تکراری در کلمه | `\b\w*(\w)\1\w*\b` | `hello` ✅ |
-| ۲۵۶ | کاراکتر قبل از پایان | `\w(?=$)` | در `abc` → `c` ✅ |
-| ۲۵۷ | بدون رقم ۳باره | `^(?!.*(\d)\1{2}).+$` | `123` ✅ |
-| ۲۵۸ | zip بدون ۴ صفر | `^\d{5}(?!0000)$` | `12345` ✅ |
-| ۲۵۹ | بدون www | `^(?!www\.).+$` | `a.com` ✅ |
-| ۲۶۰ | بدون 30 Feb | `^(?!.*02-30)(?!.*02-31).+$` | `2024-02-15` ✅ |
-| ۲۶۱ | بدون صفر اول | `^(?!0)\d+$` | `42` ✅ |
-| ۲۶۲ | دو کلمه تکراری | `\b(\w+)\s+\1\b` | `the the` ✅ |
-| ۲۶۳ | حرف متوالی | `(.)\1` | `aa` ✅ |
-| ۲۶۴ | عدد بدون صفر | `^(?!0)\d+$` | `42` ✅ |
-| ۲۶۵ | کلمه با دو تکرار | `\b\w*(\w)\1\w*\b` | `book` ✅ |
-
----
-
-## 📊 بخش ۱۱ — امنیت و توکن (۲۶۶ تا ۲۹۰)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۲۶۶ | پایتخت | `^تهران$` | `تهران` ✅ |
-| ۲۶۷ | کد امنیتی ۴ رقمی | `^\d{4}$` | `1234` ✅ |
-| ۲۶۸ | OTP ۶ رقمی | `^\d{6}$` | `123456` ✅ |
-| ۲۶۹ | رمز با بزرگ | `^(?=.*[A-Z]).+$` | `Abc` ✅ |
-| ۲۷۰ | بدون توالی | `^(?!.*(?:123\|abc\|qwe)).+$` | `xyz` ✅ |
-| ۲۷۱ | بدون سال | `^(?!.*\d{4}).+$` | `abc` ✅ |
-| ۲۷۲ | رمز قوی ۱۲+ | `^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\w]).{12,}$` | `Pa$$word123x` ✅ |
-| ۲۷۳ | PIN | `^\d{4}$` | `1234` ✅ |
-| ۲۷۴ | JWT | `^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$` | `a.b.c` ✅ |
-| ۲۷۵ | API key | `^[A-Za-z0-9]{32}$` | `abc...32chars` ✅ |
-| ۲۷۶ | Bearer | `^Bearer\s+[\w-]+\.?[\w-]*\.?[\w-]*$` | `Bearer x.y.z` ✅ |
-| ۲۷۷ | Basic auth | `^Basic\s+[A-Za-z0-9+/=]+$` | `Basic dXNlcg==` ✅ |
-| ۲۷۸ | CSRF token | `^[a-f0-9]{32,64}$` | `abc123...` ✅ |
-| ۲۷۹ | hex color | `^#([A-Fa-f0-9]{6}\|[A-Fa-f0-9]{3})$` | `#FF0000` ✅ |
-| ۲۸۰ | rgb color | `^rgb\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*\)$` | `rgb(255,0,0)` ✅ |
-| ۲۸۱ | rgba | `^rgba\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*(0\|1\|0?\.\d+)\s*\)$` | `rgba(0,0,0,0.5)` ✅ |
-| ۲۸۲ | hsl | `^hsl\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%\s*\)$` | `hsl(120,100%,50%)` ✅ |
-| ۲۸۳ | slug | `^[a-z0-9]+(?:-[a-z0-9]+)*$` | `my-post` ✅ |
-| ۲۸۴ | UUID v4 | `^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$` | `550e8400-e29b-41d4-a716-446655440000` ✅ |
-| ۲۸۵ | MD5 | `^[a-f0-9]{32}$` | `d41d8cd9...` ✅ |
-| ۲۸۶ | SHA-256 | `^[a-f0-9]{64}$` | `e3b0c442...` ✅ |
-| ۲۸۷ | Base64 | `^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==\|[A-Za-z0-9+/]{3}=)?$` | `SGVsbG8=` ✅ |
-| ۲۸۸ | WhatsApp | `^\+?\d{10,15}$` | `+989121234567` ✅ |
-| ۲۸۹ | Telegram username | `^@?[A-Za-z0-9_]{5,32}$` | `@ali_123` ✅ |
-| ۲۹۰ | Bitcoin address | `^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$` | `1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2` ✅ |
-
----
-
-## 📊 بخش ۱۲ — الگوهای روزمره (۲۹۱ تا ۳۰۰)
-
-| # | کاربرد | Regex | مثال |
-|---|--------|-------|------|
-| ۲۹۱ | هشتگ در متن | `#[A-Za-z0-9_]+` | `#java` ✅ |
-| ۲۹۲ | mention در متن | `@[A-Za-z0-9_]+` | `@user` ✅ |
-| ۲۹۳ | ایموجی | `[\uD800-\uDBFF][\uDC00-\uDFFF]` | `😀` ✅ |
-| ۲۹۴ | ساعت | `\d{1,2}:\d{2}` | `10:30` ✅ |
-| ۲۹۵ | قیمت با $ | `\$\d+(\.\d{2})?` | `$99.99` ✅ |
-| ۲۹۶ | درصد | `\d+(\.\d+)?%` | `75%` ✅ |
-| ۲۹۷ | کد کشور | `\+\d{1,3}` | `+98` ✅ |
-| ۲۹۸ | جمله با نقطه | `^[^.]*\.$` | `Hello.` ✅ |
-| ۲۹۹ | سوال | `^.+\?$` | `What?` ✅ |
-| ۳۰۰ | تعجب | `^.+!$` | `Wow!` ✅ |
-
----
-
-## 🎯 جمع‌بندی و نکات استفاده
-
-### ✅ این مثال‌ها رو چطور استفاده کنی؟
-
-1. **کپی کن و در `Pattern.compile()` بذار** — ولی یادت باشه `\` را در جاوا `\\` کنی
-2. **همیشه تست کن** — در `regex101.com` یا `jshell`
-3. **`^$` را برای اعتبارسنجی ننداز** — امن‌تره
-4. **`static final Pattern`** برای استفاده مکرر
-5. **`normalizeDigits` + `strip()`** قبل از اعتبارسنجی
-
-### 🚨 تله‌های این لیست
-
-| الگو | تله |
-|------|-----|
-| `\d+` برای کد ملی | چک‌سام را چک نمی‌کند — کد جاوا لازمه |
-| `[0-9-]{10}` برای کد پستی | `-` را به عنوان کاراکتر مجاز می‌گیره — اشتباه |
-| `.*` در ایمیل | blacklist، ناامن — از whitelist استفاده کن |
-| `<.*>` برای HTML | greedy، همه را یک‌جا match می‌کنه — `.*?` lazy استفاده کن |
-| `(.*)+` | 💀 ReDoS |
-| `trim()` | Unicode-aware نیست — `strip()` استفاده کن |
-| `\w` پیش‌فرض | فارسی را نمی‌گیره — `(?U)` لازمه |
-| `matches()` روی `null` | NPE — اول null-check کن |
-
-### 📖 مرجع سریع
-
-| نماد | معنی |
-|------|------|
-| `\d` `\D` | رقم / غیر رقم |
-| `\w` `\W` | word / غیر word |
-| `\s` `\S` | space / غیر space |
-| `.` | هر کاراکتری (به‌جز newline) |
-| `*` `+` `?` | ۰+ / ۱+ / ۰ یا ۱ |
-| `{n}` `{n,m}` | دقیقاً n / بین n تا m |
-| `*?` `+?` | lazy |
-| `*+` `++` | possessive |
-| `()` `(?:)` `(?<name>)` | گروه شماره‌دار / بدون شمارش / نام‌دار |
-| `(?=)` `(?!)` | lookahead |
-| `(?<=)` `(?<!)` | lookbehind |
-| `\1` `\k<name>` | backreference |
-| `^` `$` | شروع / پایان |
-| `(?i)` `(?m)` `(?s)` `(?U)` | flagهای inline |
-
----
-
-**موفق باشی!** 🚀
-
-اگه خواستی یه بخش خاص (مثلاً validation ایرانی یا URL) رو عمیق‌تر باز کنم، بگو.
-</div>
-
-
-
-<!-- SOURCE: 8q.md -->
-# File: 8q.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-# 📦 کلاس `RegexPatterns` — ۳۰۰ الگوی آماده با JavaDoc
-
-این کلاس شامل تمام الگوهای دوره با **JavaDoc کامل**، سازمان‌دهی‌شده در **۱۲ زیرکلاس**، به‌همراه **متدهای کمکی** (null-safe، نرمال‌سازی ارقام فارسی، چک‌سام کد ملی).
-
-> 📌 **نکته:** اسم پکیج را مطابق پروژه‌ت تغییر بده. فایل را با انکودینگ **UTF-8** ذخیره کن (برای الگوهای فارسی مثل `تهران`).
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-package com.example.util.regex;
-
-import java.util.regex.Pattern;
-
-/**
- * 300+ ready-to-use {@link Pattern} constants for common validation and
- * extraction tasks in Java.
- *
- * <p><b>Design notes:</b></p>
- * <ul>
- *   <li>All {@code Pattern}s are pre-compiled, immutable, and thread-safe.</li>
- *   <li>Reuse these constants instead of {@code String.matches()} (which recompiles on every call).</li>
- *   <li>Always null-check input; use {@link #matches(Pattern, String)} for convenience.</li>
- *   <li>For Persian input, call {@link #normalizeDigits(String)} before digit-based validators.</li>
- *   <li>Use {@code String#strip()} (Unicode-aware), not {@code trim()} (ASCII-only).</li>
- *   <li>Source file must be UTF-8 for patterns with Persian literals (e.g., {@code تهران}).</li>
- * </ul>
- *
- * <h2>Quick Start</h2>
- * <pre>{@code
- * import static com.example.util.regex.RegexPatterns.Users.*;
- *
- * if (matches(EMAIL_PRACTICAL, input)) {
- *     // ...
- * }
- * }</pre>
- *
- * @since 1.0
- */
-public final class RegexPatterns {
-
-    private RegexPatterns() {
-        throw new AssertionError("Utility class - do not instantiate");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // Helper methods
-    // ═══════════════════════════════════════════════════════════════════
-
-    /**
-     * Null-safe equivalent of {@code pattern.matcher(input).matches()}.
-     *
-     * @param pattern the pattern
-     * @param input   the input; may be {@code null}
-     * @return {@code true} if input is non-null and matches
-     */
-    public static boolean matches(Pattern pattern, String input) {
-        return input != null && pattern.matcher(input).matches();
-    }
-
-    /**
-     * Null-safe {@code String.strip()}.
-     *
-     * @param input the input; may be {@code null}
-     * @return stripped string, or {@code null}
-     */
-    public static String safeStrip(String input) {
-        return input == null ? null : input.strip();
-    }
-
-    /**
-     * Converts Persian ({@code ۰-۹}) and Arabic ({@code ٠-٩}) digits to
-     * ASCII ({@code 0-9}). Other characters are preserved.
-     *
-     * @param input the input; may be {@code null}
-     * @return normalized string, or {@code null}
-     */
-    public static String normalizeDigits(String input) {
-        if (input == null) return null;
-        StringBuilder sb = new StringBuilder(input.length());
-        for (char c : input.toCharArray()) {
-            if (c >= '\u06F0' && c <= '\u06F9')      sb.append((char) ('0' + (c - '\u06F0')));
-            else if (c >= '\u0660' && c <= '\u0669') sb.append((char) ('0' + (c - '\u0660')));
-            else                                     sb.append(c);
-        }
-        return sb.toString();
-    }
-
-    /**
-     * Validates an Iranian national code (10 digits + checksum).
-     * Handles Persian/Arabic digits via {@link #normalizeDigits(String)}.
-     *
-     * @param code the national code
-     * @return {@code true} if format and checksum are valid
-     */
-    public static boolean isValidNationalCode(String code) {
-        if (code == null) return false;
-        String n = normalizeDigits(code.strip());
-        if (!Iranian.NATIONAL_CODE.matcher(n).matches()) return false;
-        int sum = 0;
-        for (int i = 0; i < 9; i++) sum += (n.charAt(i) - '0') * (10 - i);
-        int r = sum % 11, last = n.charAt(9) - '0';
-        return (r < 2 && last == r) || (r >= 2 && last == 11 - r);
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 1. NUMBERS (1-35)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** Numeric patterns. */
-    public static final class Numbers {
-        private Numbers() { throw new AssertionError(); }
-
-        /** A single digit {@code 0-9}. Example: {@code 5}. */
-        public static final Pattern DIGIT = Pattern.compile("\\d");
-        /** Signed integer. Example: {@code -42}. */
-        public static final Pattern SIGNED_INTEGER = Pattern.compile("-?\\d+");
-        /** Unsigned integer. Example: {@code 123}. */
-        public static final Pattern UNSIGNED_INTEGER = Pattern.compile("\\d+");
-        /** Decimal number. Example: {@code 3.14}. */
-        public static final Pattern DECIMAL = Pattern.compile("-?\\d+\\.\\d+");
-        /** Thousands-separated. Example: {@code 1,234,567}. */
-        public static final Pattern NUMBER_WITH_COMMA = Pattern.compile("\\d{1,3}(,\\d{3})*");
-        /** Number with optional sign. Example: {@code +42}. */
-        public static final Pattern SIGNED_NUMBER = Pattern.compile("[+-]?\\d+");
-        /** Scientific notation. Example: {@code 1.5e10}. */
-        public static final Pattern SCIENTIFIC = Pattern.compile("-?\\d+(\\.\\d+)?[eE][+-]?\\d+");
-        /** Binary. Example: {@code 1010}. */
-        public static final Pattern BINARY = Pattern.compile("^[01]+$");
-        /** Hexadecimal. Example: {@code 0xFF}. */
-        public static final Pattern HEX = Pattern.compile("^0x[0-9A-Fa-f]+$");
-        /** Octal. Example: {@code 0755}. */
-        public static final Pattern OCTAL = Pattern.compile("^0[0-7]+$");
-        /** Positive integer without leading zero. Example: {@code 42}. */
-        public static final Pattern POSITIVE_NO_LEADING_ZERO = Pattern.compile("^[1-9]\\d*$");
-        /** Integer 0-100. Example: {@code 100}. */
-        public static final Pattern RANGE_0_100 = Pattern.compile("^(100|[1-9]?\\d)$");
-        /** Integer 1-1000. Example: {@code 1000}. */
-        public static final Pattern RANGE_1_1000 = Pattern.compile("^([1-9]\\d{0,2}|1000)$");
-        /** Exactly 3 digits. Example: {@code 123}. */
-        public static final Pattern THREE_DIGITS = Pattern.compile("^\\d{3}$");
-        /** Price with up to 2 decimals. Example: {@code 99.99}. */
-        public static final Pattern PRICE_TWO_DECIMALS = Pattern.compile("^\\d+(\\.\\d{1,2})?$");
-        /** Roman numeral. Example: {@code XIV}. */
-        public static final Pattern ROMAN_NUMERAL = Pattern.compile("^[IVXLCDM]+$");
-        /** Percentage. Example: {@code 75%}. */
-        public static final Pattern PERCENTAGE = Pattern.compile("^\\d+(\\.\\d+)?%$");
-        /** Amount with unit. Example: {@code 5000 تومان}. */
-        public static final Pattern PRICE_WITH_UNIT = Pattern.compile("^\\d+\\s*(تومان|ریال)$");
-        /** Number with leading zeros. Example: {@code 007}. */
-        public static final Pattern LEADING_ZERO_NUMBER = Pattern.compile("^0\\d+$");
-        /** Simple IPv4 (no range check). Example: {@code 192.168.1.1}. */
-        public static final Pattern IP_SIMPLE = Pattern.compile("^(\\d{1,3}\\.){3}\\d{1,3}$");
-        /** Strict IPv4 (0-255 per octet). Example: {@code 192.168.1.1}. */
-        public static final Pattern IP_STRICT = Pattern.compile(
-            "^((25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(25[0-5]|2[0-4]\\d|1?\\d?\\d)$");
-        /** Network port. Example: {@code 8080}. */
-        public static final Pattern PORT = Pattern.compile("^\\d{1,5}$");
-        /** Year 1900-2099. Example: {@code 2024}. */
-        public static final Pattern YEAR = Pattern.compile("^(19|20)\\d{2}$");
-        /** Month 1-12. Example: {@code 12}. */
-        public static final Pattern MONTH = Pattern.compile("^(0?[1-9]|1[0-2])$");
-        /** Day 1-31. Example: {@code 31}. */
-        public static final Pattern DAY = Pattern.compile("^(0?[1-9]|[12]\\d|3[01])$");
-        /** Exactly 10 digits. Example: {@code 1234567890}. */
-        public static final Pattern TEN_DIGITS = Pattern.compile("^\\d{10}$");
-        /** 16-digit card number. Example: {@code 6037991234567890}. */
-        public static final Pattern CREDIT_CARD_16 = Pattern.compile("^\\d{16}$");
-        /** CVV (3-4 digits). Example: {@code 123}. */
-        public static final Pattern CVV = Pattern.compile("^\\d{3,4}$");
-        /** Large number with comma decimals. Example: {@code 1,234.56}. */
-        public static final Pattern LARGE_NUMBER = Pattern.compile("^\\d{1,3}(,\\d{3})*(\\.\\d+)?$");
-        /** International phone (10-15 digits, optional +). Example: {@code +989121234567}. */
-        public static final Pattern INTERNATIONAL_PHONE = Pattern.compile("^\\+?\\d{10,15}$");
-        /** Serial like XXX-XXXX. Example: {@code 123-4567}. */
-        public static final Pattern SERIAL_NUMBER = Pattern.compile("^\\d{3}-\\d{4}$");
-        /** US ZIP. Example: {@code 12345-6789}. */
-        public static final Pattern US_ZIP = Pattern.compile("^\\d{5}(-\\d{4})?$");
-        /** Signed percentage. Example: {@code -5%}. */
-        public static final Pattern SIGNED_PERCENTAGE = Pattern.compile("^[+-]?\\d+(\\.\\d+)?%$");
-        /** Passport number. Example: {@code A12345678}. */
-        public static final Pattern PASSPORT_NUMBER = Pattern.compile("^[A-Z]\\d{8}$");
-        /** Range like 5-10. Example: {@code 5-10}. */
-        public static final Pattern RANGE_TWO_NUMBERS = Pattern.compile("^\\d+-\\d+$");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 2. CHARACTERS (36-60)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** Character class patterns. */
-    public static final class Characters {
-        private Characters() { throw new AssertionError(); }
-
-        /** English letters only. Example: {@code Hello}. */
-        public static final Pattern LETTERS = Pattern.compile("^[a-zA-Z]+$");
-        /** Lowercase only. Example: {@code hello}. */
-        public static final Pattern LOWERCASE = Pattern.compile("^[a-z]+$");
-        /** Uppercase only. Example: {@code HELLO}. */
-        public static final Pattern UPPERCASE = Pattern.compile("^[A-Z]+$");
-        /** Letters and digits. Example: {@code abc123}. */
-        public static final Pattern ALPHANUMERIC = Pattern.compile("^[a-zA-Z0-9]+$");
-        /** Word characters (ASCII). Example: {@code a_1}. */
-        public static final Pattern WORD = Pattern.compile("^\\w+$");
-        /** Non-word characters. Example: {@code !@#}. */
-        public static final Pattern NON_WORD = Pattern.compile("^\\W+$");
-        /** Whitespace only. Example: {@code \t\n}. */
-        public static final Pattern WHITESPACE = Pattern.compile("^\\s+$");
-        /** Non-whitespace. Example: {@code abc}. */
-        public static final Pattern NON_WHITESPACE = Pattern.compile("^\\S+$");
-        /** Printable ASCII. Example: {@code abc123}. */
-        public static final Pattern ASCII = Pattern.compile("^[\\x00-\\x7F]+$");
-        /** Control character. Example: {@code \n}. */
-        public static final Pattern CONTROL_CHAR = Pattern.compile("[\\x00-\\x1F\\x7F]");
-        /** Persian/Arabic letters. Example: {@code سلام}. */
-        public static final Pattern PERSIAN_LETTERS = Pattern.compile("^[\\u0600-\\u06FF]+$");
-        /** Arabic + extended block. Example: {@code سلام}. */
-        public static final Pattern ARABIC_PERSIAN_LETTERS = Pattern.compile("^[\\u0600-\\u06FF\\u0750-\\u077F]+$");
-        /** Emoji (surrogate pair). Example: {@code 😀}. */
-        public static final Pattern EMOJI = Pattern.compile("[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]");
-        /** Word with 3+ chars. Example: {@code hello}. */
-        public static final Pattern WORD_MIN_3 = Pattern.compile("\\b\\w{3,}\\b");
-        /** Word starting with 'A'. Example: {@code Apple}. */
-        public static final Pattern WORD_STARTING_A = Pattern.compile("\\bA\\w*\\b");
-        /** Any char repeated twice. Example: {@code aa}. */
-        public static final Pattern REPEATED_CHAR = Pattern.compile("(.)\\1");
-        /** Char repeated 3 times. Example: {@code aaa}. */
-        public static final Pattern CHAR_THREE_TIMES = Pattern.compile("(.)\\1{2}");
-        /** Vowels only. Example: {@code aeiou}. */
-        public static final Pattern VOWELS = Pattern.compile("^[aeiou]+$");
-        /** Consonants only. Example: {@code bcdf}. */
-        public static final Pattern CONSONANTS = Pattern.compile("^[bcdfghjklmnpqrstvwxyz]+$");
-        /** Any letters. Example: {@code Test}. */
-        public static final Pattern ONLY_LETTERS = Pattern.compile("^[a-zA-Z]+$");
-        /** Persian letters + whitespace. Example: {@code سلام دنیا}. */
-        public static final Pattern PERSIAN_WITH_SPACE = Pattern.compile("^[\\u0600-\\u06FF\\s]+$");
-        /** HTML bold content (lazy). Example: {@code <b>bold</b>}. */
-        public static final Pattern HTML_BOLD = Pattern.compile("<b>.*?</b>");
-        /** Control characters. Example: {@code \x00}. */
-        public static final Pattern CONTROL_CHARS = Pattern.compile("[\\x00-\\x1F]");
-        /** Capitalized word. Example: {@code Hello}. */
-        public static final Pattern WORD_CAPITALIZED = Pattern.compile("\\b[A-Z]\\w*\\b");
-        /** Unicode letters (works for Persian). Example: {@code سلام}. */
-        public static final Pattern UNICODE_LETTERS = Pattern.compile("^\\p{L}+$");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 3. USERS (61-100)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** User account validation patterns. */
-    public static final class Users {
-        private Users() { throw new AssertionError(); }
-
-        /** Simple email. Example: {@code a@b.com}. */
-        public static final Pattern EMAIL_SIMPLE = Pattern.compile("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$");
-        /** Practical email. Example: {@code ali@test.com}. */
-        public static final Pattern EMAIL_PRACTICAL = Pattern.compile(
-            "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$");
-        /** Strict email (no leading/trailing dot, no consecutive dots). */
-        public static final Pattern EMAIL_STRICT = Pattern.compile(
-            "^[A-Za-z0-9](?:[A-Za-z0-9._-]{0,62}[A-Za-z0-9])?@" +
-            "[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?" +
-            "(?:\\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$");
-        /** Username (3-16 word chars). Example: {@code ali_123}. */
-        public static final Pattern USERNAME = Pattern.compile("^[a-zA-Z0-9_]{3,16}$");
-        /** Username not starting with a digit. Example: {@code ali123}. */
-        public static final Pattern USERNAME_NOT_STARTING_DIGIT = Pattern.compile("^(?![0-9])\\w{3,16}$");
-        /** Password min 8 chars. Example: {@code password}. */
-        public static final Pattern PASSWORD_MIN_8 = Pattern.compile("^.{8,}$");
-        /** Medium password: lower + upper + digit, min 8. Example: {@code Pass1234}. */
-        public static final Pattern PASSWORD_MEDIUM = Pattern.compile(
-            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$");
-        /** Strong: lower+upper+digit+symbol, min 8. Example: {@code Pa$$1234}. */
-        public static final Pattern PASSWORD_STRONG = Pattern.compile(
-            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&]).{8,}$");
-        /** Strong with bounded length 8-20. Example: {@code Pa$$word1}. */
-        public static final Pattern PASSWORD_STRONG_BOUNDED = Pattern.compile(
-            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,20}$");
-        /** Iranian mobile. Example: {@code 09123456789}. */
-        public static final Pattern IRAN_MOBILE = Pattern.compile("^09\\d{9}$");
-        /** Iranian mobile in intl format. Example: {@code +989121234567}. */
-        public static final Pattern IRAN_MOBILE_INTL = Pattern.compile("^\\+989\\d{9}$");
-        /** Iranian landline. Example: {@code 021-12345678}. */
-        public static final Pattern IRAN_LANDLINE = Pattern.compile("^0\\d{2,3}-?\\d{7,8}$");
-        /** Iranian national code format (10 digits, no 000 prefix). */
-        public static final Pattern NATIONAL_CODE_FORMAT = Pattern.compile("^(?!000)\\d{10}$");
-        /** Iranian postal code (no leading 0, no 5 repeated digits). */
-        public static final Pattern IRAN_POSTAL_CODE = Pattern.compile("^(?!0)(?!.*(\\d)\\1{4})\\d{10}$");
-        /** IBAN/Sheba (IR + 24 digits). Example: {@code IR123...}. */
-        public static final Pattern IRAN_SHEBA = Pattern.compile("^IR\\d{24}$");
-        /** Simple URL. Example: {@code https://a.com}. */
-        public static final Pattern URL_SIMPLE = Pattern.compile("^https?://[^\\s]+$");
-        /** Detailed URL. Example: {@code https://a.com/x?y=1}. */
-        public static final Pattern URL_DETAILED = Pattern.compile(
-            "^https?://[\\w-]+(\\.[\\w-]+)+([\\w.,@?^=%&:/~+#-]*[\\w@?^=%&/~+#-])?$");
-        /** Domain. Example: {@code sub.test.com}. */
-        public static final Pattern DOMAIN = Pattern.compile("^([a-z0-9]+(-[a-z0-9]+)*\\.)+[a-z]{2,}$");
-        /** Subdomain structure. Example: {@code a.b.c}. */
-        public static final Pattern SUBDOMAIN = Pattern.compile(
-            "^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$");
-        /** Canadian postal code. Example: {@code K1A 0B1}. */
-        public static final Pattern CANADIAN_POSTAL = Pattern.compile("^[A-Za-z]\\d[A-Za-z] ?\\d[A-Za-z]\\d$");
-        /** US SSN. Example: {@code 123-45-6789}. */
-        public static final Pattern US_SSN = Pattern.compile("^\\d{3}-\\d{2}-\\d{4}$");
-        /** English name. Example: {@code Ali Rezaei}. */
-        public static final Pattern ENGLISH_NAME = Pattern.compile("^[A-Za-z][A-Za-z\\s'-]{1,49}$");
-        /** Persian name with spaces. Example: {@code علی رضایی}. */
-        public static final Pattern PERSIAN_NAME = Pattern.compile("^[\\u0600-\\u06FF\\s]{2,50}$");
-        /** Birth date YYYY-MM-DD. Example: {@code 1990-05-20}. */
-        public static final Pattern BIRTH_DATE = Pattern.compile(
-            "^(19|20)\\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$");
-        /** OTP/code 4-6 digits. Example: {@code 1234}. */
-        public static final Pattern OTP_4_6 = Pattern.compile("^\\d{4,6}$");
-        /** ISBN-10. Example: {@code 0306406152}. */
-        public static final Pattern ISBN_10 = Pattern.compile("^\\d{9}[\\dX]$");
-        /** ISBN-13. Example: {@code 9780306406157}. */
-        public static final Pattern ISBN_13 = Pattern.compile("^97[89]\\d{10}$");
-        /** Visa card. Example: {@code 4111111111111111}. */
-        public static final Pattern VISA = Pattern.compile("^4\\d{12}(\\d{3})?$");
-        /** MasterCard. Example: {@code 5111111111111111}. */
-        public static final Pattern MASTERCARD = Pattern.compile("^5[1-5]\\d{14}$");
-        /** American Express. Example: {@code 378282246310005}. */
-        public static final Pattern AMEX = Pattern.compile("^3[47]\\d{13}$");
-        /** Currency code (ISO 4217). Example: {@code USD}. */
-        public static final Pattern CURRENCY_CODE = Pattern.compile("^[A-Z]{3}$");
-        /** Country code (ISO 3166-1). Example: {@code IR}. */
-        public static final Pattern COUNTRY_CODE = Pattern.compile("^[A-Z]{2}$");
-        /** Filename safe. Example: {@code my-file.txt}. */
-        public static final Pattern FILENAME = Pattern.compile("^[\\w\\-. ]{1,255}$");
-        /** Discount code. Example: {@code SAVE2024}. */
-        public static final Pattern DISCOUNT_CODE = Pattern.compile("^[A-Z0-9]{6,12}$");
-        /** Hashtag. Example: {@code #java}. */
-        public static final Pattern HASHTAG = Pattern.compile("^#[A-Za-z0-9_]+$");
-        /** Mention. Example: {@code @user}. */
-        public static final Pattern MENTION = Pattern.compile("^@[A-Za-z0-9_]+$");
-        /** URL slug. Example: {@code my-post-title}. */
-        public static final Pattern SLUG = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
-        /** Persian capital city. Example: {@code تهران}. */
-        public static final Pattern PERSIAN_CAPITAL = Pattern.compile("^تهران$");
-        /** 6-digit OTP. Example: {@code 123456}. */
-        public static final Pattern OTP_6 = Pattern.compile("^\\d{6}$");
-        /** 4-digit PIN. Example: {@code 1234}. */
-        public static final Pattern PIN_4 = Pattern.compile("^\\d{4}$");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 4. DATE / TIME (101-120)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** Date and time patterns. */
-    public static final class DateTime {
-        private DateTime() { throw new AssertionError(); }
-
-        /** Simple date. Example: {@code 2024-03-15}. */
-        public static final Pattern DATE_ISO_SIMPLE = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");
-        /** Validated date. Example: {@code 2024-03-15}. */
-        public static final Pattern DATE_VALID = Pattern.compile(
-            "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$");
-        /** Slash format. Example: {@code 2024/03/15}. */
-        public static final Pattern DATE_SLASH = Pattern.compile("^\\d{4}/\\d{2}/\\d{2}$");
-        /** DD/MM/YYYY. Example: {@code 15/03/2024}. */
-        public static final Pattern DATE_DMY = Pattern.compile(
-            "^(0[1-9]|[12]\\d|3[01])/(0[1-9]|1[0-2])/\\d{4}$");
-        /** MM/DD/YYYY. Example: {@code 03/15/2024}. */
-        public static final Pattern DATE_MDY = Pattern.compile(
-            "^(0[1-9]|1[0-2])/(0[1-9]|[12]\\d|3[01])/\\d{4}$");
-        /** Jalali date. Example: {@code 1403/05/22}. */
-        public static final Pattern DATE_JALALI = Pattern.compile(
-            "^1[34]\\d{2}[-/](0[1-9]|1[0-2])[-/](0[1-9]|[12]\\d|3[01])$");
-        /** HH:MM. Example: {@code 23:59}. */
-        public static final Pattern TIME_HH_MM = Pattern.compile("^([01]\\d|2[0-3]):[0-5]\\d$");
-        /** HH:MM:SS. Example: {@code 23:59:59}. */
-        public static final Pattern TIME_HH_MM_SS = Pattern.compile(
-            "^([01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d$");
-        /** 12-hour time. Example: {@code 3:30 PM}. */
-        public static final Pattern TIME_12H = Pattern.compile("^(0?[1-9]|1[0-2]):[0-5]\\d\\s?[AP]M$");
-        /** ISO-8601 datetime. Example: {@code 2024-03-15T10:30:00Z}. */
-        public static final Pattern ISO_8601 = Pattern.compile(
-            "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(Z|[+-]\\d{2}:\\d{2})?$");
-        /** Date + time. Example: {@code 2024-03-15 10:30:00}. */
-        public static final Pattern DATETIME = Pattern.compile(
-            "^\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}$");
-        /** Year only. Example: {@code 2024}. */
-        public static final Pattern YEAR_4 = Pattern.compile("^(19|20|21)\\d{2}$");
-        /** Month number. Example: {@code 12}. */
-        public static final Pattern MONTH_NUM = Pattern.compile("^(0?[1-9]|1[0-2])$");
-        /** Day number. Example: {@code 31}. */
-        public static final Pattern DAY_NUM = Pattern.compile("^(0?[1-9]|[12]\\d|3[01])$");
-        /** Time range. Example: {@code 09:00-17:00}. */
-        public static final Pattern TIME_RANGE = Pattern.compile(
-            "^([01]\\d|2[0-3]):[0-5]\\d\\s*-\\s*([01]\\d|2[0-3]):[0-5]\\d$");
-        /** Relative date. Example: {@code 3 روز پیش}. */
-        public static final Pattern RELATIVE_DATE = Pattern.compile("^\\d+\\s+(روز|هفته|ماه|سال)\\s+پیش$");
-        /** Month name + date. Example: {@code March 15, 2024}. */
-        public static final Pattern MONTH_NAME_DATE = Pattern.compile(
-            "^(January|February|March|April|May|June|July|August|September|October|November|December)" +
-            "\\s+\\d{1,2},?\\s+\\d{4}$");
-        /** Duration. Example: {@code 1h 30m}. */
-        public static final Pattern DURATION = Pattern.compile("^(\\d+h)?\\s*(\\d+m)?\\s*(\\d+s)?$");
-        /** Millisecond timestamp (13 digits). Example: {@code 1700000000000}. */
-        public static final Pattern TIMESTAMP_13 = Pattern.compile("^\\d{13}$");
-        /** Second timestamp (10 digits). Example: {@code 1700000000}. */
-        public static final Pattern TIMESTAMP_10 = Pattern.compile("^\\d{10}$");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 5. IRANIAN (121-145)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** Iran-specific validation patterns. */
-    public static final class Iranian {
-        private Iranian() { throw new AssertionError(); }
-
-        /** 10-digit national code (format only). Example: {@code 0499370899}. */
-        public static final Pattern NATIONAL_CODE = Pattern.compile("^(?!000)\\d{10}$");
-        /** Mobile simple. Example: {@code 09123456789}. */
-        public static final Pattern MOBILE = Pattern.compile("^09\\d{9}$");
-        /** Mobile with optional country code. Example: {@code +989121234567}. */
-        public static final Pattern MOBILE_FULL = Pattern.compile("^(\\+98|0098|98|0)?9\\d{9}$");
-        /** Mobile with optional spaces/dashes. Example: {@code 0912-345-6789}. */
-        public static final Pattern MOBILE_SPACED = Pattern.compile(
-            "^(\\+98|0098|98|0)?[\\s-]?9\\d{2}[\\s-]?\\d{3}[\\s-]?\\d{4}$");
-        /** Tehran landline. Example: {@code 02112345678}. */
-        public static final Pattern TEHRAN_PHONE = Pattern.compile("^021\\d{8}$");
-        /** Tehran landline with dash. Example: {@code 021-12345678}. */
-        public static final Pattern TEHRAN_PHONE_DASH = Pattern.compile("^021-?\\d{8}$");
-        /** All-Iran landline. Example: {@code 031-12345678}. */
-        public static final Pattern LANDLINE = Pattern.compile("^0\\d{2,3}-?\\d{7,8}$");
-        /** Postal code (10 digits). Example: {@code 1234567890}. */
-        public static final Pattern POSTAL_10 = Pattern.compile("^\\d{10}$");
-        /** Postal (no leading 0). Example: {@code 1234567890}. */
-        public static final Pattern POSTAL_NO_LEADING_ZERO = Pattern.compile("^(?!0)\\d{10}$");
-        /** Postal strict (no 5 repeated digits). Example: {@code 1234567890}. */
-        public static final Pattern POSTAL_STRICT = Pattern.compile("^(?!0)(?!.*(\\d)\\1{4})\\d{10}$");
-        /** Sheba. Example: {@code IR123456789012345678901234}. */
-        public static final Pattern SHEBA = Pattern.compile("^IR\\d{24}$");
-        /** Sheba with spaces. */
-        public static final Pattern SHEBA_SPACED = Pattern.compile("^IR[\\d\\s]{24,30}$");
-        /** 16-digit card. Example: {@code 6037991234567890}. */
-        public static final Pattern CARD_16 = Pattern.compile("^\\d{16}$");
-        /** Card with spaces. Example: {@code 6037 9912 3456 7890}. */
-        public static final Pattern CARD_SPACED = Pattern.compile("^\\d{4}\\s?\\d{4}\\s?\\d{4}\\s?\\d{4}$");
-        /** CVV2. Example: {@code 123}. */
-        public static final Pattern CVV2 = Pattern.compile("^\\d{3,4}$");
-        /** Card expiry MM/YY. Example: {@code 12/25}. */
-        public static final Pattern CARD_EXPIRY = Pattern.compile("^(0[1-9]|1[0-2])/\\d{2}$");
-        /** Economic code (14 digits). Example: {@code 12345678901234}. */
-        public static final Pattern ECONOMIC_CODE = Pattern.compile("^\\d{14}$");
-        /** National ID (11 digits). Example: {@code 12345678901}. */
-        public static final Pattern NATIONAL_ID = Pattern.compile("^\\d{11}$");
-        /** National code or ID. Example: {@code 1234567890}. */
-        public static final Pattern NATIONAL_CODE_OR_ID = Pattern.compile("^\\d{10,11}$");
-        /** Car plate with Persian letters. Example: {@code 12 ب 345 ی 67}. */
-        public static final Pattern CAR_PLATE_IR = Pattern.compile(
-            "^\\d{2}\\s?[ب-ی]\\s?\\d{3}\\s?[ب-ی]{2}\\s?\\d{2}$");
-        /** Car plate (no spaces). Example: {@code 12ب345یی67}. */
-        public static final Pattern CAR_PLATE_SIMPLE = Pattern.compile("^\\d{2}[ب-ی]\\d{3}[ب-ی]{2}\\d{2}$");
-        /** Stock trading code. Example: {@code ABCD123456}. */
-        public static final Pattern STOCK_CODE = Pattern.compile("^[A-Z0-9]{8,12}$");
-        /** Insurance number. Example: {@code 1234567890}. */
-        public static final Pattern INSURANCE_NUMBER = Pattern.compile("^\\d{10}$");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 6. FILES & URLS (146-170)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** File path, URL, and network patterns. */
-    public static final class Files {
-        private Files() { throw new AssertionError(); }
-
-        /** Unix simple path. Example: {@code /home/user}. */
-        public static final Pattern UNIX_PATH_SIMPLE = Pattern.compile("^(/[^/]+)+$");
-        /** Unix full path. Example: {@code /home/user/file.txt}. */
-        public static final Pattern UNIX_PATH = Pattern.compile("^/([\\w-]+/)*[\\w-]*$");
-        /** Windows path. Example: {@code C:\Users\a.txt}. */
-        public static final Pattern WINDOWS_PATH = Pattern.compile(
-            "^[A-Za-z]:\\\\(?:[^\\\\/:*?\"<>|\\r\\n]+\\\\)*[^\\\\/:*?\"<>|\\r\\n]*$");
-        /** Filename without separators. Example: {@code myfile.txt}. */
-        public static final Pattern FILENAME_SAFE = Pattern.compile("^[^/\\\\:*?\"<>|]+$");
-        /** Limited filename. Example: {@code my-file.txt}. */
-        public static final Pattern FILENAME_LIMITED = Pattern.compile("^[\\w\\-. ]{1,255}$");
-        /** .txt extension. Example: {@code a.txt}. */
-        public static final Pattern EXT_TXT = Pattern.compile("\\.txt$");
-        /** Image extension. Example: {@code a.jpg}. */
-        public static final Pattern EXT_IMAGE = Pattern.compile("\\.(jpg|jpeg|png|gif|bmp|webp)$");
-        /** Video extension. Example: {@code a.mp4}. */
-        public static final Pattern EXT_VIDEO = Pattern.compile("\\.(mp4|avi|mkv|mov|wmv)$");
-        /** Audio extension. Example: {@code a.mp3}. */
-        public static final Pattern EXT_AUDIO = Pattern.compile("\\.(mp3|wav|flac|aac|ogg)$");
-        /** Document extension. Example: {@code a.pdf}. */
-        public static final Pattern EXT_DOCUMENT = Pattern.compile(
-            "\\.(pdf|doc|docx|xls|xlsx|ppt|pptx)$");
-        /** Archive extension. Example: {@code a.zip}. */
-        public static final Pattern EXT_ARCHIVE = Pattern.compile("\\.(zip|rar|7z|tar|gz)$");
-        /** Any extension. Example: {@code a.pdf}. */
-        public static final Pattern ANY_EXTENSION = Pattern.compile("^.+\\.[a-zA-Z0-9]+$");
-        /** HTTP(S) URL. Example: {@code https://a.com}. */
-        public static final Pattern URL_HTTP = Pattern.compile("^https?://.+$");
-        /** URL with port. Example: {@code http://a.com:8080/x}. */
-        public static final Pattern URL_WITH_PORT = Pattern.compile("^https?://[^:/]+(:\\d+)?(/.*)?$");
-        /** FTP URL. Example: {@code ftp://a.com}. */
-        public static final Pattern URL_FTP = Pattern.compile("^ftp://.+$");
-        /** URL with query. Example: {@code http://a.com?x=1}. */
-        public static final Pattern URL_WITH_QUERY = Pattern.compile(
-            "^https?://[^?]+\\?([^=]+=[^&]*&?)+$");
-        /** URL hash fragment. Example: {@code http://a.com#sec}. */
-        public static final Pattern URL_HASH = Pattern.compile("#[^#]*$");
-        /** mailto link. Example: {@code mailto:a@b.com}. */
-        public static final Pattern URL_MAILTO = Pattern.compile("^mailto:.+@.+$");
-        /** SSH URL. Example: {@code ssh://a.com}. */
-        public static final Pattern URL_SSH = Pattern.compile("^ssh://.+$");
-        /** .com domain. Example: {@code google.com}. */
-        public static final Pattern DOMAIN_COM = Pattern.compile("\\.com$");
-        /** .ir domain. Example: {@code test.ir}. */
-        public static final Pattern DOMAIN_IR = Pattern.compile("\\.ir$");
-        /** IP:Port. Example: {@code 192.168.1.1:80}. */
-        public static final Pattern IP_PORT = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){3}:\\d{1,5}$");
-        /** Simple IPv6. Example: {@code 2001:db8::1}. */
-        public static final Pattern IPV6_SIMPLE = Pattern.compile(
-            "^([0-9a-fA-F]{1,4}:){7}[0-9a-fA-F]{1,4}$");
-        /** MAC address. Example: {@code 00:11:22:33:44:55}. */
-        public static final Pattern MAC_ADDRESS = Pattern.compile(
-            "^([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}$");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 7. MARKUP (HTML / XML / JSON) (171-190)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** HTML / XML / JSON patterns (basic; use a parser for anything serious). */
-    public static final class Markup {
-        private Markup() { throw new AssertionError(); }
-
-        /** Any HTML tag. Example: {@code <div>}. */
-        public static final Pattern HTML_TAG = Pattern.compile("<[^>]+>");
-        /** Open tag. Example: {@code <div>}. */
-        public static final Pattern HTML_OPEN_TAG = Pattern.compile("<\\w+>");
-        /** Close tag. Example: {@code </div>}. */
-        public static final Pattern HTML_CLOSE_TAG = Pattern.compile("</\\w+>");
-        /** Tag with attributes. Example: {@code <a href="x">}. */
-        public static final Pattern HTML_TAG_WITH_ATTRS = Pattern.compile(
-            "<\\w+(\\s+\\w+=\"[^\"]*\")*\\s*/?>");
-        /** Strip-all-tags fragment. Example: {@code </p>}. */
-        public static final Pattern HTML_STRIP_TAGS = Pattern.compile("<[^>]*>");
-        /** href value. Example: {@code href="x.com"}. */
-        public static final Pattern HTML_HREF = Pattern.compile("href=\"([^\"]*)\"");
-        /** Anchor text. Example: {@code <a>click</a>}. */
-        public static final Pattern HTML_LINK_TEXT = Pattern.compile("<a[^>]*>(.*?)</a>");
-        /** Image src. Example: {@code <img src="a.jpg">}. */
-        public static final Pattern HTML_IMG_SRC = Pattern.compile("<img[^>]*src=\"([^\"]*)\"[^>]*>");
-        /** script block. */
-        public static final Pattern HTML_SCRIPT = Pattern.compile("<script[^>]*>[\\s\\S]*?</script>");
-        /** style block. */
-        public static final Pattern HTML_STYLE = Pattern.compile("<style[^>]*>[\\s\\S]*?</style>");
-        /** HTML comment. Example: {@code <!-- x -->}. */
-        public static final Pattern HTML_COMMENT = Pattern.compile("<!--[\\s\\S]*?-->");
-        /** XML declaration. */
-        public static final Pattern XML_DECLARATION = Pattern.compile("<\\?xml[^>]*\\?>");
-        /** CDATA block. */
-        public static final Pattern XML_CDATA = Pattern.compile("<!\\[CDATA\\[[\\s\\S]*?\\]\\]>");
-        /** JSON string. */
-        public static final Pattern JSON_STRING = Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"");
-        /** JSON number. */
-        public static final Pattern JSON_NUMBER = Pattern.compile("-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?");
-        /** JSON key. Example: {@code "name":}. */
-        public static final Pattern JSON_KEY = Pattern.compile("\"(?:[^\"\\\\]|\\\\.)*\"\\s*:");
-        /** JSON boolean. */
-        public static final Pattern JSON_BOOLEAN = Pattern.compile("\\b(true|false)\\b");
-        /** JSON null. */
-        public static final Pattern JSON_NULL = Pattern.compile("\\bnull\\b");
-        /** JSON flat array. Example: {@code [1,2,3]}. */
-        public static final Pattern JSON_ARRAY = Pattern.compile("\\[[^\\[\\]]*\\]");
-        /** JSON flat object. Example: {@code {"a":1}}. */
-        public static final Pattern JSON_OBJECT = Pattern.compile("\\{[^{}]*\\}");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 8. LOGS (191-210)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** Log parsing patterns. */
-    public static final class Logs {
-        private Logs() { throw new AssertionError(); }
-
-        /** IP at start of log line. */
-        public static final Pattern LOG_IP_PREFIX = Pattern.compile("^\\d{1,3}(\\.\\d{1,3}){3}");
-        /** Log timestamp. Example: {@code [2024-03-15 10:30:00]}. */
-        public static final Pattern LOG_TIMESTAMP = Pattern.compile(
-            "\\[\\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2}\\]");
-        /** Log level. */
-        public static final Pattern LOG_LEVEL = Pattern.compile("\\b(DEBUG|INFO|WARN|ERROR|FATAL)\\b");
-        /** HTTP method. */
-        public static final Pattern HTTP_METHOD = Pattern.compile("\\b(GET|POST|PUT|DELETE|PATCH)\\b");
-        /** HTTP status. Example: {@code 404}. */
-        public static final Pattern HTTP_STATUS = Pattern.compile("\\b([1-5]\\d{2})\\b");
-        /** Quoted user agent. */
-        public static final Pattern USER_AGENT = Pattern.compile("\"([^\"]*)\"\\s*$");
-        /** URL in log. */
-        public static final Pattern LOG_URL = Pattern.compile("(GET|POST)\\s+(\\S+)");
-        /** JSON embedded in log. */
-        public static final Pattern LOG_JSON = Pattern.compile("\\{.*\\}");
-        /** Exception class name. */
-        public static final Pattern EXCEPTION_NAME = Pattern.compile("\\b\\w+Exception\\b");
-        /** Stack trace line. */
-        public static final Pattern STACK_TRACE = Pattern.compile("\\bat [\\w.$]+\\([\\w.]+:\\d+\\)");
-        /** CVE identifier. Example: {@code CVE-2024-12345}. */
-        public static final Pattern CVE = Pattern.compile("CVE-\\d{4}-\\d{4,}");
-        /** UUID. Example: {@code 550e8400-e29b-41d4-a716-446655440000}. */
-        public static final Pattern UUID = Pattern.compile(
-            "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
-        /** MD5 hash. */
-        public static final Pattern MD5_HASH = Pattern.compile("^[a-f0-9]{32}$");
-        /** SHA1 hash. */
-        public static final Pattern SHA1_HASH = Pattern.compile("^[a-f0-9]{40}$");
-        /** SHA256 hash. */
-        public static final Pattern SHA256_HASH = Pattern.compile("^[a-f0-9]{64}$");
-        /** SHA512 hash. */
-        public static final Pattern SHA512_HASH = Pattern.compile("^[a-f0-9]{128}$");
-        /** Base64. Example: {@code SGVsbG8=}. */
-        public static final Pattern BASE64 = Pattern.compile("^[A-Za-z0-9+/]*={0,2}$");
-        /** Hex string. Example: {@code deadbeef}. */
-        public static final Pattern HEX_STRING = Pattern.compile("^[0-9a-fA-F]+$");
-        /** Blank line (whitespace only). */
-        public static final Pattern EMPTY_LINE = Pattern.compile("^\\s*$");
-        /** Simple sentence ending with . ! ?. */
-        public static final Pattern SENTENCE = Pattern.compile("^[A-Z][^.!?]*[.!?]$");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 9. CODE (211-235)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** Source code tokenizing patterns. */
-    public static final class Code {
-        private Code() { throw new AssertionError(); }
-
-        /** Java identifier. Example: {@code myVar_1}. */
-        public static final Pattern JAVA_IDENTIFIER = Pattern.compile("^[a-zA-Z_$][a-zA-Z0-9_$]*$");
-        /** Class name (UpperCamelCase). Example: {@code MyClass}. */
-        public static final Pattern CLASS_NAME = Pattern.compile("^[A-Z][a-zA-Z0-9]*$");
-        /** Method name (lowerCamelCase). Example: {@code getUser}. */
-        public static final Pattern METHOD_NAME = Pattern.compile("^[a-z][a-zA-Z0-9]*$");
-        /** Constant name (UPPER_SNAKE). Example: {@code MAX_SIZE}. */
-        public static final Pattern CONSTANT_NAME = Pattern.compile("^[A-Z][A-Z0-9_]*$");
-        /** import statement. */
-        public static final Pattern JAVA_IMPORT = Pattern.compile("^import\\s+[\\w.]+;?$");
-        /** package statement. */
-        public static final Pattern JAVA_PACKAGE = Pattern.compile("^package\\s+[\\w.]+;?$");
-        /** Class declaration. */
-        public static final Pattern CLASS_DEFINITION = Pattern.compile("\\bclass\\s+(\\w+)");
-        /** Method declaration. */
-        public static final Pattern METHOD_DEFINITION = Pattern.compile(
-            "\\b(public|private|protected)?\\s*(static\\s+)?\\w+\\s+(\\w+)\\s*\\(");
-        /** Line comment. */
-        public static final Pattern LINE_COMMENT = Pattern.compile("//.*$");
-        /** Block comment. */
-        public static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*[\\s\\S]*?\\*/");
-        /** Single-quoted string. */
-        public static final Pattern SINGLE_QUOTE_STRING = Pattern.compile("'([^'\\\\]|\\\\.)*'");
-        /** Double-quoted string. */
-        public static final Pattern DOUBLE_QUOTE_STRING = Pattern.compile("\"([^\"\\\\]|\\\\.)*\"");
-        /** Numeric literal in code. */
-        public static final Pattern NUMBER_IN_CODE = Pattern.compile("\\b\\d+(\\.\\d+)?([eE][+-]?\\d+)?\\b");
-        /** Java annotation. */
-        public static final Pattern ANNOTATION = Pattern.compile("@\\w+(\\([^)]*\\))?");
-        /** Generic type. */
-        public static final Pattern GENERIC_TYPE = Pattern.compile("<[A-Z]\\w*(,\\s*[A-Z]\\w*)*>");
-        /** Lambda. */
-        public static final Pattern LAMBDA = Pattern.compile("\\([^)]*\\)\\s*->\\s*.+");
-        /** Ternary expression. */
-        public static final Pattern TERNARY = Pattern.compile("\\?[^:]+:");
-        /** SQL SELECT. */
-        public static final Pattern SQL_SELECT = Pattern.compile("(?i)^\\s*SELECT\\s+.+\\s+FROM\\s+");
-        /** SQL INSERT. */
-        public static final Pattern SQL_INSERT = Pattern.compile("(?i)^\\s*INSERT\\s+INTO\\s+");
-        /** SQL UPDATE. */
-        public static final Pattern SQL_UPDATE = Pattern.compile("(?i)^\\s*UPDATE\\s+\\w+\\s+SET\\s+");
-        /** SQL DELETE. */
-        public static final Pattern SQL_DELETE = Pattern.compile("(?i)^\\s*DELETE\\s+FROM\\s+");
-        /** SQL table name after FROM/JOIN. */
-        public static final Pattern SQL_TABLE_NAME = Pattern.compile("(?:FROM|JOIN)\\s+(\\w+)");
-        /** XML/HTML tag name. */
-        public static final Pattern XML_TAG_NAME = Pattern.compile("</?[a-zA-Z_][\\w.-]*");
-        /** CSS class selector. */
-        public static final Pattern CSS_CLASS = Pattern.compile("\\.[\\w-]+\\s*\\{");
-        /** CSS id selector. */
-        public static final Pattern CSS_ID = Pattern.compile("#[\\w-]+\\s*\\{");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 10. LOOKAROUND / BACKREFERENCE (236-265)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** Zero-width assertion and backreference patterns. */
-    public static final class Lookaround {
-        private Lookaround() { throw new AssertionError(); }
-
-        /** Has at least one digit. */
-        public static final Pattern HAS_DIGIT = Pattern.compile("^(?=.*\\d).+$");
-        /** Has at least one uppercase letter. */
-        public static final Pattern HAS_UPPERCASE = Pattern.compile("^(?=.*[A-Z]).+$");
-        /** Has at least one symbol. */
-        public static final Pattern HAS_SYMBOL = Pattern.compile("^(?=.*[!@#$%^&*]).+$");
-        /** No whitespace anywhere. */
-        public static final Pattern NO_WHITESPACE = Pattern.compile("^(?!.*\\s).+$");
-        /** No char repeated 3+ times. */
-        public static final Pattern NO_TRIPLE_CHAR = Pattern.compile("^(?!.*(.)\\1{2}).+$");
-        /** Not prefixed with "admin". */
-        public static final Pattern NOT_ADMIN = Pattern.compile("^(?!admin).+$");
-        /** Not a reserved word. */
-        public static final Pattern NOT_RESERVED_WORD = Pattern.compile(
-            "^(?!(admin|root|test|guest)$).+$");
-        /** Not ending with .exe. */
-        public static final Pattern NOT_EXE = Pattern.compile("^(?!.*\\.exe$).+$");
-        /** Digits after {@code $}. Example: in {@code $100} → {@code 100}. */
-        public static final Pattern AFTER_DOLLAR = Pattern.compile("(?<=\\$)\\d+");
-        /** Digits after pound sign. */
-        public static final Pattern AFTER_POUND = Pattern.compile("(?<=\u00A3)\\d+");
-        /** Word after {@code @}. */
-        public static final Pattern AFTER_AT = Pattern.compile("(?<=@)\\w+");
-        /** Word after {@code #}. */
-        public static final Pattern AFTER_HASH = Pattern.compile("(?<=#)\\w+");
-        /** Char before dot. */
-        public static final Pattern BEFORE_DOT = Pattern.compile(".(?=\\.)");
-        /** Word before colon. */
-        public static final Pattern BEFORE_COLON = Pattern.compile("\\w+(?=:)");
-        /** Char repeated 3 times. */
-        public static final Pattern CHAR_3_REPEATED = Pattern.compile("(.)\\1{2}");
-        /** Char repeated 4 times. */
-        public static final Pattern CHAR_4_REPEATED = Pattern.compile("(.)\\1{3}");
-        /** Duplicate word. Example: {@code hello hello}. */
-        public static final Pattern DUPLICATE_WORD = Pattern.compile("\\b(\\w+)\\s+\\1\\b");
-        /** 3-char palindrome. */
-        public static final Pattern PALINDROME_3 = Pattern.compile("^(\\w)\\w?\\1$");
-        /** 5-char palindrome. */
-        public static final Pattern PALINDROME_5 = Pattern.compile("^(\\w)(\\w)\\w?\\2\\1$");
-        /** Word with a repeated letter. */
-        public static final Pattern REPEATED_LETTER_IN_WORD = Pattern.compile("\\b\\w*(\\w)\\1\\w*\\b");
-        /** Last char before end. */
-        public static final Pattern LAST_CHAR_BEFORE_END = Pattern.compile("\\w(?=$)");
-        /** No 3 repeated digits. */
-        public static final Pattern NO_TRIPLE_DIGIT = Pattern.compile("^(?!.*(\\d)\\1{2}).+$");
-        /** 5-digit zip not starting with 0000. */
-        public static final Pattern ZIP_NO_LEADING_0000 = Pattern.compile("^(?!0000)\\d{5}$");
-        /** Not starting with www. */
-        public static final Pattern NOT_WWW = Pattern.compile("^(?!www\\.).+$");
-        /** Not Feb 30/31. */
-        public static final Pattern NO_INVALID_FEB = Pattern.compile("^(?!.*02-30)(?!.*02-31).+$");
-        /** Positive integer without leading zero. */
-        public static final Pattern NO_LEADING_ZERO = Pattern.compile("^(?!0)\\d+$");
-        /** Any number not starting with zero. */
-        public static final Pattern NUMBER_NO_LEADING_ZERO = Pattern.compile("^(?!0)\\d+$");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 11. SECURITY (266-290)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** Security and token patterns. */
-    public static final class Security {
-        private Security() { throw new AssertionError(); }
-
-        /** Captcha 4-digit. */
-        public static final Pattern CAPTCHA_4 = Pattern.compile("^\\d{4}$");
-        /** Password has uppercase. */
-        public static final Pattern PASSWORD_HAS_UPPER = Pattern.compile("^(?=.*[A-Z]).+$");
-        /** No common sequence. */
-        public static final Pattern NO_SEQUENCE = Pattern.compile("^(?!.*(?:123|abc|qwe)).+$");
-        /** No 4-digit year. */
-        public static final Pattern NO_YEAR = Pattern.compile("^(?!.*\\d{4}).+$");
-        /** Strong password 12+ with symbol. */
-        public static final Pattern PASSWORD_STRONG_12 = Pattern.compile(
-            "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^\\w]).{12,}$");
-        /** JWT token. */
-        public static final Pattern JWT = Pattern.compile(
-            "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$");
-        /** 32-char API key. */
-        public static final Pattern API_KEY_32 = Pattern.compile("^[A-Za-z0-9]{32}$");
-        /** Bearer token. */
-        public static final Pattern BEARER_TOKEN = Pattern.compile(
-            "^Bearer\\s+[\\w-]+\\.?[\\w-]*\\.?[\\w-]*$");
-        /** Basic auth header. */
-        public static final Pattern BASIC_AUTH = Pattern.compile("^Basic\\s+[A-Za-z0-9+/=]+$");
-        /** CSRF token. */
-        public static final Pattern CSRF_TOKEN = Pattern.compile("^[a-f0-9]{32,64}$");
-        /** Hex color. Example: {@code #FF0000}. */
-        public static final Pattern HEX_COLOR = Pattern.compile("^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$");
-        /** RGB color. */
-        public static final Pattern RGB_COLOR = Pattern.compile(
-            "^rgb\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*\\)$");
-        /** RGBA color. */
-        public static final Pattern RGBA_COLOR = Pattern.compile(
-            "^rgba\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*\\d{1,3}\\s*,\\s*(0|1|0?\\.\\d+)\\s*\\)$");
-        /** HSL color. */
-        public static final Pattern HSL_COLOR = Pattern.compile(
-            "^hsl\\(\\s*\\d{1,3}\\s*,\\s*\\d{1,3}%\\s*,\\s*\\d{1,3}%\\s*\\)$");
-        /** URL slug (duplicate location for grouping). */
-        public static final Pattern SLUG = Pattern.compile("^[a-z0-9]+(?:-[a-z0-9]+)*$");
-        /** UUID v4. */
-        public static final Pattern UUID_V4 = Pattern.compile(
-            "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$");
-        /** MD5 hash. */
-        public static final Pattern MD5 = Pattern.compile("^[a-f0-9]{32}$");
-        /** SHA-256 hash. */
-        public static final Pattern SHA256 = Pattern.compile("^[a-f0-9]{64}$");
-        /** Strict Base64. */
-        public static final Pattern BASE64_STRICT = Pattern.compile(
-            "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$");
-        /** WhatsApp number. */
-        public static final Pattern WHATSAPP = Pattern.compile("^\\+?\\d{10,15}$");
-        /** Telegram username. */
-        public static final Pattern TELEGRAM_USERNAME = Pattern.compile("^@?[A-Za-z0-9_]{5,32}$");
-        /** Bitcoin address (basic). */
-        public static final Pattern BITCOIN_ADDRESS = Pattern.compile(
-            "^[13][a-km-zA-HJ-NP-Z1-9]{25,34}$");
-    }
-
-    // ═══════════════════════════════════════════════════════════════════
-    // 12. DAILY (291-300)
-    // ═══════════════════════════════════════════════════════════════════
-
-    /** Common everyday patterns. */
-    public static final class Daily {
-        private Daily() { throw new AssertionError(); }
-
-        /** Hashtag in text. */
-        public static final Pattern HASHTAG_IN_TEXT = Pattern.compile("#[A-Za-z0-9_]+");
-        /** Mention in text. */
-        public static final Pattern MENTION_IN_TEXT = Pattern.compile("@[A-Za-z0-9_]+");
-        /** Single emoji. */
-        public static final Pattern EMOJI_CHAR = Pattern.compile(
-            "[\\uD800-\\uDBFF][\\uDC00-\\uDFFF]");
-        /** Simple time HH:MM. */
-        public static final Pattern TIME_SIMPLE = Pattern.compile("\\d{1,2}:\\d{2}");
-        /** Dollar price. Example: {@code $99.99}. */
-        public static final Pattern DOLLAR_PRICE = Pattern.compile("\\$\\d+(\\.\\d{2})?");
-        /** Percent value. */
-        public static final Pattern PERCENT_VALUE = Pattern.compile("\\d+(\\.\\d+)?%");
-        /** Country code prefix. Example: {@code +98}. */
-        public static final Pattern COUNTRY_CODE_PREFIX = Pattern.compile("\\+\\d{1,3}");
-        /** Sentence ending with dot. */
-        public static final Pattern SENTENCE_ENDING_DOT = Pattern.compile("^[^.]*\\.$");
-        /** Question. */
-        public static final Pattern QUESTION = Pattern.compile("^.+\\?$");
-        /** Exclamation. */
-        public static final Pattern EXCLAMATION = Pattern.compile("^.+!$");
-    }
-}
-```
-
-</div>
-
-
----
-
-## 🧪 نمونهٔ استفاده
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```java
-import static com.example.util.regex.RegexPatterns.*;
-import static com.example.util.regex.RegexPatterns.Users.*;
-
-public class Demo {
-    public static void main(String[] args) {
-        // موبایل با ارقام فارسی
-        String input = "۰۹۱۲۳۴۵۶۷۸۹";
-        String normalized = normalizeDigits(input);
-        System.out.println(matches(IRAN_MOBILE, normalized));  // true
-
-        // کد ملی با چک‌سام
-        System.out.println(isValidNationalCode("0499370899"));  // true
-        System.out.println(isValidNationalCode("1234567890"));  // false
-
-        // ایمیل
-        System.out.println(matches(EMAIL_PRACTICAL, "ali@test.com"));  // true
-
-        // رمز قوی
-        System.out.println(matches(PASSWORD_STRONG, "Pa$$1234"));  // true
-
-        // استخراج اعداد بعد از $
-        var m = Numbers.DIGIT.matcher("..."); // etc
-    }
-}
-```
-
-</div>
-
-
----
-
-## 📋 نکات نگهداری این کلاس
-
-| نکته               | توضیح                                                                     |
-|--------------------|---------------------------------------------------------------------------|
-| **Static final**   | همه `Pattern` ها یک‌بار کامپایل می‌شن — thread-safe                       |
-| **Nested classes** | `import static RegexPatterns.Users.*` برای دسترسی سریع                    |
-| **Helper methods** | `matches()`, `safeStrip()`, `normalizeDigits()`, `isValidNationalCode()`  |
-| **JavaDoc**        | هر الگو یک example دارد — با IDE hover ببین                               |
-| **UTF-8**          | فایل را UTF-8 ذخیره کن (برای `تهران` و Persian literals)                  |
-| **`\u` escapes**   | در String دوبل بک‌اسلش (`\\u0600`) تا با unicode escape کامپایلر قاطی نشه |
-
----
-
-## ⚠️ محدودیت‌هایی که باید بدونی
-
-1. **`isValidNationalCode`** چک‌سام کامل داره ولی **`isValidSheba`** نه — برای شبا باید `mod 97` حساب کنی (الگوریتم ISO 13616)
-2. **HTML/XML/JSON** این الگوها فقط **basic** هستن — برای کار واقعی از `Jsoup`، `Jackson` و ... استفاده کن
-3. **`EMAIL_STRICT`** نزدیک به RFC ولی نه کاملاً — برای ۹۹٪ کاربرد کافیه
-4. **الگوهای `find()`** (مثل `Logs.LOG_IP_PREFIX`) anchor ندارن — با `find()` استفاده کن نه `matches()`
-
----
-
-اگه بخوای، می‌تونم:
-- ✅ **تست JUnit** براش بنویسم (همه ۳۰۰ الگو)
-- ✅ بخش‌هاش رو **چند کلاس جدا** کنم (`NumberPatterns`, `IranPatterns`, ...)
-- ✅ **`Validator` کلاس سطح بالا** با API fluent براش بسازم
-
-بگو کدوم رو می‌خوای! 🚀
-
-</div>
-
-
-
-<!-- SOURCE: ch1.md -->
-# File: ch1.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-باشه، بیا این موضوع رو **کاملاً از صفر و بدون اصطلاحات پیچیده** یاد بگیریم. فعلاً اصلاً به جدول نگاه نکن.
-
-## **۱. Regex قراره چی کار کنه؟**
-
-فرض کن این متن رو داریم:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-String text = "<a><b><c>";
-```
-
-</div>
-
-
-ما می‌خوای با Regex قسمت‌هایی رو که بین `<` و `>` هستند پیدا کنیم.
-
-مثلاً:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<a>
-<b>
-<c>
-```
-
-</div>
-
-
-اما Regex ما اینه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<.+>
-```
-
-</div>
-
-
-بیا ببینیم چرا این سه حالت نتیجه‌های متفاوتی می‌دن.
-
-## **۲. اول Greedy (حریص) رو یاد بگیر**
-
-این Regex رو ببین:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<.+>
-```
-
-</div>
-
-
-معنی اجزاش:
-
-| علامت | معنی                        |
-| ----- | --------------------------- |
-| `<`   | دقیقاً یک علامت `<` پیدا کن |
-| `.`   | هر کاراکتری                 |
-| `+`   | حداقل یک کاراکتر            |
-| `>`   | دقیقاً یک علامت `>`         |
-
-حالا Java سعی می‌کنه این الگو رو در متن پیدا کنه.
-
-## **متن ما**
-
-`<a><b><c>`
-
-Greedy می‌خواهد تا جای ممکن از متن را بگیرد.
-
-وقتی به اولین `<` می‌رسه، شروع می‌کنه به گرفتن کاراکترها.
-
-اول ممکنه این رو در نظر بگیریم:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<a>
-```
-
-</div>
-
-
-اما Greedy می‌گه:
-
-> چرا همین‌جا متوقف بشم؟ هنوز `<b><c>` هم وجود داره!
-
-پس تا آخر متن پیش می‌ره و آخرین `>` رو انتخاب می‌کنه.
-
-نتیجه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<a><b><c>
-```
-
-</div>
-
-
-یعنی **Greedy سعی می‌کنه بزرگ‌ترین Match ممکن رو پیدا کنه.**
-
-## **۳. Lazy (تنبل) دقیقاً برعکس عمل می‌کنه**
-
-حالا فقط یک `?` اضافه می‌کنیم:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<.+?>
-```
-
-</div>
-
-
-تفاوت این دو فقط همین علامت `?` هست.
-
-Lazy می‌گه:
-
-> من نمی‌خوام بیشتر از چیزی که لازم دارم کاراکتر بگیرم. همین که الگو کامل شد، متوقف می‌شم.
-
-از اول متن شروع می‌کنه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<a><b><c>
-```
-
-</div>
-
-
-به اولین `>` که می‌رسه، الگو کامل شده:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<a>
-```
-
-</div>
-
-
-پس متوقف می‌شه.
-
-بعد جستجو از ادامه متن:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<b><c>
-```
-
-</div>
-
-
-Match دوم:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<b>
-```
-
-</div>
-
-
-و بعد:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<c>
-```
-
-</div>
-
-
-نتیجه نهایی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<a>
-<b>
-<c>
-```
-
-</div>
-
-
-## **تفاوت اصلی**
-
-Greedy → تا جای ممکن می‌گیرد.
-
-Lazy → به محض اینکه بتواند Match شود، متوقف می‌شود.
-
-## **۴. حالا Possessive (بدون عقب‌گرد)**
-
-این قسمت رو فعلاً فقط با یک مثال یاد بگیر.
-
-فرض کن Regex ما اینه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<.++>
-```
-
-</div>
-
-
-این Regex از دو قسمت تشکیل شده:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<.++>
-```
-
-</div>
-
-
-- `<` علامت شروع رو پیدا می‌کنه.
-- `.++` یعنی یک یا چند کاراکتر را بگیر، اما **دیگه از کاراکترهایی که گرفتی عقب‌نشینی نکن**.
-- `>` باید در انتها Match بشه.
-
-در حالت Greedy، اگر الگو موفق نشه، Regex می‌تونه بعضی از کاراکترهایی رو که گرفته پس بده (به این می‌گیم Backtracking).
-
-اما Possessive می‌گه:
-
-> هرچی گرفتم، دیگه پس نمی‌دم!
-
-به همین دلیل در این مثال کل متن رو می‌گیره و عقب نمی‌ره.
-
-## **۵. با یک مثال ساده‌تر، Greedy و Lazy رو مقایسه کنیم**
-
-این مثال از همه مهم‌تره.
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-String text = "12345";
-```
-
-</div>
-
-
-Regex:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-\d+
-```
-
-</div>
-
-
-خروجی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-12345
-```
-
-</div>
-
-
-چون Greedy هست، تمام اعداد رو می‌گیره.
-
-حالا:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-\d+?
-```
-
-</div>
-
-
-اگر با `Matcher.find()` اجراش کنیم، خروجی تقریباً این می‌شه:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-1
-2
-3
-4
-5
-```
-
-</div>
-
-
-چرا؟ چون Lazy سعی می‌کنه کمترین تعداد ممکن رو بگیره؛ اینجا هر بار فقط یک رقم.
-
-## **۶. مثال واقعی Java (این قسمت مهمه)**
-
-فرض کن یک متن HTML داریم:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-String html = "<b>سلام</b> و <b>خداحافظ</b>";
-```
-
-</div>
-
-
-می‌خوای فقط متن داخل تگ `b` رو استخراج کنی.
-
-### **روش اول: Greedy**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-Pattern pattern = Pattern.compile("<b>(.*)</b>");
-Matcher matcher = pattern.matcher(html);
-
-while (matcher.find()) {
-    System.out.println(matcher.group(1));
-}
-```
-
-</div>
-
-
-خروجی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-سلام</b> و <b>خداحافظ
-```
-
-</div>
-
-
-چرا؟
-
-`.*` حریص هست. تا آخر متن می‌ره و آخرین `</b>` رو پیدا می‌کنه. در نتیجه دو تگ `b` رو به هم وصل می‌کنه و یک Match بزرگ تحویل می‌ده.
-
-### **روش دوم: Lazy**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-Pattern pattern = Pattern.compile("<b>(.*?)</b>");
-Matcher matcher = pattern.matcher(html);
-
-while (matcher.find()) {
-    System.out.println(matcher.group(1));
-}
-```
-
-</div>
-
-
-خروجی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-سلام
-خداحافظ
-```
-
-</div>
-
-
-اینجا `.*?` به محض اینکه به اولین `</b>` می‌رسه متوقف می‌شه.
-
-## **۷. فقط این رو فعلاً حفظ کن**
-
-## **خلاصه سه حالت**
-
-**Greedy**
-
-بیشترین مقدار ممکن
-
-**Lazy**
-
-کمترین مقدار لازم
-
-**Possessive**
-
-گرفتن و پس ندادن
-
-| حالت       | علامت | رفتار                                               |
-| ---------- | ----- | --------------------------------------------------- |
-| Greedy     | `+`   | حداکثر رو می‌گیره، اگر لازم باشه عقب می‌ره          |
-| Lazy       | `+?`  | ابتدا حداقل رو می‌گیره و در صورت نیاز بیشتر می‌گیره |
-| Possessive | `++`  | حداکثر رو می‌گیره و دیگه عقب نمی‌ره                 |
-
-### **یک جمله برای مصاحبه**
-
-> Greedy تا حد امکان Match می‌کند و در صورت نیاز Backtracking انجام می‌دهد. Lazy کمترین Match ممکن را انتخاب می‌کند و در صورت نیاز گسترش می‌دهد. Possessive مثل Greedy عمل می‌کند، اما Backtracking ندارد.
-
-اگر بخوای، در مرحله بعد می‌تونم با **۵ تمرین خیلی ساده و خروجی هر Regex** کاری کنم که این سه حالت کاملاً برات جا بیفته.
-</div>
-
-
-
-<!-- SOURCE: ch2.md -->
-# File: ch2.md
-
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-عالیه 👌 این ۵ تمرین رو از خیلی ساده به کمی چالشی می‌چینیم. **فعلاً جواب‌ها رو نگاه نکن؛ خودت حدس بزن هر Regex چه خروجی‌ای می‌ده.** بعد جواب هر سؤال رو باز کن و با توضیح مقایسه کن.
-
-# **تمرین ۱ — Greedy**
-
-فرض کن این کد رو داریم:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-String text = "12345";
-
-Pattern pattern = Pattern.compile("\\d+");
-Matcher matcher = pattern.matcher(text);
-
-while (matcher.find()) {
-    System.out.println(matcher.group());
-}
-```
-
-</div>
-
-
-❓ سؤال
-
-به نظرت خروجی کد چی می‌شه؟
-
-آیا ۵ عدد جدا چاپ می‌شوند یا کل عدد یک‌جا؟
-
-مشاهده جواب
-
-خروجی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-12345
-```
-
-</div>
-
-
-**چرا؟** `\d+` یعنی یک یا چند رقم. چون `+` به‌صورت Greedy است، همه رقم‌های متوالی را در یک Match می‌گیرد.
-
-# **تمرین ۲ — Lazy**
-
-این بار فقط یک `?` اضافه شده:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-String text = "12345";
-
-Pattern pattern = Pattern.compile("\\d+?");
-Matcher matcher = pattern.matcher(text);
-
-while (matcher.find()) {
-    System.out.println(matcher.group());
-}
-```
-
-</div>
-
-
-❓ سؤال
-
-این بار چند Match داریم؟
-
-آیا خروجی مثل تمرین قبلی است؟
-
-مشاهده جواب
-
-خروجی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-1
-2
-3
-4
-5
-```
-
-</div>
-
-
-**چرا؟** `\d+?` ابتدا کمترین تعداد رقم را می‌گیرد که یک رقم است. بعد `find()` جستجو را از ادامه متن انجام می‌دهد.
-
-# **تمرین ۳ — تفاوت Greedy و Lazy در تگ**
-
-متن:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-String text = "<a><b><c>";
-```
-
-</div>
-
-
-Regex:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-Pattern pattern = Pattern.compile("<.+>");
-Matcher matcher = pattern.matcher(text);
-
-while (matcher.find()) {
-    System.out.println(matcher.group());
-}
-```
-
-</div>
-
-
-❓ سؤال
-
-چند بار چاپ می‌شود؟
-
-یک بار کل متن یا سه بار هر تگ جداگانه؟
-
-مشاهده جواب
-
-خروجی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<a><b><c>
-```
-
-</div>
-
-
-**چرا؟** چون `.+` حریص است. اولین `<` را پیدا می‌کند، تا آخر متن پیش می‌رود و با آخرین `>` تطبیق را کامل می‌کند.
-
-# **تمرین ۴ — Lazy در تگ‌ها**
-
-همان متن قبلی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-String text = "<a><b><c>";
-```
-
-</div>
-
-
-اما این بار Regex:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-Pattern pattern = Pattern.compile("<.+?>");
-Matcher matcher = pattern.matcher(text);
-
-while (matcher.find()) {
-    System.out.println(matcher.group());
-}
-```
-
-</div>
-
-
-❓ سؤال
-
-چرا این Regex با تمرین ۳ متفاوت است، در حالی که فقط یک `?` اضافه شده؟
-
-مشاهده جواب
-
-خروجی:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-<a>
-<b>
-<c>
-```
-
-</div>
-
-
-**چرا؟** `.+?` از اولین `<` شروع می‌کند و به محض اینکه اولین `>` را پیدا کرد، Match را تمام می‌کند. سپس `find()` از ادامه متن جستجو می‌کند.
-
-# **تمرین ۵ — Possessive (مهم‌ترین تمرین)**
-
-اینجا یک مثال می‌بینیم که تفاوت واقعی Possessive با Greedy مشخص می‌شود.
-
-متن:
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-String text = "123abc";
-```
-
-</div>
-
-
-### **Regex اول — Greedy**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-Pattern pattern = Pattern.compile("\\d+\\d");
-Matcher matcher = pattern.matcher(text);
-
-System.out.println(matcher.find());
-```
-
-</div>
-
-
-**خروجی:**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-true
-```
-
-</div>
-
-
-**چرا؟**
-
-`\d+` ابتدا تمام ارقام `123` را می‌گیرد. اما Regex هنوز یک `\d` دیگر لازم دارد.
-
-Greedy می‌تواند Backtracking کند؛ یعنی یک رقم را پس بدهد تا `\d` آخر آن را مصرف کند.
-
-در نتیجه Match پیدا می‌شود: `12` به‌عنوان `\d+` و `3` به‌عنوان `\d` آخر.
-
-### **Regex دوم — Possessive**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-Pattern pattern = Pattern.compile("\\d++\\d");
-Matcher matcher = pattern.matcher(text);
-
-System.out.println(matcher.find());
-```
-
-</div>
-
-
-**خروجی:**
-
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-
-```
-false
-```
-
-</div>
-
-
-**چرا؟**
-
-`\d++` تمام ارقام `123` را می‌گیرد و دیگر هیچ رقمی را پس نمی‌دهد.
-
-`\d` آخر نیاز به یک رقم دارد؛ ولی تمام رقم‌ها قبلاً گرفته شده‌اند و Possessive اجازه عقب‌گرد نمی‌دهد.
-
-پس Match شکست می‌خورد.
-
-# **خلاصه تصویری در ذهن**
-
-## **فرض کن ۵ تا توپ داری**
-
-### **1**
-
-### **2**
-
-### **3**
-
-### **4**
-
-### **5**
-
-**Greedy 🟠**
-
-همه ۵ توپ را برمی‌دارد؛ اگر لازم شود، یکی‌یکی پس می‌دهد.
-
-**Lazy 🟢**
-
-ابتدا یک توپ برمی‌دارد؛ اگر لازم باشد توپ‌های بیشتری برمی‌دارد.
-
-**Possessive 🔴**
-
-همه ۵ توپ را برمی‌دارد؛ ولی تحت هیچ شرایطی پس نمی‌دهد.
-
-| Regex  | معنی                                    |
-| ------ | --------------------------------------- |
-| `\d+`  | Greedy؛ یک یا چند رقم                   |
-| `\d+?` | Lazy؛ کمترین تعداد لازم، سپس گسترش      |
-| `\d++` | Possessive؛ یک یا چند رقم، بدون عقب‌گرد |
-| `.*`   | هر کاراکتری، Greedy                     |
-| `.*?`  | هر کاراکتری، Lazy                       |
-| `.*+`  | هر کاراکتری، Possessive                 |
-
-**یک نکته مهم برای مصاحبه:** Greedy و Lazy هر دو می‌توانند Backtracking انجام دهند؛ تفاوتشان در نحوه شروع Match است. Possessive Backtracking را در آن بخش از الگو ممنوع می‌کند.
-
-اگر بخواهی، مرحله بعد می‌توانیم همین مبحث را با ۵ سؤال تستی شبیه مصاحبه Java جلو ببریم که خودت خروجی Regexها را حدس بزنی و من جواب‌ها را بررسی کنم.
-</div>
-
-
-
-<!-- SOURCE: 1.md -->
-# File: 1.md
+# File: /pragraming/javaCore/thread/1.md
 
 # Java Threads — Step by Step
 
@@ -23893,6 +23987,8 @@ Want me to go deeper into any step — e.g., `CompletableFuture`, `BlockingQueue
 
 <!-- SOURCE: 2.md -->
 # File: 2.md
+
+# File: /pragraming/javaCore/thread/2.md
 
 # Deep Dive: `CompletableFuture` — Step by Step
 
