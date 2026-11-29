@@ -30,7 +30,7 @@ public class MarkdownMergerStep1 {
             String htmlName = args[0];
             int x = Integer.parseInt(htmlName.split("-")[0]);
             int y = Integer.parseInt(htmlName.split("-")[1]);
-
+            htmlName+="_step1";
             Properties props = new Properties();
             try (var reader = new InputStreamReader(
                     new FileInputStream("step1.properties"),
