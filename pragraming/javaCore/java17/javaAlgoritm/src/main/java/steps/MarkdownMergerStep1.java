@@ -33,7 +33,7 @@ public class MarkdownMergerStep1 {
 
             Properties props = new Properties();
             try (var reader = new InputStreamReader(
-                    new FileInputStream("step.properties"),
+                    new FileInputStream("step1.properties"),
                     StandardCharsets.UTF_8)) {
                 props.load(reader);
             }
@@ -51,7 +51,7 @@ public class MarkdownMergerStep1 {
     private static void generateHtml(String htmlName, ArrayList<String> step0) throws IOException {
         String outputFileName = htmlName + ".md";
 
-        Set<Path> inputPath = step0.stream().map(Paths::get).collect(Collectors.toSet());
+        List<Path> inputPath = step0.stream().sorted().map(Paths::get).collect(Collectors.toList());
         Path outputPath = Paths.get(outputFileName);
 
         mergeMarkdownFiles(inputPath, outputPath);
@@ -63,7 +63,7 @@ public class MarkdownMergerStep1 {
     /**
      * متد اصلی برای جستجو و ادغام فایل‌ها (با جاسازی تصاویر به‌صورت Base64)
      */
-    public static void mergeMarkdownFiles(Set<Path> sourceDirs, Path outputFile) throws IOException {
+    public static void mergeMarkdownFiles(List<Path> sourceDirs, Path outputFile) throws IOException {
         List<Path> mdFiles = new ArrayList<>();
         Path outAbs = outputFile.toAbsolutePath().normalize();
 
