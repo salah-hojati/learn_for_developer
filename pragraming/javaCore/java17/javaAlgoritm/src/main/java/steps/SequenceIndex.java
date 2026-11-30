@@ -60,10 +60,11 @@ public class SequenceIndex {
     }
 
     public static void main(String[] args) {
-        System.out.println(valueAt(81-16-1)); // 17
-        System.out.println(valueAt(81)); // 17
-        System.out.println(valueAt(80)); // 16
-        System.out.println(valueAt(33)); // 9
-        System.out.println(valueAt(1));  // 1
+        for (int i = 1; i < 10000; i++) {
+           long val= valueAt(i);
+            if(val==1) System.out.println("************");
+            System.out.println(i+  " :  "+val);
+
+        }
     }
 }
