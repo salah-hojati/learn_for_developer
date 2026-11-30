@@ -1,5 +1,7 @@
 package steps;
 
+import java.util.HashSet;
+
 public class SequenceIndex {
 
     /**
@@ -60,10 +62,78 @@ public class SequenceIndex {
     }
 
     public static void main(String[] args) {
+
+        HashSet<Long> set=new HashSet<>();
+        HashSet<Long> set1=new HashSet<>();
+        HashSet<Long> set2=new HashSet<>();
+        HashSet<Long> set3=new HashSet<>();
+        HashSet<Long> set4=new HashSet<>();
+        HashSet<Long> set5=new HashSet<>();
+        HashSet<Long> set6=new HashSet<>();
+        HashSet<Long> set7=new HashSet<>();
+        HashSet<Long> set8=new HashSet<>();
+        HashSet<Long> set9=new HashSet<>();
+        HashSet<Long> set10=new HashSet<>();
+        HashSet<Long> set11=new HashSet<>();
         for (int i = 1; i < 10000; i++) {
+
            long val= valueAt(i);
-            if(val==1) System.out.println("************");
-            System.out.println(i+  " :  "+val);
+           String newS="";
+           String newOne="";
+            if(set.add(val)){
+                newS=" # ";
+            }else{
+                newS="";
+                if(set1.add(val)){
+                    newS=" ## ";
+                }else{
+
+                    if(set2.add(val)){
+                        newS=" ### ";
+                    }else{
+
+                        if(set3.add(val)){
+                            newS=" #### ";
+                        }else{
+                            if(set4.add(val)){
+                                newS=" ##### ";
+                            } else {
+                                if(set5.add(val)){
+                                    newS=" ###### ";
+                                }else {
+                                    if(set6.add(val)){
+                                        newS=" ## #### ";
+                                    }else{
+                                        if(set7.add(val)){
+                                            newS=" ### ####";
+                                        } else{
+                                            if(set8.add(val)){
+                                                newS=" #### #### ";
+                                            } else{
+                                                if(set9.add(val)){
+                                                    newS=" #### ##### # ";
+                                                } else{
+                                                    if(set10.add(val)){
+                                                        newS=" #### ####  ##";
+                                                    } else{
+                                                        if(set11.add(val)){
+                                                            newS=" #### ####  ###";
+                                                        } else{
+                                                            newS=" #### ####  ####";
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            if(val==1) newOne=" * "; else newOne="   ";
+            System.out.println(newOne+i+  " :  "+val+newS );
 
         }
     }
