@@ -1,0 +1,21 @@
+
+@StateLess
+public class PaymentService {
+
+    @Transactional
+    public void processPayment() {
+
+        savePayment();
+
+        throw new RuntimeException("Failed");
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void savePayment() {
+
+        paymentRepository.save(new Payment());
+    }
+}
+
+آیا savePayment() دارای Transaction مستقل است؟
+وقتی RuntimeException اتفاق می‌افتد، اطلاعات Payment در دیتابیس باقی می‌ماند یا Rollback می‌شود؟
