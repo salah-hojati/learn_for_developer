@@ -30,7 +30,9 @@ public class MarkdownMergerStepSeq {
             String htmlName = args[0];
             int x = Integer.parseInt(htmlName.split("-")[0]);
             int y = Integer.parseInt(htmlName.split("-")[1]);
-
+            if(x>16){
+                MarkdownMergerStepSeqS1.main(new String[]{(x-16)+"-"+(y-16)});
+            }
             Properties props = new Properties();
             try (var reader = new InputStreamReader(
                     new FileInputStream("step.properties"),
