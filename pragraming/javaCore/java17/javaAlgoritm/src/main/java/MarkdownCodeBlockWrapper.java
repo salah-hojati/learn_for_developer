@@ -33,7 +33,12 @@ public class MarkdownCodeBlockWrapper {
 
         try {
             String markdown = Files.readString(inputPath, StandardCharsets.UTF_8);
+
+
+          //  markdown=MarkdownUtils.fixMarkdownLists(markdown);
+            markdown=MarkdownListFixer.reduceLeadingSpaces(markdown);
             String result = wrapCodeBlocks(markdown);
+
 
             Files.writeString(outputPath, result, StandardCharsets.UTF_8);
             System.out.println("فایل خروجی ساخته شد: " + outputPath.toAbsolutePath());
@@ -105,5 +110,41 @@ public class MarkdownCodeBlockWrapper {
     private static boolean endsWithBlankLine(StringBuilder sb) {
         int len = sb.length();
         return len >= 2 && sb.charAt(len - 1) == '\n' && sb.charAt(len - 2) == '\n';
+    }
+
+
+    public static String fixMarkdownLists(String input) {
+        if (input == null || input.isEmpty()) {
+            return input;
+        }
+
+        // Split by newline (handle both \r\n and \n)
+        String[] lines = input.split("\\r?\\n");
+        StringBuilder result = new StringBuilder();
+        Pattern listPattern = Pattern.compile("^(\\s*)([-*+])\\s+(.*)$");
+
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            // Remove leading RTL/LTR marks
+            String cleanLine = line.replaceAll("^[\\u200E\\u200F]+", "");
+
+            Matcher matcher = listPattern.matcher(cleanLine);
+
+            if (matcher.find()) {
+                String indent = matcher.group(1);
+                String content = matcher.group(3);
+
+                // Add LRM (\u200E) to force LTR direction for the bullet
+                result.append("\u200E").append(indent).append("- ").append(content);
+            } else {
+                result.append(cleanLine);
+            }
+
+            // Add newline if not the last line
+            if (i < lines.length - 1) {
+                result.append("\n");
+            }
+        }
+        return result.toString();
     }
 }

@@ -25,16 +25,16 @@ public class MarkdownToHtmlConverter {
     private static final String MERMAID_LOCAL_FILE = "mermaid.min.js";
 
     public static void main(String[] args) {
-        String defaultName = "doc";
+        String defaultName = "docxx";
 
       //  Path inputPath  = Path.of(System.getProperty("user.dir"), defaultName + ".md");
-        Path inputPath  = Path.of("/home/salah/IdeaProjects/PCAS_JOB/doc/1.md");
+        Path inputPath  = Path.of("/home/salah/IdeaProjects/PCAS_JOB/doc/PCAS-JOB.md");
         Path outputPath = Path.of(System.getProperty("user.dir"), defaultName + ".html");
 
-        if (args.length >= 2) {
-            inputPath  = Path.of(args[0]);
-            outputPath = Path.of(args[1]);
-        }
+//        if (args.length >= 2) {
+//            inputPath  = Path.of(args[0]);
+//            outputPath = Path.of(args[1]);
+//        }
 
         try {
             convert(inputPath, outputPath);
