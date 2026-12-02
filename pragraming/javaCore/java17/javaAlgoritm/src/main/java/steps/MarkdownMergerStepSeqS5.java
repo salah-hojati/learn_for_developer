@@ -42,7 +42,7 @@ public class MarkdownMergerStepSeqS5 {
             for (var i = x; i <= y; i++) {
                 step0.add(props.getProperty(SequenceIndex.valueAt(i) + ""));
             }
-            generateHtml(htmlName+"S34", step0);
+            generateHtml(htmlName+"S5", step0);
         } catch (Exception e) {
             System.err.println("خطایی رخ داد: " + e.getMessage());
         }

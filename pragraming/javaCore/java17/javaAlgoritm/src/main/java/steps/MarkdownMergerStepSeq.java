@@ -46,6 +46,9 @@ public class MarkdownMergerStepSeq {
             if(x>21){
                 MarkdownMergerStepSeqS5.main(new String[]{(x-21)+"-"+(y-21)});
             }
+            if(x>22){
+                MarkdownMergerStepSeqS6.main(new String[]{(x-22)+"-"+(y-22)});
+            }
             Properties props = new Properties();
             try (var reader = new InputStreamReader(
                     new FileInputStream("step.properties"),
