@@ -30,40 +30,66 @@ public class MarkdownMergerStepSeq {
             String htmlName = args[0];
             int x = Integer.parseInt(htmlName.split("-")[0]);
             int y = Integer.parseInt(htmlName.split("-")[1]);
+//            if(x>16){
+//                MarkdownMergerStepSeqS1.main(new String[]{(x-16)+"-"+(y-16)});
+//            }
+//            if(x>17){
+//                MarkdownMergerStepSeqS2.main(new String[]{(x-17)+"-"+(y-17)});
+//            }
+//            if(x>18){
+//                MarkdownMergerStepSeqS3.main(new String[]{(x-18)+"-"+(y-18)});
+//            }
+//            if(x>20){
+//                MarkdownMergerStepSeqS4.main(new String[]{(x-20)+"-"+(y-20)});
+//            }
+//
+//            if(x>21){
+//                MarkdownMergerStepSeqS5.main(new String[]{(x-21)+"-"+(y-21)});
+//            }
+//            if(x>22){
+//                MarkdownMergerStepSeqS6.main(new String[]{(x-22)+"-"+(y-22)});
+//            }
+            ArrayList<String> step0 = getStep0(x, y,"step.properties");
+
             if(x>16){
-                MarkdownMergerStepSeqS1.main(new String[]{(x-16)+"-"+(y-16)});
+                step0.addAll(getStep0(x-16,y-16,"step1.properties"));
             }
             if(x>17){
-                MarkdownMergerStepSeqS2.main(new String[]{(x-17)+"-"+(y-17)});
+                step0.addAll(getStep0(x-17,y-17,"step2.properties"));
             }
             if(x>18){
-                MarkdownMergerStepSeqS3.main(new String[]{(x-18)+"-"+(y-18)});
+                step0.addAll(getStep0(x-18,y-18,"step3.properties"));
             }
             if(x>20){
-                MarkdownMergerStepSeqS4.main(new String[]{(x-20)+"-"+(y-20)});
+                step0.addAll(getStep0(x-20,y-20,"step4.properties"));
             }
 
             if(x>21){
-                MarkdownMergerStepSeqS5.main(new String[]{(x-21)+"-"+(y-21)});
+                step0.addAll(getStep0(x-21,y-21,"step5.properties"));
+
             }
             if(x>22){
-                MarkdownMergerStepSeqS6.main(new String[]{(x-22)+"-"+(y-22)});
-            }
-            Properties props = new Properties();
-            try (var reader = new InputStreamReader(
-                    new FileInputStream("step.properties"),
-                    StandardCharsets.UTF_8)) {
-                props.load(reader);
-            }
-
-            ArrayList<String> step0 = new ArrayList<>();
-            for (var i = x; i <= y; i++) {
-                step0.add(props.getProperty(SequenceIndex.valueAt(i) + ""));
+                step0.addAll(getStep0(x-22,y-22,"step6.properties"));
             }
             generateHtml(htmlName, step0);
         } catch (Exception e) {
             System.err.println("خطایی رخ داد: " + e.getMessage());
         }
+    }
+
+    private static ArrayList<String> getStep0(int x, int y,String step) throws IOException {
+        Properties props = new Properties();
+        try (var reader = new InputStreamReader(
+                new FileInputStream("step.properties"),
+                StandardCharsets.UTF_8)) {
+            props.load(reader);
+        }
+
+        ArrayList<String> step0 = new ArrayList<>();
+        for (var i = x; i <= y; i++) {
+            step0.add(props.getProperty(SequenceIndex.valueAt(i) + ""));
+        }
+        return step0;
     }
 
     private static void generateHtml(String htmlName, ArrayList<String> step0) throws IOException {
