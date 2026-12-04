@@ -49,35 +49,40 @@ public class MarkdownMergerStepSeq {
 //            if(x>22){
 //                MarkdownMergerStepSeqS6.main(new String[]{(x-22)+"-"+(y-22)});
 //            }
-            ArrayList<String> step0 = getStep0(x, y,"step.properties");
-
-            if(x>16){
-                step0.addAll(getStep0(x-16,y-16,"step1.properties"));
-            }
-            if(x>17){
-                step0.addAll(getStep0(x-17,y-17,"step2.properties"));
-            }
-            if(x>18){
-                step0.addAll(getStep0(x-18,y-18,"step3.properties"));
-            }
-            if(x>20){
-                step0.addAll(getStep0(x-20,y-20,"step4.properties"));
-            }
-
-            if(x>21){
-                step0.addAll(getStep0(x-21,y-21,"step5.properties"));
-
-            }
-            if(x>22){
-                step0.addAll(getStep0(x-22,y-22,"step6.properties"));
-            }
-            if(x>23){
-                step0.addAll(getStep0(x-23,y-23,"step7.properties"));
-            }
+            ArrayList<String> step0 = getStep0(x, y);
             generateHtml(htmlName, step0);
         } catch (Exception e) {
             System.err.println("خطایی رخ داد: " + e.getMessage());
         }
+    }
+
+    private static ArrayList<String> getStep0(int x, int y) throws IOException {
+        ArrayList<String> step0 = getStep0(x, y,"step.properties");
+
+        if(x >16){
+            step0.addAll(getStep0(x -16, y -16,"step1.properties"));
+        }
+        if(x >17){
+            step0.addAll(getStep0(x -17, y -17,"step2.properties"));
+        }
+        if(x >18){
+            step0.addAll(getStep0(x -18, y -18,"step3.properties"));
+        }
+        if(x >20){
+            step0.addAll(getStep0(x -20, y -20,"step4.properties"));
+        }
+
+        if(x >21){
+            step0.addAll(getStep0(x -21, y -21,"step5.properties"));
+
+        }
+        if(x >22){
+            step0.addAll(getStep0(x -22, y -22,"step6.properties"));
+        }
+        if(x >23){
+            step0.addAll(getStep0(x -23, y -23,"step7.properties"));
+        }
+        return step0;
     }
 
     private static ArrayList<String> getStep0(int x, int y,String step) throws IOException {
