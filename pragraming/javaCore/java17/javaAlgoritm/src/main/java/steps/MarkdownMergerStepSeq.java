@@ -71,6 +71,9 @@ public class MarkdownMergerStepSeq {
             if(x>22){
                 step0.addAll(getStep0(x-22,y-22,"step6.properties"));
             }
+            if(x>23){
+                step0.addAll(getStep0(x-23,y-23,"step7.properties"));
+            }
             generateHtml(htmlName, step0);
         } catch (Exception e) {
             System.err.println("خطایی رخ داد: " + e.getMessage());
