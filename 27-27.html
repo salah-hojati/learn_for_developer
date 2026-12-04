@@ -3113,6 +3113,312 @@ kubectl get pods -n &lt;namespace&gt;
 </ul>
 <h2>Coming Next</h2>
 <p>Now that you understand Namespaces and Contexts, the next lesson covers core Kubernetes concepts and vocabulary.</p>
+<!-- SOURCE: 1.r1.md -->
+<h1>File: 1.r1.md</h1>
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<p>در Spring Boot، مفهوم <strong>Auto-Configuration</strong> یعنی Spring Boot با بررسی وابستگی‌های پروژه، کلاس‌های موجود در Classpath، تنظیمات و Beanهای تعریف‌شده توسط برنامه‌نویس، بسیاری از تنظیمات موردنیاز برنامه را به‌صورت خودکار انجام می‌دهد.</p>
+<p>به زبان ساده، به‌جای اینکه خودمان تمام Beanها و تنظیمات را دستی تعریف کنیم، Spring Boot تشخیص می‌دهد چه چیزهایی لازم داریم و آن‌ها را پیکربندی می‌کند.</p>
+<h1><strong>۱. Auto-Configuration چگونه فعال می‌شود؟</strong></h1>
+<p>وقتی یک پروژه Spring Boot می‌سازیم، معمولاً کلاس اصلی به این شکل است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@SpringBootApplication
+public class MyApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(
+            MyApplication.class, args
+        );
+    }
+}
+</code></pre>
+</div>
+<p>نکته مهم این است که Annotation زیر:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@SpringBootApplication
+</code></pre>
+</div>
+<p>در واقع ترکیبی از سه Annotation است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@SpringBootConfiguration
+@EnableAutoConfiguration
+@ComponentScan
+</code></pre>
+</div>
+<p>هرکدام وظیفه مشخصی دارند:</p>
+<table>
+<thead>
+<tr>
+<th>Annotation</th>
+<th>وظیفه</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@SpringBootConfiguration</code></td>
+<td>مشخص‌کردن کلاس اصلی Configuration</td>
+</tr>
+<tr>
+<td><code>@EnableAutoConfiguration</code></td>
+<td>فعال‌کردن Auto-Configuration</td>
+</tr>
+<tr>
+<td><code>@ComponentScan</code></td>
+<td>اسکن و شناسایی Componentها</td>
+</tr>
+</tbody>
+</table>
+<p>بنابراین موتور اصلی Auto-Configuration، Annotation زیر است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@EnableAutoConfiguration
+</code></pre>
+</div>
+<h1><strong>۲. مکانیزم Auto-Configuration چگونه کار می‌کند؟</strong></h1>
+<p>فرض کن در پروژه این Dependency را اضافه کرده‌ای:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+&lt;/dependency&gt;
+</code></pre>
+</div>
+<p>با اضافه‌شدن این Dependency، کتابخانه‌های مرتبط با JPA و Hibernate وارد Classpath می‌شوند.</p>
+<p>Spring Boot متوجه می‌شود که قابلیت JPA در دسترس است.</p>
+<p>سپس بررسی می‌کند:</p>
+<ol>
+<li>آیا کلاس‌های موردنیاز JPA در Classpath وجود دارند؟</li>
+<li>آیا Beanهای موردنیاز قبلاً توسط برنامه‌نویس تعریف شده‌اند؟</li>
+<li>آیا تنظیمات مربوط به JPA در Configuration موجود است؟</li>
+<li>آیا شرایط لازم برای فعال‌شدن Configuration برقرار است؟</li>
+</ol>
+<p>اگر شرایط برقرار باشند، Beanهای موردنیاز را ایجاد می‌کند.</p>
+<p>برای مثال:</p>
+<ul>
+<li><code>DataSource</code></li>
+<li><code>EntityManagerFactory</code></li>
+<li><code>JpaTransactionManager</code></li>
+</ul>
+<p>البته ایجاد هرکدام به شرایط و تنظیمات پروژه وابسته است.</p>
+<p><strong>اضافه‌شدن Dependency به پروژه</strong></p>
+<p><strong>بررسی Classpath</strong></p>
+<p><strong>بررسی Conditional Annotations</strong></p>
+<p><strong>بررسی Beanهای موجود</strong></p>
+<p><strong>ایجاد Beanهای موردنیاز</strong></p>
+<h1><strong>۳. نقش Conditional Annotations چیست؟</strong></h1>
+<p>این بخش مهم‌ترین قسمت Auto-Configuration است.</p>
+<p>Spring Boot از Annotationهای شرطی استفاده می‌کند تا تصمیم بگیرد یک Configuration باید فعال شود یا خیر.</p>
+<p>مهم‌ترین آن‌ها:</p>
+<table>
+<thead>
+<tr>
+<th>Annotation</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ConditionalOnClass</code></td>
+<td>اگر کلاس مشخصی در Classpath وجود داشت</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnMissingBean</code></td>
+<td>اگر Bean مشخصی وجود نداشت</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnBean</code></td>
+<td>اگر Bean مشخصی وجود داشت</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnProperty</code></td>
+<td>اگر یک Property مقدار مشخصی داشت</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnWebApplication</code></td>
+<td>اگر برنامه یک Web Application بود</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnResource</code></td>
+<td>اگر Resource مشخصی وجود داشت</td>
+</tr>
+</tbody>
+</table>
+<p>مثلاً:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Configuration
+@ConditionalOnClass(DataSource.class)
+public class MyDatabaseConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean
+    public MyDatabaseService myDatabaseService() {
+        return new MyDatabaseService();
+    }
+}
+</code></pre>
+</div>
+<p>این Configuration دو شرط دارد:</p>
+<ul>
+<li>کلاس <code>DataSource</code> باید در Classpath موجود باشد.</li>
+<li>نباید قبلاً Beanای از نوع <code>MyDatabaseService</code> تعریف شده باشد.</li>
+</ul>
+<p>اگر هر دو شرط برقرار باشند، Spring Bean را ایجاد می‌کند.</p>
+<h1><strong>۴. آیا می‌توانیم Auto-Configuration را Override کنیم؟</strong></h1>
+<p>بله؛ این یکی از مهم‌ترین ویژگی‌های Spring Boot است.</p>
+<p>فرض کن Spring Boot قرار است یک Bean از نوع <code>DataSource</code> ایجاد کند.</p>
+<p>اما ما می‌خواهیم DataSource خودمان را تعریف کنیم.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Configuration
+public class DatabaseConfig {
+
+    @Bean
+    public DataSource dataSource() {
+
+        return DataSourceBuilder.create()
+            .url(&quot;jdbc:postgresql://localhost:5432/mydb&quot;)
+            .username(&quot;admin&quot;)
+            .password(&quot;123456&quot;)
+            .driverClassName(
+                &quot;org.postgresql.Driver&quot;
+            )
+            .build();
+    }
+}
+</code></pre>
+</div>
+<p>چون Bean از نوع <code>DataSource</code> را خودمان تعریف کرده‌ایم، Auto-Configuration مربوط به DataSource معمولاً به دلیل شرط <code>@ConditionalOnMissingBean</code> از ایجاد Bean جایگزین خودداری می‌کند.</p>
+<p><strong>اصل مهم:</strong></p>
+<p>Spring Boot به‌صورت پیش‌فرض تنظیمات لازم را فراهم می‌کند، اما اجازه می‌دهد آن‌ها را با تنظیمات خودمان جایگزین کنیم.</p>
+<h1><strong>۵. مثال عملی: Auto-Configuration در Spring MVC</strong></h1>
+<p>فرض کن این Dependency را اضافه می‌کنیم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+&lt;/dependency&gt;
+</code></pre>
+</div>
+<p>Spring Boot با توجه به Dependencyهای موجود می‌تواند تنظیمات متداول Web Application را فراهم کند؛ از جمله:</p>
+<ul>
+<li>پیکربندی Spring MVC</li>
+<li>ثبت Handler Mappingها</li>
+<li>ثبت Handler Adapterها</li>
+<li>پیکربندی Message Converterها</li>
+<li>راه‌اندازی Embedded Tomcat در حالت پیش‌فرض</li>
+</ul>
+<p>در نتیجه لازم نیست برای راه‌اندازی یک REST API ساده، همه این موارد را دستی تعریف کنیم.</p>
+<p>مثلاً:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@RestController
+@RequestMapping(&quot;/users&quot;)
+public class UserController {
+
+    @GetMapping
+    public String getUsers() {
+        return &quot;List of users&quot;;
+    }
+}
+</code></pre>
+</div>
+<p>با همین کد می‌توانیم یک Endpoint داشته باشیم.</p>
+<h1><strong>۶. فایل‌های Auto-Configuration کجا هستند؟</strong></h1>
+<p>این سؤال برای مصاحبه بسیار مهم است.</p>
+<p>در نسخه‌های جدید Spring Boot، کلاس‌های Auto-Configuration معمولاً از طریق فایل زیر معرفی می‌شوند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>META-INF/spring/
+    org.springframework.boot.autoconfigure.AutoConfiguration.imports
+</code></pre>
+</div>
+<p>این فایل نام کلاس‌های Auto-Configuration را در اختیار Spring Boot قرار می‌دهد.</p>
+<p>برای مثال ممکن است نام کلاس‌هایی مانند این را در آن ببینی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+</code></pre>
+</div>
+<p>در نسخه‌های قدیمی‌تر Spring Boot، از فایل زیر استفاده می‌شد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>META-INF/spring.factories
+</code></pre>
+</div>
+<p>بنابراین نباید سازوکار نسخه‌های قدیمی و جدید را با هم اشتباه بگیریم.</p>
+<h1><strong>۷. چگونه بفهمیم Spring Boot چه Auto-Configurationهایی را فعال کرده است؟</strong></h1>
+<p>برای بررسی تصمیمات Spring Boot می‌توانیم از گزینه زیر استفاده کنیم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>debug=true
+</code></pre>
+</div>
+<p>با اجرای برنامه، گزارشی به نام <strong>Condition Evaluation Report</strong> در خروجی نمایش داده می‌شود.</p>
+<p>این گزارش نشان می‌دهد:</p>
+<ul>
+<li>کدام Auto-Configuration فعال شده است.</li>
+<li>کدام Configuration فعال نشده است.</li>
+<li>کدام شرط باعث فعال یا غیرفعال‌شدن آن شده است.</li>
+</ul>
+<p>این ابزار هنگام Debug کردن مشکلات Auto-Configuration بسیار مفید است.</p>
+<h1><strong>۸. جمع‌بندی مهم برای مصاحبه</strong></h1>
+<table>
+<thead>
+<tr>
+<th>سؤال</th>
+<th>پاسخ کوتاه</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Auto-Configuration چیست؟</td>
+<td>تنظیم خودکار Beanها براساس شرایط برنامه</td>
+</tr>
+<tr>
+<td>چگونه فعال می‌شود؟</td>
+<td>با <code>@EnableAutoConfiguration</code></td>
+</tr>
+<tr>
+<td><code>@SpringBootApplication</code> چه می‌کند؟</td>
+<td>ترکیب سه Annotation اصلی</td>
+</tr>
+<tr>
+<td>شرط فعال‌شدن Configuration چیست؟</td>
+<td>Conditional Annotations</td>
+</tr>
+<tr>
+<td>آیا می‌توانیم تنظیمات را Override کنیم؟</td>
+<td>بله، با تعریف Bean یا Configuration خودمان</td>
+</tr>
+<tr>
+<td>کلاس‌های Auto-Configuration چگونه پیدا می‌شوند؟</td>
+<td>از طریق فایل <code>AutoConfiguration.imports</code> در نسخه‌های جدید</td>
+</tr>
+</tbody>
+</table>
+<p>نکته طلایی مصاحبه</p>
+<p>Auto-Configuration به معنی ساختن تصادفی Beanها نیست؛ بلکه مجموعه‌ای از Configurationهای از پیش نوشته‌شده است که با استفاده از Conditional Annotations و بررسی محیط برنامه، تصمیم می‌گیرند چه Beanهایی باید ساخته شوند.</p>
+<h1><strong>۹. سؤال تمرینی مصاحبه</strong></h1>
+<p>فرض کن این دو Bean را داریم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Configuration
+public class AppConfig {
+
+    @Bean
+    public MyService myService() {
+        return new MyService();
+    }
+}
+</code></pre>
+</div>
+<p>و در یک Auto-Configuration دیگر:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@AutoConfiguration
+public class MyAutoConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean(MyService.class)
+    public MyService defaultMyService() {
+        return new MyService();
+    }
+}
+</code></pre>
+</div>
+<p><strong>سؤال:</strong> وقتی برنامه اجرا می‌شود، چند Bean از نوع <code>MyService</code> ساخته خواهد شد؟ چرا؟</p>
+<p>پاسخ این سؤال به تو کمک می‌کند مفهوم <code>@ConditionalOnMissingBean</code> و نحوه Override کردن Auto-Configuration را واقعاً درک کنی.</p>
+</div>
 
 </div>
 

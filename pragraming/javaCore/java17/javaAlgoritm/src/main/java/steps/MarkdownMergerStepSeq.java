@@ -50,6 +50,9 @@ public class MarkdownMergerStepSeq {
 //                MarkdownMergerStepSeqS6.main(new String[]{(x-22)+"-"+(y-22)});
 //            }
             ArrayList<String> step0 = getStep0(x, y);
+            if(x>26){
+            step0.addAll(getStep0(x-26,y-26))   ;
+            }
             generateHtml(htmlName, step0);
         } catch (Exception e) {
             System.err.println("خطایی رخ داد: " + e.getMessage());
