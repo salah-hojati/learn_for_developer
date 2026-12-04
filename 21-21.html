@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>24-24</title>
+    <title>21-21</title>
     <style>
         html, body {
             margin: 0;
@@ -84,278 +84,342 @@
 </head>
 <body>
 <div class="content">
-<!-- SOURCE: 8.r8.md -->
-<h1>File: 8.r8.md</h1>
+<!-- SOURCE: 5.5r.md -->
+<h1>File: 5.5r.md</h1>
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>اگر بخواهم یک اپلیکیشن قدیمی Java EE یا Struts را به Spring Boot مهاجرت بدهم، <strong>هیچ‌وقت در قدم اول کل سیستم را بازنویسی نمی‌کنم.</strong> استراتژی من مهاجرت تدریجی، کاهش ریسک و حفظ عملکرد سیستم در طول مهاجرت است.</p>
-<p>معمولاً از ترکیب سه رویکرد استفاده می‌کنم:</p>
-<ol>
-<li><strong>Incremental Migration:</strong> مهاجرت مرحله‌به‌مرحله.</li>
-<li><strong>Strangler Fig Pattern:</strong> جایگزینی تدریجی بخش‌های قدیمی با بخش‌های جدید.</li>
-<li><strong>Clean Architecture / Layered Architecture:</strong> جداسازی منطق کسب‌وکار از Framework و لایه نمایش.</li>
-</ol>
-<p>بیایید این استراتژی را با جزئیات بررسی کنیم.</p>
-<h1><strong>۱. مرحله اول: بررسی و شناخت سیستم موجود (Assessment)</strong></h1>
-<p>قبل از هر تغییری باید معماری فعلی را بشناسم.</p>
-<p>در یک پروژه قدیمی Java EE یا Struts ممکن است چنین ساختاری داشته باشیم:</p>
-<h2><strong>Legacy Architecture</strong></h2>
-<p><strong>Struts Action / JSP</strong></p>
-<p>Presentation Layer</p>
-<p><strong>Business Logic / EJB</strong></p>
-<p>Business Layer</p>
-<p><strong>DAO / JDBC / JPA</strong></p>
-<p>Persistence Layer</p>
-<p><strong>Oracle / SQL Server</strong></p>
-<p>Database</p>
-<p>در این مرحله موارد زیر را بررسی می‌کنم:</p>
+<p>در Spring Boot، ابزار <strong>Spring Boot Actuator</strong> برای مانیتورینگ، بررسی سلامت (Health Check)، مشاهده وضعیت داخلی برنامه و جمع‌آوری اطلاعات عملیاتی استفاده می‌شود.</p>
+<p>به زبان ساده، Actuator به ما کمک می‌کند بفهمیم:</p>
 <ul>
-<li>نسخه Java و Java EE مورد استفاده.</li>
-<li>استفاده از Struts 1 یا Struts 2.</li>
-<li>استفاده از EJB، JMS، JTA و JNDI.</li>
-<li>نحوه مدیریت Transactionها.</li>
-<li>وابستگی به Application Server مثل WebLogic، WebSphere یا JBoss.</li>
-<li>نحوه مدیریت Session و Authentication.</li>
-<li>وابستگی‌های خارجی و کتابخانه‌های قدیمی.</li>
-<li>ارتباط بین ماژول‌ها و میزان Coupling.</li>
-<li>تست‌های موجود و پوشش تست.</li>
+<li>آیا برنامه سالم است؟</li>
+<li>آیا دیتابیس در دسترس است؟</li>
+<li>چقدر حافظه مصرف شده است؟</li>
+<li>چند درخواست HTTP دریافت شده است؟</li>
+<li>کدام Beanها در برنامه ساخته شده‌اند؟</li>
+<li>چه تنظیماتی در محیط اجرا فعال هستند؟</li>
 </ul>
-<p><strong>خروجی این مرحله:</strong> یک نقشه معماری و فهرست وابستگی‌ها و ریسک‌های مهاجرت.</p>
-<h1><strong>۲. مرحله دوم: ایجاد تست برای سیستم قدیمی</strong></h1>
-<p>قبل از تغییر رفتار سیستم باید مطمئن شویم که عملکرد فعلی را می‌شناسیم.</p>
-<p>در پروژه‌های Legacy معمولاً مستندات کامل نیستند؛ بنابراین از تست برای استخراج رفتار واقعی سیستم استفاده می‌کنم.</p>
-<p>مثلاً:</p>
+<p>اما نکته مهم این است که بعضی Endpointهای Actuator اطلاعات حساسی از داخل برنامه افشا می‌کنند؛ بنابراین باید دسترسی به آن‌ها را کنترل کنیم.</p>
+<h1><strong>۱. چگونه Spring Actuator را فعال کنیم؟</strong></h1>
+<p>ابتدا Dependency زیر را به پروژه اضافه می‌کنیم:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Test
-void shouldCalculateOrderTotal() {
-
-    Order order = createSampleOrder();
-
-    BigDecimal total = legacyOrderService.calculateTotal(order);
-
-    assertEquals(
-        new BigDecimal(&quot;150.00&quot;),
-        total
-    );
-}
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-actuator&lt;/artifactId&gt;
+&lt;/dependency&gt;
 </code></pre>
 </div>
-<p>این نوع تست‌ها را Characterization Tests می‌نامیم.</p>
-<p>هدف آن‌ها لزوماً اثبات درست بودن منطق قدیمی نیست؛ بلکه ثبت رفتار فعلی است تا هنگام مهاجرت ناخواسته آن را تغییر ندهیم.</p>
-<p>همچنین برای APIهای مهم تست Integration و تست Regression ایجاد می‌کنم.</p>
-<h1><strong>۳. مرحله سوم: طراحی معماری هدف در Spring Boot</strong></h1>
-<p>منطق کسب‌وکار را از Struts و Java EE جدا می‌کنم و ساختار جدیدی ایجاد می‌کنم.</p>
-<p>برای مثال:</p>
-<h2><strong>Spring Boot Architecture</strong></h2>
-<p><strong>REST Controller</strong></p>
-<p>Presentation Layer</p>
-<p><strong>Service</strong></p>
-<p>Business Logic · Transaction Management</p>
-<p><strong>Repository</strong></p>
-<p>Persistence Layer</p>
-<p><strong>Database</strong></p>
-<p>ساختار پیشنهادی پروژه:</p>
+<p>بعد از اجرای برنامه، Endpointهای Actuator در مسیر زیر قرار می‌گیرند:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>com.example.application
-│
-├── controller
-│   └── OrderController.java
-│
-├── service
-│   ├── OrderService.java
-│   └── OrderServiceImpl.java
-│
-├── repository
-│   └── OrderRepository.java
-│
-├── entity
-│   └── Order.java
-│
-├── dto
-│   └── OrderRequest.java
-│
-├── exception
-│   └── GlobalExceptionHandler.java
-│
-└── config
-    └── ApplicationConfig.java
+<pre><code>http://localhost:8080/actuator
 </code></pre>
 </div>
-<p>نکته مهم: لزوماً نباید همه کدهای Legacy را به این ساختار منتقل کنیم. ابتدا منطق کسب‌وکار را استخراج می‌کنیم و سپس آن را به‌تدریج بازطراحی می‌کنیم.</p>
-<h1><strong>۴. مرحله چهارم: جایگزینی فناوری‌های قدیمی</strong></h1>
-<p>یکی از مهم‌ترین قسمت‌های مهاجرت، جایگزینی تکنولوژی‌های Java EE و Struts با معادل‌های Spring Boot است.</p>
+<p>به‌صورت پیش‌فرض همه Endpointها از طریق HTTP در دسترس نیستند؛ معمولاً فقط <code>health</code> و <code>info</code> به‌صورت پیش‌فرض در معرض دسترسی HTTP قرار می‌گیرند.</p>
+<h1><strong>۲. مهم‌ترین Endpointهای Actuator</strong></h1>
 <table>
 <thead>
 <tr>
-<th>تکنولوژی قدیمی</th>
-<th>جایگزین پیشنهادی</th>
+<th>Endpoint</th>
+<th>اطلاعاتی که ارائه می‌دهد</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Struts Action</td>
-<td>Spring MVC Controller</td>
+<td><code>/actuator/health</code></td>
+<td>وضعیت سلامت برنامه</td>
 </tr>
 <tr>
-<td>JSP</td>
-<td>Thymeleaf یا React/Angular</td>
+<td><code>/actuator/info</code></td>
+<td>اطلاعات عمومی برنامه</td>
 </tr>
 <tr>
-<td>EJB Session Bean</td>
-<td>Spring <code>@Service</code></td>
+<td><code>/actuator/metrics</code></td>
+<td>معیارهای عملکردی</td>
 </tr>
 <tr>
-<td>EJB MDB</td>
-<td><code>@JmsListener</code></td>
+<td><code>/actuator/env</code></td>
+<td>Environment و تنظیمات</td>
 </tr>
 <tr>
-<td>JPA EntityManager</td>
-<td>Spring Data JPA یا EntityManager</td>
+<td><code>/actuator/beans</code></td>
+<td>Beanهای ساخته‌شده</td>
 </tr>
 <tr>
-<td>JTA</td>
-<td>Spring <code>@Transactional</code></td>
+<td><code>/actuator/mappings</code></td>
+<td>مسیرهای HTTP ثبت‌شده</td>
 </tr>
 <tr>
-<td>JNDI DataSource</td>
-<td>Spring DataSource Configuration</td>
+<td><code>/actuator/loggers</code></td>
+<td>تنظیمات Loggerها</td>
 </tr>
 <tr>
-<td>Servlet Filter</td>
-<td>Spring Security Filter / Servlet Filter</td>
+<td><code>/actuator/threaddump</code></td>
+<td>اطلاعات Threadها</td>
 </tr>
 <tr>
-<td><code>web.xml</code></td>
-<td>Java Configuration / Spring Boot Configuration</td>
+<td><code>/actuator/heapdump</code></td>
+<td>Heap Dump حافظه</td>
 </tr>
 <tr>
-<td>EJB Timer</td>
-<td>Spring Scheduling یا ابزار زمان‌بندی مناسب</td>
+<td><code>/actuator/configprops</code></td>
+<td>مقادیر Configuration Properties</td>
 </tr>
 <tr>
-<td>JAX-RS</td>
-<td>Spring MVC REST Controller</td>
+<td><code>/actuator/prometheus</code></td>
+<td>معیارهای قابل دریافت توسط Prometheus</td>
 </tr>
 </tbody>
 </table>
-<p>البته این جایگزینی‌ها همیشه یک‌به‌یک نیستند.</p>
-<p>مثلاً EJB فقط یک Service ساده نیست؛ ممکن است قابلیت‌هایی مثل Security، Transaction، Concurrency و Timer داشته باشد. بنابراین قبل از جایگزینی باید مشخص کنیم کدام قابلیت‌ها واقعاً استفاده شده‌اند.</p>
-<h2><strong>مثال: مهاجرت از EJB به Spring Service</strong></h2>
-<p>کد قدیمی:</p>
+<p>برای درک بهتر، چند مورد مهم را بررسی کنیم.</p>
+<h1><strong>۳. Health Endpoint</strong></h1>
+<p>یکی از کاربردی‌ترین Endpointها:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Stateless
-public class OrderServiceBean {
-
-    @PersistenceContext
-    private EntityManager entityManager;
-
-    public void createOrder(Order order) {
-
-        entityManager.persist(order);
-    }
+<pre><code>GET /actuator/health
+</code></pre>
+</div>
+<p>خروجی نمونه:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>{
+  &quot;status&quot;: &quot;UP&quot;
 }
 </code></pre>
 </div>
-<p>نسخه جدید:</p>
+<p>یعنی برنامه از نظر Health Indicatorهای فعال، سالم است.</p>
+<p>اما اگر دیتابیس مشکل داشته باشد، ممکن است خروجی به شکل زیر باشد:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class OrderService {
-
-    private final OrderRepository orderRepository;
-
-    public OrderService(OrderRepository orderRepository) {
-        this.orderRepository = orderRepository;
+<pre><code>{
+  &quot;status&quot;: &quot;DOWN&quot;,
+  &quot;components&quot;: {
+    &quot;db&quot;: {
+      &quot;status&quot;: &quot;DOWN&quot;,
+      &quot;details&quot;: {
+        &quot;error&quot;: &quot;Connection refused&quot;
+      }
     }
-
-    @Transactional
-    public void createOrder(Order order) {
-
-        orderRepository.save(order);
-    }
+  }
 }
 </code></pre>
 </div>
-<p>در این مثال:</p>
+<p>Health می‌تواند وضعیت وابستگی‌هایی مانند موارد زیر را بررسی کند:</p>
 <ul>
-<li><code>@Stateless</code> با <code>@Service</code> جایگزین شده است.</li>
-<li>مدیریت Transaction به Spring سپرده شده است.</li>
-<li>دسترسی به دیتابیس از طریق Repository انجام می‌شود.</li>
+<li>Database</li>
+<li>Disk Space</li>
+<li>Redis</li>
+<li>RabbitMQ</li>
+<li>Elasticsearch</li>
 </ul>
-<p>اما باید رفتار Transaction قبلی، خصوصاً Propagation و Rollback، با رفتار جدید تطبیق داده شود.</p>
-<h1><strong>۵. مرحله پنجم: مهاجرت تدریجی با Strangler Fig Pattern</strong></h1>
-<p>این مهم‌ترین بخش استراتژی من است.</p>
-<p>فرض کن اپلیکیشن قدیمی سه ماژول دارد:</p>
-<ul>
-<li>User Management</li>
-<li>Order Management</li>
-<li>Payment Management</li>
-</ul>
-<p>به‌جای اینکه کل سیستم را یک‌باره بازنویسی کنیم، هر ماژول را جداگانه مهاجرت می‌دهیم.</p>
-<p><strong>مرحله اول: سیستم Legacy</strong></p>
-<p><strong>Legacy Application</strong></p>
-<p>Users</p>
-<p>Orders</p>
-<p>Payments</p>
-<p><strong>مرحله دوم: مهاجرت User Management</strong></p>
-<p><strong>Legacy</strong></p>
-<p>Orders + Payments</p>
-<p><strong>Spring Boot</strong></p>
-<p>Users</p>
-<p><strong>مرحله سوم: مهاجرت Order Management</strong></p>
-<p><strong>Legacy</strong></p>
-<p>Payments</p>
-<p><strong>Spring Boot</strong></p>
-<p>Users + Orders</p>
-<p><strong>مرحله چهارم: تکمیل مهاجرت</strong></p>
-<p><strong>Spring Boot Application</strong></p>
-<p>Users + Orders + Payments</p>
-<p>برای هدایت درخواست‌ها می‌توان از API Gateway، Reverse Proxy یا یک لایه Routing استفاده کرد.</p>
+<p>البته وجود هر Health Indicator به Dependencyهای موجود و تنظیمات پروژه بستگی دارد.</p>
+<h3><strong>Liveness و Readiness</strong></h3>
+<p>در محیط Kubernetes این دو مفهوم بسیار مهم هستند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>/actuator/health/liveness
+/actuator/health/readiness
+</code></pre>
+</div>
+<table>
+<thead>
+<tr>
+<th>نوع</th>
+<th>مفهوم</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Liveness</td>
+<td>آیا برنامه هنوز زنده است و باید اجرا بماند؟</td>
+</tr>
+<tr>
+<td>Readiness</td>
+<td>آیا برنامه آماده دریافت درخواست است؟</td>
+</tr>
+</tbody>
+</table>
+<p>مثلاً اگر دیتابیس موقتاً قطع شود، ممکن است برنامه هنوز زنده باشد، اما آماده پاسخ‌گویی به درخواست‌های وابسته به دیتابیس نباشد.</p>
+<h1><strong>۴. Metrics Endpoint</strong></h1>
+<p>با استفاده از:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>GET /actuator/metrics
+</code></pre>
+</div>
+<p>می‌توانیم معیارهای عملکردی برنامه را مشاهده کنیم.</p>
 <p>مثلاً:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>Client
-   |
-   v
-API Gateway
-   |
-   |---- /api/users    ---&gt; Spring Boot
-   |
-   |---- /api/orders   ---&gt; Legacy Application
-   |
-   |---- /api/payments ---&gt; Legacy Application
+<pre><code>GET /actuator/metrics/jvm.memory.used
 </code></pre>
 </div>
-<p>بعد از اطمینان از عملکرد ماژول جدید، مسیر مربوطه را به Spring Boot منتقل می‌کنیم.</p>
-<p><strong>مزیت:</strong> سیستم در طول مهاجرت همچنان قابل استفاده است و لازم نیست همه قابلیت‌ها را یک‌باره منتشر کنیم.</p>
-<h1><strong>۶. مرحله ششم: مدیریت Database و Transaction</strong></h1>
-<p>این قسمت معمولاً یکی از پیچیده‌ترین بخش‌های مهاجرت است.</p>
-<p>اگر اپلیکیشن قدیمی و جدید هم‌زمان از یک دیتابیس استفاده کنند، باید مراقب موارد زیر باشیم:</p>
+<p>اطلاعات مصرف حافظه JVM را نمایش می‌دهد.</p>
+<p>نمونه معیارهای مهم:</p>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>jvm.memory.used</code></td>
+<td>میزان حافظه مصرف‌شده JVM</td>
+</tr>
+<tr>
+<td><code>jvm.threads.live</code></td>
+<td>تعداد Threadهای فعال</td>
+</tr>
+<tr>
+<td><code>process.cpu.usage</code></td>
+<td>مصرف CPU پردازش</td>
+</tr>
+<tr>
+<td><code>http.server.requests</code></td>
+<td>آمار درخواست‌های HTTP</td>
+</tr>
+<tr>
+<td><code>system.cpu.usage</code></td>
+<td>مصرف CPU سیستم</td>
+</tr>
+</tbody>
+</table>
+<p>برای مانیتورینگ حرفه‌ای معمولاً Actuator را به Micrometer و Prometheus متصل می‌کنیم.</p>
+<p><strong>Spring Boot Application</strong></p>
+<p>Actuator + Micrometer</p>
+<p><strong>Prometheus</strong></p>
+<p>جمع‌آوری Metrics</p>
+<p><strong>Grafana</strong></p>
+<p>نمایش Dashboard و نمودارها</p>
+<h1><strong>۵. Info Endpoint</strong></h1>
+<p>با استفاده از:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>GET /actuator/info
+</code></pre>
+</div>
+<p>می‌توانیم اطلاعات عمومی برنامه را نمایش دهیم.</p>
+<p>مثلاً در <code>application.yml</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>info:
+  app:
+    name: User Management
+    version: 2.0.0
+    description: User Management System
+</code></pre>
+</div>
+<p>خروجی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>{
+  &quot;app&quot;: {
+    &quot;name&quot;: &quot;User Management&quot;,
+    &quot;version&quot;: &quot;2.0.0&quot;,
+    &quot;description&quot;: &quot;User Management System&quot;
+  }
+}
+</code></pre>
+</div>
+<p>این اطلاعات برای تشخیص نسخه برنامه در محیط Production مفید است.</p>
+<h1><strong>۶. ریسک‌های امنیتی Spring Actuator چیست؟</strong></h1>
+<p>این بخش برای مصاحبه بسیار مهم است.</p>
+<p>اگر Endpointهای Actuator بدون محدودیت در اینترنت منتشر شوند، ممکن است اطلاعات حساس برنامه افشا شوند یا حتی امکان تغییر رفتار برنامه به وجود بیاید.</p>
+<p>مهم‌ترین ریسک‌ها:</p>
+<h2><strong>ریسک اول: افشای اطلاعات محیط اجرا</strong></h2>
+<p>Endpoint:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>/actuator/env
+</code></pre>
+</div>
+<p>می‌تواند اطلاعات مربوط به Environment و Property Sourceها را نمایش دهد.</p>
+<p>اطلاعات حساس احتمالی:</p>
 <ul>
-<li>سازگاری Schema.</li>
-<li>تغییرات هم‌زمان داده‌ها.</li>
-<li>Transactionهای توزیع‌شده.</li>
-<li>Foreign Key و Constraintها.</li>
-<li>مدیریت Migration با Flyway یا Liquibase.</li>
-<li>جلوگیری از اجرای دوباره عملیات (Duplicate Processing).</li>
+<li>Database URL</li>
+<li>نام کاربری دیتابیس</li>
+<li>API Key</li>
+<li>اطلاعات اتصال به سرویس‌های خارجی</li>
+<li>تنظیمات امنیتی</li>
 </ul>
-<p>پیشنهاد من:</p>
-<ol>
-<li>در شروع، در صورت امکان Schema دیتابیس را حفظ می‌کنم.</li>
-<li>تغییرات ساختاری را با Flyway یا Liquibase مدیریت می‌کنم.</li>
-<li>از اجرای هم‌زمان دو منطق برای نوشتن یک داده جلوگیری می‌کنم.</li>
-<li>برای عملیات بین چند سرویس از Saga یا Outbox Pattern استفاده می‌کنم، نه اینکه فرض کنم یک Transaction دیتابیس می‌تواند همه سیستم‌ها را Rollback کند.</li>
-</ol>
-<p>نکته: استفاده موقت از دیتابیس مشترک می‌تواند مهاجرت را آسان‌تر کند، اما باید یک وضعیت انتقالی کنترل‌شده باشد، نه معماری نهایی بدون برنامه.</p>
-<h1><strong>۷. مرحله هفتم: Security و Session Management</strong></h1>
-<p>در پروژه‌های قدیمی ممکن است از موارد زیر استفاده شده باشد:</p>
+<p>Spring Boot در بسیاری از نسخه‌ها مقادیر حساس را Mask می‌کند، اما نباید به این قابلیت به‌عنوان تنها لایه امنیتی اعتماد کرد.</p>
+<h2><strong>ریسک دوم: افشای اطلاعات داخلی برنامه</strong></h2>
+<p>Endpointهایی مانند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>/actuator/beans
+/actuator/mappings
+/actuator/configprops
+</code></pre>
+</div>
+<p>ممکن است ساختار داخلی برنامه را آشکار کنند.</p>
+<p>برای مثال مهاجم می‌تواند اطلاعاتی درباره این موارد به دست بیاورد:</p>
 <ul>
-<li><code>HttpSession</code></li>
-<li>JAAS</li>
-<li>Container-managed Security</li>
-<li>Custom Authentication Filter</li>
-<li>LDAP</li>
-<li>JNDI Security Realm</li>
+<li>Beanهای ثبت‌شده</li>
+<li>APIهای موجود</li>
+<li>تنظیمات داخلی</li>
+<li>ساختار سرویس‌ها</li>
 </ul>
-<p>در Spring Boot معمولاً از Spring Security استفاده می‌کنم.</p>
-<p>برای مثال:</p>
+<p>این اطلاعات می‌توانند به مهاجم برای شناسایی سطح حمله کمک کنند.</p>
+<h2><strong>ریسک سوم: تغییر تنظیمات Logging</strong></h2>
+<p>Endpoint زیر:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>/actuator/loggers
+</code></pre>
+</div>
+<p>در صورت فعال‌بودن قابلیت تغییر، می‌تواند سطح Logging را در زمان اجرا تغییر دهد.</p>
+<p>مثلاً:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>POST /actuator/loggers/com.example
+</code></pre>
+</div>
+<p>با ارسال درخواست مناسب می‌توان سطح Logging را تغییر داد.</p>
+<p>این قابلیت برای Debug کردن مفید است، اما اگر دسترسی آن کنترل نشود، ممکن است باعث افشای اطلاعات حساس در Logها یا مصرف بیش از حد منابع شود.</p>
+<h2><strong>ریسک چهارم: Heap Dump</strong></h2>
+<p>Endpoint:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>/actuator/heapdump
+</code></pre>
+</div>
+<p>می‌تواند Snapshot حافظه JVM را در اختیار درخواست‌کننده قرار دهد.</p>
+<p>این اطلاعات ممکن است شامل مواردی مانند موارد زیر باشد:</p>
+<ul>
+<li>اطلاعات کاربران</li>
+<li>Tokenهای احراز هویت</li>
+<li>داده‌های حساس موجود در حافظه</li>
+<li>اطلاعات اتصال به سرویس‌ها</li>
+</ul>
+<p>ریسک امنیتی بالا</p>
+<p>به همین دلیل Heap Dump نباید برای کاربران عمومی قابل دسترسی باشد.</p>
+<h2><strong>ریسک پنجم: Shutdown Endpoint</strong></h2>
+<p>Endpoint زیر در صورت فعال‌سازی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>POST /actuator/shutdown
+</code></pre>
+</div>
+<p>می‌تواند برنامه را خاموش کند.</p>
+<p>اگر این Endpoint بدون کنترل دسترسی منتشر شود، مهاجم ممکن است بتواند سرویس را متوقف کند.</p>
+<p>نکته: این Endpoint به‌صورت پیش‌فرض فعال نیست.</p>
+<h1><strong>۷. چگونه Spring Actuator را امن کنیم؟</strong></h1>
+<p>من برای Production چند اقدام مشخص انجام می‌دهم.</p>
+<h3><strong>اقدام اول: فقط Endpointهای ضروری را فعال می‌کنم</strong></h3>
+<p>در <code>application-prod.yml</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+</code></pre>
+</div>
+<p>در این حالت فقط Endpointهای مشخص‌شده از طریق HTTP در دسترس قرار می‌گیرند.</p>
+<p>توجه کن که <code>include</code> تعیین می‌کند کدام Endpointها در معرض HTTP باشند؛ این به‌تنهایی احراز هویت یا Authorization ایجاد نمی‌کند.</p>
+<h3><strong>اقدام دوم: اطلاعات حساس Health را مخفی می‌کنم</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>management:
+  endpoint:
+    health:
+      show-details: never
+</code></pre>
+</div>
+<p>در صورت نیاز، می‌توانیم جزئیات را فقط برای کاربران مجاز نمایش دهیم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>management:
+  endpoint:
+    health:
+      show-details: when-authorized
+</code></pre>
+</div>
+<h3><strong>اقدام سوم: از Spring Security استفاده می‌کنم</strong></h3>
+<p>مثلاً می‌توانیم دسترسی به Endpointهای مدیریتی را محدود کنیم:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>@Configuration
 @EnableWebSecurity
@@ -365,2318 +429,1781 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(
             HttpSecurity http) throws Exception {
 
-        return http
-                .authorizeHttpRequests(auth -&gt; auth
-                    .requestMatchers(&quot;/api/public/**&quot;).permitAll()
-                    .anyRequest().authenticated()
-                )
-                .httpBasic(Customizer.withDefaults())
-                .build();
-    }
-}
-</code></pre>
-</div>
-<p>این فقط یک مثال ساده است؛ در Production معمولاً Authentication مناسب مثل OAuth2/OIDC یا روش متناسب با زیرساخت سازمان را انتخاب می‌کنم.</p>
-<p>همچنین اگر سیستم قدیمی و جدید هم‌زمان فعال باشند، باید تکلیف Session، Cookie، SSO و انتقال هویت کاربر مشخص شود.</p>
-<h1><strong>۸. مرحله هشتم: تست، مانیتورینگ و Deployment</strong></h1>
-<p>قبل از انتقال هر ماژول به Production موارد زیر را بررسی می‌کنم:</p>
-<table>
-<thead>
-<tr>
-<th>نوع تست</th>
-<th>هدف</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Unit Test</td>
-<td>تست Business Logic</td>
-</tr>
-<tr>
-<td>Integration Test</td>
-<td>تست ارتباط Service و Repository</td>
-</tr>
-<tr>
-<td>API Test</td>
-<td>تست قراردادهای REST</td>
-</tr>
-<tr>
-<td>Regression Test</td>
-<td>اطمینان از حفظ رفتار قبلی</td>
-</tr>
-<tr>
-<td>Performance Test</td>
-<td>مقایسه سرعت و مصرف منابع</td>
-</tr>
-<tr>
-<td>Security Test</td>
-<td>بررسی احراز هویت و دسترسی‌ها</td>
-</tr>
-</tbody>
-</table>
-<p>برای مانیتورینگ نیز از Spring Boot Actuator، Micrometer و ابزارهایی مثل Prometheus و Grafana استفاده می‌کنم.</p>
-<p>همچنین برای هر مرحله برنامه Rollback دارم؛ یعنی اگر نسخه جدید مشکل داشت، بتوانیم Routing را به نسخه قدیمی برگردانیم.</p>
-<h1><strong>۹. نقشه راه پیشنهادی مهاجرت</strong></h1>
-<ol>
-<li>
-<p><strong>Assessment</strong></p>
-<p>شناخت معماری، وابستگی‌ها، فناوری‌ها و ریسک‌ها.</p>
-</li>
-<li>
-<p><strong>Characterization Testing</strong></p>
-<p>ثبت رفتار فعلی با تست‌های Regression.</p>
-</li>
-<li>
-<p><strong>Target Architecture</strong></p>
-<p>طراحی معماری Spring Boot و جداسازی لایه‌ها.</p>
-</li>
-<li>
-<p><strong>Infrastructure Preparation</strong></p>
-<p>آماده‌سازی Build، CI/CD، Logging، Monitoring و Security.</p>
-</li>
-<li>
-<p><strong>Incremental Migration</strong></p>
-<p>مهاجرت ماژول به ماژول با Strangler Pattern.</p>
-</li>
-<li>
-<p><strong>Validation</strong></p>
-<p>تست عملکرد، امنیت، داده و سازگاری.</p>
-</li>
-<li>
-<p><strong>Legacy Decommissioning</strong></p>
-<p>حذف تدریجی بخش‌های قدیمی پس از اطمینان از جایگزینی کامل.</p>
-</li>
-</ol>
-<h1><strong>۱۰. پاسخ حرفه‌ای برای مصاحبه (English)</strong></h1>
-<p>اگر در مصاحبه از من بپرسند چطور یک اپلیکیشن Java EE یا Struts را به Spring Boot مهاجرت می‌دهم، این‌طور پاسخ می‌دهم:</p>
-<blockquote>
-<p>I would avoid a big-bang rewrite because it introduces significant technical and business risks.</p>
-<p>First, I would assess the existing application, identify its dependencies, business workflows, transaction boundaries, security mechanisms, and integration points.</p>
-<p>Then, I would create characterization and regression tests to capture the existing behavior.</p>
-<p>Next, I would design the target Spring Boot architecture, separating controllers, services, and repositories, and replacing legacy technologies such as Struts Actions, EJBs, and JTA with appropriate Spring alternatives.</p>
-<p>I would use the Strangler Fig Pattern to migrate the application incrementally, module by module, while keeping the legacy system operational.</p>
-<p>Finally, I would validate data consistency, security, performance, and business behavior before decommissioning the legacy components.</p>
-<p>My main goals would be minimizing business disruption, reducing migration risk, and ensuring a maintainable architecture.</p>
-</blockquote>
-<h2><strong>یک نکته مهم برای سطح Senior Developer</strong></h2>
-<p>مصاحبه‌کننده ممکن است سؤال را عمیق‌تر کند:</p>
-<p><strong>فرض کن اپلیکیشن قدیمی Struts و اپلیکیشن جدید Spring Boot هر دو به یک دیتابیس متصل هستند. کاربر یک سفارش ثبت می‌کند و در هر دو سیستم امکان ثبت سفارش وجود دارد. چطور از ثبت سفارش تکراری یا ناسازگاری داده جلوگیری می‌کنی؟</strong></p>
-<p>پاسخ حرفه‌ای باید به Idempotency، مالکیت داده (Data Ownership)، Transaction Boundary و کنترل هم‌زمانی (Concurrency Control) اشاره کند.</p>
-<p>این سؤال یکی از بهترین راه‌ها برای سنجش تجربه واقعی مهاجرت سیستم‌های Legacy است.</p>
-</div>
-<!-- SOURCE: 4.r4.md -->
-<h1>File: 4.r4.md</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>در Spring Boot، برای مدیریت تنظیمات محیط‌های مختلف از قابلیتی به نام <strong>Profiles</strong> استفاده می‌کنیم.</p>
-<p>فرض کن یک پروژه داریم که در سه محیط اجرا می‌شود:</p>
-<ul>
-<li><code>dev</code>: محیط توسعه</li>
-<li><code>test</code>: محیط تست</li>
-<li><code>prod</code>: محیط Production</li>
-</ul>
-<p>در هر محیط ممکن است تنظیمات دیتابیس، آدرس سرویس‌های خارجی، سطح Logging و سایر پارامترها متفاوت باشند.</p>
-<p>هدف این است که بدون تغییر کد برنامه، بتوانیم تنظیمات مناسب هر محیط را بارگذاری کنیم.</p>
-<h1><strong>۱. Spring Profile چیست؟</strong></h1>
-<p>با استفاده از <code>@Profile</code> می‌توانیم مشخص کنیم یک Bean فقط در محیط خاصی ساخته شود.</p>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Component
-@Profile(&quot;dev&quot;)
-public class DevEmailService implements EmailService {
-
-    @Override
-    public void send(String message) {
-        System.out.println(&quot;Sending email in DEV mode&quot;);
-    }
-}
-</code></pre>
-</div>
-<p>و برای Production:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Component
-@Profile(&quot;prod&quot;)
-public class ProdEmailService implements EmailService {
-
-    @Override
-    public void send(String message) {
-        // Real email sending
-    }
-}
-</code></pre>
-</div>
-<p>حالا Spring براساس Profile فعال، Bean مناسب را انتخاب می‌کند.</p>
-<p>اگر Profile برابر <code>dev</code> باشد، <code>DevEmailService</code> ساخته می‌شود و اگر <code>prod</code> باشد، <code>ProdEmailService</code>.</p>
-<h1><strong>۲. مدیریت تنظیمات با application.properties</strong></h1>
-<p>یکی از روش‌های رایج، استفاده از فایل‌های تنظیمات جداگانه است.</p>
-<p>ساختار پروژه:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>src/main/resources/
-    application.properties
-    application-dev.properties
-    application-test.properties
-    application-prod.properties
-</code></pre>
-</div>
-<p>فایل اصلی:</p>
-<p><code>application.properties</code></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring.application.name=my-app
-
-spring.profiles.active=dev
-</code></pre>
-</div>
-<p>تنظیمات Development:</p>
-<p><code>application-dev.properties</code></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>server.port=8080
-
-spring.datasource.url=jdbc:postgresql://localhost:5432/dev_db
-spring.datasource.username=dev_user
-spring.datasource.password=dev_password
-
-logging.level.root=DEBUG
-</code></pre>
-</div>
-<p>تنظیمات Production:</p>
-<p><code>application-prod.properties</code></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>server.port=8080
-
-spring.datasource.url=jdbc:postgresql://prod-db:5432/prod_db
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-
-logging.level.root=INFO
-</code></pre>
-</div>
-<p>وقتی Profile برابر <code>prod</code> باشد، Spring Boot علاوه بر تنظیمات عمومی، تنظیمات <code>application-prod.properties</code> را نیز بارگذاری می‌کند.</p>
-<p>نکته مهم: رمز عبور دیتابیس را نباید مستقیماً در فایل تنظیمات یا Git قرار دهیم.</p>
-<h1><strong>۳. چگونه Profile را فعال کنیم؟</strong></h1>
-<p>چند روش برای فعال‌کردن Profile وجود دارد.</p>
-<p><strong>روش اول: در application.properties</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring.profiles.active=dev
-</code></pre>
-</div>
-<p><strong>روش دوم: هنگام اجرای برنامه</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>java -jar app.jar --spring.profiles.active=prod
-</code></pre>
-</div>
-<p><strong>روش سوم: با Environment Variable</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>export SPRING_PROFILES_ACTIVE=prod
-</code></pre>
-</div>
-<p><strong>روش چهارم: در Docker</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>services:
-  app:
-    image: my-spring-app
-    environment:
-      SPRING_PROFILES_ACTIVE: prod
-</code></pre>
-</div>
-<p>در محیط Production معمولاً بهتر است Profile از طریق Environment Variable یا تنظیمات Deployment تعیین شود، نه اینکه مقدار آن داخل کد یا فایل اصلی ثابت باشد.</p>
-<h1><strong>۴. استفاده از @Profile برای Configuration</strong></h1>
-<p>می‌توانیم به‌جای Beanهای جداگانه، کل Configuration را وابسته به Profile کنیم.</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-@Profile(&quot;dev&quot;)
-public class DevConfig {
-
-    @Bean
-    public EmailService emailService() {
-        return new MockEmailService();
-    }
-}
-</code></pre>
-</div>
-<p>و:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-@Profile(&quot;prod&quot;)
-public class ProdConfig {
-
-    @Bean
-    public EmailService emailService() {
-        return new SmtpEmailService();
-    }
-}
-</code></pre>
-</div>
-<p>در این حالت فقط Configuration مربوط به Profile فعال اجرا می‌شود.</p>
-<p>همچنین می‌توانیم چند Profile را با هم مشخص کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Profile({&quot;dev&quot;, &quot;test&quot;})
-</code></pre>
-</div>
-<p>یعنی Bean در هرکدام از این دو محیط فعال باشد.</p>
-<h1><strong>۵. تفاوت application.properties و @Profile چیست؟</strong></h1>
-<p>این دو مفهوم با هم مرتبط هستند، اما وظیفه متفاوتی دارند.</p>
-<table>
-<thead>
-<tr>
-<th>قابلیت</th>
-<th>کاربرد</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>application.properties</code></td>
-<td>تعریف مقادیر تنظیمات</td>
-</tr>
-<tr>
-<td><code>application-dev.properties</code></td>
-<td>تنظیمات مخصوص محیط Dev</td>
-</tr>
-<tr>
-<td><code>@Profile</code></td>
-<td>فعال‌سازی Bean یا Configuration در محیط مشخص</td>
-</tr>
-<tr>
-<td><code>spring.profiles.active</code></td>
-<td>تعیین Profile فعال</td>
-</tr>
-</tbody>
-</table>
-<p>مثلاً برای تغییر آدرس دیتابیس از فایل تنظیمات استفاده می‌کنیم، اما برای استفاده از سرویس ایمیل واقعی یا Mock می‌توانیم از <code>@Profile</code> استفاده کنیم.</p>
-<h1><strong>۶. مدیریت تنظیمات با @ConfigurationProperties</strong></h1>
-<p>در پروژه‌های واقعی بهتر است به‌جای استفاده مکرر از <code>@Value</code>، تنظیمات مرتبط را با <code>@ConfigurationProperties</code> گروه‌بندی کنیم.</p>
-<p>فرض کن تنظیمات سرویس پرداخت به این شکل باشد:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>payment:
-  gateway-url: https://payment.example.com
-  timeout: 5000
-  enabled: true
-</code></pre>
-</div>
-<p>کلاس تنظیمات:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@ConfigurationProperties(prefix = &quot;payment&quot;)
-@Component
-public class PaymentProperties {
-
-    private String gatewayUrl;
-    private int timeout;
-    private boolean enabled;
-
-    // Getters and Setters
-}
-</code></pre>
-</div>
-<p>استفاده در Service:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class PaymentService {
-
-    private final PaymentProperties properties;
-
-    public PaymentService(PaymentProperties properties) {
-        this.properties = properties;
-    }
-
-    public void processPayment() {
-
-        if (properties.isEnabled()) {
-            System.out.println(
-                properties.getGatewayUrl()
-            );
-        }
-    }
-}
-</code></pre>
-</div>
-<p>مزایای این روش:</p>
-<ul>
-<li>گروه‌بندی تنظیمات مرتبط</li>
-<li>Type Safety</li>
-<li>امکان اعتبارسنجی تنظیمات</li>
-<li>نگهداری آسان‌تر</li>
-<li>مناسب برای پروژه‌های بزرگ</li>
-</ul>
-<p>می‌توانیم اعتبارسنجی هم اضافه کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@ConfigurationProperties(prefix = &quot;payment&quot;)
-@Validated
-@Component
-public class PaymentProperties {
-
-    @NotBlank
-    private String gatewayUrl;
-
-    @Min(1000)
-    private int timeout;
-
-    // Getters and Setters
-}
-</code></pre>
-</div>
-<p>در صورت نامعتبر بودن تنظیمات، برنامه هنگام راه‌اندازی با خطا مواجه می‌شود.</p>
-<h1><strong>۷. تفاوت Profile و Environment Variable</strong></h1>
-<p>یک نکته مهم در مصاحبه:</p>
-<p><strong>Profile مشخص می‌کند کدام مجموعه تنظیمات فعال باشد؛ Environment Variable مقداری را در اختیار برنامه قرار می‌دهد.</strong></p>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring.profiles.active=prod
-
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-</code></pre>
-</div>
-<p>در سرور:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>export SPRING_PROFILES_ACTIVE=prod
-export DB_USERNAME=app_user
-export DB_PASSWORD=secret
-</code></pre>
-</div>
-<p>Spring Boot مقدار متغیرها را هنگام بارگذاری تنظیمات جایگزین می‌کند.</p>
-<p>نکته امنیتی: برای Production بهتر است Secretها از Secret Manager یا سازوکار امن مدیریت Secret در زیرساخت دریافت شوند؛ نه اینکه در فایل‌های Properties ذخیره شوند.</p>
-<h1><strong>۸. مدیریت تنظیمات در محیط‌های مختلف</strong></h1>
-<p>در پروژه‌های حرفه‌ای، من معمولاً چنین ساختاری در نظر می‌گیرم:</p>
-<h2><strong>ساختار تنظیمات پیشنهادی</strong></h2>
-<p><strong>application.yml</strong></p>
-<p>تنظیمات مشترک تمام محیط‌ها</p>
-<p><strong>dev</strong></p>
-<p>Local DB</p>
-<p>DEBUG</p>
-<p><strong>test</strong></p>
-<p>Test DB</p>
-<p>INFO</p>
-<p><strong>prod</strong></p>
-<p>Prod DB</p>
-<p>INFO</p>
-<p><strong>منابع تأمین تنظیمات</strong></p>
-<ul>
-<li>Environment Variables</li>
-<li>Docker / Kubernetes ConfigMap</li>
-<li>Kubernetes Secrets</li>
-<li>Secret Manager</li>
-</ul>
-<p>مثلاً فایل اصلی:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring:
-  application:
-    name: my-app
-
-  jpa:
-    open-in-view: false
-
-server:
-  port: 8080
-</code></pre>
-</div>
-<p>فایل <code>application-dev.yml</code>:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/dev_db
-    username: dev
-    password: dev
-
-logging:
-  level:
-    root: DEBUG
-</code></pre>
-</div>
-<p>فایل <code>application-prod.yml</code>:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring:
-  datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-
-logging:
-  level:
-    root: INFO
-</code></pre>
-</div>
-<p>برای فعال‌سازی Profile:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>java -jar app.jar \
-  --spring.profiles.active=prod
-</code></pre>
-</div>
-<h1><strong>۹. نکات مهم و اشتباهات رایج</strong></h1>
-<ol>
-<li>اطلاعات محرمانه مانند Password و API Key را داخل Git قرار نمی‌دهم.</li>
-<li>برای Production از <code>ddl-auto=create</code> یا <code>create-drop</code> استفاده نمی‌کنم؛ معمولاً Migration کنترل‌شده با Flyway یا Liquibase مناسب‌تر است.</li>
-<li>تنظیمات مشترک را در فایل اصلی نگه می‌دارم و فقط تفاوت محیط‌ها را در فایل‌های Profile قرار می‌دهم.</li>
-<li>برای تنظیمات پیچیده از <code>@ConfigurationProperties</code> استفاده می‌کنم.</li>
-<li>از فعال‌شدن اشتباهی Profile توسعه در Production جلوگیری می‌کنم.</li>
-<li>در تست‌ها از <code>@ActiveProfiles(&quot;test&quot;)</code> استفاده می‌کنم:</li>
-</ol>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootTest
-@ActiveProfiles(&quot;test&quot;)
-class UserServiceTest {
-
-    @Test
-    void shouldCreateUser() {
-        // Test
-    }
-}
-</code></pre>
-</div>
-<h1><strong>۱۰. پاسخ مناسب برای مصاحبه</strong></h1>
-<p>اگر در مصاحبه بپرسند:</p>
-<p><strong>How do you manage environment-specific configurations in Spring Boot?</strong></p>
-<p>می‌توانی این‌طور پاسخ بدهی:</p>
-<blockquote>
-<p>I use Spring Profiles to separate configuration for development, testing, and production environments.</p>
-<p>I keep common properties in application.yml and environment-specific properties in files such as application-dev.yml and application-prod.yml.</p>
-<p>I activate profiles through environment variables or deployment arguments rather than hardcoding them.</p>
-<p>For structured configuration, I prefer @ConfigurationProperties because it provides type safety and validation.</p>
-<p>I never store sensitive information such as database passwords or API keys in source control. Instead, I use environment variables or a secret management solution.</p>
-<p>For testing, I use @ActiveProfiles(&quot;test&quot;) to load test-specific configurations.</p>
-</blockquote>
-<h2><strong>سؤال تمرینی مصاحبه</strong></h2>
-<p>فرض کن برنامه Spring Boot در محیط Production اجرا شده، اما به‌اشتباه تنظیمات دیتابیس Development را بارگذاری می‌کند.</p>
-<p><strong>چه مواردی را بررسی می‌کنی تا علت مشکل را پیدا کنی؟</strong></p>
-<p>نکته مهم: فقط <code>spring.profiles.active</code> را بررسی نکن؛ باید اولویت منابع تنظیمات، Environment Variableها، آرگومان‌های اجرای برنامه و تنظیمات Deployment را هم بررسی کنی.</p>
-</div>
-<!-- SOURCE: 3.r3.md -->
-<h1>File: 3.r3.md</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>Annotation <code>@Transactional</code> در Spring برای مدیریت خودکار Transactionهای دیتابیس استفاده می‌شود؛ اما محدودیت‌هایی دارد که یکی از مهم‌ترین آن‌ها <strong>Self-invocation</strong> است.</p>
-<p>برای درک این موضوع، ابتدا باید بدانیم Spring چگونه Transaction را مدیریت می‌کند.</p>
-<h1><strong>۱. @Transactional چگونه کار می‌کند؟</strong></h1>
-<p>وقتی روی یک متد از <code>@Transactional</code> استفاده می‌کنیم، Spring معمولاً با استفاده از <strong>AOP Proxy</strong> اجرای آن متد را کنترل می‌کند.</p>
-<p>یعنی فراخوانی متد از Proxy عبور می‌کند و Proxy مسئول موارد زیر می‌شود:</p>
-<ol>
-<li>شروع Transaction یا پیوستن به Transaction موجود</li>
-<li>اجرای متد</li>
-<li>Commit در صورت موفقیت</li>
-<li>Rollback در صورت وقوع Exception مناسب</li>
-</ol>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    @Transactional
-    public void createUser(User user) {
-
-        userRepository.save(user);
-
-        // Other database operations
-    }
-}
-</code></pre>
-</div>
-<p>به‌صورت مفهومی، Spring چیزی شبیه این رفتار ایجاد می‌کند:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>beginTransaction();
-
-try {
-    createUser(user);
-    commit();
-} catch (RuntimeException e) {
-    rollback();
-    throw e;
-}
-</code></pre>
-</div>
-<p>البته این فقط نمایش مفهومی است؛ پیاده‌سازی واقعی Spring از Transaction Manager و AOP استفاده می‌کند.</p>
-<h1><strong>۲. Self-invocation چیست؟</strong></h1>
-<p>Self-invocation یعنی یک متد داخل یک کلاس، متد دیگری از همان کلاس را مستقیماً فراخوانی کند.</p>
-<p>به مثال زیر توجه کن:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    public void registerUser(User user) {
-
-        saveUser(user);
-    }
-
-    @Transactional
-    public void saveUser(User user) {
-
-        userRepository.save(user);
-    }
-}
-</code></pre>
-</div>
-<p>شاید انتظار داشته باشیم وقتی <code>registerUser()</code> متد <code>saveUser()</code> را صدا می‌زند، Spring یک Transaction ایجاد کند.</p>
-<p>اما مشکل اینجاست:</p>
-<p><strong>فراخوانی داخلی متد از Proxy عبور نمی‌کند.</strong></p>
-<p>چرا؟</p>
-<p>چون <code>registerUser()</code> مستقیماً متد <code>saveUser()</code> را روی همان Object فراخوانی می‌کند.</p>
-<p><strong>فراخوانی عادی از خارج Bean</strong></p>
-<p>Controller</p>
-<p>Spring Proxy</p>
-<p>شروع Transaction</p>
-<p>UserService.saveUser()</p>
-<p><strong>فراخوانی داخلی (Self-invocation)</strong></p>
-<p>UserService.registerUser()</p>
-<p>UserService.saveUser()</p>
-<p>بدون عبور از Proxy</p>
-<p>در نتیجه، تنظیمات <code>@Transactional</code> روی <code>saveUser()</code> در این فراخوانی داخلی اعمال نمی‌شوند.</p>
-<p>البته اگر متد بیرونی خودش Transaction داشته باشد، متد داخلی همچنان داخل همان Transaction اجرا می‌شود؛ مشکل این است که تنظیمات اختصاصی متد داخلی از طریق Proxy اعمال نمی‌شوند.</p>
-<h1><strong>۳. راه‌حل Self-invocation چیست؟</strong></h1>
-<p>چند روش وجود دارد.</p>
-<h2><strong>روش اول: انتقال متد به یک Service دیگر (پیشنهاد اصلی)</strong></h2>
-<p>بهترین روش معمولاً جداسازی مسئولیت‌ها است.</p>
-<p>کلاس اول:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    @Autowired
-    private UserTransactionService transactionService;
-
-    public void registerUser(User user) {
-
-        transactionService.saveUser(user);
-    }
-}
-</code></pre>
-</div>
-<p>کلاس دوم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserTransactionService {
-
-    @Transactional
-    public void saveUser(User user) {
-
-        userRepository.save(user);
-    }
-}
-</code></pre>
-</div>
-<p>حالا فراخوانی از Bean اول به Bean دوم از Proxy عبور می‌کند.</p>
-<p>راهکار پیشنهادی</p>
-<p>مزایا:</p>
-<ul>
-<li>معماری تمیزتر</li>
-<li>جداسازی مسئولیت‌ها</li>
-<li>تست‌پذیری بهتر</li>
-<li>قابل‌اعتماد بودن Transaction Management</li>
-</ul>
-<h2><strong>روش دوم: استفاده از Proxy خود Bean</strong></h2>
-<p>می‌توانیم Proxy خود Bean را تزریق کنیم و متد را از طریق آن صدا بزنیم.</p>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    @Autowired
-    private UserService self;
-
-    public void registerUser(User user) {
-
-        self.saveUser(user);
-    }
-
-    @Transactional
-    public void saveUser(User user) {
-
-        userRepository.save(user);
-    }
-}
-</code></pre>
-</div>
-<p>در این حالت باید مطمئن باشیم <code>self</code> واقعاً Proxy مدیریت‌شده توسط Spring است.</p>
-<p>این روش نسبت به روش اول پیچیدگی بیشتری دارد و معمولاً پیشنهاد نمی‌شود.</p>
-<h2><strong>روش سوم: استفاده از AspectJ</strong></h2>
-<p>Spring علاوه بر Proxy-based AOP، امکان استفاده از AspectJ را نیز فراهم می‌کند.</p>
-<p>در AspectJ، Transaction Advice می‌تواند به‌صورت Bytecode Weaving اعمال شود؛ بنابراین مشکل Self-invocation به شکل Proxy-based وجود ندارد.</p>
-<p>اما پیکربندی و نگهداری آن پیچیده‌تر است.</p>
-<h1><strong>۴. سایر محدودیت‌های مهم @Transactional</strong></h1>
-<p>علاوه بر Self-invocation، چند محدودیت دیگر هم وجود دارد.</p>
-<h3><strong>محدودیت اول: Rollback روی Exceptionها</strong></h3>
-<p>به‌صورت پیش‌فرض در Spring:</p>
-<table>
-<thead>
-<tr>
-<th>نوع Exception</th>
-<th>رفتار پیش‌فرض</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>RuntimeException</code></td>
-<td>Rollback</td>
-</tr>
-<tr>
-<td><code>Error</code></td>
-<td>Rollback</td>
-</tr>
-<tr>
-<td>Checked Exception</td>
-<td>Commit</td>
-</tr>
-</tbody>
-</table>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Transactional
-public void saveUser() throws IOException {
-
-    userRepository.save(user);
-
-    throw new IOException(&quot;File error&quot;);
-}
-</code></pre>
-</div>
-<p>در این مثال، چون <code>IOException</code> یک Checked Exception است، Spring به‌صورت پیش‌فرض Transaction را Rollback نمی‌کند.</p>
-<p>برای تغییر رفتار:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Transactional(rollbackFor = Exception.class)
-public void saveUser() throws IOException {
-
-    userRepository.save(user);
-
-    throw new IOException(&quot;File error&quot;);
-}
-</code></pre>
-</div>
-<p>حالا Exception باعث Rollback می‌شود.</p>
-<h3><strong>محدودیت دوم: متدهای Private</strong></h3>
-<p>در حالت استاندارد Proxy-based Spring AOP، متدهای <code>private</code> از طریق Proxy قابل Intercept نیستند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    public void register() {
-        save();
-    }
-
-    @Transactional
-    private void save() {
-        // Database operation
-    }
-}
-</code></pre>
-</div>
-<p>در این مثال <code>@Transactional</code> روی متد private اعمال نمی‌شود.</p>
-<p>بهتر است متد Transactional را در یک Bean جداگانه یا متد قابل فراخوانی از Proxy قرار دهیم.</p>
-<h3><strong>محدودیت سوم: تفاوت رفتار در Propagation</strong></h3>
-<p>فرض کن یک متد Transactional متد دیگری را فراخوانی می‌کند.</p>
-<p>نوع Propagation تعیین می‌کند که Transaction جدید ایجاد شود یا Transaction فعلی استفاده شود.</p>
-<p>مهم‌ترین حالت‌ها:</p>
-<table>
-<thead>
-<tr>
-<th>Propagation</th>
-<th>رفتار</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>REQUIRED</code></td>
-<td>استفاده از Transaction موجود یا ایجاد Transaction جدید</td>
-</tr>
-<tr>
-<td><code>REQUIRES_NEW</code></td>
-<td>ایجاد Transaction مستقل و تعلیق Transaction قبلی</td>
-</tr>
-<tr>
-<td><code>SUPPORTS</code></td>
-<td>استفاده از Transaction در صورت وجود</td>
-</tr>
-<tr>
-<td><code>MANDATORY</code></td>
-<td>الزام به وجود Transaction</td>
-</tr>
-<tr>
-<td><code>NOT_SUPPORTED</code></td>
-<td>اجرای متد بدون Transaction و تعلیق Transaction موجود</td>
-</tr>
-<tr>
-<td><code>NEVER</code></td>
-<td>خطا در صورت وجود Transaction</td>
-</tr>
-</tbody>
-</table>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Transactional(propagation = Propagation.REQUIRES_NEW)
-public void saveLog() {
-
-    logRepository.save(log);
-}
-</code></pre>
-</div>
-<p>نکته مهم: اگر این متد با Self-invocation فراخوانی شود، <code>REQUIRES_NEW</code> هم اعمال نخواهد شد؛ چون Proxy فرصت اجرای منطق Propagation را پیدا نمی‌کند.</p>
-<h3><strong>محدودیت چهارم: Transaction به معنی Rollback همه عملیات نیست</strong></h3>
-<p>فرض کن داخل یک Transaction این کارها را انجام می‌دهیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Transactional
-public void processOrder() {
-
-    orderRepository.save(order);
-
-    emailService.sendEmail();
-
-    paymentGateway.charge();
-}
-</code></pre>
-</div>
-<p>اگر Transaction دیتابیس Rollback شود:</p>
-<ul>
-<li>عملیات دیتابیس می‌تواند Rollback شود.</li>
-<li>ایمیل ارسال‌شده برنمی‌گردد.</li>
-<li>پرداخت خارجی لزوماً برگشت داده نمی‌شود.</li>
-</ul>
-<p>چون Transaction دیتابیس به‌صورت خودکار عملیات سرویس‌های خارجی را کنترل نمی‌کند.</p>
-<p>برای چنین سیستم‌هایی ممکن است به الگوهایی مانند <strong>Saga Pattern</strong> یا <strong>Transactional Outbox Pattern</strong> نیاز داشته باشیم.</p>
-<h1><strong>۵. یک مثال مهم برای درک کامل Self-invocation</strong></h1>
-<p>فرض کن این کد را داریم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class OrderService {
-
-    @Transactional
-    public void createOrder() {
-
-        orderRepository.save(new Order());
-
-        savePayment();
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void savePayment() {
-
-        paymentRepository.save(new Payment());
-    }
-}
-</code></pre>
-</div>
-<p><strong>سؤال: آیا </strong><code>savePayment()</code><strong> یک Transaction مستقل ایجاد می‌کند؟</strong></p>
-<p>خیر</p>
-<p>چون <code>savePayment()</code> از داخل همان کلاس فراخوانی شده و از Proxy عبور نمی‌کند.</p>
-<p>بنابراین <code>REQUIRES_NEW</code> اعمال نمی‌شود و عملیات پرداخت در Transaction فعلی <code>createOrder()</code> اجرا خواهد شد.</p>
-<p>اگر <code>createOrder()</code> با Rollback مواجه شود، عملیات ذخیره Payment نیز Rollback می‌شود.</p>
-<p>راه‌حل: انتقال <code>savePayment()</code> به یک Bean جداگانه و فراخوانی آن از طریق Spring Proxy.</p>
-<h1><strong>۶. نکات مهم برای مصاحبه</strong></h1>
-<p>این موارد را حتماً به خاطر بسپار:</p>
-<ol>
-<li>Spring معمولاً <code>@Transactional</code> را با AOP Proxy پیاده‌سازی می‌کند.</li>
-<li>Self-invocation باعث می‌شود فراخوانی داخلی از Proxy عبور نکند.</li>
-<li>در حالت پیش‌فرض، Checked Exception باعث Rollback نمی‌شود.</li>
-<li>متدهای Private در Proxy-based AOP قابل Intercept نیستند.</li>
-<li><code>REQUIRES_NEW</code> فقط وقتی کار می‌کند که فراخوانی از مسیر Transaction Interceptor عبور کند.</li>
-<li>عملیات خارجی مانند ارسال ایمیل و پرداخت بانکی با Rollback دیتابیس برنمی‌گردند.</li>
-</ol>
-<h2><strong>سؤال تمرینی مصاحبه</strong></h2>
-<p>کد زیر را بررسی کن:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class PaymentService {
-
-    @Transactional
-    public void processPayment() {
-
-        savePayment();
-
-        throw new RuntimeException(&quot;Failed&quot;);
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void savePayment() {
-
-        paymentRepository.save(new Payment());
-    }
-}
-</code></pre>
-</div>
-<p>به این دو سؤال پاسخ بده:</p>
-<ol>
-<li>آیا <code>savePayment()</code> دارای Transaction مستقل است؟</li>
-<li>وقتی <code>RuntimeException</code> اتفاق می‌افتد، اطلاعات Payment در دیتابیس باقی می‌ماند یا Rollback می‌شود؟</li>
-</ol>
-<p>این دقیقاً یکی از سؤال‌های مفهومی و پرتکرار مصاحبه‌های Spring است.</p>
-</div>
-<!-- SOURCE: 4.r4.md -->
-<h1>File: 4.r4.md</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>در Spring Boot، برای مدیریت تنظیمات محیط‌های مختلف از قابلیتی به نام <strong>Profiles</strong> استفاده می‌کنیم.</p>
-<p>فرض کن یک پروژه داریم که در سه محیط اجرا می‌شود:</p>
-<ul>
-<li><code>dev</code>: محیط توسعه</li>
-<li><code>test</code>: محیط تست</li>
-<li><code>prod</code>: محیط Production</li>
-</ul>
-<p>در هر محیط ممکن است تنظیمات دیتابیس، آدرس سرویس‌های خارجی، سطح Logging و سایر پارامترها متفاوت باشند.</p>
-<p>هدف این است که بدون تغییر کد برنامه، بتوانیم تنظیمات مناسب هر محیط را بارگذاری کنیم.</p>
-<h1><strong>۱. Spring Profile چیست؟</strong></h1>
-<p>با استفاده از <code>@Profile</code> می‌توانیم مشخص کنیم یک Bean فقط در محیط خاصی ساخته شود.</p>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Component
-@Profile(&quot;dev&quot;)
-public class DevEmailService implements EmailService {
-
-    @Override
-    public void send(String message) {
-        System.out.println(&quot;Sending email in DEV mode&quot;);
-    }
-}
-</code></pre>
-</div>
-<p>و برای Production:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Component
-@Profile(&quot;prod&quot;)
-public class ProdEmailService implements EmailService {
-
-    @Override
-    public void send(String message) {
-        // Real email sending
-    }
-}
-</code></pre>
-</div>
-<p>حالا Spring براساس Profile فعال، Bean مناسب را انتخاب می‌کند.</p>
-<p>اگر Profile برابر <code>dev</code> باشد، <code>DevEmailService</code> ساخته می‌شود و اگر <code>prod</code> باشد، <code>ProdEmailService</code>.</p>
-<h1><strong>۲. مدیریت تنظیمات با application.properties</strong></h1>
-<p>یکی از روش‌های رایج، استفاده از فایل‌های تنظیمات جداگانه است.</p>
-<p>ساختار پروژه:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>src/main/resources/
-    application.properties
-    application-dev.properties
-    application-test.properties
-    application-prod.properties
-</code></pre>
-</div>
-<p>فایل اصلی:</p>
-<p><code>application.properties</code></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring.application.name=my-app
-
-spring.profiles.active=dev
-</code></pre>
-</div>
-<p>تنظیمات Development:</p>
-<p><code>application-dev.properties</code></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>server.port=8080
-
-spring.datasource.url=jdbc:postgresql://localhost:5432/dev_db
-spring.datasource.username=dev_user
-spring.datasource.password=dev_password
-
-logging.level.root=DEBUG
-</code></pre>
-</div>
-<p>تنظیمات Production:</p>
-<p><code>application-prod.properties</code></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>server.port=8080
-
-spring.datasource.url=jdbc:postgresql://prod-db:5432/prod_db
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-
-logging.level.root=INFO
-</code></pre>
-</div>
-<p>وقتی Profile برابر <code>prod</code> باشد، Spring Boot علاوه بر تنظیمات عمومی، تنظیمات <code>application-prod.properties</code> را نیز بارگذاری می‌کند.</p>
-<p>نکته مهم: رمز عبور دیتابیس را نباید مستقیماً در فایل تنظیمات یا Git قرار دهیم.</p>
-<h1><strong>۳. چگونه Profile را فعال کنیم؟</strong></h1>
-<p>چند روش برای فعال‌کردن Profile وجود دارد.</p>
-<p><strong>روش اول: در application.properties</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring.profiles.active=dev
-</code></pre>
-</div>
-<p><strong>روش دوم: هنگام اجرای برنامه</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>java -jar app.jar --spring.profiles.active=prod
-</code></pre>
-</div>
-<p><strong>روش سوم: با Environment Variable</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>export SPRING_PROFILES_ACTIVE=prod
-</code></pre>
-</div>
-<p><strong>روش چهارم: در Docker</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>services:
-  app:
-    image: my-spring-app
-    environment:
-      SPRING_PROFILES_ACTIVE: prod
-</code></pre>
-</div>
-<p>در محیط Production معمولاً بهتر است Profile از طریق Environment Variable یا تنظیمات Deployment تعیین شود، نه اینکه مقدار آن داخل کد یا فایل اصلی ثابت باشد.</p>
-<h1><strong>۴. استفاده از @Profile برای Configuration</strong></h1>
-<p>می‌توانیم به‌جای Beanهای جداگانه، کل Configuration را وابسته به Profile کنیم.</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-@Profile(&quot;dev&quot;)
-public class DevConfig {
-
-    @Bean
-    public EmailService emailService() {
-        return new MockEmailService();
-    }
-}
-</code></pre>
-</div>
-<p>و:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-@Profile(&quot;prod&quot;)
-public class ProdConfig {
-
-    @Bean
-    public EmailService emailService() {
-        return new SmtpEmailService();
-    }
-}
-</code></pre>
-</div>
-<p>در این حالت فقط Configuration مربوط به Profile فعال اجرا می‌شود.</p>
-<p>همچنین می‌توانیم چند Profile را با هم مشخص کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Profile({&quot;dev&quot;, &quot;test&quot;})
-</code></pre>
-</div>
-<p>یعنی Bean در هرکدام از این دو محیط فعال باشد.</p>
-<h1><strong>۵. تفاوت application.properties و @Profile چیست؟</strong></h1>
-<p>این دو مفهوم با هم مرتبط هستند، اما وظیفه متفاوتی دارند.</p>
-<table>
-<thead>
-<tr>
-<th>قابلیت</th>
-<th>کاربرد</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>application.properties</code></td>
-<td>تعریف مقادیر تنظیمات</td>
-</tr>
-<tr>
-<td><code>application-dev.properties</code></td>
-<td>تنظیمات مخصوص محیط Dev</td>
-</tr>
-<tr>
-<td><code>@Profile</code></td>
-<td>فعال‌سازی Bean یا Configuration در محیط مشخص</td>
-</tr>
-<tr>
-<td><code>spring.profiles.active</code></td>
-<td>تعیین Profile فعال</td>
-</tr>
-</tbody>
-</table>
-<p>مثلاً برای تغییر آدرس دیتابیس از فایل تنظیمات استفاده می‌کنیم، اما برای استفاده از سرویس ایمیل واقعی یا Mock می‌توانیم از <code>@Profile</code> استفاده کنیم.</p>
-<h1><strong>۶. مدیریت تنظیمات با @ConfigurationProperties</strong></h1>
-<p>در پروژه‌های واقعی بهتر است به‌جای استفاده مکرر از <code>@Value</code>، تنظیمات مرتبط را با <code>@ConfigurationProperties</code> گروه‌بندی کنیم.</p>
-<p>فرض کن تنظیمات سرویس پرداخت به این شکل باشد:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>payment:
-  gateway-url: https://payment.example.com
-  timeout: 5000
-  enabled: true
-</code></pre>
-</div>
-<p>کلاس تنظیمات:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@ConfigurationProperties(prefix = &quot;payment&quot;)
-@Component
-public class PaymentProperties {
-
-    private String gatewayUrl;
-    private int timeout;
-    private boolean enabled;
-
-    // Getters and Setters
-}
-</code></pre>
-</div>
-<p>استفاده در Service:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class PaymentService {
-
-    private final PaymentProperties properties;
-
-    public PaymentService(PaymentProperties properties) {
-        this.properties = properties;
-    }
-
-    public void processPayment() {
-
-        if (properties.isEnabled()) {
-            System.out.println(
-                properties.getGatewayUrl()
-            );
-        }
-    }
-}
-</code></pre>
-</div>
-<p>مزایای این روش:</p>
-<ul>
-<li>گروه‌بندی تنظیمات مرتبط</li>
-<li>Type Safety</li>
-<li>امکان اعتبارسنجی تنظیمات</li>
-<li>نگهداری آسان‌تر</li>
-<li>مناسب برای پروژه‌های بزرگ</li>
-</ul>
-<p>می‌توانیم اعتبارسنجی هم اضافه کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@ConfigurationProperties(prefix = &quot;payment&quot;)
-@Validated
-@Component
-public class PaymentProperties {
-
-    @NotBlank
-    private String gatewayUrl;
-
-    @Min(1000)
-    private int timeout;
-
-    // Getters and Setters
-}
-</code></pre>
-</div>
-<p>در صورت نامعتبر بودن تنظیمات، برنامه هنگام راه‌اندازی با خطا مواجه می‌شود.</p>
-<h1><strong>۷. تفاوت Profile و Environment Variable</strong></h1>
-<p>یک نکته مهم در مصاحبه:</p>
-<p><strong>Profile مشخص می‌کند کدام مجموعه تنظیمات فعال باشد؛ Environment Variable مقداری را در اختیار برنامه قرار می‌دهد.</strong></p>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring.profiles.active=prod
-
-spring.datasource.username=${DB_USERNAME}
-spring.datasource.password=${DB_PASSWORD}
-</code></pre>
-</div>
-<p>در سرور:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>export SPRING_PROFILES_ACTIVE=prod
-export DB_USERNAME=app_user
-export DB_PASSWORD=secret
-</code></pre>
-</div>
-<p>Spring Boot مقدار متغیرها را هنگام بارگذاری تنظیمات جایگزین می‌کند.</p>
-<p>نکته امنیتی: برای Production بهتر است Secretها از Secret Manager یا سازوکار امن مدیریت Secret در زیرساخت دریافت شوند؛ نه اینکه در فایل‌های Properties ذخیره شوند.</p>
-<h1><strong>۸. مدیریت تنظیمات در محیط‌های مختلف</strong></h1>
-<p>در پروژه‌های حرفه‌ای، من معمولاً چنین ساختاری در نظر می‌گیرم:</p>
-<h2><strong>ساختار تنظیمات پیشنهادی</strong></h2>
-<p><strong>application.yml</strong></p>
-<p>تنظیمات مشترک تمام محیط‌ها</p>
-<p><strong>dev</strong></p>
-<p>Local DB</p>
-<p>DEBUG</p>
-<p><strong>test</strong></p>
-<p>Test DB</p>
-<p>INFO</p>
-<p><strong>prod</strong></p>
-<p>Prod DB</p>
-<p>INFO</p>
-<p><strong>منابع تأمین تنظیمات</strong></p>
-<ul>
-<li>Environment Variables</li>
-<li>Docker / Kubernetes ConfigMap</li>
-<li>Kubernetes Secrets</li>
-<li>Secret Manager</li>
-</ul>
-<p>مثلاً فایل اصلی:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring:
-  application:
-    name: my-app
-
-  jpa:
-    open-in-view: false
-
-server:
-  port: 8080
-</code></pre>
-</div>
-<p>فایل <code>application-dev.yml</code>:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/dev_db
-    username: dev
-    password: dev
-
-logging:
-  level:
-    root: DEBUG
-</code></pre>
-</div>
-<p>فایل <code>application-prod.yml</code>:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>spring:
-  datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-
-logging:
-  level:
-    root: INFO
-</code></pre>
-</div>
-<p>برای فعال‌سازی Profile:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>java -jar app.jar \
-  --spring.profiles.active=prod
-</code></pre>
-</div>
-<h1><strong>۹. نکات مهم و اشتباهات رایج</strong></h1>
-<ol>
-<li>اطلاعات محرمانه مانند Password و API Key را داخل Git قرار نمی‌دهم.</li>
-<li>برای Production از <code>ddl-auto=create</code> یا <code>create-drop</code> استفاده نمی‌کنم؛ معمولاً Migration کنترل‌شده با Flyway یا Liquibase مناسب‌تر است.</li>
-<li>تنظیمات مشترک را در فایل اصلی نگه می‌دارم و فقط تفاوت محیط‌ها را در فایل‌های Profile قرار می‌دهم.</li>
-<li>برای تنظیمات پیچیده از <code>@ConfigurationProperties</code> استفاده می‌کنم.</li>
-<li>از فعال‌شدن اشتباهی Profile توسعه در Production جلوگیری می‌کنم.</li>
-<li>در تست‌ها از <code>@ActiveProfiles(&quot;test&quot;)</code> استفاده می‌کنم:</li>
-</ol>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootTest
-@ActiveProfiles(&quot;test&quot;)
-class UserServiceTest {
-
-    @Test
-    void shouldCreateUser() {
-        // Test
-    }
-}
-</code></pre>
-</div>
-<h1><strong>۱۰. پاسخ مناسب برای مصاحبه</strong></h1>
-<p>اگر در مصاحبه بپرسند:</p>
-<p><strong>How do you manage environment-specific configurations in Spring Boot?</strong></p>
-<p>می‌توانی این‌طور پاسخ بدهی:</p>
-<blockquote>
-<p>I use Spring Profiles to separate configuration for development, testing, and production environments.</p>
-<p>I keep common properties in application.yml and environment-specific properties in files such as application-dev.yml and application-prod.yml.</p>
-<p>I activate profiles through environment variables or deployment arguments rather than hardcoding them.</p>
-<p>For structured configuration, I prefer @ConfigurationProperties because it provides type safety and validation.</p>
-<p>I never store sensitive information such as database passwords or API keys in source control. Instead, I use environment variables or a secret management solution.</p>
-<p>For testing, I use @ActiveProfiles(&quot;test&quot;) to load test-specific configurations.</p>
-</blockquote>
-<h2><strong>سؤال تمرینی مصاحبه</strong></h2>
-<p>فرض کن برنامه Spring Boot در محیط Production اجرا شده، اما به‌اشتباه تنظیمات دیتابیس Development را بارگذاری می‌کند.</p>
-<p><strong>چه مواردی را بررسی می‌کنی تا علت مشکل را پیدا کنی؟</strong></p>
-<p>نکته مهم: فقط <code>spring.profiles.active</code> را بررسی نکن؛ باید اولویت منابع تنظیمات، Environment Variableها، آرگومان‌های اجرای برنامه و تنظیمات Deployment را هم بررسی کنی.</p>
-</div>
-<!-- SOURCE: 2.r2.md -->
-<h1>File: 2.r2.md</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>هر چهار Annotation در Spring برای معرفی یک کلاس به‌عنوان <strong>Spring Bean</strong> استفاده می‌شوند؛ اما هرکدام نشان‌دهنده نقش متفاوتی در معماری برنامه هستند.</p>
-<p>به زبان ساده:</p>
-<ul>
-<li><code>@Component</code>: یک کامپوننت عمومی</li>
-<li><code>@Service</code>: لایه منطق کسب‌وکار</li>
-<li><code>@Repository</code>: لایه دسترسی به دیتابیس</li>
-<li><code>@Controller</code>: لایه کنترل درخواست‌های وب</li>
-</ul>
-<h1><strong>۱. تفاوت اصلی این چهار Annotation</strong></h1>
-<table>
-<thead>
-<tr>
-<th>Annotation</th>
-<th>کاربرد</th>
-<th>لایه معماری</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>@Component</code></td>
-<td>کامپوننت عمومی</td>
-<td>عمومی</td>
-</tr>
-<tr>
-<td><code>@Service</code></td>
-<td>منطق کسب‌وکار</td>
-<td>Service</td>
-</tr>
-<tr>
-<td><code>@Repository</code></td>
-<td>ارتباط با دیتابیس</td>
-<td>Persistence</td>
-</tr>
-<tr>
-<td><code>@Controller</code></td>
-<td>مدیریت درخواست‌های وب و MVC</td>
-<td>Presentation</td>
-</tr>
-</tbody>
-</table>
-<p>نکته مهم: هر سه Annotation یعنی <code>@Service</code>، <code>@Repository</code> و <code>@Controller</code> از <code>@Component</code> مشتق شده‌اند؛ به همین دلیل Spring آن‌ها را با Component Scanning شناسایی می‌کند.</p>
-<h1><strong>۲. بررسی هر Annotation با مثال</strong></h1>
-<h2><strong>الف) @Component</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که نقش مشخصی مانند Service یا Repository ندارند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Component
-public class EmailFormatter {
-
-    public String format(String email) {
-        return email.toLowerCase().trim();
-    }
-}
-</code></pre>
-</div>
-<p>Spring این کلاس را شناسایی می‌کند و یک Bean از آن می‌سازد.</p>
-<p>استفاده:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Autowired
-private EmailFormatter emailFormatter;
-</code></pre>
-</div>
-<p>مثلاً برای کلاس‌های زیر مناسب است:</p>
-<ul>
-<li>Helper</li>
-<li>Utility</li>
-<li>Formatter</li>
-<li>Custom Component</li>
-</ul>
-<h2><strong>ب) @Service</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که منطق کسب‌وکار برنامه را پیاده‌سازی می‌کنند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    @Autowired
-    private UserRepository userRepository;
-
-    public void registerUser(User user) {
-
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException(
-                &quot;Email already exists&quot;
-            );
-        }
-
-        userRepository.save(user);
-    }
-}
-</code></pre>
-</div>
-<p>وظایف Service معمولاً عبارت‌اند از:</p>
-<ul>
-<li>اجرای Business Logic</li>
-<li>مدیریت عملیات چندمرحله‌ای</li>
-<li>هماهنگی بین چند Repository</li>
-<li>مدیریت Transaction</li>
-</ul>
-<p>مثلاً اگر ثبت سفارش شامل بررسی موجودی، ثبت سفارش و کاهش موجودی باشد، این منطق بهتر است در Service قرار بگیرد.</p>
-<h2><strong>ج) @Repository</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که مسئول دسترسی به داده‌ها هستند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Repository
-public class UserRepository {
-
-    @PersistenceContext
-    private EntityManager entityManager;
-
-    public void save(User user) {
-        entityManager.persist(user);
-    }
-
-    public User findById(Long id) {
-        return entityManager.find(User.class, id);
-    }
-}
-</code></pre>
-</div>
-<p>یکی از ویژگی‌های مهم <code>@Repository</code>، پشتیبانی از <strong>Exception Translation</strong> است.</p>
-<p>یعنی Spring می‌تواند برخی Exceptionهای اختصاصی Persistence مانند Exceptionهای مربوط به JPA یا Hibernate را به Exceptionهای استاندارد Spring مانند <code>DataAccessException</code> تبدیل کند.</p>
-<p>نکته: این قابلیت از طریق سازوکارهای Persistence Exception Translation انجام می‌شود و صرفاً به معنی تغییر همه Exceptionها نیست.</p>
-<p>همچنین اگر از Spring Data JPA استفاده کنیم، معمولاً نیازی نیست Repository را دستی با <code>@Repository</code> علامت‌گذاری کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>public interface UserRepository
-        extends JpaRepository&lt;User, Long&gt; {
-}
-</code></pre>
-</div>
-<p>Spring Data JPA پیاده‌سازی لازم را به‌صورت خودکار فراهم می‌کند.</p>
-<h2><strong>د) @Controller</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که درخواست‌های HTTP را در معماری Spring MVC مدیریت می‌کنند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Controller
-public class UserController {
-
-    @Autowired
-    private UserService userService;
-
-    @GetMapping(&quot;/users&quot;)
-    public String users(Model model) {
-
-        model.addAttribute(
-            &quot;users&quot;,
-            userService.findAll()
-        );
-
-        return &quot;users&quot;;
+        http
+            .authorizeHttpRequests(auth -&gt; auth
+                .requestMatchers(&quot;/actuator/health&quot;)
+                    .permitAll()
+                .requestMatchers(&quot;/actuator/**&quot;)
+                    .hasRole(&quot;ADMIN&quot;)
+                .anyRequest()
+                    .authenticated()
+            )
+            .httpBasic(Customizer.withDefaults());
+
+        return http.build();
     }
 }
 </code></pre>
 </div>
 <p>در این مثال:</p>
 <ul>
-<li>درخواست HTTP دریافت می‌شود.</li>
-<li>Controller، متد Service را فراخوانی می‌کند.</li>
-<li>اطلاعات در Model قرار می‌گیرد.</li>
-<li>نام View برای نمایش به کاربر برگردانده می‌شود.</li>
+<li>Health عمومی است.</li>
+<li>سایر Endpointهای Actuator فقط برای کاربران دارای Role برابر <code>ADMIN</code> قابل دسترسی هستند.</li>
+<li>سایر درخواست‌ها نیز نیاز به احراز هویت دارند.</li>
 </ul>
-<h3><strong>تفاوت @Controller و @RestController</strong></h3>
-<p>این تفاوت در مصاحبه بسیار مهم است.</p>
-<p><code>@Controller</code> معمولاً برای MVC و بازگرداندن View استفاده می‌شود.</p>
-<p>اما <code>@RestController</code> برای ساخت REST API است و در واقع ترکیب دو Annotation زیر است:</p>
+<p>در پروژه واقعی باید Authentication و Authorization مناسب سازمان را پیاده‌سازی کنیم و دسترسی مدیریتی را به شبکه یا کاربران مجاز محدود کنیم.</p>
+<h3><strong>اقدام چهارم: استفاده از پورت مدیریتی جداگانه</strong></h3>
+<p>می‌توانیم Endpointهای مدیریتی را روی پورت جداگانه اجرا کنیم:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Controller
-@ResponseBody
+<pre><code>management:
+  server:
+    port: 9090
 </code></pre>
 </div>
-<p>مثال:</p>
+<p>در این حالت:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@RestController
-@RequestMapping(&quot;/api/users&quot;)
-public class UserRestController {
-
-    @GetMapping
-    public List&lt;User&gt; getUsers() {
-        return userService.findAll();
-    }
-}
+<pre><code>Application: http://localhost:8080
+Actuator:    http://localhost:9090
 </code></pre>
 </div>
-<p>در اینجا خروجی متد به‌صورت HTTP Response Body، معمولاً JSON، ارسال می‌شود.</p>
-<h1><strong>۳. ارتباط این چهار Annotation در معماری واقعی</strong></h1>
-<p>فرض کن یک سیستم مدیریت کاربران داریم.</p>
-<p>معماری مناسب می‌تواند به شکل زیر باشد:</p>
-<p><strong>UserController</strong></p>
-<p>@Controller</p>
-<p>دریافت درخواست HTTP</p>
-<p><strong>UserService</strong></p>
-<p>@Service</p>
-<p>اجرای Business Logic</p>
-<p><strong>UserRepository</strong></p>
-<p>@Repository</p>
-<p>دسترسی به دیتابیس</p>
-<p><strong>Database</strong></p>
-<p>برای مثال، وقتی کاربر درخواست زیر را ارسال می‌کند:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>POST /api/users
-</code></pre>
-</div>
-<p>مراحل به این صورت است:</p>
-<ol>
-<li><code>UserController</code> درخواست را دریافت می‌کند.</li>
-<li><code>UserService</code> قوانین کسب‌وکار را اجرا می‌کند.</li>
-<li><code>UserRepository</code> اطلاعات را ذخیره می‌کند.</li>
-<li>نتیجه به Controller برمی‌گردد.</li>
-<li>Controller پاسخ HTTP را ارسال می‌کند.</li>
-</ol>
-<h1><strong>۴. آیا از نظر فنی می‌توانیم همه را با @Component جایگزین کنیم؟</strong></h1>
-<p>از نظر شناسایی Bean، در اغلب موارد بله.</p>
-<p>مثلاً این کد:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-}
-</code></pre>
-</div>
-<p>از نظر Component Scanning می‌تواند با این کد جایگزین شود:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Component
-public class UserService {
-}
-</code></pre>
-</div>
-<p>اما چرا از Annotationهای تخصصی استفاده می‌کنیم؟</p>
-<p>سه دلیل مهم:</p>
-<ol>
-<li><strong>خوانایی کد:</strong> نقش هر کلاس مشخص می‌شود.</li>
-<li><strong>معماری بهتر:</strong> مسئولیت هر لایه مشخص است.</li>
-<li><strong>رفتارهای تخصصی:</strong> مانند Exception Translation در <code>@Repository</code> و رفتارهای خاص Spring MVC در <code>@Controller</code>.</li>
-</ol>
-<p>نکته فنی: <code>@Service</code> به‌تنهایی Transaction ایجاد نمی‌کند. برای مدیریت Transaction معمولاً از <code>@Transactional</code> استفاده می‌کنیم.</p>
-<h1><strong>۵. جمع‌بندی برای مصاحبه</strong></h1>
-<p>نکته طلایی</p>
-<p>هر چهار Annotation باعث می‌شوند Spring کلاس را به‌عنوان Bean شناسایی کند، اما هدف آن‌ها متفاوت است:</p>
-<ul>
-<li><code>@Component</code>: برای کامپوننت‌های عمومی</li>
-<li><code>@Service</code>: برای Business Logic</li>
-<li><code>@Repository</code>: برای Data Access و Exception Translation</li>
-<li><code>@Controller</code>: برای مدیریت درخواست‌های Web MVC</li>
-</ul>
-<p><strong>سؤال مصاحبه‌ای:</strong></p>
-<p>اگر یک کلاس را با <code>@Component</code> علامت‌گذاری کنیم، آیا می‌توانیم روی همان کلاس از <code>@Transactional</code> استفاده کنیم؟</p>
-<p>پاسخ: بله. <code>@Transactional</code> محدود به <code>@Service</code> نیست؛ روی Beanهای Spring که شرایط لازم برای مدیریت Transaction را دارند نیز قابل استفاده است. البته باید Transaction Management فعال باشد و محدودیت‌های Proxy مانند فراخوانی داخلی متدها (Self-invocation) را هم در نظر گرفت.</p>
-</div>
-<!-- SOURCE: 1.r1.md -->
-<h1>File: 1.r1.md</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>در Spring Boot، مفهوم <strong>Auto-Configuration</strong> یعنی Spring Boot با بررسی وابستگی‌های پروژه، کلاس‌های موجود در Classpath، تنظیمات و Beanهای تعریف‌شده توسط برنامه‌نویس، بسیاری از تنظیمات موردنیاز برنامه را به‌صورت خودکار انجام می‌دهد.</p>
-<p>به زبان ساده، به‌جای اینکه خودمان تمام Beanها و تنظیمات را دستی تعریف کنیم، Spring Boot تشخیص می‌دهد چه چیزهایی لازم داریم و آن‌ها را پیکربندی می‌کند.</p>
-<h1><strong>۱. Auto-Configuration چگونه فعال می‌شود؟</strong></h1>
-<p>وقتی یک پروژه Spring Boot می‌سازیم، معمولاً کلاس اصلی به این شکل است:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootApplication
-public class MyApplication {
-
-    public static void main(String[] args) {
-        SpringApplication.run(
-            MyApplication.class, args
-        );
-    }
-}
-</code></pre>
-</div>
-<p>نکته مهم این است که Annotation زیر:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootApplication
-</code></pre>
-</div>
-<p>در واقع ترکیبی از سه Annotation است:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootConfiguration
-@EnableAutoConfiguration
-@ComponentScan
-</code></pre>
-</div>
-<p>هرکدام وظیفه مشخصی دارند:</p>
-<table>
-<thead>
-<tr>
-<th>Annotation</th>
-<th>وظیفه</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>@SpringBootConfiguration</code></td>
-<td>مشخص‌کردن کلاس اصلی Configuration</td>
-</tr>
-<tr>
-<td><code>@EnableAutoConfiguration</code></td>
-<td>فعال‌کردن Auto-Configuration</td>
-</tr>
-<tr>
-<td><code>@ComponentScan</code></td>
-<td>اسکن و شناسایی Componentها</td>
-</tr>
-</tbody>
-</table>
-<p>بنابراین موتور اصلی Auto-Configuration، Annotation زیر است:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@EnableAutoConfiguration
-</code></pre>
-</div>
-<h1><strong>۲. مکانیزم Auto-Configuration چگونه کار می‌کند؟</strong></h1>
-<p>فرض کن در پروژه این Dependency را اضافه کرده‌ای:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
-&lt;/dependency&gt;
-</code></pre>
-</div>
-<p>با اضافه‌شدن این Dependency، کتابخانه‌های مرتبط با JPA و Hibernate وارد Classpath می‌شوند.</p>
-<p>Spring Boot متوجه می‌شود که قابلیت JPA در دسترس است.</p>
-<p>سپس بررسی می‌کند:</p>
-<ol>
-<li>آیا کلاس‌های موردنیاز JPA در Classpath وجود دارند؟</li>
-<li>آیا Beanهای موردنیاز قبلاً توسط برنامه‌نویس تعریف شده‌اند؟</li>
-<li>آیا تنظیمات مربوط به JPA در Configuration موجود است؟</li>
-<li>آیا شرایط لازم برای فعال‌شدن Configuration برقرار است؟</li>
-</ol>
-<p>اگر شرایط برقرار باشند، Beanهای موردنیاز را ایجاد می‌کند.</p>
-<p>برای مثال:</p>
-<ul>
-<li><code>DataSource</code></li>
-<li><code>EntityManagerFactory</code></li>
-<li><code>JpaTransactionManager</code></li>
-</ul>
-<p>البته ایجاد هرکدام به شرایط و تنظیمات پروژه وابسته است.</p>
-<p><strong>اضافه‌شدن Dependency به پروژه</strong></p>
-<p><strong>بررسی Classpath</strong></p>
-<p><strong>بررسی Conditional Annotations</strong></p>
-<p><strong>بررسی Beanهای موجود</strong></p>
-<p><strong>ایجاد Beanهای موردنیاز</strong></p>
-<h1><strong>۳. نقش Conditional Annotations چیست؟</strong></h1>
-<p>این بخش مهم‌ترین قسمت Auto-Configuration است.</p>
-<p>Spring Boot از Annotationهای شرطی استفاده می‌کند تا تصمیم بگیرد یک Configuration باید فعال شود یا خیر.</p>
-<p>مهم‌ترین آن‌ها:</p>
-<table>
-<thead>
-<tr>
-<th>Annotation</th>
-<th>کاربرد</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>@ConditionalOnClass</code></td>
-<td>اگر کلاس مشخصی در Classpath وجود داشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnMissingBean</code></td>
-<td>اگر Bean مشخصی وجود نداشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnBean</code></td>
-<td>اگر Bean مشخصی وجود داشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnProperty</code></td>
-<td>اگر یک Property مقدار مشخصی داشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnWebApplication</code></td>
-<td>اگر برنامه یک Web Application بود</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnResource</code></td>
-<td>اگر Resource مشخصی وجود داشت</td>
-</tr>
-</tbody>
-</table>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-@ConditionalOnClass(DataSource.class)
-public class MyDatabaseConfiguration {
-
-    @Bean
-    @ConditionalOnMissingBean
-    public MyDatabaseService myDatabaseService() {
-        return new MyDatabaseService();
-    }
-}
-</code></pre>
-</div>
-<p>این Configuration دو شرط دارد:</p>
-<ul>
-<li>کلاس <code>DataSource</code> باید در Classpath موجود باشد.</li>
-<li>نباید قبلاً Beanای از نوع <code>MyDatabaseService</code> تعریف شده باشد.</li>
-</ul>
-<p>اگر هر دو شرط برقرار باشند، Spring Bean را ایجاد می‌کند.</p>
-<h1><strong>۴. آیا می‌توانیم Auto-Configuration را Override کنیم؟</strong></h1>
-<p>بله؛ این یکی از مهم‌ترین ویژگی‌های Spring Boot است.</p>
-<p>فرض کن Spring Boot قرار است یک Bean از نوع <code>DataSource</code> ایجاد کند.</p>
-<p>اما ما می‌خواهیم DataSource خودمان را تعریف کنیم.</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-public class DatabaseConfig {
-
-    @Bean
-    public DataSource dataSource() {
-
-        return DataSourceBuilder.create()
-            .url(&quot;jdbc:postgresql://localhost:5432/mydb&quot;)
-            .username(&quot;admin&quot;)
-            .password(&quot;123456&quot;)
-            .driverClassName(
-                &quot;org.postgresql.Driver&quot;
-            )
-            .build();
-    }
-}
-</code></pre>
-</div>
-<p>چون Bean از نوع <code>DataSource</code> را خودمان تعریف کرده‌ایم، Auto-Configuration مربوط به DataSource معمولاً به دلیل شرط <code>@ConditionalOnMissingBean</code> از ایجاد Bean جایگزین خودداری می‌کند.</p>
-<p><strong>اصل مهم:</strong></p>
-<p>Spring Boot به‌صورت پیش‌فرض تنظیمات لازم را فراهم می‌کند، اما اجازه می‌دهد آن‌ها را با تنظیمات خودمان جایگزین کنیم.</p>
-<h1><strong>۵. مثال عملی: Auto-Configuration در Spring MVC</strong></h1>
-<p>فرض کن این Dependency را اضافه می‌کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
-&lt;/dependency&gt;
-</code></pre>
-</div>
-<p>Spring Boot با توجه به Dependencyهای موجود می‌تواند تنظیمات متداول Web Application را فراهم کند؛ از جمله:</p>
-<ul>
-<li>پیکربندی Spring MVC</li>
-<li>ثبت Handler Mappingها</li>
-<li>ثبت Handler Adapterها</li>
-<li>پیکربندی Message Converterها</li>
-<li>راه‌اندازی Embedded Tomcat در حالت پیش‌فرض</li>
-</ul>
-<p>در نتیجه لازم نیست برای راه‌اندازی یک REST API ساده، همه این موارد را دستی تعریف کنیم.</p>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@RestController
-@RequestMapping(&quot;/users&quot;)
-public class UserController {
-
-    @GetMapping
-    public String getUsers() {
-        return &quot;List of users&quot;;
-    }
-}
-</code></pre>
-</div>
-<p>با همین کد می‌توانیم یک Endpoint داشته باشیم.</p>
-<h1><strong>۶. فایل‌های Auto-Configuration کجا هستند؟</strong></h1>
-<p>این سؤال برای مصاحبه بسیار مهم است.</p>
-<p>در نسخه‌های جدید Spring Boot، کلاس‌های Auto-Configuration معمولاً از طریق فایل زیر معرفی می‌شوند:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>META-INF/spring/
-    org.springframework.boot.autoconfigure.AutoConfiguration.imports
-</code></pre>
-</div>
-<p>این فایل نام کلاس‌های Auto-Configuration را در اختیار Spring Boot قرار می‌دهد.</p>
-<p>برای مثال ممکن است نام کلاس‌هایی مانند این را در آن ببینی:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-</code></pre>
-</div>
-<p>در نسخه‌های قدیمی‌تر Spring Boot، از فایل زیر استفاده می‌شد:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>META-INF/spring.factories
-</code></pre>
-</div>
-<p>بنابراین نباید سازوکار نسخه‌های قدیمی و جدید را با هم اشتباه بگیریم.</p>
-<h1><strong>۷. چگونه بفهمیم Spring Boot چه Auto-Configurationهایی را فعال کرده است؟</strong></h1>
-<p>برای بررسی تصمیمات Spring Boot می‌توانیم از گزینه زیر استفاده کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>debug=true
-</code></pre>
-</div>
-<p>با اجرای برنامه، گزارشی به نام <strong>Condition Evaluation Report</strong> در خروجی نمایش داده می‌شود.</p>
-<p>این گزارش نشان می‌دهد:</p>
-<ul>
-<li>کدام Auto-Configuration فعال شده است.</li>
-<li>کدام Configuration فعال نشده است.</li>
-<li>کدام شرط باعث فعال یا غیرفعال‌شدن آن شده است.</li>
-</ul>
-<p>این ابزار هنگام Debug کردن مشکلات Auto-Configuration بسیار مفید است.</p>
-<h1><strong>۸. جمع‌بندی مهم برای مصاحبه</strong></h1>
+<p>این کار به جداسازی سطح دسترسی کمک می‌کند؛ البته به‌تنهایی امنیت ایجاد نمی‌کند. باید Firewall، Network Policy یا محدودیت شبکه نیز اعمال شود.</p>
+<h1><strong>۸. جمع‌بندی برای مصاحبه</strong></h1>
 <table>
 <thead>
 <tr>
 <th>سؤال</th>
-<th>پاسخ کوتاه</th>
+<th>پاسخ</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Auto-Configuration چیست؟</td>
-<td>تنظیم خودکار Beanها براساس شرایط برنامه</td>
+<td>Spring Actuator چیست؟</td>
+<td>ابزار مانیتورینگ و مدیریت Spring Boot</td>
 </tr>
 <tr>
-<td>چگونه فعال می‌شود؟</td>
-<td>با <code>@EnableAutoConfiguration</code></td>
+<td>Health چه می‌کند؟</td>
+<td>بررسی سلامت برنامه و وابستگی‌ها</td>
 </tr>
 <tr>
-<td><code>@SpringBootApplication</code> چه می‌کند؟</td>
-<td>ترکیب سه Annotation اصلی</td>
+<td>Metrics چه می‌کند؟</td>
+<td>ارائه معیارهای عملکردی</td>
 </tr>
 <tr>
-<td>شرط فعال‌شدن Configuration چیست؟</td>
-<td>Conditional Annotations</td>
+<td>Env چه می‌کند؟</td>
+<td>نمایش اطلاعات Environment</td>
 </tr>
 <tr>
-<td>آیا می‌توانیم تنظیمات را Override کنیم؟</td>
-<td>بله، با تعریف Bean یا Configuration خودمان</td>
+<td>Beans چه می‌کند؟</td>
+<td>نمایش Beanهای ثبت‌شده</td>
 </tr>
 <tr>
-<td>کلاس‌های Auto-Configuration چگونه پیدا می‌شوند؟</td>
-<td>از طریق فایل <code>AutoConfiguration.imports</code> در نسخه‌های جدید</td>
+<td>Heapdump چه می‌کند؟</td>
+<td>ارائه Snapshot حافظه JVM</td>
+</tr>
+<tr>
+<td>Prometheus چه کاربردی دارد؟</td>
+<td>جمع‌آوری Metrics برای مانیتورینگ</td>
+</tr>
+<tr>
+<td>مهم‌ترین ریسک امنیتی چیست؟</td>
+<td>افشای اطلاعات داخلی و دسترسی غیرمجاز به عملیات مدیریتی</td>
 </tr>
 </tbody>
 </table>
-<p>نکته طلایی مصاحبه</p>
-<p>Auto-Configuration به معنی ساختن تصادفی Beanها نیست؛ بلکه مجموعه‌ای از Configurationهای از پیش نوشته‌شده است که با استفاده از Conditional Annotations و بررسی محیط برنامه، تصمیم می‌گیرند چه Beanهایی باید ساخته شوند.</p>
-<h1><strong>۹. سؤال تمرینی مصاحبه</strong></h1>
-<p>فرض کن این دو Bean را داریم:</p>
+<h2><strong>پاسخ حرفه‌ای برای مصاحبه</strong></h2>
+<p>اگر بپرسند:</p>
+<p><strong>What information does Spring Boot Actuator provide, and what are its security risks?</strong></p>
+<p>می‌توانی این‌طور پاسخ بدهی:</p>
+<blockquote>
+<p>Spring Boot Actuator provides production-ready monitoring and management endpoints.</p>
+<p>It exposes useful information such as application health, JVM metrics, HTTP request statistics, environment properties, registered beans, and application mappings.</p>
+<p>I usually integrate Actuator with Micrometer and Prometheus for monitoring and Grafana for visualization.</p>
+<p>However, exposing sensitive endpoints such as env, beans, mappings, heapdump, and loggers can create security risks.</p>
+<p>To secure Actuator, I expose only the necessary endpoints, apply Spring Security authorization, hide sensitive health details, and preferably isolate management endpoints on a separate network or port.</p>
+</blockquote>
+<h2><strong>سؤال تمرینی مصاحبه</strong></h2>
+<p>فرض کن در Production این تنظیم را داریم:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-public class AppConfig {
+<pre><code>management:
+  endpoints:
+    web:
+      exposure:
+        include: &quot;*&quot;
+</code></pre>
+</div>
+<p><strong>سه ریسک امنیتی این تنظیم چیست و برای اصلاح آن چه پیشنهادی می‌دهی؟</strong></p>
+<p>نکته کلیدی: <code>exposure.include: &quot;*&quot;</code> به معنی عمومی‌شدن خودکار تمام Endpointها بدون هیچ محدودیت دیگری نیست، اما تمام Endpointهای قابل‌دسترسی از طریق Web را در معرض انتشار قرار می‌دهد و باید حتماً با کنترل دسترسی مناسب همراه باشد.</p>
+</div>
+<!-- SOURCE: 3.s1.3.md -->
+<h1>File: 3.s1.3.md</h1>
+<h1>Java 8 Core — Complete Step-by-Step Review</h1>
+<p>I'll walk through Java 8 from the ground up, in a logical learning order. Each step builds on the previous one.</p>
+<hr />
+<h2>STEP 1 — Why Java 8 Exists (Context)</h2>
+<p>Java 8 (released March 2014) was the biggest change to Java since generics. Its goals:</p>
+<ul>
+<li>Bring <strong>functional programming</strong> to Java (lambdas, streams)</li>
+<li>Enable <strong>parallelism</strong> with simple APIs</li>
+<li>Fix the broken <strong>date/time</strong> API</li>
+<li>Improve <strong>null safety</strong></li>
+<li>Improve <strong>asynchronous</strong> programming</li>
+</ul>
+<p>Everything below is a consequence of these goals.</p>
+<hr />
+<h2>STEP 2 — Lambda Expressions</h2>
+<h3>2.1 The problem lambdas solve</h3>
+<p>Before Java 8, passing behavior required anonymous inner classes — verbose and noisy.</p>
+<pre><code class="language-java">// Pre-Java 8
+Comparator&lt;String&gt; c = new Comparator&lt;String&gt;() {
+    @Override
+    public int compare(String a, String b) {
+        return a.length() - b.length();
+    }
+};
+</code></pre>
+<h3>2.2 Lambda syntax</h3>
+<pre><code class="language-java">Comparator&lt;String&gt; c = (a, b) -&gt; a.length() - b.length();
+</code></pre>
+<p>Three parts:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parameter list</td>
+<td><code>(a, b)</code></td>
+</tr>
+<tr>
+<td>Arrow</td>
+<td><code>-&gt;</code></td>
+</tr>
+<tr>
+<td>Body (expression or block)</td>
+<td><code>a.length() - b.length()</code> or <code>{ return ...; }</code></td>
+</tr>
+</tbody>
+</table>
+<h3>2.3 Syntax variations</h3>
+<pre><code class="language-java">() -&gt; 42                              // no params
+x -&gt; x * 2                            // one param, no parens
+(x) -&gt; x * 2                          // one param with parens
+(x, y) -&gt; x + y                       // two params
+(int x, int y) -&gt; x + y               // explicit types
+(x, y) -&gt; { return x + y; }           // block body
+</code></pre>
+<h3>2.4 What lambdas can capture</h3>
+<p>Lambdas can capture <strong>effectively final</strong> local variables (never reassigned).</p>
+<pre><code class="language-java">int base = 10;                        // effectively final
+Function&lt;Integer, Integer&gt; f = x -&gt; x + base; // OK
 
-    @Bean
-    public MyService myService() {
-        return new MyService();
+int counter = 0;
+counter++;                            // now NOT effectively final
+// Function&lt;Integer,Integer&gt; g = x -&gt; x + counter; // compile error
+</code></pre>
+<p>They can also use <code>this</code> (refers to enclosing instance) — unlike anonymous classes.</p>
+<hr />
+<h2>STEP 3 — Functional Interfaces</h2>
+<h3>3.1 Definition</h3>
+<p>An interface with <strong>exactly one abstract method</strong> (SAM). Default/static methods don't count.</p>
+<pre><code class="language-java">@FunctionalInterface
+interface Calculator {
+    int apply(int a, int b);          // single abstract method
+}
+</code></pre>
+<p><code>@FunctionalInterface</code> is optional but enforces the rule at compile time.</p>
+<h3>3.2 Built-in functional interfaces (<code>java.util.function</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>Interface</th>
+<th>Method</th>
+<th>Signature</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Function&lt;T,R&gt;</code></td>
+<td><code>apply</code></td>
+<td><code>T -&gt; R</code></td>
+</tr>
+<tr>
+<td><code>BiFunction&lt;T,U,R&gt;</code></td>
+<td><code>apply</code></td>
+<td><code>(T,U) -&gt; R</code></td>
+</tr>
+<tr>
+<td><code>Consumer&lt;T&gt;</code></td>
+<td><code>accept</code></td>
+<td><code>T -&gt; void</code></td>
+</tr>
+<tr>
+<td><code>BiConsumer&lt;T,U&gt;</code></td>
+<td><code>accept</code></td>
+<td><code>(T,U) -&gt; void</code></td>
+</tr>
+<tr>
+<td><code>Supplier&lt;T&gt;</code></td>
+<td><code>get</code></td>
+<td><code>() -&gt; T</code></td>
+</tr>
+<tr>
+<td><code>Predicate&lt;T&gt;</code></td>
+<td><code>test</code></td>
+<td><code>T -&gt; boolean</code></td>
+</tr>
+<tr>
+<td><code>BiPredicate&lt;T,U&gt;</code></td>
+<td><code>test</code></td>
+<td><code>(T,U) -&gt; boolean</code></td>
+</tr>
+<tr>
+<td><code>UnaryOperator&lt;T&gt;</code></td>
+<td><code>apply</code></td>
+<td><code>T -&gt; T</code></td>
+</tr>
+<tr>
+<td><code>BinaryOperator&lt;T&gt;</code></td>
+<td><code>apply</code></td>
+<td><code>(T,T) -&gt; T</code></td>
+</tr>
+</tbody>
+</table>
+<p>Primitive specializations exist to avoid boxing: <code>IntFunction</code>, <code>ToIntFunction</code>, <code>IntPredicate</code>, <code>IntSupplier</code>, etc.</p>
+<h3>3.3 Examples</h3>
+<pre><code class="language-java">Function&lt;String, Integer&gt; len = String::length;
+Consumer&lt;String&gt; printer = System.out::println;
+Supplier&lt;List&lt;String&gt;&gt; listFactory = ArrayList::new;
+Predicate&lt;String&gt; isEmpty = String::isEmpty;
+BiFunction&lt;Integer, Integer, Integer&gt; add = (a, b) -&gt; a + b;
+</code></pre>
+<h3>3.4 Composing functional interfaces</h3>
+<pre><code class="language-java">Function&lt;Integer, Integer&gt; inc = x -&gt; x + 1;
+Function&lt;Integer, Integer&gt; dbl = x -&gt; x * 2;
+
+Function&lt;Integer, Integer&gt; incThenDbl = inc.andThen(dbl);   // 1 -&gt; 2 -&gt; 4
+Function&lt;Integer, Integer&gt; dblThenInc = inc.compose(dbl);   // 1 -&gt; 2 -&gt; 3
+
+Predicate&lt;String&gt; notEmpty = String::isEmpty.negate();      // or Predicate.not (Java 11)
+Predicate&lt;String&gt; longAndNotEmpty = notEmpty.and(s -&gt; s.length() &gt; 5);
+</code></pre>
+<hr />
+<h2>STEP 4 — Method References</h2>
+<h3>4.1 The four kinds</h3>
+<table>
+<thead>
+<tr>
+<th>Kind</th>
+<th>Syntax</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Static method</td>
+<td><code>Class::staticMethod</code></td>
+<td><code>Integer::parseInt</code></td>
+</tr>
+<tr>
+<td>Instance method of a specific object</td>
+<td><code>obj::method</code></td>
+<td><code>System.out::println</code></td>
+</tr>
+<tr>
+<td>Instance method of arbitrary object</td>
+<td><code>Class::instanceMethod</code></td>
+<td><code>String::toUpperCase</code></td>
+</tr>
+<tr>
+<td>Constructor</td>
+<td><code>Class::new</code></td>
+<td><code>ArrayList::new</code></td>
+</tr>
+</tbody>
+</table>
+<h3>4.2 Equivalence to lambdas</h3>
+<pre><code class="language-java">Function&lt;String, Integer&gt; f1 = s -&gt; Integer.parseInt(s);
+Function&lt;String, Integer&gt; f2 = Integer::parseInt;         // same
+
+Function&lt;String, String&gt; g1 = s -&gt; s.toUpperCase();
+Function&lt;String, String&gt; g2 = String::toUpperCase;        // same
+
+Supplier&lt;ArrayList&lt;String&gt;&gt; h1 = () -&gt; new ArrayList&lt;&gt;();
+Supplier&lt;ArrayList&lt;String&gt;&gt; h2 = ArrayList::new;          // same
+</code></pre>
+<h3>4.3 When method references DON'T work</h3>
+<ul>
+<li>When you need to pass extra arguments (<code>String::substring</code> won't work as <code>BiFunction&lt;String,Integer,String&gt;</code> — use <code>(s, i) -&gt; s.substring(i)</code>)</li>
+<li>When the lambda does more than call one method</li>
+</ul>
+<hr />
+<h2>STEP 5 — Default and Static Methods in Interfaces</h2>
+<h3>5.1 Default methods</h3>
+<p>Add method implementations to interfaces without breaking existing implementations.</p>
+<pre><code class="language-java">interface Greeter {
+    void greet(String name);                 // abstract
+
+    default void greetTwice(String name) {   // default
+        greet(name);
+        greet(name);
     }
 }
 </code></pre>
-</div>
-<p>و در یک Auto-Configuration دیگر:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@AutoConfiguration
-public class MyAutoConfiguration {
+<h3>5.2 Why they exist</h3>
+<p>They let Java evolve <code>Collection</code> APIs — e.g., <code>Iterable.forEach</code>, <code>List.sort</code>, <code>Map.computeIfAbsent</code> — without breaking every implementing class.</p>
+<h3>5.3 Diamond problem and resolution</h3>
+<p>If two interfaces provide the same default method, the class <strong>must</strong> override it.</p>
+<pre><code class="language-java">interface A { default void hello() { System.out.println(&quot;A&quot;); } }
+interface B { default void hello() { System.out.println(&quot;B&quot;); } }
 
-    @Bean
-    @ConditionalOnMissingBean(MyService.class)
-    public MyService defaultMyService() {
-        return new MyService();
+class C implements A, B {
+    @Override
+    public void hello() {
+        A.super.hello();  // explicit disambiguation
     }
 }
 </code></pre>
-</div>
-<p><strong>سؤال:</strong> وقتی برنامه اجرا می‌شود، چند Bean از نوع <code>MyService</code> ساخته خواهد شد؟ چرا؟</p>
-<p>پاسخ این سؤال به تو کمک می‌کند مفهوم <code>@ConditionalOnMissingBean</code> و نحوه Override کردن Auto-Configuration را واقعاً درک کنی.</p>
-</div>
-<!-- SOURCE: 2.r2.md -->
-<h1>File: 2.r2.md</h1>
+<p>Rules:</p>
+<ol>
+<li>A class method wins over a default method.</li>
+<li>The most specific interface wins.</li>
+<li>Otherwise, you must resolve it explicitly.</li>
+</ol>
+<h3>5.4 Static methods in interfaces</h3>
+<pre><code class="language-java">interface MathUtil {
+    static int square(int x) { return x * x; }
+}
+
+MathUtil.square(5); // called via interface name
+</code></pre>
+<hr />
+<h2>STEP 6 — Stream API: Core Concepts</h2>
+<h3>6.1 What is a Stream?</h3>
+<p>A sequence of elements supporting <strong>declarative</strong> operations. It is <strong>not a data structure</strong> — it doesn't store data.</p>
+<h3>6.2 Stream properties</h3>
+<ul>
+<li><strong>Declarative</strong>: say what, not how</li>
+<li><strong>Lazy</strong>: intermediate ops run only when a terminal op is invoked</li>
+<li><strong>Single-use</strong>: consumed after a terminal operation</li>
+<li><strong>Can be infinite</strong> (with <code>generate</code>/<code>iterate</code>) — bounded by short-circuiting</li>
+<li><strong>Can be parallel</strong> — via <code>.parallelStream()</code></li>
+<li><strong>Non-mutating</strong>: source is not modified</li>
+</ul>
+<h3>6.3 Creating streams</h3>
+<pre><code class="language-java">// From collection
+List&lt;String&gt; list = Arrays.asList(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;);
+Stream&lt;String&gt; s1 = list.stream();
+Stream&lt;String&gt; s1p = list.parallelStream();
+
+// From array
+Stream&lt;String&gt; s2 = Arrays.stream(new String[]{&quot;a&quot;, &quot;b&quot;});
+
+// From values
+Stream&lt;String&gt; s3 = Stream.of(&quot;a&quot;, &quot;b&quot;, &quot;c&quot;);
+
+// From generator (infinite)
+Stream&lt;Integer&gt; s4 = Stream.iterate(1, n -&gt; n + 1);   // 1, 2, 3, ...
+Stream&lt;Double&gt; s5 = Stream.generate(Math::random);    // random doubles
+
+// From files
+Stream&lt;String&gt; s6 = Files.lines(Paths.get(&quot;file.txt&quot;));
+
+// From builder
+Stream&lt;String&gt; s7 = Stream.&lt;String&gt;builder().add(&quot;a&quot;).add(&quot;b&quot;).build();
+
+// IntStream, LongStream, DoubleStream
+IntStream nums = IntStream.range(1, 10);      // 1..9
+IntStream closed = IntStream.rangeClosed(1, 10); // 1..10
+</code></pre>
+<h3>6.4 Stream pipeline structure</h3>
+<pre><code>Source  →  Intermediate ops (0+)  →  Terminal op (1)
+</code></pre>
+<pre><code class="language-java">list.stream()                          // source
+    .filter(s -&gt; s.length() &gt; 1)       // intermediate
+    .map(String::toUpperCase)          // intermediate
+    .collect(Collectors.toList());     // terminal
+</code></pre>
+<hr />
+<h2>STEP 7 — Intermediate Operations</h2>
+<p>Each returns a new <code>Stream</code>, so they can be chained. All are <strong>lazy</strong>.</p>
+<h3>7.1 <code>filter(Predicate&lt;T&gt;)</code> — keep elements matching predicate</h3>
+<pre><code class="language-java">list.stream().filter(s -&gt; s.startsWith(&quot;a&quot;));
+</code></pre>
+<h3>7.2 <code>map(Function&lt;T,R&gt;)</code> — transform each element</h3>
+<pre><code class="language-java">list.stream().map(String::toUpperCase);
+list.stream().map(String::length);       // Stream&lt;Integer&gt;
+</code></pre>
+<p>Primitive variants: <code>mapToInt</code>, <code>mapToLong</code>, <code>mapToDouble</code> — avoid boxing.</p>
+<pre><code class="language-java">int total = list.stream().mapToInt(String::length).sum();
+</code></pre>
+<h3>7.3 <code>flatMap(Function&lt;T, Stream&lt;R&gt;&gt;)</code> — flatten nested streams</h3>
+<pre><code class="language-java">List&lt;List&lt;Integer&gt;&gt; nested = Arrays.asList(
+    Arrays.asList(1, 2, 3),
+    Arrays.asList(4, 5)
+);
+
+List&lt;Integer&gt; flat = nested.stream()
+    .flatMap(List::stream)
+    .collect(Collectors.toList());       // [1,2,3,4,5]
+</code></pre>
+<h3>7.4 <code>distinct()</code> — remove duplicates (uses <code>equals</code>/<code>hashCode</code>)</h3>
+<pre><code class="language-java">Stream.of(&quot;a&quot;, &quot;b&quot;, &quot;a&quot;).distinct();     // a, b
+</code></pre>
+<h3>7.5 <code>sorted()</code> / <code>sorted(Comparator)</code></h3>
+<pre><code class="language-java">list.stream().sorted();                            // natural order
+list.stream().sorted(Comparator.reverseOrder());
+list.stream().sorted(Comparator.comparing(String::length));
+</code></pre>
+<h3>7.6 <code>limit(long n)</code> / <code>skip(long n)</code></h3>
+<pre><code class="language-java">Stream.iterate(1, n -&gt; n + 1).limit(5);  // 1,2,3,4,5
+list.stream().skip(2).limit(3);
+</code></pre>
+<h3>7.7 <code>peek(Consumer)</code> — for debugging (careful: lazy!)</h3>
+<pre><code class="language-java">list.stream()
+    .peek(s -&gt; System.out.println(&quot;before: &quot; + s))
+    .filter(s -&gt; s.length() &gt; 1)
+    .peek(s -&gt; System.out.println(&quot;after: &quot; + s))
+    .collect(Collectors.toList());
+</code></pre>
+<p><code>peek</code> is <strong>not</strong> for side effects; it's for observation during development.</p>
+<h3>7.8 <code>takeWhile</code>/<code>dropWhile</code></h3>
+<p><strong>Not in Java 8</strong> — these arrived in Java 9. Don't use them in a &quot;Java 8&quot; review.</p>
+<hr />
+<h2>STEP 8 — Terminal Operations</h2>
+<p>Terminate the stream and produce a result or side effect. A stream can only be used once.</p>
+<h3>8.1 <code>forEach(Consumer)</code> / <code>forEachOrdered</code></h3>
+<pre><code class="language-java">list.stream().forEach(System.out::println);
+list.parallelStream().forEachOrdered(System.out::println); // preserve order
+</code></pre>
+<h3>8.2 <code>collect(Collector)</code> — the most powerful</h3>
+<p>Covered in <strong>Step 9</strong>.</p>
+<h3>8.3 <code>reduce</code> — fold elements into a single result</h3>
+<pre><code class="language-java">Optional&lt;Integer&gt; sum = Stream.of(1, 2, 3, 4)
+    .reduce((a, b) -&gt; a + b);                  // Optional[10]
+
+int withIdentity = Stream.of(1, 2, 3, 4)
+    .reduce(0, Integer::sum);                  // 10
+
+// Parallel-friendly reduce (same identity, same combiner)
+int parallelSum = Stream.of(1, 2, 3, 4).parallel()
+    .reduce(0, Integer::sum, Integer::sum);
+</code></pre>
+<h3>8.4 <code>count()</code>, <code>min()</code>, <code>max()</code></h3>
+<pre><code class="language-java">long n = list.stream().count();
+Optional&lt;String&gt; shortest = list.stream()
+    .min(Comparator.comparing(String::length));
+Optional&lt;String&gt; longest = list.stream()
+    .max(Comparator.comparing(String::length));
+</code></pre>
+<h3>8.5 <code>anyMatch</code>, <code>allMatch</code>, <code>noneMatch</code> — short-circuit</h3>
+<pre><code class="language-java">boolean anyNull = list.stream().anyMatch(Objects::isNull);
+boolean allShort = list.stream().allMatch(s -&gt; s.length() &lt; 5);
+boolean noneEmpty = list.stream().noneMatch(String::isEmpty);
+</code></pre>
+<h3>8.6 <code>findFirst</code>, <code>findAny</code> — short-circuit, return <code>Optional</code></h3>
+<pre><code class="language-java">Optional&lt;String&gt; first = list.stream().findFirst();
+Optional&lt;String&gt; any = list.parallelStream().findAny();  // for parallel
+</code></pre>
+<h3>8.7 <code>toArray</code></h3>
+<pre><code class="language-java">Object[] arr = list.stream().toArray();
+String[] strs = list.stream().toArray(String[]::new);
+</code></pre>
+<hr />
+<h2>STEP 9 — Collectors (Full Coverage)</h2>
+<h3>9.1 Basic collectors</h3>
+<pre><code class="language-java">List&lt;String&gt; list  = stream.collect(Collectors.toList());
+Set&lt;String&gt;  set   = stream.collect(Collectors.toSet());
+List&lt;String&gt; ll    = stream.collect(Collectors.toCollection(ArrayList::new));
+String       joined= stream.collect(Collectors.joining(&quot;, &quot;, &quot;[&quot;, &quot;]&quot;));
+</code></pre>
+<h3>9.2 <code>toMap</code> — and duplicate-key handling</h3>
+<pre><code class="language-java">Map&lt;Integer, String&gt; m = stream.collect(Collectors.toMap(
+    Person::getId,
+    Person::getName
+));
+
+// Duplicate keys → IllegalStateException unless you provide a merge function
+Map&lt;Integer, String&gt; m2 = stream.collect(Collectors.toMap(
+    Person::getId,
+    Person::getName,
+    (existing, replacement) -&gt; existing,   // keep first
+    LinkedHashMap::new                     // preserve insertion order
+));
+</code></pre>
+<h3>9.3 <code>groupingBy</code> — group by a key</h3>
+<pre><code class="language-java">Map&lt;String, List&lt;Person&gt;&gt; byDept = stream.collect(
+    Collectors.groupingBy(Person::getDepartment)
+);
+</code></pre>
+<h3>9.4 <code>groupingBy</code> + downstream collectors</h3>
+<pre><code class="language-java">// Count per group
+Map&lt;String, Long&gt; counts = stream.collect(
+    Collectors.groupingBy(Person::getDepartment, Collectors.counting())
+);
+
+// Names per group
+Map&lt;String, List&lt;String&gt;&gt; namesByDept = stream.collect(
+    Collectors.groupingBy(Person::getDepartment,
+        Collectors.mapping(Person::getName, Collectors.toList()))
+);
+
+// Average salary per group
+Map&lt;String, Double&gt; avgSalary = stream.collect(
+    Collectors.groupingBy(Person::getDepartment,
+        Collectors.averagingInt(Person::getSalary))
+);
+
+// Sum per group
+Map&lt;String, Integer&gt; totalSalary = stream.collect(
+    Collectors.groupingBy(Person::getDepartment,
+        Collectors.summingInt(Person::getSalary))
+);
+
+// Nested grouping
+Map&lt;String, Map&lt;String, List&lt;Person&gt;&gt;&gt; nested = stream.collect(
+    Collectors.groupingBy(Person::getDepartment,
+        Collectors.groupingBy(Person::getRole))
+);
+
+// Ordered grouping
+Map&lt;String, List&lt;Person&gt;&gt; ordered = stream.collect(
+    Collectors.groupingBy(Person::getDepartment,
+        LinkedHashMap::new,
+        Collectors.toList())
+);
+</code></pre>
+<h3>9.5 <code>partitioningBy</code> — split into true/false</h3>
+<pre><code class="language-java">Map&lt;Boolean, List&lt;Person&gt;&gt; partition = stream.collect(
+    Collectors.partitioningBy(p -&gt; p.getSalary() &gt; 100_000)
+);
+
+// With downstream
+Map&lt;Boolean, Long&gt; counts = stream.collect(
+    Collectors.partitioningBy(p -&gt; p.getSalary() &gt; 100_000,
+        Collectors.counting())
+);
+</code></pre>
+<p>Always returns both <code>true</code> and <code>false</code> entries.</p>
+<h3>9.6 <code>summarizingInt</code> / <code>summarizingDouble</code></h3>
+<pre><code class="language-java">IntSummaryStatistics stats = stream.collect(
+    Collectors.summarizingInt(Person::getAge)
+);
+stats.getCount(); stats.getMin(); stats.getMax();
+stats.getSum();   stats.getAverage();
+</code></pre>
+<h3>9.7 <code>collectingAndThen</code> — post-process the result</h3>
+<pre><code class="language-java">List&lt;String&gt; immutable = stream.collect(
+    Collectors.collectingAndThen(
+        Collectors.toList(),
+        Collections::unmodifiableList)
+);
+</code></pre>
+<h3>9.8 Custom collector</h3>
+<pre><code class="language-java">Collector&lt;String, ?, Set&lt;String&gt;&gt; toImmutableSet = Collector.of(
+    HashSet::new,
+    Set::add,
+    (l, r) -&gt; { l.addAll(r); return l; },
+    Collections::unmodifiableSet
+);
+</code></pre>
+<hr />
+<h2>STEP 10 — Optional</h2>
+<h3>10.1 What it is</h3>
+<p><code>Optional&lt;T&gt;</code> is a container that may or may not hold a non-null value. Its purpose: <strong>make nullability explicit in the type</strong>.</p>
+<h3>10.2 Creating</h3>
+<pre><code class="language-java">Optional&lt;String&gt; empty   = Optional.empty();
+Optional&lt;String&gt; present = Optional.of(&quot;hello&quot;);           // throws if null
+Optional&lt;String&gt; maybe   = Optional.ofNullable(nullableValue);
+</code></pre>
+<h3>10.3 Consuming</h3>
+<pre><code class="language-java">optional.isPresent();
+optional.isEmpty();          // NOT in Java 8 — added in Java 11
+optional.ifPresent(System.out::println);
+
+// Java 8 — use ifPresent + isPresent
+if (opt.isPresent()) {
+    String s = opt.get();
+}
+
+// Better: map / orElse
+String name = optional.map(String::toUpperCase).orElse(&quot;unknown&quot;);
+</code></pre>
+<h3>10.4 <code>orElse</code> vs <code>orElseGet</code> vs <code>orElseThrow</code></h3>
+<pre><code class="language-java">String a = opt.orElse(&quot;default&quot;);                 // always evaluates arg
+String b = opt.orElseGet(() -&gt; computeDefault()); // lazy: evaluates only if empty
+String c = opt.orElseThrow(() -&gt; new IllegalStateException()); // throws if empty
+</code></pre>
+<p>Use <code>orElseGet</code> when the default is expensive.</p>
+<h3>10.5 Common Optional operations</h3>
+<pre><code class="language-java">opt.filter(s -&gt; s.length() &gt; 3);
+opt.map(String::length);
+opt.flatMap(s -&gt; getAnotherOptional(s));
+opt.ifPresent(System.out::println);
+</code></pre>
+<h3>10.6 Optional anti-patterns</h3>
+<ul>
+<li><strong>Do not use Optional as a field type</strong> — it's meant for return values.</li>
+<li><strong>Do not use Optional in method parameters</strong> — overload instead.</li>
+<li><strong>Do not call <code>get()</code> without checking</strong> — use <code>orElse</code>/<code>orElseGet</code>/<code>orElseThrow</code>.</li>
+<li><strong>Do not wrap collections in Optional</strong> — return empty collection instead.</li>
+<li><strong>Optional is not Serializable</strong> — don't put it in DTOs.</li>
+</ul>
+<hr />
+<h2>STEP 11 — Java 8 Date/Time API (<code>java.time</code>)</h2>
+<h3>11.1 Why a new API</h3>
+<p>The old <code>Date</code>/<code>Calendar</code> was mutable, not thread-safe, error-prone (month starting at 0), and confusing (mixing date and instant).</p>
+<p>New API is:</p>
+<ul>
+<li><strong>Immutable</strong></li>
+<li><strong>Thread-safe</strong></li>
+<li><strong>Fluent</strong></li>
+<li><strong>Clear separation</strong>: <code>LocalDate</code>, <code>LocalTime</code>, <code>LocalDateTime</code>, <code>ZonedDateTime</code>, <code>Instant</code></li>
+</ul>
+<h3>11.2 LocalDate / LocalTime / LocalDateTime</h3>
+<pre><code class="language-java">LocalDate date     = LocalDate.of(2024, 3, 15);
+LocalTime time     = LocalTime.of(14, 30);
+LocalDateTime dt   = LocalDateTime.of(date, time);
+
+LocalDate now      = LocalDate.now();
+LocalDate tomorrow = now.plusDays(1);
+LocalDate nextWeek = now.plusWeeks(1);
+LocalDate prevMon  = now.minusMonths(1);
+
+date.getYear(); date.getMonth(); date.getMonthValue();
+date.getDayOfWeek(); date.getDayOfMonth();
+date.isLeapYear();
+</code></pre>
+<h3>11.3 ZonedDateTime — time zones</h3>
+<pre><code class="language-java">ZoneId tokyo = ZoneId.of(&quot;Asia/Tokyo&quot;);
+ZonedDateTime zdt = ZonedDateTime.of(dt, tokyo);
+
+ZonedDateTime inNy = zdt.withZoneSameInstant(ZoneId.of(&quot;America/New_York&quot;));
+</code></pre>
+<h3>11.4 Instant — machine time</h3>
+<pre><code class="language-java">Instant start = Instant.now();
+// ... do work
+Duration elapsed = Duration.between(start, Instant.now());
+elapsed.toMillis();
+
+Instant epoch = Instant.ofEpochMilli(0);
+</code></pre>
+<h3>11.5 Duration and Period</h3>
+<pre><code class="language-java">Duration d = Duration.ofMinutes(90);   // time-based
+d.toHours();                           // 1
+
+Period p = Period.ofDays(30);          // date-based
+LocalDate in30Days = LocalDate.now().plus(p);
+</code></pre>
+<h3>11.6 Formatting and parsing</h3>
+<pre><code class="language-java">DateTimeFormatter fmt = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm&quot;);
+String s = LocalDateTime.now().format(fmt);
+LocalDateTime parsed = LocalDateTime.parse(&quot;2024-03-15 14:30&quot;, fmt);
+
+// ISO formats built-in
+DateTimeFormatter.ISO_LOCAL_DATE;
+</code></pre>
+<h3>11.7 Interoperability with legacy</h3>
+<pre><code class="language-java">Date legacy = Date.from(Instant.now());
+Instant inst = legacy.toInstant();
+
+Calendar cal = Calendar.getInstance();
+ZonedDateTime zdt = ZonedDateTime.ofInstant(cal.toInstant(), cal.getZone());
+</code></pre>
+<h3>11.8 Adjusters</h3>
+<pre><code class="language-java">LocalDate firstOfMonth = LocalDate.now()
+    .with(TemporalAdjusters.firstDayOfMonth());
+
+LocalDate nextMonday = LocalDate.now()
+    .with(TemporalAdjusters.next(DayOfWeek.MONDAY));
+</code></pre>
+<hr />
+<h2>STEP 12 — CompletableFuture</h2>
+<h3>12.1 What it is</h3>
+<p><code>CompletableFuture&lt;T&gt;</code> implements <code>Future&lt;T&gt;</code> <strong>and</strong> <code>CompletionStage&lt;T&gt;</code>. It supports:</p>
+<ul>
+<li>Non-blocking composition of async tasks</li>
+<li>Chaining, combining, error handling</li>
+</ul>
+<h3>12.2 Creating async tasks</h3>
+<pre><code class="language-java">CompletableFuture&lt;String&gt; supply = CompletableFuture.supplyAsync(() -&gt; &quot;value&quot;);
+CompletableFuture&lt;Void&gt;   run    = CompletableFuture.runAsync(() -&gt; System.out.println(&quot;hi&quot;));
+
+// Default executor: ForkJoinPool.commonPool()
+// For blocking I/O, pass a dedicated executor:
+ExecutorService executor = Executors.newFixedThreadPool(10);
+CompletableFuture&lt;String&gt; withExec = CompletableFuture.supplyAsync(
+    () -&gt; callRemoteService(), executor);
+</code></pre>
+<h3>12.3 Transformations</h3>
+<pre><code class="language-java">// thenApply: T -&gt; U (synchronous continuation)
+future.thenApply(String::toUpperCase);
+
+// thenApplyAsync: same but on a pool
+future.thenApplyAsync(String::toUpperCase, executor);
+
+// thenCompose: T -&gt; CompletableFuture&lt;U&gt; (flattens)
+future.thenCompose(id -&gt; loadUserAsync(id));
+</code></pre>
+<h3>12.4 Combining two futures</h3>
+<pre><code class="language-java">CompletableFuture&lt;String&gt; f1 = CompletableFuture.supplyAsync(() -&gt; &quot;Alice&quot;);
+CompletableFuture&lt;String&gt; f2 = CompletableFuture.supplyAsync(() -&gt; &quot;Smith&quot;);
+
+CompletableFuture&lt;String&gt; full = f1.thenCombine(f2, (a, b) -&gt; a + &quot; &quot; + b);
+
+// thenAcceptBoth: run a consumer when both complete
+f1.thenAcceptBoth(f2, (a, b) -&gt; System.out.println(a + b));
+
+// runAfterBoth: run a runnable when both complete
+f1.runAfterBoth(f2, () -&gt; System.out.println(&quot;both done&quot;));
+</code></pre>
+<h3>12.5 Either composition</h3>
+<pre><code class="language-java">f1.applyToEither(f2, result -&gt; &quot;first = &quot; + result);   // whichever finishes first
+f1.acceptEither(f2, System.out::println);
+f1.runAfterEither(f2, () -&gt; System.out.println(&quot;one done&quot;));
+</code></pre>
+<h3>12.6 allOf / anyOf</h3>
+<pre><code class="language-java">// Wait for all
+CompletableFuture&lt;Void&gt; all = CompletableFuture.allOf(f1, f2, f3);
+
+CompletableFuture&lt;List&lt;String&gt;&gt; results = all.thenApply(v -&gt;
+    Stream.of(f1, f2, f3).map(CompletableFuture::join).collect(Collectors.toList()));
+
+// Wait for any
+CompletableFuture&lt;Object&gt; any = CompletableFuture.anyOf(f1, f2, f3);
+</code></pre>
+<p>Note: <code>allOf</code> returns <code>Void</code> — you must <code>join()</code> each future to get results.</p>
+<h3>12.7 Exception handling</h3>
+<pre><code class="language-java">// exceptionally — fallback value
+future.exceptionally(ex -&gt; &quot;fallback&quot;);
+
+// handle — transform result OR exception
+future.handle((result, ex) -&gt; ex != null ? &quot;error&quot; : result);
+
+// whenComplete — observe without changing
+future.whenComplete((result, ex) -&gt; {
+    if (ex != null) log.error(&quot;failed&quot;, ex);
+});
+</code></pre>
+<h3>12.8 Realistic pipeline</h3>
+<pre><code class="language-java">ExecutorService pool = Executors.newFixedThreadPool(8);
+
+CompletableFuture&lt;OrderSummary&gt; pipeline =
+    CompletableFuture.supplyAsync(() -&gt; loadOrder(orderId), pool)
+        .thenCompose(order -&gt; CompletableFuture.supplyAsync(
+            () -&gt; loadCustomer(order.getCustomerId()), pool))
+        .thenCombine(
+            CompletableFuture.supplyAsync(() -&gt; loadInventory(orderId), pool),
+            (customer, inventory) -&gt; new OrderSummary(customer, inventory))
+        .exceptionally(ex -&gt; {
+            log.error(&quot;pipeline failed&quot;, ex);
+            return OrderSummary.empty();
+        })
+        .whenComplete((s, ex) -&gt; pool.shutdown());
+</code></pre>
+<h3>12.9 Pitfalls</h3>
+<ul>
+<li><code>join()</code>/<code>get()</code> block — defeats the purpose of async composition</li>
+<li>Don't run <strong>blocking I/O</strong> on <code>commonPool</code></li>
+<li>Java 8 <strong>lacks <code>orTimeout</code> / <code>completeOnTimeout</code></strong> (added in Java 9)</li>
+<li>Exceptions skip subsequent stages until a stage handles them</li>
+</ul>
+<hr />
+<h2>STEP 13 — New Map API Methods</h2>
+<p>Several useful default methods were added to <code>Map</code> in Java 8.</p>
+<pre><code class="language-java">Map&lt;String, Integer&gt; m = new HashMap&lt;&gt;();
+
+// getOrDefault
+m.getOrDefault(&quot;key&quot;, 0);
+
+// putIfAbsent
+m.putIfAbsent(&quot;a&quot;, 1);
+
+// computeIfAbsent — create value if absent
+m.computeIfAbsent(&quot;b&quot;, k -&gt; k.length());
+
+// computeIfPresent — update value if present
+m.computeIfPresent(&quot;a&quot;, (k, v) -&gt; v + 1);
+
+// compute — update or create
+m.compute(&quot;c&quot;, (k, v) -&gt; v == null ? 1 : v + 1);
+
+// merge — great for frequency counting
+m.merge(&quot;d&quot;, 1, Integer::sum);
+
+// forEach
+m.forEach((k, v) -&gt; System.out.println(k + &quot; = &quot; + v));
+
+// replaceAll
+m.replaceAll((k, v) -&gt; v * 2);
+
+// remove
+m.remove(&quot;a&quot;, 5);   // removes only if current value is 5
+</code></pre>
+<h3>Idiomatic word count</h3>
+<pre><code class="language-java">Map&lt;String, Integer&gt; freq = new HashMap&lt;&gt;();
+for (String w : words) freq.merge(w, 1, Integer::sum);
+</code></pre>
+<hr />
+<h2>STEP 14 — Other Java 8 Features</h2>
+<h3>14.1 Repeating annotations</h3>
+<p>Same annotation can be applied multiple times.</p>
+<pre><code class="language-java">@Schedule(dayOfMonth = 1)
+@Schedule(dayOfMonth = 15)
+class Payroll {}
+
+// Container annotation:
+@Repeatable(Schedules.class)
+@interface Schedule { int dayOfMonth(); }
+@interface Schedules { Schedule[] value(); }
+</code></pre>
+<h3>14.2 Type annotations</h3>
+<p>Annotations can be applied to any <strong>type use</strong>, enabling tools like the Checker Framework.</p>
+<pre><code class="language-java">@NonNull String name;
+List&lt;@NonNull String&gt; names;
+</code></pre>
+<h3>14.3 Parameter names</h3>
+<p><code>javac -parameters</code> stores parameter names in bytecode — useful for reflection-based frameworks.</p>
+<h3>14.4 Base64 API</h3>
+<pre><code class="language-java">String encoded = Base64.getEncoder().encodeToString(&quot;hello&quot;.getBytes());
+byte[] decoded = Base64.getDecoder().decode(encoded);
+</code></pre>
+<h3>14.5 Nashorn JavaScript engine</h3>
+<p>JVM script engine for JavaScript. (Deprecated in Java 11, removed in Java 15 — treat as legacy.)</p>
+<h3>14.6 <code>String.join</code> and <code>String.chars</code></h3>
+<pre><code class="language-java">String joined = String.join(&quot;, &quot;, &quot;a&quot;, &quot;b&quot;, &quot;c&quot;);   // &quot;a, b, c&quot;
+IntStream codes = &quot;abc&quot;.chars();
+</code></pre>
+<h3>14.7 <code>Comparator</code> enhancements</h3>
+<pre><code class="language-java">Comparator&lt;Person&gt; byDeptThenName =
+    Comparator.comparing(Person::getDepartment)
+              .thenComparing(Person::getName);
+
+list.sort(byDeptThenName);
+list.sort(Comparator.nullsLast(Comparator.naturalOrder()));
+</code></pre>
+<h3>14.8 <code>Objects</code> utility additions</h3>
+<pre><code class="language-java">Objects.requireNonNull(x, &quot;x must not be null&quot;);
+Objects.isNull(x);
+Objects.nonNull(x);
+</code></pre>
+<hr />
+<h2>STEP 15 — Parallel Streams</h2>
+<h3>15.1 Turning on parallelism</h3>
+<pre><code class="language-java">list.parallelStream()
+list.stream().parallel()
+</code></pre>
+<h3>15.2 How they work</h3>
+<ul>
+<li>Use <code>ForkJoinPool.commonPool()</code> (size = #cores - 1)</li>
+<li>Split the source via <code>Spliterator</code></li>
+<li>Process chunks in parallel</li>
+<li>Combine results</li>
+</ul>
+<h3>15.3 When to use</h3>
+<p>✅ CPU-bound work
+✅ Large, easily splittable data
+✅ Stateless, side-effect-free lambdas</p>
+<p>❌ Blocking I/O
+❌ Small collections
+❌ Ordered results sensitive to performance
+❌ Stateful or non-thread-safe lambdas</p>
+<h3>15.4 Pitfalls</h3>
+<ul>
+<li><strong>Orderedness</strong>: ordered sources (<code>List</code>, arrays) have extra work — use <code>unordered()</code> if order doesn't matter</li>
+<li><strong>Common pool contention</strong>: blocking tasks stall everything</li>
+<li><strong>Shared mutable state</strong>: avoid; not thread-safe</li>
+<li><strong><code>forEach</code> doesn't preserve order</strong> — use <code>forEachOrdered</code></li>
+</ul>
+<hr />
+<h2>STEP 16 — Common Pitfalls and Best Practices</h2>
+<h3>Lambdas</h3>
+<ul>
+<li>Capture only effectively final variables</li>
+<li>Prefer method references over simple lambdas</li>
+<li>Don't swallow exceptions inside lambdas</li>
+</ul>
+<h3>Streams</h3>
+<ul>
+<li>Use primitive streams (<code>IntStream</code>, <code>DoubleStream</code>) when possible — avoid boxing</li>
+<li>Don't reuse a stream</li>
+<li>Lazy evaluation means no output until terminal op</li>
+<li>Don't <code>collect</code> just to iterate — use <code>forEach</code></li>
+</ul>
+<h3>Collectors</h3>
+<ul>
+<li>Always give <code>toMap</code> a merge function when duplicates are possible</li>
+<li>Use <code>LinkedHashMap</code> supplier if encounter order matters for <code>groupingBy</code></li>
+<li>Use <code>collectingAndThen</code> for immutable results</li>
+</ul>
+<h3>Optional</h3>
+<ul>
+<li>Only for <strong>return types</strong></li>
+<li>Prefer <code>orElseGet</code> over <code>orElse</code> for expensive defaults</li>
+<li>Don't <code>get()</code> without <code>isPresent()</code></li>
+</ul>
+<h3>Date/Time</h3>
+<ul>
+<li>Always prefer <code>java.time</code> over <code>Date</code>/<code>Calendar</code></li>
+<li>Store timestamps as <code>Instant</code> in databases, convert to <code>ZonedDateTime</code> only for display</li>
+</ul>
+<h3>CompletableFuture</h3>
+<ul>
+<li>Never run blocking I/O on the common pool</li>
+<li>Use <code>thenCompose</code> when the function returns a future</li>
+<li>Use <code>allOf</code> + <code>join</code> to gather multiple results</li>
+</ul>
+<hr />
+<h2>STEP 17 — Quick Review Checklist</h2>
+<p>After this walkthrough, you should be able to:</p>
+<p><strong>Lambdas &amp; Functional Interfaces</strong></p>
+<ul>
+<li>[ ] Write a lambda in all syntax variants</li>
+<li>[ ] Know the standard functional interfaces and when to use each</li>
+<li>[ ] Use <code>andThen</code>, <code>compose</code>, <code>and</code>, <code>or</code>, <code>negate</code></li>
+</ul>
+<p><strong>Method References</strong></p>
+<ul>
+<li>[ ] Recognize all four kinds</li>
+<li>[ ] Convert a lambda to a method reference when possible</li>
+</ul>
+<p><strong>Interfaces</strong></p>
+<ul>
+<li>[ ] Add default methods without breaking implementors</li>
+<li>[ ] Resolve diamond conflicts</li>
+</ul>
+<p><strong>Streams</strong></p>
+<ul>
+<li>[ ] Build a pipeline from any source</li>
+<li>[ ] Use all intermediate ops correctly</li>
+<li>[ ] Use all terminal ops including short-circuiting ones</li>
+</ul>
+<p><strong>Collectors</strong></p>
+<ul>
+<li>[ ] Use <code>groupingBy</code> + downstream collectors fluently</li>
+<li>[ ] Handle <code>toMap</code> collisions</li>
+<li>[ ] Post-process with <code>collectingAndThen</code></li>
+<li>[ ] Write a custom <code>Collector</code></li>
+</ul>
+<p><strong>Optional</strong></p>
+<ul>
+<li>[ ] Use the correct accessor</li>
+<li>[ ] Avoid every anti-pattern</li>
+</ul>
+<p><strong>Date/Time</strong></p>
+<ul>
+<li>[ ] Pick the right type (<code>LocalDate</code> vs <code>ZonedDateTime</code> vs <code>Instant</code>)</li>
+<li>[ ] Format and parse</li>
+<li>[ ] Interoperate with legacy classes</li>
+</ul>
+<p><strong>CompletableFuture</strong></p>
+<ul>
+<li>[ ] Compose with <code>thenCompose</code> / <code>thenCombine</code></li>
+<li>[ ] Combine many with <code>allOf</code></li>
+<li>[ ] Handle errors with <code>exceptionally</code> / <code>handle</code> / <code>whenComplete</code></li>
+</ul>
+<p><strong>Parallel Streams</strong></p>
+<ul>
+<li>[ ] Know when not to use them</li>
+</ul>
+<hr />
+<p>This covers every Java 8 core feature end-to-end. If you want, I can now:</p>
+<ul>
+<li>Turn this into <strong>flashcards</strong> (Q/A pairs)</li>
+<li>Produce a <strong>1-page cheat sheet</strong></li>
+<li>Give you a <strong>20-question quiz</strong> with answers</li>
+<li>Deep dive into any single step (e.g., custom <code>Spliterator</code>, advanced <code>Collector</code>, or <code>CompletableFuture</code> backpressure patterns)</li>
+</ul>
+<!-- SOURCE: 2.s2.2.md -->
+<h1>File: 2.s2.2.md</h1>
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>هر چهار Annotation در Spring برای معرفی یک کلاس به‌عنوان <strong>Spring Bean</strong> استفاده می‌شوند؛ اما هرکدام نشان‌دهنده نقش متفاوتی در معماری برنامه هستند.</p>
-<p>به زبان ساده:</p>
-<ul>
-<li><code>@Component</code>: یک کامپوننت عمومی</li>
-<li><code>@Service</code>: لایه منطق کسب‌وکار</li>
-<li><code>@Repository</code>: لایه دسترسی به دیتابیس</li>
-<li><code>@Controller</code>: لایه کنترل درخواست‌های وب</li>
-</ul>
-<h1><strong>۱. تفاوت اصلی این چهار Annotation</strong></h1>
+<p>این چهار متد همه روی <code>EntityManager</code> کار می‌کنند و اثر اصلی‌شان روی <strong>Persistence Context</strong> است، نه مستقیماً روی دیتابیس. SQL معمولاً در زمان <strong>flush/commit</strong> اجرا می‌شود.</p>
+<h2>خلاصهٔ مقایسه</h2>
 <table>
 <thead>
 <tr>
-<th>Annotation</th>
-<th>کاربرد</th>
-<th>لایه معماری</th>
+<th>متد</th>
+<th>ورودی معمول</th>
+<th>اثر روی وضعیت</th>
+<th>SQL</th>
+<th>مقدار برگشتی</th>
+<th>کاربرد اصلی</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>@Component</code></td>
-<td>کامپوننت عمومی</td>
-<td>عمومی</td>
+<td><code>persist</code></td>
+<td>New</td>
+<td>New → Managed</td>
+<td>INSERT در flush</td>
+<td><code>void</code></td>
+<td>ثبت Entity جدید</td>
 </tr>
 <tr>
-<td><code>@Service</code></td>
-<td>منطق کسب‌وکار</td>
-<td>Service</td>
+<td><code>merge</code></td>
+<td>Detached/New/هر حالت</td>
+<td>یک <strong>کپی Managed</strong> برمی‌گرداند</td>
+<td>SELECT/INSERT/UPDATE در flush</td>
+<td>Entity Managed</td>
+<td>برگرداندن Detached به Managed</td>
 </tr>
 <tr>
-<td><code>@Repository</code></td>
-<td>ارتباط با دیتابیس</td>
-<td>Persistence</td>
+<td><code>refresh</code></td>
+<td>Managed</td>
+<td>وضعیت از DB دوباره خوانده می‌شود</td>
+<td>SELECT</td>
+<td><code>void</code></td>
+<td>دور ریختن تغییرات و همگام‌سازی با DB</td>
 </tr>
 <tr>
-<td><code>@Controller</code></td>
-<td>مدیریت درخواست‌های وب و MVC</td>
-<td>Presentation</td>
+<td><code>detach</code></td>
+<td>Managed</td>
+<td>Managed → Detached</td>
+<td>ندارد</td>
+<td><code>void</code></td>
+<td>توقف Track کردن یک Entity</td>
 </tr>
 </tbody>
 </table>
-<p>نکته مهم: هر سه Annotation یعنی <code>@Service</code>، <code>@Repository</code> و <code>@Controller</code> از <code>@Component</code> مشتق شده‌اند؛ به همین دلیل Spring آن‌ها را با Component Scanning شناسایی می‌کند.</p>
-<h1><strong>۲. بررسی هر Annotation با مثال</strong></h1>
-<h2><strong>الف) @Component</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که نقش مشخصی مانند Service یا Repository ندارند.</p>
-<p>مثال:</p>
+<hr />
+<h2>1. <code>persist</code></h2>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Component
-public class EmailFormatter {
-
-    public String format(String email) {
-        return email.toLowerCase().trim();
-    }
-}
+<pre><code class="language-java">em.persist(entity);
 </code></pre>
 </div>
-<p>Spring این کلاس را شناسایی می‌کند و یک Bean از آن می‌سازد.</p>
-<p>استفاده:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Autowired
-private EmailFormatter emailFormatter;
-</code></pre>
-</div>
-<p>مثلاً برای کلاس‌های زیر مناسب است:</p>
 <ul>
-<li>Helper</li>
-<li>Utility</li>
-<li>Formatter</li>
-<li>Custom Component</li>
+<li>Entity جدید (New/Transient) را <strong>Managed</strong> می‌کند.</li>
+<li>INSERT معمولاً در flush یا commit انجام می‌شود؛ نه لزوماً همان لحظه.</li>
+<li>مقدار برگشتی ندارد (<code>void</code>).</li>
+<li>اگر Entity از قبل Managed باشد، معمولاً عملیات نادیده گرفته می‌شود.</li>
+<li>اگر Entity Detached باشد، معمولاً خطا می‌دهد؛ مثل <code>EntityExistsException</code> (ممکن است در persist یا flush).</li>
+<li>اگر Entity در وضعیت Removed باشد، طبق spec می‌تواند دوباره Managed شود، ولی معمولاً توصیه نمی‌شود.</li>
+<li><code>CascadeType.PERSIST</code> به روابط اعمال می‌شود.</li>
 </ul>
-<h2><strong>ب) @Service</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که منطق کسب‌وکار برنامه را پیاده‌سازی می‌کنند.</p>
-<p>مثال:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    @Autowired
-    private UserRepository userRepository;
-
-    public void registerUser(User user) {
-
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException(
-                &quot;Email already exists&quot;
-            );
-        }
-
-        userRepository.save(user);
-    }
-}
+<pre><code class="language-java">User u = new User();  // New
+em.persist(u);        // u حالا Managed است
+u.setName(&quot;Ali&quot;);     // تغییرات Track می‌شود
 </code></pre>
 </div>
-<p>وظایف Service معمولاً عبارت‌اند از:</p>
+<p>نکتهٔ مهم: <code>persist</code> خود شیء را Managed می‌کند و همان شیء را تغییر وضعیت می‌دهد.</p>
+<hr />
+<h2>2. <code>merge</code></h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">User managed = em.merge(detachedUser);
+</code></pre>
+</div>
 <ul>
-<li>اجرای Business Logic</li>
-<li>مدیریت عملیات چندمرحله‌ای</li>
-<li>هماهنگی بین چند Repository</li>
-<li>مدیریت Transaction</li>
+<li>برای برگرداندن Entity Detached به چرخهٔ Managed استفاده می‌شود.</li>
+<li><strong>خود شیء ورودی را Managed نمی‌کند</strong>؛ یک <strong>کپی Managed</strong> برمی‌گرداند.</li>
+<li>اگر Entity Detached باشد، JPA ممکن است اول آن را از DB بخواند، سپس وضعیت شیء ورودی را روی کپی Managed اعمال کند و در flush UPDATE بزند.</li>
+<li>اگر Entity New باشد، یک نمونهٔ Managed جدید ساخته می‌شود و persist می‌شود.</li>
+<li>اگر Entity از قبل Managed باشد، معمولاً همان نمونه یا نمونهٔ Managed مربوطه برگردانده می‌شود.</li>
+<li>مقدار برگشتی را باید استفاده کنید:</li>
 </ul>
-<p>مثلاً اگر ثبت سفارش شامل بررسی موجودی، ثبت سفارش و کاهش موجودی باشد، این منطق بهتر است در Service قرار بگیرد.</p>
-<h2><strong>ج) @Repository</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که مسئول دسترسی به داده‌ها هستند.</p>
-<p>مثال:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Repository
-public class UserRepository {
-
-    @PersistenceContext
-    private EntityManager entityManager;
-
-    public void save(User user) {
-        entityManager.persist(user);
-    }
-
-    public User findById(Long id) {
-        return entityManager.find(User.class, id);
-    }
-}
+<pre><code class="language-java">User detached = ...;
+User managed = em.merge(detached);
+managed.setName(&quot;New Name&quot;); // این تغییر Track می‌شود
+// detached همچنان Detached است
 </code></pre>
 </div>
-<p>یکی از ویژگی‌های مهم <code>@Repository</code>، پشتیبانی از <strong>Exception Translation</strong> است.</p>
-<p>یعنی Spring می‌تواند برخی Exceptionهای اختصاصی Persistence مانند Exceptionهای مربوط به JPA یا Hibernate را به Exceptionهای استاندارد Spring مانند <code>DataAccessException</code> تبدیل کند.</p>
-<p>نکته: این قابلیت از طریق سازوکارهای Persistence Exception Translation انجام می‌شود و صرفاً به معنی تغییر همه Exceptionها نیست.</p>
-<p>همچنین اگر از Spring Data JPA استفاده کنیم، معمولاً نیازی نیست Repository را دستی با <code>@Repository</code> علامت‌گذاری کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>public interface UserRepository
-        extends JpaRepository&lt;User, Long&gt; {
-}
-</code></pre>
-</div>
-<p>Spring Data JPA پیاده‌سازی لازم را به‌صورت خودکار فراهم می‌کند.</p>
-<h2><strong>د) @Controller</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که درخواست‌های HTTP را در معماری Spring MVC مدیریت می‌کنند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Controller
-public class UserController {
-
-    @Autowired
-    private UserService userService;
-
-    @GetMapping(&quot;/users&quot;)
-    public String users(Model model) {
-
-        model.addAttribute(
-            &quot;users&quot;,
-            userService.findAll()
-        );
-
-        return &quot;users&quot;;
-    }
-}
-</code></pre>
-</div>
-<p>در این مثال:</p>
 <ul>
-<li>درخواست HTTP دریافت می‌شود.</li>
-<li>Controller، متد Service را فراخوانی می‌کند.</li>
-<li>اطلاعات در Model قرار می‌گیرد.</li>
-<li>نام View برای نمایش به کاربر برگردانده می‌شود.</li>
+<li><code>CascadeType.MERGE</code> به روابط اعمال می‌شود.</li>
+<li><code>merge</code> برای New هم کار می‌کند، ولی معمولاً برای New از <code>persist</code> استفاده می‌شود.</li>
 </ul>
-<h3><strong>تفاوت @Controller و @RestController</strong></h3>
-<p>این تفاوت در مصاحبه بسیار مهم است.</p>
-<p><code>@Controller</code> معمولاً برای MVC و بازگرداندن View استفاده می‌شود.</p>
-<p>اما <code>@RestController</code> برای ساخت REST API است و در واقع ترکیب دو Annotation زیر است:</p>
+<p>نکتهٔ مهم: اگر نتیجهٔ <code>merge</code> را نادیده بگیرید، تغییرات بعدی روی شیء Detached Track نمی‌شوند.</p>
+<hr />
+<h2>3. <code>refresh</code></h2>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Controller
-@ResponseBody
+<pre><code class="language-java">em.refresh(managedEntity);
 </code></pre>
 </div>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@RestController
-@RequestMapping(&quot;/api/users&quot;)
-public class UserRestController {
-
-    @GetMapping
-    public List&lt;User&gt; getUsers() {
-        return userService.findAll();
-    }
-}
-</code></pre>
-</div>
-<p>در اینجا خروجی متد به‌صورت HTTP Response Body، معمولاً JSON، ارسال می‌شود.</p>
-<h1><strong>۳. ارتباط این چهار Annotation در معماری واقعی</strong></h1>
-<p>فرض کن یک سیستم مدیریت کاربران داریم.</p>
-<p>معماری مناسب می‌تواند به شکل زیر باشد:</p>
-<p><strong>UserController</strong></p>
-<p>@Controller</p>
-<p>دریافت درخواست HTTP</p>
-<p><strong>UserService</strong></p>
-<p>@Service</p>
-<p>اجرای Business Logic</p>
-<p><strong>UserRepository</strong></p>
-<p>@Repository</p>
-<p>دسترسی به دیتابیس</p>
-<p><strong>Database</strong></p>
-<p>برای مثال، وقتی کاربر درخواست زیر را ارسال می‌کند:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>POST /api/users
-</code></pre>
-</div>
-<p>مراحل به این صورت است:</p>
-<ol>
-<li><code>UserController</code> درخواست را دریافت می‌کند.</li>
-<li><code>UserService</code> قوانین کسب‌وکار را اجرا می‌کند.</li>
-<li><code>UserRepository</code> اطلاعات را ذخیره می‌کند.</li>
-<li>نتیجه به Controller برمی‌گردد.</li>
-<li>Controller پاسخ HTTP را ارسال می‌کند.</li>
-</ol>
-<h1><strong>۴. آیا از نظر فنی می‌توانیم همه را با @Component جایگزین کنیم؟</strong></h1>
-<p>از نظر شناسایی Bean، در اغلب موارد بله.</p>
-<p>مثلاً این کد:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-}
-</code></pre>
-</div>
-<p>از نظر Component Scanning می‌تواند با این کد جایگزین شود:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Component
-public class UserService {
-}
-</code></pre>
-</div>
-<p>اما چرا از Annotationهای تخصصی استفاده می‌کنیم؟</p>
-<p>سه دلیل مهم:</p>
-<ol>
-<li><strong>خوانایی کد:</strong> نقش هر کلاس مشخص می‌شود.</li>
-<li><strong>معماری بهتر:</strong> مسئولیت هر لایه مشخص است.</li>
-<li><strong>رفتارهای تخصصی:</strong> مانند Exception Translation در <code>@Repository</code> و رفتارهای خاص Spring MVC در <code>@Controller</code>.</li>
-</ol>
-<p>نکته فنی: <code>@Service</code> به‌تنهایی Transaction ایجاد نمی‌کند. برای مدیریت Transaction معمولاً از <code>@Transactional</code> استفاده می‌کنیم.</p>
-<h1><strong>۵. جمع‌بندی برای مصاحبه</strong></h1>
-<p>نکته طلایی</p>
-<p>هر چهار Annotation باعث می‌شوند Spring کلاس را به‌عنوان Bean شناسایی کند، اما هدف آن‌ها متفاوت است:</p>
 <ul>
-<li><code>@Component</code>: برای کامپوننت‌های عمومی</li>
-<li><code>@Service</code>: برای Business Logic</li>
-<li><code>@Repository</code>: برای Data Access و Exception Translation</li>
-<li><code>@Controller</code>: برای مدیریت درخواست‌های Web MVC</li>
+<li>فقط روی Entity <strong>Managed</strong> معنا دارد.</li>
+<li>وضعیت فعلی Entity را از دیتابیس دوباره می‌خواند و روی همان نمونهٔ Managed می‌نویسد.</li>
+<li>تغییرات ذخیره‌نشدهٔ فعلی را دور می‌ریزد.</li>
+<li>برای دیدن تغییرات خارجی در DB یا بازگرداندن وضعیت به آخرین مقدار DB مفید است.</li>
+<li>مقدار برگشتی ندارد (<code>void</code>).</li>
+<li>در صورت نبود رکورد در DB معمولاً <code>EntityNotFoundException</code> می‌دهد.</li>
+<li>روی Entity Detached معمولاً <code>IllegalArgumentException</code> می‌دهد؛ برای Detached از <code>find</code> یا <code>merge</code> استفاده کنید.</li>
+<li>می‌تواند LockMode بگیرد:</li>
 </ul>
-<p><strong>سؤال مصاحبه‌ای:</strong></p>
-<p>اگر یک کلاس را با <code>@Component</code> علامت‌گذاری کنیم، آیا می‌توانیم روی همان کلاس از <code>@Transactional</code> استفاده کنیم؟</p>
-<p>پاسخ: بله. <code>@Transactional</code> محدود به <code>@Service</code> نیست؛ روی Beanهای Spring که شرایط لازم برای مدیریت Transaction را دارند نیز قابل استفاده است. البته باید Transaction Management فعال باشد و محدودیت‌های Proxy مانند فراخوانی داخلی متدها (Self-invocation) را هم در نظر گرفت.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">em.refresh(entity, LockModeType.OPTIMISTIC);
+</code></pre>
 </div>
-<!-- SOURCE: 1.r1.md -->
-<h1>File: 1.r1.md</h1>
+<ul>
+<li><code>CascadeType.REFRESH</code> به روابط اعمال می‌شود.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">User u = em.find(User.class, 1L); // Managed
+u.setName(&quot;Temp&quot;);
+em.refresh(u); // Name دوباره از DB خوانده می‌شود؛ Temp دور ریخته می‌شود
+</code></pre>
+</div>
+<p>تفاوت با <code>find</code>: <code>find</code> اگر Entity در Persistence Context باشد، همان را برمی‌گرداند و ممکن است به DB نزند؛ ولی <code>refresh</code> حتماً وضعیت را از DB بازخوانی می‌کند.</p>
+<hr />
+<h2>4. <code>detach</code></h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">em.detach(entity);
+</code></pre>
+</div>
+<ul>
+<li>Entity Managed را از Persistence Context خارج می‌کند و به <strong>Detached</strong> تبدیل می‌کند.</li>
+<li>هیچ SQL یا عملیات دیتابیسی انجام نمی‌دهد.</li>
+<li>مقدار برگشتی ندارد (<code>void</code>).</li>
+<li>بعد از detach، تغییرات Entity به‌صورت خودکار Track و ذخیره نمی‌شوند.</li>
+<li>اگر قبل از flush detach کنید، تغییرات ذخیره‌نشده از دست می‌روند.</li>
+<li>اگر تغییرات قبلاً flush شده باشند، در DB باقی می‌مانند.</li>
+<li><code>CascadeType.DETACH</code> به روابط اعمال می‌شود.</li>
+<li><code>detach</code> یک Entity را خارج می‌کند؛ <code>clear()</code> همه را Detached می‌کند و <code>close()</code> کل EntityManager را می‌بندد.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">User u = em.find(User.class, 1L); // Managed
+em.detach(u);                     // Detached
+u.setName(&quot;Ali&quot;);                 // ذخیره نمی‌شود
+</code></pre>
+</div>
+<p><code>detach</code> با <code>remove</code> فرق دارد: <code>remove</code> برای حذف علامت‌گذاری می‌کند، اما <code>detach</code> فقط Track شدن را متوقف می‌کند.</p>
+<hr />
+<h2>قاعدهٔ انتخاب سریع</h2>
+<ul>
+<li>Entity جدید داری؟ → <code>persist</code></li>
+<li>Entity Detached داری و می‌خواهی تغییراتش ذخیره شود؟ → <code>merge</code> و <strong>نتیجه‌اش را استفاده کن</strong></li>
+<li>می‌خواهی تغییرات فعلی را دور بریزی و از DB بخوانی؟ → <code>refresh</code></li>
+<li>می‌خواهی Entity دیگر Track نشود / read-only شود؟ → <code>detach</code></li>
+<li>می‌خواهی حذف شود؟ → <code>remove</code></li>
+</ul>
+<p>نکتهٔ کلی: همهٔ این وضعیت‌ها نسبت به یک Persistence Context فعال معنا دارند. بعد از commit یا close شدن EntityManager، Entityهای Managed معمولاً Detached می‌شوند.</p>
+</div>
+<!-- SOURCE: 1.md -->
+<h1>File: 1.md</h1>
+<!-- SOURCE: 2.s1.2.md -->
+<h1>File: 2.s1.2.md</h1>
+<p>Great — here’s a deeper Java 8 core review focused on the two areas I mentioned: <strong>advanced Stream collectors</strong> and <strong>CompletableFuture composition patterns</strong>.</p>
+<hr />
+<h2>1. Advanced Stream Collectors</h2>
+<p><code>Collectors</code> is the workhorse of terminal stream operations. Basic <code>toList()</code> is common, but Java 8’s collector API supports grouping, partitioning, mapping, reducing, and post-processing.</p>
+<h3>1.1 <code>toMap</code> — and duplicate-key handling</h3>
+<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
+    .collect(Collectors.toMap(
+        Person::getId,
+        Person::getName
+    ));
+</code></pre>
+<p>If two elements produce the same key, <code>toMap</code> throws <code>IllegalStateException</code>. Provide a merge function:</p>
+<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
+    .collect(Collectors.toMap(
+        Person::getId,
+        Person::getName,
+        (existing, replacement) -&gt; existing // keep first
+    ));
+</code></pre>
+<p>You can also specify the map supplier:</p>
+<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
+    .collect(Collectors.toMap(
+        Person::getId,
+        Person::getName,
+        (a, b) -&gt; a,
+        LinkedHashMap::new
+    ));
+</code></pre>
+<h3>1.2 <code>groupingBy</code> with downstream collectors</h3>
+<p><code>groupingBy</code> becomes powerful when you add a downstream collector.</p>
+<pre><code class="language-java">// Group people by department, then collect names
+Map&lt;String, List&lt;String&gt;&gt; namesByDept = people.stream()
+    .collect(Collectors.groupingBy(
+        Person::getDepartment,
+        Collectors.mapping(Person::getName, Collectors.toList())
+    ));
+</code></pre>
+<pre><code class="language-java">// Count people per department
+Map&lt;String, Long&gt; countByDept = people.stream()
+    .collect(Collectors.groupingBy(
+        Person::getDepartment,
+        Collectors.counting()
+    ));
+</code></pre>
+<pre><code class="language-java">// Average salary per department
+Map&lt;String, Double&gt; avgSalaryByDept = people.stream()
+    .collect(Collectors.groupingBy(
+        Person::getDepartment,
+        Collectors.averagingDouble(Person::getSalary)
+    ));
+</code></pre>
+<pre><code class="language-java">// Sum salaries per department
+Map&lt;String, Integer&gt; totalSalaryByDept = people.stream()
+    .collect(Collectors.groupingBy(
+        Person::getDepartment,
+        Collectors.summingInt(Person::getSalary)
+    ));
+</code></pre>
+<pre><code class="language-java">// Group by department, then by role
+Map&lt;String, Map&lt;String, List&lt;Person&gt;&gt;&gt; byDeptThenRole = people.stream()
+    .collect(Collectors.groupingBy(
+        Person::getDepartment,
+        Collectors.groupingBy(Person::getRole)
+    ));
+</code></pre>
+<h3>1.3 <code>partitioningBy</code></h3>
+<p><code>partitioningBy</code> always returns a <code>Map&lt;Boolean, ...&gt;</code> with both <code>true</code> and <code>false</code> keys.</p>
+<pre><code class="language-java">Map&lt;Boolean, List&lt;Person&gt;&gt; partitioned = people.stream()
+    .collect(Collectors.partitioningBy(p -&gt; p.getSalary() &gt; 100_000));
+
+List&lt;Person&gt; highEarners = partitioned.get(true);
+List&lt;Person&gt; others = partitioned.get(false);
+</code></pre>
+<p>With downstream collector:</p>
+<pre><code class="language-java">Map&lt;Boolean, Long&gt; counts = people.stream()
+    .collect(Collectors.partitioningBy(
+        p -&gt; p.getSalary() &gt; 100_000,
+        Collectors.counting()
+    ));
+</code></pre>
+<h3>1.4 <code>joining</code></h3>
+<pre><code class="language-java">String names = people.stream()
+    .map(Person::getName)
+    .collect(Collectors.joining(&quot;, &quot;, &quot;[&quot;, &quot;]&quot;));
+// [Alice, Bob, Charlie]
+</code></pre>
+<h3>1.5 <code>collectingAndThen</code></h3>
+<p>Use <code>collectingAndThen</code> to post-process the collector result.</p>
+<pre><code class="language-java">List&lt;String&gt; immutableNames = people.stream()
+    .map(Person::getName)
+    .collect(Collectors.collectingAndThen(
+        Collectors.toList(),
+        Collections::unmodifiableList
+    ));
+</code></pre>
+<h3>1.6 <code>summarizingInt</code> / <code>summarizingDouble</code></h3>
+<pre><code class="language-java">IntSummaryStatistics stats = people.stream()
+    .collect(Collectors.summarizingInt(Person::getAge));
+
+System.out.println(stats.getCount());
+System.out.println(stats.getMin());
+System.out.println(stats.getMax());
+System.out.println(stats.getAverage());
+System.out.println(stats.getSum());
+</code></pre>
+<h3>1.7 Custom collector — when built-ins are not enough</h3>
+<p>A <code>Collector&lt;T, A, R&gt;</code> has:</p>
+<ul>
+<li><strong>supplier</strong> — creates the mutable accumulator</li>
+<li><strong>accumulator</strong> — adds one element</li>
+<li><strong>combiner</strong> — merges two accumulators for parallel streams</li>
+<li><strong>finisher</strong> — transforms accumulator into final result</li>
+<li><strong>characteristics</strong> — e.g. <code>CONCURRENT</code>, <code>UNORDERED</code></li>
+</ul>
+<p>Example: collect to an immutable <code>Set</code> without <code>collectingAndThen</code>:</p>
+<pre><code class="language-java">Collector&lt;String, ?, Set&lt;String&gt;&gt; toImmutableSet =
+    Collector.of(
+        HashSet::new,
+        Set::add,
+        (left, right) -&gt; { left.addAll(right); return left; },
+        Collections::unmodifiableSet
+    );
+</code></pre>
+<h3>1.8 Common Stream/Collector pitfalls</h3>
+<ul>
+<li><strong>Streams are single-use</strong>: a stream cannot be reused after a terminal operation.</li>
+<li><strong>Avoid side effects in <code>map</code>/<code>filter</code></strong>; prefer pure functions.</li>
+<li><strong>Parallel streams are not automatically faster</strong>; they help for CPU-bound, splittable, stateless workloads. Avoid for I/O and small collections.</li>
+<li><strong><code>groupingBy</code> does not preserve encounter order by default</strong> unless you use <code>LinkedHashMap::new</code> as the map supplier.</li>
+<li><strong><code>toMap</code> needs a merge function</strong> when duplicate keys are possible.</li>
+<li><strong><code>null</code> values in streams</strong> can cause <code>NullPointerException</code> in collectors like <code>toMap</code>; filter or wrap with <code>Optional</code>.</li>
+</ul>
+<hr />
+<h2>2. CompletableFuture Composition Patterns</h2>
+<p><code>CompletableFuture&lt;T&gt;</code> implements <code>Future&lt;T&gt;</code> and <code>CompletionStage&lt;T&gt;</code>. It supports non-blocking composition of asynchronous tasks.</p>
+<h3>2.1 Creating async tasks</h3>
+<pre><code class="language-java">CompletableFuture&lt;String&gt; supply = CompletableFuture.supplyAsync(() -&gt; &quot;value&quot;);
+CompletableFuture&lt;Void&gt; run = CompletableFuture.runAsync(() -&gt; System.out.println(&quot;task&quot;));
+</code></pre>
+<p>By default, async methods use <code>ForkJoinPool.commonPool()</code>. For blocking I/O, pass a dedicated executor:</p>
+<pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(10);
+
+CompletableFuture&lt;String&gt; future = CompletableFuture.supplyAsync(() -&gt; {
+    // blocking call
+    return callRemoteService();
+}, executor);
+</code></pre>
+<h3>2.2 <code>thenApply</code> vs <code>thenCompose</code></h3>
+<ul>
+<li><strong><code>thenApply</code></strong> transforms the result: <code>T -&gt; U</code></li>
+<li><strong><code>thenCompose</code></strong> flattens a future-returning function: <code>T -&gt; CompletableFuture&lt;U&gt;</code></li>
+</ul>
+<pre><code class="language-java">CompletableFuture&lt;String&gt; nameFuture = CompletableFuture.supplyAsync(() -&gt; &quot;alice&quot;);
+
+CompletableFuture&lt;Integer&gt; lengthFuture = nameFuture
+    .thenApply(String::length); // String -&gt; Integer
+</code></pre>
+<pre><code class="language-java">CompletableFuture&lt;User&gt; userFuture = CompletableFuture.supplyAsync(() -&gt; findUserId(&quot;alice&quot;))
+    .thenCompose(id -&gt; loadUserAsync(id)); // avoids CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;
+</code></pre>
+<p>If you used <code>thenApply</code> with a future-returning function, you would get <code>CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;</code>.</p>
+<h3>2.3 <code>thenCombine</code> — combine two independent futures</h3>
+<pre><code class="language-java">CompletableFuture&lt;String&gt; firstName = CompletableFuture.supplyAsync(() -&gt; &quot;Alice&quot;);
+CompletableFuture&lt;String&gt; lastName = CompletableFuture.supplyAsync(() -&gt; &quot;Smith&quot;);
+
+CompletableFuture&lt;String&gt; fullName = firstName.thenCombine(
+    lastName,
+    (first, last) -&gt; first + &quot; &quot; + last
+);
+</code></pre>
+<h3>2.4 <code>allOf</code> and <code>anyOf</code></h3>
+<p><code>allOf</code> waits for all futures:</p>
+<pre><code class="language-java">CompletableFuture&lt;String&gt; f1 = CompletableFuture.supplyAsync(() -&gt; &quot;A&quot;);
+CompletableFuture&lt;String&gt; f2 = CompletableFuture.supplyAsync(() -&gt; &quot;B&quot;);
+CompletableFuture&lt;String&gt; f3 = CompletableFuture.supplyAsync(() -&gt; &quot;C&quot;);
+
+CompletableFuture&lt;Void&gt; all = CompletableFuture.allOf(f1, f2, f3);
+
+CompletableFuture&lt;List&lt;String&gt;&gt; results = all.thenApply(v -&gt;
+    Stream.of(f1, f2, f3)
+        .map(CompletableFuture::join)
+        .collect(Collectors.toList())
+);
+</code></pre>
+<p><code>anyOf</code> completes when any future completes:</p>
+<pre><code class="language-java">CompletableFuture&lt;Object&gt; any = CompletableFuture.anyOf(f1, f2, f3);
+</code></pre>
+<p>Note: <code>allOf</code> returns <code>CompletableFuture&lt;Void&gt;</code>, so you must join the individual futures to get results.</p>
+<h3>2.5 Exception handling</h3>
+<p>Three common patterns:</p>
+<pre><code class="language-java">// 1. exceptionally: recover with a fallback value
+CompletableFuture&lt;String&gt; recovered = future.exceptionally(ex -&gt; &quot;fallback&quot;);
+
+// 2. handle: transform result or exception
+CompletableFuture&lt;String&gt; handled = future.handle((result, ex) -&gt; {
+    if (ex != null) return &quot;error: &quot; + ex.getMessage();
+    return result;
+});
+
+// 3. whenComplete: observe result/exception without changing it
+CompletableFuture&lt;String&gt; observed = future.whenComplete((result, ex) -&gt; {
+    if (ex != null) log.error(&quot;failed&quot;, ex);
+    else log.info(&quot;result={}&quot;, result);
+});
+</code></pre>
+<p><code>handle</code> can change the result type; <code>whenComplete</code> preserves the original result or exception.</p>
+<h3>2.6 Async variants and thread execution</h3>
+<p>Methods ending in <code>Async</code> run the continuation on a thread pool:</p>
+<pre><code class="language-java">future.thenApplyAsync(fn);          // common pool
+future.thenApplyAsync(fn, executor); // custom executor
+</code></pre>
+<p>Without <code>Async</code>, the continuation may run on the thread that completed the previous stage, or the calling thread. For predictable behavior, use the <code>Async</code> variants with an explicit executor.</p>
+<h3>2.7 Practical composition pipeline</h3>
+<pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(8);
+
+CompletableFuture&lt;OrderSummary&gt; pipeline =
+    CompletableFuture.supplyAsync(() -&gt; loadOrder(orderId), executor)
+        .thenCompose(order -&gt; CompletableFuture.supplyAsync(
+            () -&gt; loadCustomer(order.getCustomerId()), executor))
+        .thenCombine(
+            CompletableFuture.supplyAsync(() -&gt; loadInventory(orderId), executor),
+            (customer, inventory) -&gt; new OrderSummary(customer, inventory)
+        )
+        .exceptionally(ex -&gt; {
+            log.error(&quot;order pipeline failed&quot;, ex);
+            return OrderSummary.empty();
+        })
+        .whenComplete((summary, ex) -&gt; executor.shutdown());
+</code></pre>
+<h3>2.8 Common <code>CompletableFuture</code> pitfalls</h3>
+<ul>
+<li><strong>Blocking on <code>join()</code>/<code>get()</code> defeats async composition</strong>; compose instead.</li>
+<li><strong>Do not use the common pool for blocking I/O</strong>; pass a dedicated executor.</li>
+<li><strong><code>thenApply</code> vs <code>thenCompose</code></strong>: use <code>thenCompose</code> when the function returns a <code>CompletableFuture</code>.</li>
+<li><strong><code>allOf</code> does not propagate individual results</strong>; join each future.</li>
+<li><strong>Exception handling is per-stage</strong>; an exception skips subsequent non-exception-handling stages until <code>exceptionally</code>/<code>handle</code>.</li>
+<li><strong>Java 8 lacks <code>orTimeout</code> and <code>completeOnTimeout</code></strong> — those arrived in Java 9.</li>
+</ul>
+<hr />
+<h3>Quick review checklist</h3>
+<ul>
+<li>Can you write <code>groupingBy</code> with a downstream <code>mapping</code>/<code>counting</code>/<code>averaging</code> collector?</li>
+<li>Can you explain <code>thenApply</code> vs <code>thenCompose</code> vs <code>thenCombine</code>?</li>
+<li>Can you recover from a failed future with <code>exceptionally</code> and <code>handle</code>?</li>
+<li>Do you know when to pass a custom <code>Executor</code> to <code>supplyAsync</code>?</li>
+<li>Can you collect parallel stream results with <code>allOf</code> and <code>join</code>?</li>
+</ul>
+<p>If you want, I can turn this into a set of practice questions or a compact cheat sheet.</p>
+<!-- SOURCE: 1.s4.1.md -->
+<h1>File: 1.s4.1.md</h1>
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>در Spring Boot، مفهوم <strong>Auto-Configuration</strong> یعنی Spring Boot با بررسی وابستگی‌های پروژه، کلاس‌های موجود در Classpath، تنظیمات و Beanهای تعریف‌شده توسط برنامه‌نویس، بسیاری از تنظیمات موردنیاز برنامه را به‌صورت خودکار انجام می‌دهد.</p>
-<p>به زبان ساده، به‌جای اینکه خودمان تمام Beanها و تنظیمات را دستی تعریف کنیم، Spring Boot تشخیص می‌دهد چه چیزهایی لازم داریم و آن‌ها را پیکربندی می‌کند.</p>
-<h1><strong>۱. Auto-Configuration چگونه فعال می‌شود؟</strong></h1>
-<p>وقتی یک پروژه Spring Boot می‌سازیم، معمولاً کلاس اصلی به این شکل است:</p>
+<h1>مرحله ۱: مبانی Docker — صفر تا صد 🐳</h1>
+<p>هدف این مرحله: <strong>مفاهیم پایه رو واقعاً بفهمی</strong>، نه فقط دستور حفظ کنی. آخر این مرحله باید بتونی توضیح بدی &quot;container چیه&quot; به یه بچه ۱۰ ساله.</p>
+<hr />
+<h2>۰. اول محیط رو چک کنیم (ایمن)</h2>
+<p>قبل هر کاری، یه اسنپ‌شات از وضعیت فعلی بگیر تا خیالت راحت باشه:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootApplication
-public class MyApplication {
+<pre><code class="language-bash"># نسخه docker و compose
+docker --version
+docker compose version
 
-    public static void main(String[] args) {
-        SpringApplication.run(
-            MyApplication.class, args
-        );
-    }
-}
+# چیزی که الان در حال اجراست
+docker ps
+
+# همه چیز (حتی متوقف‌ها)
+docker ps -a
+
+# image ها
+docker images
+
+# فضای مصرفی
+docker system df
 </code></pre>
 </div>
-<p>نکته مهم این است که Annotation زیر:</p>
+<p><strong>این خروجی‌ها رو یه جا کپی کن</strong> (توی یه فایل <code>docker-baseline.txt</code>). آخر تمرین‌ها با این مقایسه می‌کنیم که مطمئن بشیم به setup اصلی دست نزدی.</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootApplication
+<pre><code class="language-bash">docker ps -a &gt; ~/docker-baseline.txt
+docker images &gt;&gt; ~/docker-baseline.txt
+docker volume ls &gt;&gt; ~/docker-baseline.txt
+docker network ls &gt;&gt; ~/docker-baseline.txt
 </code></pre>
 </div>
-<p>در واقع ترکیبی از سه Annotation است:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootConfiguration
-@EnableAutoConfiguration
-@ComponentScan
-</code></pre>
-</div>
-<p>هرکدام وظیفه مشخصی دارند:</p>
+<hr />
+<h2>۱. ذهنیت درست: Container دقیقاً چیه؟</h2>
+<p>قبل از دستور زدن، این سه تا رو بفهم:</p>
+<h3>🔹 Image = کلاس (Class) در برنامه‌نویسی</h3>
+<p>یه فایل read-only که همه‌چیز رو داره: سیستم‌عامل پایه، کتابخانه‌ها، کد، تنظیمات. <strong>تغییر نمی‌کنه.</strong> مثل یه DVD که فقط می‌تونی ازش کپی بگیری.</p>
+<h3>🔹 Container = نمونه (Instance) از اون کلاس</h3>
+<p>یه process در حال اجرا که از image ساخته شده. می‌تونی ۱۰ تا container از یه image بسازی، هر کدوم مستقل.</p>
+<h3>🔹 چرا container سبک‌تر از VM هست؟</h3>
 <table>
 <thead>
 <tr>
-<th>Annotation</th>
-<th>وظیفه</th>
+<th>VM</th>
+<th>Container</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>@SpringBootConfiguration</code></td>
-<td>مشخص‌کردن کلاس اصلی Configuration</td>
+<td>Virtualize سخت‌افزار</td>
+<td>Virtualize سیستم‌عامل</td>
 </tr>
 <tr>
-<td><code>@EnableAutoConfiguration</code></td>
-<td>فعال‌کردن Auto-Configuration</td>
+<td>هر VM = یه OS کامل</td>
+<td>همه container ها از kernel میزبان استفاده می‌کنن</td>
 </tr>
 <tr>
-<td><code>@ComponentScan</code></td>
-<td>اسکن و شناسایی Componentها</td>
+<td>گیگابایت حجم</td>
+<td>مگابایت حجم</td>
+</tr>
+<tr>
+<td>چند ثانیه تا بالا بیاد</td>
+<td>چند صدم ثانیه</td>
 </tr>
 </tbody>
 </table>
-<p>بنابراین موتور اصلی Auto-Configuration، Annotation زیر است:</p>
+<p><strong>آزمایش ذهنی:</strong> یه VM Ubuntu حدود ۲-۳ گیگابایت حجم داره. یه image Ubuntu داکر حدود ۷۰ مگابایت. چرا؟</p>
+<hr />
+<h2>۲. اولین container ها — آزمایش عملی</h2>
+<h3>تمرین ۲.۱: Hello World</h3>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@EnableAutoConfiguration
+<pre><code class="language-bash">docker run hello-world
 </code></pre>
 </div>
-<h1><strong>۲. مکانیزم Auto-Configuration چگونه کار می‌کند؟</strong></h1>
-<p>فرض کن در پروژه این Dependency را اضافه کرده‌ای:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
-&lt;/dependency&gt;
-</code></pre>
-</div>
-<p>با اضافه‌شدن این Dependency، کتابخانه‌های مرتبط با JPA و Hibernate وارد Classpath می‌شوند.</p>
-<p>Spring Boot متوجه می‌شود که قابلیت JPA در دسترس است.</p>
-<p>سپس بررسی می‌کند:</p>
+<p>خروجی رو <strong>کامل بخون</strong>. یه پیام داره که کل چرخه رو توضیح می‌ده:</p>
 <ol>
-<li>آیا کلاس‌های موردنیاز JPA در Classpath وجود دارند؟</li>
-<li>آیا Beanهای موردنیاز قبلاً توسط برنامه‌نویس تعریف شده‌اند؟</li>
-<li>آیا تنظیمات مربوط به JPA در Configuration موجود است؟</li>
-<li>آیا شرایط لازم برای فعال‌شدن Configuration برقرار است؟</li>
+<li>Docker client به daemon گفت</li>
+<li>daemon دید image نیست، از Docker Hub کشید</li>
+<li>از image یه container ساخت</li>
+<li>اجرا کرد، پیام چاپ شد، تموم شد</li>
 </ol>
-<p>اگر شرایط برقرار باشند، Beanهای موردنیاز را ایجاد می‌کند.</p>
-<p>برای مثال:</p>
+<p><strong>سوال:</strong> الان <code>docker ps -a</code> رو بزن. این container رو می‌بینی؟ چرا با <code>docker ps</code> نمی‌بینیش؟</p>
+<hr />
+<h3>تمرین ۲.۲: Ubuntu تعاملی</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash">docker run -it --name learn-ubuntu ubuntu:22.04 bash
+</code></pre>
+</div>
+<p><strong>هر فلگ رو بفهم:</strong></p>
 <ul>
-<li><code>DataSource</code></li>
-<li><code>EntityManagerFactory</code></li>
-<li><code>JpaTransactionManager</code></li>
+<li><code>-i</code> = interactive (STDIN باز بمونه)</li>
+<li><code>-t</code> = pseudo-TTY (ترمینال مجازی)</li>
+<li><code>--name</code> = اسم دلخواه (اگه ندی، داکر اسم تصادفی می‌ده)</li>
+<li><code>ubuntu:22.04</code> = image + tag</li>
 </ul>
-<p>البته ایجاد هرکدام به شرایط و تنظیمات پروژه وابسته است.</p>
-<p><strong>اضافه‌شدن Dependency به پروژه</strong></p>
-<p><strong>بررسی Classpath</strong></p>
-<p><strong>بررسی Conditional Annotations</strong></p>
-<p><strong>بررسی Beanهای موجود</strong></p>
-<p><strong>ایجاد Beanهای موردنیاز</strong></p>
-<h1><strong>۳. نقش Conditional Annotations چیست؟</strong></h1>
-<p>این بخش مهم‌ترین قسمت Auto-Configuration است.</p>
-<p>Spring Boot از Annotationهای شرطی استفاده می‌کند تا تصمیم بگیرد یک Configuration باید فعال شود یا خیر.</p>
-<p>مهم‌ترین آن‌ها:</p>
-<table>
-<thead>
-<tr>
-<th>Annotation</th>
-<th>کاربرد</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>@ConditionalOnClass</code></td>
-<td>اگر کلاس مشخصی در Classpath وجود داشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnMissingBean</code></td>
-<td>اگر Bean مشخصی وجود نداشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnBean</code></td>
-<td>اگر Bean مشخصی وجود داشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnProperty</code></td>
-<td>اگر یک Property مقدار مشخصی داشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnWebApplication</code></td>
-<td>اگر برنامه یک Web Application بود</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnResource</code></td>
-<td>اگر Resource مشخصی وجود داشت</td>
-</tr>
-</tbody>
-</table>
-<p>مثلاً:</p>
+<p>داخلش که هستی:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-@ConditionalOnClass(DataSource.class)
-public class MyDatabaseConfiguration {
+<pre><code class="language-bash"># ببین کدوم kernel داری
+uname -a
 
-    @Bean
-    @ConditionalOnMissingBean
-    public MyDatabaseService myDatabaseService() {
-        return new MyDatabaseService();
-    }
-}
+# ببین OS چیه
+cat /etc/os-release
+
+# یه فایل بساز
+echo &quot;hello from container&quot; &gt; /tmp/test.txt
+cat /tmp/test.txt
+
+# ببین چه process هایی در حال اجران
+ps aux
+
+# exit کن
+exit
 </code></pre>
 </div>
-<p>این Configuration دو شرط دارد:</p>
+<p><strong>حالا اینو امتحان کن:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash"># container رو دوباره start کن
+docker start -ai learn-ubuntu
+
+# فایل /tmp/test.txt هنوز هست؟
+cat /tmp/test.txt
+</code></pre>
+</div>
+<p><strong>نتیجه مهم:</strong> ❌ فایل نیست! چون هر بار که container متوقف و دوباره start می‌شه، فایل‌های داخلش <strong>باقی می‌مونن</strong> (چون همون container هست)، ولی اگه <code>docker rm</code> کنی و از نو <code>run</code> کنی، همه‌چیز از دست می‌ره. اینجا جاییه که <strong>Volume</strong> وارد می‌شه (مرحله ۳).</p>
+<p>خروج:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash">exit
+</code></pre>
+</div>
+<hr />
+<h3>تمرین ۲.۳: Container دیتچ شده (detached)</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash"># یه nginx اجرا کن در پس‌زمینه
+docker run -d --name learn-nginx -p 8888:80 nginx:alpine
+
+# چک کن
+docker ps
+
+# ببین لاگ‌هاش
+docker logs learn-nginx
+
+# لاگ زنده (مثل tail -f)
+docker logs -f learn-nginx
+# Ctrl+C برای خروج از log
+
+# تست از مرورگر یا curl
+curl http://localhost:8888
+</code></pre>
+</div>
+<p><strong>فلگ‌های جدید:</strong></p>
 <ul>
-<li>کلاس <code>DataSource</code> باید در Classpath موجود باشد.</li>
-<li>نباید قبلاً Beanای از نوع <code>MyDatabaseService</code> تعریف شده باشد.</li>
+<li><code>-d</code> = detached (پس‌زمینه)</li>
+<li><code>-p 8888:80</code> = پورت ۸۸۸۸ میزبان → ۸۰ داخل container</li>
+<li><code>nginx:alpine</code> = نسخه Alpine (خیلی کوچیک، ~۲۰ مگ)</li>
 </ul>
-<p>اگر هر دو شرط برقرار باشند، Spring Bean را ایجاد می‌کند.</p>
-<h1><strong>۴. آیا می‌توانیم Auto-Configuration را Override کنیم؟</strong></h1>
-<p>بله؛ این یکی از مهم‌ترین ویژگی‌های Spring Boot است.</p>
-<p>فرض کن Spring Boot قرار است یک Bean از نوع <code>DataSource</code> ایجاد کند.</p>
-<p>اما ما می‌خواهیم DataSource خودمان را تعریف کنیم.</p>
+<p><strong>چرا از پورت ۸۸۸۸ استفاده کردم؟</strong> چون ممکنه پورت ۸۰ روی سیستم تو اشغال باشه (همون compose هات).</p>
+<p><strong>سوال برای فکر:</strong> الان اگه <code>docker ps</code> رو بزنی، ستون <code>PORTS</code> چی نشون می‌ده؟ <code>0.0.0.0:8888-&gt;80/tcp</code> یعنی چی؟</p>
+<hr />
+<h3>تمرین ۲.۴: ورود به container در حال اجرا</h3>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-public class DatabaseConfig {
+<pre><code class="language-bash"># nginx یه container سبکه، shell نداره ولی sh داره
+docker exec -it learn-nginx sh
 
-    @Bean
-    public DataSource dataSource() {
+# داخلش
+ls /usr/share/nginx/html/
+cat /usr/share/nginx/html/index.html
 
-        return DataSourceBuilder.create()
-            .url(&quot;jdbc:postgresql://localhost:5432/mydb&quot;)
-            .username(&quot;admin&quot;)
-            .password(&quot;123456&quot;)
-            .driverClassName(
-                &quot;org.postgresql.Driver&quot;
-            )
-            .build();
-    }
-}
+# ببین process اصلی چیه
+ps aux
+
+exit
 </code></pre>
 </div>
-<p>چون Bean از نوع <code>DataSource</code> را خودمان تعریف کرده‌ایم، Auto-Configuration مربوط به DataSource معمولاً به دلیل شرط <code>@ConditionalOnMissingBean</code> از ایجاد Bean جایگزین خودداری می‌کند.</p>
-<p><strong>اصل مهم:</strong></p>
-<p>Spring Boot به‌صورت پیش‌فرض تنظیمات لازم را فراهم می‌کند، اما اجازه می‌دهد آن‌ها را با تنظیمات خودمان جایگزین کنیم.</p>
-<h1><strong>۵. مثال عملی: Auto-Configuration در Spring MVC</strong></h1>
-<p>فرض کن این Dependency را اضافه می‌کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
-&lt;/dependency&gt;
-</code></pre>
-</div>
-<p>Spring Boot با توجه به Dependencyهای موجود می‌تواند تنظیمات متداول Web Application را فراهم کند؛ از جمله:</p>
+<p><strong>تفاوت <code>docker run</code> و <code>docker exec</code>:</strong></p>
 <ul>
-<li>پیکربندی Spring MVC</li>
-<li>ثبت Handler Mappingها</li>
-<li>ثبت Handler Adapterها</li>
-<li>پیکربندی Message Converterها</li>
-<li>راه‌اندازی Embedded Tomcat در حالت پیش‌فرض</li>
+<li><code>run</code> = container <strong>جدید</strong> بساز و اجرا کن</li>
+<li><code>exec</code> = تو container <strong>در حال اجرا</strong> یه دستور بزن</li>
 </ul>
-<p>در نتیجه لازم نیست برای راه‌اندازی یک REST API ساده، همه این موارد را دستی تعریف کنیم.</p>
-<p>مثلاً:</p>
+<p>اینو با experiment ثابت کن:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@RestController
-@RequestMapping(&quot;/users&quot;)
-public class UserController {
+<pre><code class="language-bash"># با exec
+docker exec learn-nginx ls /
 
-    @GetMapping
-    public String getUsers() {
-        return &quot;List of users&quot;;
-    }
-}
+# با run (container جدید می‌سازه!)
+docker run nginx:alpine ls /
+# بعدش docker ps -a بزن، یه container جدید اضافه شده
 </code></pre>
 </div>
-<p>با همین کد می‌توانیم یک Endpoint داشته باشیم.</p>
-<h1><strong>۶. فایل‌های Auto-Configuration کجا هستند؟</strong></h1>
-<p>این سؤال برای مصاحبه بسیار مهم است.</p>
-<p>در نسخه‌های جدید Spring Boot، کلاس‌های Auto-Configuration معمولاً از طریق فایل زیر معرفی می‌شوند:</p>
+<hr />
+<h2>۳. چرخه حیات container (Lifecycle)</h2>
+<p>این چرخه رو کامل بفهم — سوال کلاسیک مصاحبه‌ایه:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>META-INF/spring/
-    org.springframework.boot.autoconfigure.AutoConfiguration.imports
+<pre><code>   created → running → paused
+                ↓
+              stopped (exited)
+                ↓
+              removed
 </code></pre>
 </div>
-<p>این فایل نام کلاس‌های Auto-Configuration را در اختیار Spring Boot قرار می‌دهد.</p>
-<p>برای مثال ممکن است نام کلاس‌هایی مانند این را در آن ببینی:</p>
+<h3>تمرین ۳.۱: کل چرخه رو دستی طی کن</h3>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
+<pre><code class="language-bash"># ساخت و اجرا
+docker run -d --name learn-lifecycle nginx:alpine
+docker ps                           # running ✓
+
+# توقف
+docker stop learn-lifecycle
+docker ps                           # خالیه
+docker ps -a                        # هست، ولی Exited
+
+# شروع مجدد
+docker start learn-lifecycle
+docker ps                           # دوباره running
+
+# ری‌استارت
+docker restart learn-lifecycle
+
+# pause (process متوقف، ولی container زنده)
+docker pause learn-lifecycle
+docker ps                           # STATUS: Up (Paused)
+docker unpause learn-lifecycle
+
+# kill (مثل SIGKILL)
+docker kill learn-lifecycle
+
+# حذف
+docker rm learn-lifecycle           # اگه running باشه خطا می‌ده
+docker rm -f learn-lifecycle        # اجباری
+
+# نکته: -f یعنی force
 </code></pre>
 </div>
-<p>در نسخه‌های قدیمی‌تر Spring Boot، از فایل زیر استفاده می‌شد:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>META-INF/spring.factories
-</code></pre>
-</div>
-<p>بنابراین نباید سازوکار نسخه‌های قدیمی و جدید را با هم اشتباه بگیریم.</p>
-<h1><strong>۷. چگونه بفهمیم Spring Boot چه Auto-Configurationهایی را فعال کرده است؟</strong></h1>
-<p>برای بررسی تصمیمات Spring Boot می‌توانیم از گزینه زیر استفاده کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>debug=true
-</code></pre>
-</div>
-<p>با اجرای برنامه، گزارشی به نام <strong>Condition Evaluation Report</strong> در خروجی نمایش داده می‌شود.</p>
-<p>این گزارش نشان می‌دهد:</p>
+<p><strong>سوال مهم:</strong> تفاوت <code>stop</code> و <code>kill</code> چیه؟</p>
 <ul>
-<li>کدام Auto-Configuration فعال شده است.</li>
-<li>کدام Configuration فعال نشده است.</li>
-<li>کدام شرط باعث فعال یا غیرفعال‌شدن آن شده است.</li>
+<li><code>stop</code> = SIGTERM می‌فرسته، صبر می‌کنه (پیش‌فرض ۱۰ ثانیه)، بعد SIGKILL</li>
+<li><code>kill</code> = مستقیم SIGKILL، فرصت تمیزکاری نمی‌ده</li>
 </ul>
-<p>این ابزار هنگام Debug کردن مشکلات Auto-Configuration بسیار مفید است.</p>
-<h1><strong>۸. جمع‌بندی مهم برای مصاحبه</strong></h1>
-<table>
-<thead>
-<tr>
-<th>سؤال</th>
-<th>پاسخ کوتاه</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Auto-Configuration چیست؟</td>
-<td>تنظیم خودکار Beanها براساس شرایط برنامه</td>
-</tr>
-<tr>
-<td>چگونه فعال می‌شود؟</td>
-<td>با <code>@EnableAutoConfiguration</code></td>
-</tr>
-<tr>
-<td><code>@SpringBootApplication</code> چه می‌کند؟</td>
-<td>ترکیب سه Annotation اصلی</td>
-</tr>
-<tr>
-<td>شرط فعال‌شدن Configuration چیست؟</td>
-<td>Conditional Annotations</td>
-</tr>
-<tr>
-<td>آیا می‌توانیم تنظیمات را Override کنیم؟</td>
-<td>بله، با تعریف Bean یا Configuration خودمان</td>
-</tr>
-<tr>
-<td>کلاس‌های Auto-Configuration چگونه پیدا می‌شوند؟</td>
-<td>از طریق فایل <code>AutoConfiguration.imports</code> در نسخه‌های جدید</td>
-</tr>
-</tbody>
-</table>
-<p>نکته طلایی مصاحبه</p>
-<p>Auto-Configuration به معنی ساختن تصادفی Beanها نیست؛ بلکه مجموعه‌ای از Configurationهای از پیش نوشته‌شده است که با استفاده از Conditional Annotations و بررسی محیط برنامه، تصمیم می‌گیرند چه Beanهایی باید ساخته شوند.</p>
-<h1><strong>۹. سؤال تمرینی مصاحبه</strong></h1>
-<p>فرض کن این دو Bean را داریم:</p>
+<hr />
+<h2>۴. دستورات ضروری — چیت‌شیت</h2>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-public class AppConfig {
+<pre><code class="language-bash"># ─── مشاهده ───
+docker ps                    # در حال اجرا
+docker ps -a                 # همه
+docker ps -a --format &quot;table {{.Names}}\t{{.Status}}\t{{.Ports}}&quot;
+docker logs &lt;name&gt;           # لاگ
+docker logs -f --tail 50 &lt;name&gt;
+docker inspect &lt;name&gt;        # جزئیات کامل JSON
+docker stats                 # منابع زنده (Ctrl+C)
+docker top &lt;name&gt;            # process های داخل
+docker port &lt;name&gt;           # پورت مپینگ
 
-    @Bean
-    public MyService myService() {
-        return new MyService();
-    }
-}
+# ─── تعامل ───
+docker exec -it &lt;name&gt; bash  # یا sh
+docker cp &lt;name&gt;:/path/file ./local
+docker cp ./local &lt;name&gt;:/path/file
+
+# ─── مدیریت ───
+docker stop &lt;name&gt;           # یا چند تا: docker stop a b c
+docker start &lt;name&gt;
+docker restart &lt;name&gt;
+docker rm &lt;name&gt;             # یا -f
+docker rename &lt;old&gt; &lt;new&gt;
+
+# ─── image ───
+docker images
+docker image inspect &lt;img&gt;
+docker image history &lt;img&gt;   # لایه‌ها
+docker pull &lt;img&gt;
+docker rmi &lt;img&gt;
+
+# ─── پاک‌سازی (محتاط!) ───
+# فقط container های متوقف رو پاک کن:
+docker container prune
+
+# ⚠️ هیچوقت اینا رو نزن بدون فکر:
+# docker system prune -a
+# docker volume prune
 </code></pre>
 </div>
-<p>و در یک Auto-Configuration دیگر:</p>
+<p><strong>نکته امنیتی برای تو:</strong> دستور <code>docker container prune</code> امنه چون فقط container های <strong>متوقف</strong> رو پاک می‌کنه. ولی حواست باشه، اگه از setup اصلیت یه container متوقف شده و می‌خوایش، قبلش چک کن.</p>
+<hr />
+<h2>۵. تمرین بزرگ: همه‌چیز با هم</h2>
+<p>یه بازی کن — بدون نگاه به بالا، این‌ها رو انجام بده:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@AutoConfiguration
-public class MyAutoConfiguration {
-
-    @Bean
-    @ConditionalOnMissingBean(MyService.class)
-    public MyService defaultMyService() {
-        return new MyService();
-    }
-}
+<pre><code class="language-bash"># 1. یه redis بساز که تو پس‌زمینه اجرا بشه، اسمش learn-redis، پورت ۶۳۷۹
+# 2. لاگ هاش رو ببین
+# 3. داخلش یه redis-cli بزن و یه کلید ست کن
+# 4. از بیرون (host) با یه redis-cli یا nc تستش کن
+# 5. container رو stop کن
+# 6. دوباره start کن
+# 7. داخلش ببین اون کلیدی که ست کردی هنوز هست؟
+# 8. همه چی رو پاک کن
 </code></pre>
 </div>
-<p><strong>سؤال:</strong> وقتی برنامه اجرا می‌شود، چند Bean از نوع <code>MyService</code> ساخته خواهد شد؟ چرا؟</p>
-<p>پاسخ این سؤال به تو کمک می‌کند مفهوم <code>@ConditionalOnMissingBean</code> و نحوه Override کردن Auto-Configuration را واقعاً درک کنی.</p>
+<details>
+<summary>راه‌حل (بعد از تلاش خودت باز کن)</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash"># 1
+docker run -d --name learn-redis -p 6379:6379 redis:alpine
+
+# 2
+docker logs learn-redis
+
+# 3
+docker exec -it learn-redis redis-cli
+# داخل redis-cli:
+# SET mykey &quot;hello docker&quot;
+# GET mykey
+# exit
+
+# 4 (از host، اگه redis-cli داری)
+redis-cli -h localhost -p 6379 ping
+# یا تست ساده:
+nc -zv localhost 6379
+
+# 5
+docker stop learn-redis
+
+# 6
+docker start learn-redis
+
+# 7
+docker exec -it learn-redis redis-cli GET mykey
+# → &quot;hello docker&quot; چون همون container هست!
+
+# 8
+docker rm -f learn-redis
+</code></pre>
+</div>
+</details>
+<p><strong>درس این تمرین:</strong> با <code>stop</code> و <code>start</code> دیتا می‌مونه، ولی با <code>rm</code> و <code>run</code> جدید همه‌چیز از دست می‌ره. <strong>اینجاست که Volume ضروری می‌شه.</strong></p>
+<hr />
+<h2>۶. سوالات خودآزمایی (بعد از تموم کردن، جواب بده)</h2>
+<ol>
+<li>تفاوت <code>docker run</code> و <code>docker start</code> چیه؟</li>
+<li>چرا <code>docker ps</code> بعد از <code>docker run hello-world</code> هیچی نشون نمی‌ده؟</li>
+<li><code>-it</code> یعنی چی؟ کِی لازمه؟</li>
+<li>تفاوت <code>stop</code> و <code>kill</code> چیه؟</li>
+<li>اگه container یه دیتابیس داشته باشه و <code>rm</code> کنی، دیتا می‌مونه؟ چرا؟</li>
+<li><code>docker exec</code> و <code>docker run</code> هر دو shell می‌دن، فرقشون چیه؟</li>
+<li>چرا image های <code>alpine</code> خیلی کوچیک‌ترن؟</li>
+</ol>
+<details>
+<summary>جواب‌های کوتاه</summary>
+<ol>
+<li><code>run</code> = image → container جدید + اجرا. <code>start</code> = container موجود رو دوباره اجرا.</li>
+<li>چون hello-world یه کار انجام داد و تموم شد (Exited). با <code>ps -a</code> می‌بینیش.</li>
+<li><code>-i</code> STDIN باز، <code>-t</code> ترمینال مجازی. برای shell تعاملی لازمه.</li>
+<li><code>stop</code> = SIGTERM + grace period، <code>kill</code> = مستقیم SIGKILL.</li>
+<li>اگه Volume نداشته باشه، نه. دیتا داخل لایه نوشتنی container بود، با rm می‌ره.</li>
+<li><code>exec</code> تو container <strong>در حال اجرا</strong>، <code>run</code> یه container <strong>جدید</strong>.</li>
+<li>Alpine Linux پایه‌اش فقط ~۵ مگه، با busybox به‌جای coreutils.</li>
+</ol>
+</details>
+<hr />
+<h2>۷. قدم بعدی</h2>
+<p>وقتی اینا رو تمرین کردی و جواب سوال‌ها رو <strong>بدون نگاه</strong> بلد بودی، برو مرحله ۲: <strong>نوشتن Dockerfile</strong>.</p>
+<p>تمرین پیشنهادی بین مرحله ۱ و ۲:</p>
+<blockquote>
+<p>یه اسکریپت bash بنویس که همه <code>learn-*</code> ها رو پاک کنه:</p>
+<pre><code class="language-bash">docker ps -a --filter &quot;name=learn-&quot; --format &quot;{{.Names}}&quot; | xargs -r docker rm -f
+</code></pre>
+<p>این می‌شه &quot;دکمه ریست&quot; محیط یادگیریت.</p>
+</blockquote>
+<hr />
+<p><strong>آماده‌ای بریم مرحله ۲ (Dockerfile)؟</strong> یا اول می‌خوای روی یکی از این تمرین‌ها با هم عمیق‌تر کار کنیم؟ مثلاً می‌تونم کمکت کنم:</p>
+<ul>
+<li>با یه مثال واقعی از پروژه خودت تمرین کنیم</li>
+<li>شبکه‌های Docker رو زودتر ببینیم (چون compose هات ازشون استفاده می‌کنن)</li>
+<li>یه سناریوی عیب‌یابی (troubleshooting) واقعی بسازیم</li>
+</ul>
 </div>
 
 </div>

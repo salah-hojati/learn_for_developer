@@ -91,7 +91,7 @@ public class MarkdownMergerStepSeq {
     private static ArrayList<String> getStep0(int x, int y,String step) throws IOException {
         Properties props = new Properties();
         try (var reader = new InputStreamReader(
-                new FileInputStream("step.properties"),
+                new FileInputStream(step),
                 StandardCharsets.UTF_8)) {
             props.load(reader);
         }
