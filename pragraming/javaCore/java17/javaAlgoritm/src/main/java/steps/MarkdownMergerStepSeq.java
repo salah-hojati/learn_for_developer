@@ -160,6 +160,7 @@ public class MarkdownMergerStepSeq {
     private static void appendFileContent(Path file, BufferedWriter writer) throws IOException {
         writer.write("\n\n<!-- SOURCE: " + file.getFileName() + " -->\n");
         writer.write("# File: " + file.getFileName() + "\n\n");
+        writer.write("# Location: " + file.getParent().toString() + "\n\n");
 
         String content = Files.readString(file, StandardCharsets.UTF_8);
         Path baseDir = file.getParent();  // تصاویر نسبت به همین پوشه resolve می‌شوند
