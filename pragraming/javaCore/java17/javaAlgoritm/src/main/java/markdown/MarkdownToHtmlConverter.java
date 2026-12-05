@@ -31,10 +31,10 @@ public class MarkdownToHtmlConverter {
         Path inputPath  = Path.of("C:\\Users\\salah1\\IdeaProjects\\learn_for_developer\\enForMyKids\\base\\hirbod.md");
         Path outputPath = Path.of(System.getProperty("user.dir"), defaultName + ".html");
 
-//        if (args.length >= 2) {
-//            inputPath  = Path.of(args[0]);
-//            outputPath = Path.of(args[1]);
-//        }
+        if (args.length >= 2) {
+            inputPath  = Path.of(args[0]);
+            outputPath = Path.of(System.getProperty("user.dir"),args[1]);
+        }
 
         try {
             convert(inputPath, outputPath);
