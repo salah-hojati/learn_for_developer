@@ -1206,716 +1206,6 @@ CompletableFuture&lt;OrderSummary&gt; pipeline =
 <li>Can you collect parallel stream results with <code>allOf</code> and <code>join</code>?</li>
 </ul>
 <p>If you want, I can turn this into a set of practice questions or a compact cheat sheet.</p>
-<!-- SOURCE: lesson-01-anatomy-of-a-container.md -->
-<h1>File: lesson-01-anatomy-of-a-container.md</h1>
-<h1>Location: devOps/Kubernetes/kubernetes_for_developer_ CKAD/kubernetes-zero-to-production/docs/01-fundamentals</h1>
-<hr />
-<h2>title: Lesson 01 - The Anatomy of a Container
-module: 01 Fundamentals
-lesson: 1
-status: Complete
-tags: [kubernetes, containers, namespaces, cgroups, linux, docker]</h2>
-<h1>Lesson 01 - The Anatomy of a Container (Namespaces and cgroups)</h1>
-<h2>Table of Contents</h2>
-<ul>
-<li><a href="#learning-objectives">Learning Objectives</a></li>
-<li><a href="#prerequisites">Prerequisites</a></li>
-<li><a href="#real-world-motivation">Real-world Motivation</a></li>
-<li><a href="#core-concepts">Core Concepts</a></li>
-<li><a href="#architecture">Architecture</a></li>
-<li><a href="#ascii-diagrams">ASCII Diagrams</a></li>
-<li><a href="#standalone-diagrams">Standalone Diagrams</a></li>
-<li><a href="#hands-on">Hands-on</a></li>
-<li><a href="#commands">Commands</a></li>
-<li><a href="#yaml-explanation">YAML Explanation</a></li>
-<li><a href="#production-notes">Production Notes</a></li>
-<li><a href="#best-practices">Best Practices</a></li>
-<li><a href="#common-mistakes">Common Mistakes</a></li>
-<li><a href="#troubleshooting">Troubleshooting</a></li>
-<li><a href="#interview-questions">Interview Questions</a></li>
-<li><a href="#scenario-questions">Scenario Questions</a></li>
-<li><a href="#quiz">Quiz</a></li>
-<li><a href="#revision">Revision</a></li>
-<li><a href="#cheat-sheet">Cheat Sheet</a></li>
-<li><a href="#references">References</a></li>
-<li><a href="#related-lessons">Related Lessons</a></li>
-<li><a href="#coming-next">Coming Next</a></li>
-</ul>
-<hr />
-<h2>Learning Objectives</h2>
-<p>By the end of this lesson you will be able to:</p>
-<ul>
-<li>Explain what a container actually is at the Linux kernel level, not just &quot;a box that runs apps&quot;.</li>
-<li>Distinguish between Linux <strong>Namespaces</strong> (what a process can <em>see</em>) and <strong>cgroups</strong> (what a process can <em>use</em>).</li>
-<li>Compare containers with Virtual Machines and explain the shared-kernel model.</li>
-<li>Describe how Kubernetes, the Container Runtime Interface (CRI), and the Linux kernel work together to run a container.</li>
-<li>Create, inspect, and clean up a container with Docker to prove namespaces and cgroups are real.</li>
-<li>Explain common production signals such as <code>OOMKilled</code> (exit code 137).</li>
-</ul>
-<p>This is the conceptual foundation for every later lesson. If you master this now, debugging production incidents later becomes dramatically easier.</p>
-<h2>Prerequisites</h2>
-<ul>
-<li>A Linux machine (Ubuntu preferred) or a terminal.</li>
-<li>Basic terminal comfort: running commands and reading output.</li>
-<li>Docker installed for the hands-on section. If Docker is not available, the concepts still apply and the commands can be run on a Linux host without it (with slightly different output).</li>
-<li>No prior Kubernetes knowledge is required. This lesson starts from first principles.</li>
-</ul>
-<h3>Installing Docker</h3>
-<pre><code class="language-bash"># Ubuntu/Debian
-sudo apt-get update
-sudo apt-get install -y docker.io
-sudo usermod -aG docker $USER
-# Log out and back in for group changes to take effect
-
-# Verify
-docker --version
-</code></pre>
-<h3>Optional: Setting Up kind for Later Lessons</h3>
-<p>As you progress through this curriculum, you will need a Kubernetes cluster. Install kind now so you are ready:</p>
-<pre><code class="language-bash"># Linux (amd64)
-curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.23.0/kind-linux-amd64
-chmod +x ./kind
-sudo mv ./kind /usr/local/bin/kind
-
-# Create a cluster
-kind create cluster --name learning
-
-# Verify
-kubectl cluster-info --context kind-learning
-kubectl get nodes
-</code></pre>
-<p>Clean up when done:</p>
-<pre><code class="language-bash">kind delete cluster --name learning
-</code></pre>
-<h2>Real-world Motivation</h2>
-<p>Two classic failure modes in software delivery directly motivated containers:</p>
-<p><strong>1. The &quot;It Works on My Machine&quot; problem.</strong> A developer writes code on a laptop and it runs perfectly. They ship the same code to a production server and it crashes. Why? The production server has a different Java version, a missing system library, an older glibc, or a different operating system configuration. The application worked on the laptop not because it was correct everywhere but because it only worked with <em>that laptop's</em> exact environment.</p>
-<p><strong>2. The resource starvation (noisy neighbor) problem.</strong> Multiple applications share one server. One application develops a memory leak and gradually consumes all of the server's RAM. The kernel's Out-Of-Memory killer starts terminating processes until the leak is gone. Because nothing isolated one app from another, unrelated healthy applications are killed too. A single bad application takes down the whole machine.</p>
-<p>Containers solve both problems:</p>
-<ul>
-<li>They package the application <strong>code plus all of its dependencies</strong> (libraries, runtimes, config) into a single image that runs identically anywhere.</li>
-<li>They restrict how much <strong>CPU, memory, and I/O</strong> an application may use, so one faulty app can no longer starve or crash its neighbors.</li>
-</ul>
-<p>Understanding these fundamentals is not academic. When you see a Pod stuck in <code>CrashLoopBackOff</code> with exit code 137, or a node mysteriously under memory pressure, the answer lives in the mechanisms covered in this lesson.</p>
-<h3>Real Company Examples</h3>
-<p><strong>Google:</strong> At Google, everything runs in containers. They invented the concept of Borg, which directly inspired Kubernetes. When you run a search on Google, a container processes it. They use strict cgroup limits to ensure a query from one user does not starve resources from another user's query.</p>
-<p><strong>Netflix:</strong> Netflix uses containers to run its streaming algorithms. By using cgroups, they ensure that the recommendation engine never consumes so much CPU that the actual video streaming service crashes.</p>
-<h2>Core Concepts</h2>
-<p>A container is a <strong>standard Linux process</strong> whose visibility and resource usage are constrained by two kernel features. Nothing more, nothing less.</p>
-<blockquote>
-<p>Container = Linux process + Namespaces (isolation) + cgroups (limitation)</p>
-</blockquote>
-<p><strong>Namespaces (isolation): the blindfold.</strong> Namespaces hide parts of the system from a process. Each container gets its own view of the process tree, network interfaces, and filesystem. A process inside a container believes it is alone on the machine. This is achieved by giving each container its own set of kernel data structures for things like PIDs, mounts, and network stacks.</p>
-<p><strong>cgroups (limitation): the leash.</strong> Control Groups limit, account for, and isolate how much CPU, memory, and I/O a collection of processes may use. If a container tries to exceed its memory cgroup limit, the Linux kernel's Out-Of-Memory Killer terminates the offending process.</p>
-<h3>Explain Like I'm 12</h3>
-<p>Imagine you live in a big house with your family. Normally everyone shares the kitchen, the living room, and the electricity. Now imagine we build a soundproof wall inside your room. You cannot hear anyone else and they cannot hear you. From your perspective you are the only person in the house. That is a <strong>namespace</strong>.</p>
-<p>Now we put a lock on your electrical panel so you can only use 10% of the house's electricity. If you try to use more, the lights in your room go out. That is a <strong>cgroup</strong>.</p>
-<p>A container is simply a room with a soundproof wall (namespace) and an electricity limit (cgroup).</p>
-<h3>Explain Like I'm a Junior Engineer</h3>
-<p>A container is <strong>not</strong> a virtual machine.</p>
-<ul>
-<li>A VM has its own complete guest operating system kernel.</li>
-<li>A container <strong>shares</strong> the host's Linux kernel.</li>
-</ul>
-<p>To keep containers isolated, Linux provides two features:</p>
-<ul>
-<li><strong>Namespaces</strong> give isolation. Key types include PID (processes), NET (network), MNT (mount points), UTS (hostname), IPC (inter-process communication), and USER (user ID mapping).</li>
-<li><strong>cgroups</strong> give resource accounting and limitation. The kernel's CPU scheduler and memory manager enforce these limits.</li>
-</ul>
-<h3>Explain Technically</h3>
-<p>Containers are simply Linux processes constrained by kernel features:</p>
-<ul>
-<li><strong>Namespaces</strong> hide shared kernel resources so each container sees a private copy of them.</li>
-<li><strong>cgroups</strong> bound how many resources (CPU time, memory pages, block and network I/O) those processes can consume.</li>
-</ul>
-<p>The container runtime marshals the underlying kernel calls, but it does not add any magic of its own.</p>
-<h3>How Kubernetes Implements It Internally</h3>
-<p>Kubernetes itself does not create containers. The <strong>kubelet</strong>, an agent running on every worker node, communicates with a <strong>Container Runtime Interface (CRI)</strong> implementation such as <code>containerd</code> or <code>CRI-O</code>. The runtime in turn invokes Linux system calls such as <code>clone()</code> and <code>unshare()</code> to create the namespaces and cgroups for the container process. The kubelet simply says &quot;run this image&quot;.</p>
-<pre><code>kubectl apply --&gt; kubelet --&gt; containerd (CRI) --&gt; Linux kernel
-                                              --&gt; clone()/unshare()
-                                              --&gt; create namespaces and cgroups --&gt; container process
-</code></pre>
-<h3>Why Kubernetes Was Designed That Way</h3>
-<p>Kubernetes is deliberately decoupled from the underlying hardware and operating system. By relying on standard Linux primitives through the CRI abstraction, Kubernetes can run on any Linux machine. This lets many containers run securely on a single node without interfering with one another, and lets you swap runtimes (containerd, CRI-O) without changing how you write manifests.</p>
-<h2>Architecture</h2>
-<p>To understand containers you must look at the Linux kernel. A container is not a virtual machine. A VM has its own entire operating system kernel. A container shares the host's Linux kernel.</p>
-<p>The two mechanisms live inside the shared kernel:</p>
-<ul>
-<li><strong>Namespaces</strong> isolate what each container can see (its own ID, mount, network space).</li>
-<li><strong>cgroups</strong> bound what each container can use (CPU, memory, I/O).</li>
-</ul>
-<p>Different containers on the same host therefore appear as separate, private machines even though they run on one shared kernel.</p>
-<h3>Terminology</h3>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Namespace</td>
-<td>A Linux kernel feature that partitions kernel resources so that one set of processes sees one set of resources while another set sees a different set.</td>
-</tr>
-<tr>
-<td>cgroup</td>
-<td>Control Group. A Linux kernel feature that limits, accounts for, and isolates the resource usage (CPU, memory, disk I/O, network) of a collection of processes.</td>
-</tr>
-<tr>
-<td>Container Runtime</td>
-<td>The software responsible for running containers, for example containerd, CRI-O, or Docker.</td>
-</tr>
-<tr>
-<td>Image</td>
-<td>A read-only template containing instructions and content for creating a container.</td>
-</tr>
-<tr>
-<td>Volume</td>
-<td>A mechanism to persist data outside the container's ephemeral filesystem.</td>
-</tr>
-<tr>
-<td>OOM Killer</td>
-<td>The Linux Out-Of-Memory killer, which terminates processes that exceed their memory cgroup limit.</td>
-</tr>
-<tr>
-<td>CFS</td>
-<td>The Completely Fair Scheduler, the part of the Linux kernel that enforces CPU limits.</td>
-</tr>
-</tbody>
-</table>
-<h3>Namespace Types</h3>
-<table>
-<thead>
-<tr>
-<th>Namespace</th>
-<th>Isolates</th>
-<th>What the container no longer sees</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PID</td>
-<td>Process IDs</td>
-<td>The host's other processes; container-only process tree.</td>
-</tr>
-<tr>
-<td>NET</td>
-<td>Network stack</td>
-<td>The host's interfaces and routing tables; its own IP address.</td>
-</tr>
-<tr>
-<td>MNT</td>
-<td>Mount points</td>
-<td>The host's full filesystem layout; its own mount view.</td>
-</tr>
-<tr>
-<td>UTS</td>
-<td>Hostname and domain</td>
-<td>The host hostname; it can set its own.</td>
-</tr>
-<tr>
-<td>IPC</td>
-<td>Inter-process communication</td>
-<td>Host POSIX message queues and shared memory.</td>
-</tr>
-<tr>
-<td>USER</td>
-<td>User and group IDs</td>
-<td>Host user account mapping; it can map its own UIDs.</td>
-</tr>
-</tbody>
-</table>
-<h3>How It Works Internally</h3>
-<p>When the kubelet starts a Pod (which contains containers), it reads the Pod spec and configures the two mechanisms:</p>
-<ul>
-<li>For <strong>requests and limits</strong>, it configures cgroups such as <code>cpu.shares</code> and <code>memory.limit_in_bytes</code>.</li>
-<li>For <strong>isolation</strong>, it configures namespaces such as PID, NET, and MNT.</li>
-<li>If a process exceeds <code>memory.limit_in_bytes</code>, the Linux kernel invokes the OOM Killer and terminates the process.</li>
-</ul>
-<h3>Step-by-Step Workflow</h3>
-<p>When you run a container, whether through Docker or Kubernetes, the following steps happen under the hood:</p>
-<ol>
-<li>The user runs <code>docker run</code> or <code>kubectl apply</code>.</li>
-<li>The container runtime receives the instruction.</li>
-<li>The runtime downloads the image (if not already present locally).</li>
-<li>The runtime extracts the image filesystem.</li>
-<li>The runtime calls the Linux kernel to create a new process.</li>
-<li>The kernel creates new namespaces for the process (PID, NET, MNT, etc.).</li>
-<li>The kernel applies cgroup limits to the process (CPU, memory).</li>
-<li>The process starts inside its isolated bubble.</li>
-</ol>
-<p>From the container's perspective, it is the only thing running on the machine. From the host's perspective, it is just another process with restricted visibility and resource usage.</p>
-<h3>Container Lifecycle</h3>
-<p>A container is not always running. It passes through a defined set of states:</p>
-<table>
-<thead>
-<tr>
-<th>State</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Created</td>
-<td>The runtime has registered the container with the OS, but the application process has not started yet.</td>
-</tr>
-<tr>
-<td>Running</td>
-<td>The application process is executing inside the container.</td>
-</tr>
-<tr>
-<td>Paused</td>
-<td>(Optional) The process is frozen by the runtime. All threads are suspended.</td>
-</tr>
-<tr>
-<td>Stopped</td>
-<td>The process has exited or been killed (either intentionally or by the OOM killer).</td>
-</tr>
-<tr>
-<td>Deleted</td>
-<td>The container filesystem and metadata are removed. All traces are gone.</td>
-</tr>
-</tbody>
-</table>
-<p>Understanding the lifecycle matters for debugging. A container stuck in <code>Created</code> means the runtime could not start the process. A container that keeps transitioning between <code>Running</code> and <code>Stopped</code> with high exit codes usually indicates a bug or a missing dependency.</p>
-<h3>Containers vs Virtual Machines</h3>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Virtual Machine (VM)</th>
-<th>Container</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>OS Kernel</td>
-<td>Has its own full guest kernel</td>
-<td>Shares the host kernel</td>
-</tr>
-<tr>
-<td>Isolation</td>
-<td>Hardware-level (Hypervisor)</td>
-<td>OS-level (Namespaces)</td>
-</tr>
-<tr>
-<td>Size</td>
-<td>Gigabytes (GB)</td>
-<td>Megabytes (MB)</td>
-</tr>
-<tr>
-<td>Boot Time</td>
-<td>Minutes</td>
-<td>Seconds</td>
-</tr>
-<tr>
-<td>Resource Overhead</td>
-<td>High (runs full OS)</td>
-<td>Low (shares kernel)</td>
-</tr>
-<tr>
-<td>Security Boundary</td>
-<td>Stronger (hardware isolation)</td>
-<td>Weaker (kernel is shared)</td>
-</tr>
-</tbody>
-</table>
-<p>The shared-kernel model is why containers are fast and lightweight. It is also why you must be careful: if the host kernel panics, all containers on that host die. VMs do not have this problem because each has its own isolated kernel.</p>
-<h3>Real Company Examples</h3>
-<p><strong>Google:</strong> At Google, everything runs in containers. They invented the concept of Borg, which directly inspired Kubernetes. When you run a search on Google, a container processes it. They use strict cgroup limits to ensure a query from one user does not starve resources from another user's query.</p>
-<p><strong>Netflix:</strong> Netflix uses containers to run its streaming algorithms. By using cgroups, they ensure that the recommendation engine never consumes so much CPU that the actual video streaming service crashes.</p>
-<h3>Common Myths</h3>
-<table>
-<thead>
-<tr>
-<th>Myth</th>
-<th>Fact</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&quot;Containers are just lightweight VMs.&quot;</td>
-<td>This is dangerously wrong. VMs virtualize hardware. Containers virtualize the OS. They do not have their own kernel. If the host kernel panics, all containers on that host die.</td>
-</tr>
-<tr>
-<td>&quot;Containers are a strong security boundary by default.&quot;</td>
-<td>Containers provide OS-level isolation, not a hardened boundary. A namespace breakout can grant access to the host. Defense in depth is required.</td>
-</tr>
-<tr>
-<td>&quot;Docker is the only way to run containers.&quot;</td>
-<td>Docker is one container runtime. Kubernetes can use containerd, CRI-O, or any CRI-compliant runtime. Docker is not required.</td>
-</tr>
-</tbody>
-</table>
-<p>The result is that the container's resource usage is both accounted for and bounded by the kernel itself, independent of what any user-space component decides to do.</p>
-<h2>ASCII Diagrams</h2>
-<p>Think of a container as a regular Linux process wearing a blindfold (namespaces) and tied to a leash (cgroups).</p>
-<pre><code>[ Linux Kernel ]
-        |
-   +----------+        &lt;- Isolation (Blindfold = Namespaces)
-   | Process  |        &lt;- It only sees its own PID (e.g. PID 1)
-   | (Container) |      &lt;- It only sees its own IP address
-   +----------+
-        |
-   [ cgroups ]         &lt;- Limitation (Leash)
-        |
-   Max 512MB RAM
-   Max 0.5 CPU
-</code></pre>
-<h3>Host View</h3>
-<pre><code>                         Host Machine
-+--------------------------------------------------------------+
-|                      Linux Kernel (Shared)                     |
-|                                                                |
-|   +-----------------------------+   +-----------------------+   |
-|   |  Namespace Container 1 (PID/NET/MNT) |   |  cgroup Container 1 |   |
-|   |    - App code              |   |  Max 512MB RAM      |   |
-|   |    - Libraries             |   |  Max 0.5 CPU        |   |
-|   +-----------------------------+   +-----------------------+   |
-|                                                                |
-|   +-----------------------------+   +-----------------------+   |
-|   |  Namespace Container 2 (PID/NET/MNT) |   |  cgroup Container 2 |   |
-|   |    - App code              |   |  Max 1GB RAM        |   |
-|   |    - Libraries             |   |  Max 1.0 CPU        |   |
-|   +-----------------------------+   +-----------------------+   |
-+----------------------------------------------------------------+
-</code></pre>
-<p>Each container believes it owns the machine, while the kernel silently hides the rest (namespace) and caps its appetite (cgroup).</p>
-<h2>Hands-on</h2>
-<p>Objective: <strong>Prove that two containers can run the same process (for example <code>sh</code>) and each believes it is Process ID 1, without conflicting.</strong></p>
-<p>This mirrors the <code>isolation</code> half of the container story. A matching lab lives at <a href="../../labs/lab-01-anatomy-of-a-container.md">labs/lab-01-anatomy-of-a-container.md</a>.</p>
-<p>Step 1 - Check the host's processes:</p>
-<pre><code class="language-bash">ps aux | head -n 10
-</code></pre>
-<p>You will see the host's normal processes, with <code>systemd</code> or <code>init</code> as PID 1.</p>
-<p>Step 2 - Start an isolated container:</p>
-<pre><code class="language-bash">docker run -it --memory=&quot;512m&quot; --cpus=&quot;1&quot; ubuntu:22.04 /bin/bash
-</code></pre>
-<ul>
-<li><code>-it</code>: interactive terminal.</li>
-<li><code>--memory=&quot;512m&quot;</code>: creates a cgroup limiting RAM to 512MB.</li>
-<li><code>--cpus=&quot;1&quot;</code>: creates a cgroup limiting CPU to one core.</li>
-</ul>
-<p>Step 3 - Look around inside the container:</p>
-<pre><code class="language-bash">ps aux
-</code></pre>
-<p>The output shows <code>/bin/bash</code> as PID 1. The host's <code>systemd</code> and other processes are invisible. This is the PID namespace working.</p>
-<p>Step 4 - Optional: confirm the cgroup limit is real by running a memory-heavy command and watching the container get killed (see the Mini Project in <a href="#scenario-questions">Scenario Questions</a> and the Troubleshooting section for the <code>OOMKilled</code> result).</p>
-<p>Step 5 - Cleanup:</p>
-<pre><code class="language-bash">exit
-</code></pre>
-<p>Verification: You created a Linux namespace in which a process believes it is the only thing running, and a cgroup that restricts its resources.</p>
-<h2>Commands</h2>
-<pre><code class="language-bash"># Inspect the host's process tree
-ps aux | head -n 10
-
-# Run an isolated container with a memory and CPU cgroup
-docker run -it --memory=&quot;512m&quot; --cpus=&quot;1&quot; ubuntu:22.04 /bin/bash
-
-# See only the container's processes (PID namespace)
-ps aux
-
-# Inspect cgroups directly on a Linux host (namespaces/cgroups for this shell)
-cat /proc/self/cgroup
-
-# Inspect the memory cgroup limit for the current process
-cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2&gt;/dev/null
-
-# Inspect the network namespace
-ip link
-
-# Leave the container
-exit
-
-# See containers that were killed for exceeding memory limits
-docker ps -a
-
-# Inspect exit metadata of a previously run container
-docker inspect &lt;container-id&gt; | grep -i oom
-</code></pre>
-<h2>YAML Explanation</h2>
-<p>Containers do not have to be authored in YAML, but in Kubernetes a Pod manifest's <code>resources</code> field is translated by the kubelet into the exact cgroup settings we discussed. This is where namespaces and cgroups meet Kubernetes declarations.</p>
-<pre><code class="language-yaml">apiVersion: v1
-kind: Pod
-metadata:
-  name: resource-demo
-spec:
-  containers:
-    - name: app
-      image: nginx:1.25.2-alpine
-      resources:
-        requests:
-          cpu: &quot;0.5&quot;
-          memory: &quot;256Mi&quot;
-        limits:
-          cpu: &quot;1&quot;
-          memory: &quot;512Mi&quot;
-</code></pre>
-<p>Field-by-field explanation:</p>
-<ul>
-<li><code>requests.cpu</code> and <code>requests.memory</code>: a <em>guarantee</em>. These map to cgroup shares (<code>cpu.shares</code> and cgroup memory) and reserve capacity so the scheduler places the Pod safely. The kernel guarantees this much.</li>
-<li><code>limits.cpu</code>: a hard ceiling enforced by the Completely Fair Scheduler (CFS). The process may be throttled to stay under it.</li>
-<li><code>limits.memory</code>: a hard ceiling enforced by the memory cgroup. Exceeding it triggers the OOM Killer and the container exits with code 137 (<code>OOMKilled</code>).</li>
-</ul>
-<p>The rule of thumb: requests protect you from noisy neighbors, limits protect your neighbors from you. In Kubernetes you should usually set requests and limits together.</p>
-<h2>Production Notes</h2>
-<p>From Listing in an image, to operating at scale, some things change:</p>
-<ul>
-<li><strong>Always set memory limits.</strong> If a container leaks, it would otherwise consume the whole node and crash critical system processes. Setting the memory limit gives the kernel a boundary it can enforce before damage spreads.</li>
-<li><strong>Run as non-root.</strong> Even though containers are isolated, if an attacker escapes the namespace they are root on the host node. Use a dedicated non-root user in the image and a read-only root filesystem.</li>
-<li><strong>Pin image tags.</strong> Never use <code>latest</code>. If you use <code>nginx:latest</code>, a new version might be pulled tomorrow that breaks your app. Use <code>nginx:1.25.2-alpine</code> and promote images by immutable digest in serious environments.</li>
-<li><strong>Set CPU limits carefully.</strong> Aggressive CPU limits can cause CFS throttling and latency spikes. Measure before capping.</li>
-<li><strong>Do not store state inside the container.</strong> A container is ephemeral by design. Use volumes for anything that must survive a restart.</li>
-<li><strong>Distinguish requests from limits.</strong> In production, requests protect you and limits protect neighbors. Match them to expected capacity and headroom.</li>
-</ul>
-<h3>When to Use / When NOT to Use</h3>
-<p>Use containers when you need:</p>
-<ul>
-<li>Microservices architecture.</li>
-<li>Identical behavior across dev, staging, and prod.</li>
-<li>To pack many applications onto a single server efficiently.</li>
-</ul>
-<p>Do NOT use containers when:</p>
-<ul>
-<li>The workload needs strict hardware-level isolation or custom kernel modules. Use a VM.</li>
-<li>The application needs a specific kernel version to run, for example a specialized network appliance. Containers share the host kernel.</li>
-</ul>
-<h3>Performance and Security Considerations</h3>
-<p><strong>Performance:</strong> Containers have near-zero performance overhead compared to bare metal because they use the host kernel directly. However, with strict CPU limits the Linux CFS may throttle the CPU, which can cause latency spikes. Tune limits to your real workload.</p>
-<p><strong>Security:</strong> Containers are not a security boundary by default. If an attacker escapes the namespace (a container breakout), they gain access to the host. Mitigate by running with a read-only filesystem, dropping all Linux capabilities where possible, using rootless builds, and applying namespace-isolation plus resource limits at the cluster level (covered in Module 07).</p>
-<h2>Best Practices</h2>
-<ul>
-<li>Set memory and CPU limits on every container.</li>
-<li>Run application processes as a non-root user with minimal capabilities.</li>
-<li>Pin images to immutable tags or digests, never <code>latest</code>.</li>
-<li>Use volumes for any persistent state.</li>
-<li>Keep images small: use a minimal base, multi-stage builds, and remove unnecessary packages.</li>
-<li>Place requests (guarantee) and limits (ceiling) deliberately and review them under load.</li>
-<li>Prefer read-only root filesystems and drop the <code>ALL</code> capabilities, then re-add only what is needed.</li>
-<li>Never store credentials or secrets in the image; inject them via Secrets (Module 06).</li>
-</ul>
-<h2>Common Mistakes</h2>
-<table>
-<thead>
-<tr>
-<th>Mistake</th>
-<th>Why It Happens</th>
-<th>How to Avoid It</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Running containers as root</td>
-<td>Convenience; base images default to root</td>
-<td>Add a non-root user, run with <code>USER</code> in the Dockerfile, drop capabilities.</td>
-</tr>
-<tr>
-<td>Not setting resource limits</td>
-<td>Oversight, or fear of throttling</td>
-<td>Always set <code>resources.limits</code>; start from observed baselines.</td>
-</tr>
-<tr>
-<td>Storing data inside the container</td>
-<td>Not understanding containers are ephemeral</td>
-<td>Use volumes or Persistent Volumes for state.</td>
-</tr>
-<tr>
-<td>Using <code>latest</code> tags</td>
-<td>Speed of iteration</td>
-<td>Use pinned tags, then promote by digest.</td>
-</tr>
-<tr>
-<td>Treating containers as VMs</td>
-<td>Confusing isolation models</td>
-<td>Remember the shared kernel; security and kernel assumptions differ.</td>
-</tr>
-<tr>
-<td>Blindly setting huge CPU limits</td>
-<td>Trying to avoid throttling</td>
-<td>Measure real usage and set matching requests and limits.</td>
-</tr>
-</tbody>
-</table>
-<h2>Troubleshooting</h2>
-<p><strong>Symptom: container dies immediately with exit code 137 and is reported <code>OOMKilled</code>.</strong>
-Cause: the Linux kernel terminated the process because it exceeded the memory limit set by the memory cgroup.
-Fix: increase the memory limit in the container or Pod configuration, or fix the memory leak in the application code.</p>
-<p>Diagnosis steps:</p>
-<pre><code class="language-bash"># List all containers, including stopped ones
-docker ps -a
-
-# Inspect the OOM/state of a specific container
-docker inspect &lt;container-id&gt; | grep -i -E &quot;state|oom&quot;
-
-# On Kubernetes
-kubectl describe pod &lt;pod-name&gt;
-kubectl get pod &lt;pod-name&gt; -o jsonpath='{.status.containerStatuses[0].state}'
-</code></pre>
-<p>Other frequent issues:</p>
-<ul>
-<li><strong><code>CrashLoopBackOff</code></strong>: the process exits immediately, often due to missing config or a failed start. Check logs.</li>
-<li><strong>High latency under CPU limit</strong>: CFS throttling. Relax the CPU limit or request more CPU.</li>
-<li><strong>Cannot see host processes</strong>: expected inside a PID namespace. Use the host PID namespace if you intentionally want to see them.</li>
-<li><strong><code>Permission denied</code> on startup</strong>: often the container runs as root or lacks a device/capability.</li>
-</ul>
-<h2>Interview Questions</h2>
-<p>If asked about this topic, be precise and concrete.</p>
-<p><strong>Q: What is the difference between a container and a virtual machine?</strong>
-A: A VM virtualizes the hardware and runs a full guest operating system kernel. A container shares the host's kernel and uses Linux features, namespaces for isolation and cgroups for resource limits.
-<em>Common wrong answer:</em> &quot;Containers are just smaller VMs.&quot; This fails to mention the shared kernel, which is the defining difference.</p>
-<p><strong>Q: How do containers isolate processes if they share the same kernel?</strong>
-A: Through Linux namespaces. Namespace types such as PID, NET, and MNT restrict what a process can see, making it believe it is the only process on the system.</p>
-<p><strong>Q: What is an <code>OOMKilled</code> container and which kernel feature is responsible?</strong>
-A: An <code>OOMKilled</code> container tried to consume more memory than allowed. The Linux kernel's cgroup feature enforces the limit, and when it is breached the OOM Killer terminates the process.</p>
-<p><strong>Q: Does Kubernetes run containers directly?</strong>
-A: No. The kubelet talks to a Container Runtime Interface (CRI) implementation, for example containerd or CRI-O, which makes the kernel calls that create the namespaces and cgroups.</p>
-<p><strong>Q: What namespace types do you know and what do they isolate?</strong>
-A: PID (processes), NET (network stack), MNT (mount points), UTS (hostname), IPC (inter-process communication), and USER (user and group IDs).</p>
-<p><strong>Q: Are containers a strong security boundary by default?</strong>
-A: No. They provide OS-level isolation, not a hardened boundary. A namespace breakout can grant access to the host. Defense in depth is required.</p>
-<h2>Scenario Questions</h2>
-<p><strong>Scenario 1:</strong> You have two containers on the same node. Container A starts consuming 100% of the CPU and container B becomes unresponsive. Why did this happen, and how do you fix it?
-A: Container A most likely has no CPU cgroup limit, so it starves the node of CPU resources. Apply CPU requests and limits so the kernel scheduler throttles container A, leaving CPU for container B.</p>
-<p><strong>Scenario 2 (Mini Project - The Resource Hog):</strong> Prove the OOM behavior yourself.</p>
-<pre><code class="language-bash"># Run a container with NO memory limit and observe how it affects the host
-docker run -it ubuntu:22.04 /bin/bash
-# inside: run yes &gt; /dev/null and observe CPU saturation
-
-# Stop it, then run again with a hard memory limit
-docker run -it --memory=&quot;100m&quot; ubuntu:22.04 /bin/bash
-# inside: run a command that allocates a lot of RAM
-</code></pre>
-<p>Observe that the unlimited container can destabilize the CPU, while the limited container is killed as soon as it exceeds 100MB.</p>
-<h2>Quiz</h2>
-<ol>
-<li>
-<p>What do cgroups provide?</p>
-<ul>
-<li>A. Networking isolation</li>
-<li>B. Resource accounting and limits for CPU, memory, and I/O</li>
-<li>C. The container image format</li>
-<li>D. A separate operating system kernel</li>
-</ul>
-</li>
-<li>
-<p>Which statement about containers is correct?</p>
-<ul>
-<li>A. Containers have their own full kernel</li>
-<li>B. Containers share the host's Linux kernel</li>
-<li>C. Containers require a hypervisor</li>
-<li>D. Containers cannot run on Linux</li>
-</ul>
-</li>
-<li>
-<p>Which kernel feature enforces a memory limit and triggers the OOM killer?</p>
-<ul>
-<li>A. Namespaces</li>
-<li>B. cgroups</li>
-<li>C. iptables</li>
-<li>D. SELinux</li>
-</ul>
-</li>
-<li>
-<p>The PID namespace lets a container process believe it is which PID?</p>
-<ul>
-<li>A. 0</li>
-<li>B. 1</li>
-<li>C. 42</li>
-<li>D. 65535</li>
-</ul>
-</li>
-<li>
-<p>What does the kubelet actually instruct the runtime to do?</p>
-<ul>
-<li>A. Compile the application</li>
-<li>B. Run a container image via the CRI</li>
-<li>C. Install a hypervisor</li>
-<li>D. Create a virtual machine</li>
-</ul>
-</li>
-</ol>
-<p>Answers: 1-B, 2-B, 3-B, 4-B, 5-B.</p>
-<h2>Revision</h2>
-<p>One-minute revision:</p>
-<ul>
-<li>A container is a standard Linux process.</li>
-<li>Namespaces isolate what the process sees.</li>
-<li>cgroups limit what the process can use.</li>
-<li>Kubernetes does not run containers itself; it tells a container runtime, which tells the Linux kernel to create namespaces and cgroups.</li>
-<li>Not a VM: containers share the host kernel; VMs have their own kernel.</li>
-</ul>
-<p>Memory trick:</p>
-<ul>
-<li>Namespace = the blindfold (isolation).</li>
-<li>cgroup = the leash (limitation).</li>
-</ul>
-<p>Key facts:</p>
-<ul>
-<li>Container = Process + Namespace + cgroup.</li>
-<li>Exceeding a memory cgroup limit triggers the OOM Killer (exit code 137).</li>
-<li>CPU limits are enforced by the Completely Fair Scheduler (CFS).</li>
-</ul>
-<h2>Cheat Sheet</h2>
-<table>
-<thead>
-<tr>
-<th>Command / Concept</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>docker run -it --memory=&quot;512m&quot; ubuntu</code></td>
-<td>Runs a container with a 512MB RAM cgroup limit.</td>
-</tr>
-<tr>
-<td><code>docker run -it --cpus=&quot;1&quot; ubuntu</code></td>
-<td>Runs a container with a one-CPU cgroup limit.</td>
-</tr>
-<tr>
-<td><code>ps aux</code></td>
-<td>Lists running processes; inside a container it shows only that container's PIDs.</td>
-</tr>
-<tr>
-<td><code>OOMKilled</code> (exit 137)</td>
-<td>Kernel killed the process for exceeding its cgroup memory limit.</td>
-</tr>
-<tr>
-<td><code>/proc/self/cgroup</code></td>
-<td>Shows the cgroups the current process belongs to.</td>
-</tr>
-<tr>
-<td><code>kubectl run</code> / Pod <code>resources</code></td>
-<td>The Kubernetes way to express requests and limits, mapped to cgroups by the kubelet.</td>
-</tr>
-</tbody>
-</table>
-<h2>References</h2>
-<ul>
-<li><a href="https://kubernetes.io/docs/concepts/containers/">Kubernetes Documentation: Containers</a></li>
-<li><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">Kubernetes Documentation: Resource Management for Pods and Containers</a></li>
-<li><a href="https://man7.org/linux/man-pages/man2/unshare.2.html">Linux man page: unshare(2)</a></li>
-<li><a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">Linux man page: namespaces(7)</a></li>
-<li><a href="https://man7.org/linux/man-pages/man7/cgroups.7.html">Linux man page: cgroups(7)</a></li>
-<li><a href="https://docs.docker.com/">Docker Documentation</a></li>
-<li><a href="https://containerd.io/">containerd</a></li>
-<li><a href="https://cri-o.io/">CRI-O</a></li>
-</ul>
-<h2>Standalone Diagrams</h2>
-<p>For a larger, reusable view of the concepts above, see these ASCII diagrams:</p>
-<ul>
-<li><a href="../../diagrams/01-fundamentals-container-anatomy.txt"><code>01-fundamentals-container-anatomy.txt</code></a>  — 01 Fundamentals Container Anatomy</li>
-</ul>
-<h2>Related Lessons</h2>
-<ul>
-<li><a href="../03-workloads/README.md">Module 03: Workloads - Pods</a> - why Pods, not containers, are the smallest unit in Kubernetes.</li>
-<li><a href="../06-configuration/README.md">Module 06: Configuration - resource requests and limits</a> - how namespaces and cgroups map to Kubernetes <code>resources</code>.</li>
-<li><a href="../07-security/README.md">Module 07: Security - image security</a> - running containers safely as non-root.</li>
-<li><a href="../13-troubleshooting/README.md">Module 13: Troubleshooting - workload diagnosis</a> - diagnosing <code>OOMKilled</code> and resource issues.</li>
-</ul>
-<h2>Coming Next</h2>
-<p>Now that you understand the low-level building blocks, the next lesson moves up one level: what container orchestration is, why manually managing dozens of containers breaks down, and the problems Kubernetes was built to solve. The thinking &quot;container = process + isolation + limits&quot; will motivate everything that follows.</p>
 <!-- SOURCE: 1.s2.1.md -->
 <h1>File: 1.s2.1.md</h1>
 <h1>Location: pragraming/jee/jpa/interView</h1>
@@ -2663,6 +1953,1785 @@ Age: 28
 <li>Send me your <code>App.jsx</code> code or any error you get.</li>
 </ol>
 <p>Then we’ll start Lesson 2: <strong>state and events with <code>useState</code></strong>.</p>
+<!-- SOURCE: lesson-01-anatomy-of-a-container.md -->
+<h1>File: lesson-01-anatomy-of-a-container.md</h1>
+<h1>Location: devOps/Kubernetes/kubernetes_for_developer_CKAD/kubernetes-zero-to-production/docs/01-fundamentals</h1>
+<hr />
+<h2>title: Lesson 01 - The Anatomy of a Container
+module: 01 Fundamentals
+lesson: 1
+status: Complete
+tags: [kubernetes, containers, namespaces, cgroups, linux, docker]</h2>
+<h1>Lesson 01 - The Anatomy of a Container (Namespaces and cgroups)</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#learning-objectives">Learning Objectives</a></li>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#real-world-motivation">Real-world Motivation</a></li>
+<li><a href="#core-concepts">Core Concepts</a></li>
+<li><a href="#architecture">Architecture</a></li>
+<li><a href="#ascii-diagrams">ASCII Diagrams</a></li>
+<li><a href="#standalone-diagrams">Standalone Diagrams</a></li>
+<li><a href="#hands-on">Hands-on</a></li>
+<li><a href="#commands">Commands</a></li>
+<li><a href="#yaml-explanation">YAML Explanation</a></li>
+<li><a href="#production-notes">Production Notes</a></li>
+<li><a href="#best-practices">Best Practices</a></li>
+<li><a href="#common-mistakes">Common Mistakes</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#interview-questions">Interview Questions</a></li>
+<li><a href="#scenario-questions">Scenario Questions</a></li>
+<li><a href="#quiz">Quiz</a></li>
+<li><a href="#revision">Revision</a></li>
+<li><a href="#cheat-sheet">Cheat Sheet</a></li>
+<li><a href="#references">References</a></li>
+<li><a href="#related-lessons">Related Lessons</a></li>
+<li><a href="#coming-next">Coming Next</a></li>
+</ul>
+<hr />
+<h2>Learning Objectives</h2>
+<p>By the end of this lesson you will be able to:</p>
+<ul>
+<li>Explain what a container actually is at the Linux kernel level, not just &quot;a box that runs apps&quot;.</li>
+<li>Distinguish between Linux <strong>Namespaces</strong> (what a process can <em>see</em>) and <strong>cgroups</strong> (what a process can <em>use</em>).</li>
+<li>Compare containers with Virtual Machines and explain the shared-kernel model.</li>
+<li>Describe how Kubernetes, the Container Runtime Interface (CRI), and the Linux kernel work together to run a container.</li>
+<li>Create, inspect, and clean up a container with Docker to prove namespaces and cgroups are real.</li>
+<li>Explain common production signals such as <code>OOMKilled</code> (exit code 137).</li>
+</ul>
+<p>This is the conceptual foundation for every later lesson. If you master this now, debugging production incidents later becomes dramatically easier.</p>
+<h2>Prerequisites</h2>
+<ul>
+<li>A Linux machine (Ubuntu preferred) or a terminal.</li>
+<li>Basic terminal comfort: running commands and reading output.</li>
+<li>Docker installed for the hands-on section. If Docker is not available, the concepts still apply and the commands can be run on a Linux host without it (with slightly different output).</li>
+<li>No prior Kubernetes knowledge is required. This lesson starts from first principles.</li>
+</ul>
+<h3>Installing Docker</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash"># Ubuntu/Debian
+sudo apt-get update
+sudo apt-get install -y docker.io
+sudo usermod -aG docker $USER
+# Log out and back in for group changes to take effect
+
+# Verify
+docker --version
+</code></pre>
+</div>
+<h3>Optional: Setting Up kind for Later Lessons</h3>
+<p>As you progress through this curriculum, you will need a Kubernetes cluster. Install kind now so you are ready:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash"># Linux (amd64)
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.23.0/kind-linux-amd64
+chmod +x ./kind
+sudo mv ./kind /usr/local/bin/kind
+
+# Create a cluster
+kind create cluster --name learning
+
+# Verify
+kubectl cluster-info --context kind-learning
+kubectl get nodes
+</code></pre>
+</div>
+<p>Clean up when done:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash">kind delete cluster --name learning
+</code></pre>
+</div>
+<h2>Real-world Motivation</h2>
+<p>Two classic failure modes in software delivery directly motivated containers:</p>
+<p><strong>1. The &quot;It Works on My Machine&quot; problem.</strong> A developer writes code on a laptop and it runs perfectly. They ship the same code to a production server and it crashes. Why? The production server has a different Java version, a missing system library, an older glibc, or a different operating system configuration. The application worked on the laptop not because it was correct everywhere but because it only worked with <em>that laptop's</em> exact environment.</p>
+<p><strong>2. The resource starvation (noisy neighbor) problem.</strong> Multiple applications share one server. One application develops a memory leak and gradually consumes all of the server's RAM. The kernel's Out-Of-Memory killer starts terminating processes until the leak is gone. Because nothing isolated one app from another, unrelated healthy applications are killed too. A single bad application takes down the whole machine.</p>
+<p>Containers solve both problems:</p>
+<ul>
+<li>They package the application <strong>code plus all of its dependencies</strong> (libraries, runtimes, config) into a single image that runs identically anywhere.</li>
+<li>They restrict how much <strong>CPU, memory, and I/O</strong> an application may use, so one faulty app can no longer starve or crash its neighbors.</li>
+</ul>
+<p>Understanding these fundamentals is not academic. When you see a Pod stuck in <code>CrashLoopBackOff</code> with exit code 137, or a node mysteriously under memory pressure, the answer lives in the mechanisms covered in this lesson.</p>
+<h3>Real Company Examples</h3>
+<p><strong>Google:</strong> At Google, everything runs in containers. They invented the concept of Borg, which directly inspired Kubernetes. When you run a search on Google, a container processes it. They use strict cgroup limits to ensure a query from one user does not starve resources from another user's query.</p>
+<p><strong>Netflix:</strong> Netflix uses containers to run its streaming algorithms. By using cgroups, they ensure that the recommendation engine never consumes so much CPU that the actual video streaming service crashes.</p>
+<h2>Core Concepts</h2>
+<p>A container is a <strong>standard Linux process</strong> whose visibility and resource usage are constrained by two kernel features. Nothing more, nothing less.</p>
+<blockquote>
+<p>Container = Linux process + Namespaces (isolation) + cgroups (limitation)</p>
+</blockquote>
+<p><strong>Namespaces (isolation): the blindfold.</strong> Namespaces hide parts of the system from a process. Each container gets its own view of the process tree, network interfaces, and filesystem. A process inside a container believes it is alone on the machine. This is achieved by giving each container its own set of kernel data structures for things like PIDs, mounts, and network stacks.</p>
+<p><strong>cgroups (limitation): the leash.</strong> Control Groups limit, account for, and isolate how much CPU, memory, and I/O a collection of processes may use. If a container tries to exceed its memory cgroup limit, the Linux kernel's Out-Of-Memory Killer terminates the offending process.</p>
+<h3>Explain Like I'm 12</h3>
+<p>Imagine you live in a big house with your family. Normally everyone shares the kitchen, the living room, and the electricity. Now imagine we build a soundproof wall inside your room. You cannot hear anyone else and they cannot hear you. From your perspective you are the only person in the house. That is a <strong>namespace</strong>.</p>
+<p>Now we put a lock on your electrical panel so you can only use 10% of the house's electricity. If you try to use more, the lights in your room go out. That is a <strong>cgroup</strong>.</p>
+<p>A container is simply a room with a soundproof wall (namespace) and an electricity limit (cgroup).</p>
+<h3>Explain Like I'm a Junior Engineer</h3>
+<p>A container is <strong>not</strong> a virtual machine.</p>
+<ul>
+<li>A VM has its own complete guest operating system kernel.</li>
+<li>A container <strong>shares</strong> the host's Linux kernel.</li>
+</ul>
+<p>To keep containers isolated, Linux provides two features:</p>
+<ul>
+<li><strong>Namespaces</strong> give isolation. Key types include PID (processes), NET (network), MNT (mount points), UTS (hostname), IPC (inter-process communication), and USER (user ID mapping).</li>
+<li><strong>cgroups</strong> give resource accounting and limitation. The kernel's CPU scheduler and memory manager enforce these limits.</li>
+</ul>
+<h3>Explain Technically</h3>
+<p>Containers are simply Linux processes constrained by kernel features:</p>
+<ul>
+<li><strong>Namespaces</strong> hide shared kernel resources so each container sees a private copy of them.</li>
+<li><strong>cgroups</strong> bound how many resources (CPU time, memory pages, block and network I/O) those processes can consume.</li>
+</ul>
+<p>The container runtime marshals the underlying kernel calls, but it does not add any magic of its own.</p>
+<h3>How Kubernetes Implements It Internally</h3>
+<p>Kubernetes itself does not create containers. The <strong>kubelet</strong>, an agent running on every worker node, communicates with a <strong>Container Runtime Interface (CRI)</strong> implementation such as <code>containerd</code> or <code>CRI-O</code>. The runtime in turn invokes Linux system calls such as <code>clone()</code> and <code>unshare()</code> to create the namespaces and cgroups for the container process. The kubelet simply says &quot;run this image&quot;.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl apply --&gt; kubelet --&gt; containerd (CRI) --&gt; Linux kernel
+ --&gt; clone()/unshare()
+ --&gt; create namespaces and cgroups --&gt; container process
+</code></pre>
+</div>
+<h3>Why Kubernetes Was Designed That Way</h3>
+<p>Kubernetes is deliberately decoupled from the underlying hardware and operating system. By relying on standard Linux primitives through the CRI abstraction, Kubernetes can run on any Linux machine. This lets many containers run securely on a single node without interfering with one another, and lets you swap runtimes (containerd, CRI-O) without changing how you write manifests.</p>
+<h2>Architecture</h2>
+<p>To understand containers you must look at the Linux kernel. A container is not a virtual machine. A VM has its own entire operating system kernel. A container shares the host's Linux kernel.</p>
+<p>The two mechanisms live inside the shared kernel:</p>
+<ul>
+<li><strong>Namespaces</strong> isolate what each container can see (its own ID, mount, network space).</li>
+<li><strong>cgroups</strong> bound what each container can use (CPU, memory, I/O).</li>
+</ul>
+<p>Different containers on the same host therefore appear as separate, private machines even though they run on one shared kernel.</p>
+<h3>Terminology</h3>
+<table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Namespace</td>
+<td>A Linux kernel feature that partitions kernel resources so that one set of processes sees one set of resources while another set sees a different set.</td>
+</tr>
+<tr>
+<td>cgroup</td>
+<td>Control Group. A Linux kernel feature that limits, accounts for, and isolates the resource usage (CPU, memory, disk I/O, network) of a collection of processes.</td>
+</tr>
+<tr>
+<td>Container Runtime</td>
+<td>The software responsible for running containers, for example containerd, CRI-O, or Docker.</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>A read-only template containing instructions and content for creating a container.</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td>A mechanism to persist data outside the container's ephemeral filesystem.</td>
+</tr>
+<tr>
+<td>OOM Killer</td>
+<td>The Linux Out-Of-Memory killer, which terminates processes that exceed their memory cgroup limit.</td>
+</tr>
+<tr>
+<td>CFS</td>
+<td>The Completely Fair Scheduler, the part of the Linux kernel that enforces CPU limits.</td>
+</tr>
+</tbody>
+</table>
+<h3>Namespace Types</h3>
+<table>
+<thead>
+<tr>
+<th>Namespace</th>
+<th>Isolates</th>
+<th>What the container no longer sees</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PID</td>
+<td>Process IDs</td>
+<td>The host's other processes; container-only process tree.</td>
+</tr>
+<tr>
+<td>NET</td>
+<td>Network stack</td>
+<td>The host's interfaces and routing tables; its own IP address.</td>
+</tr>
+<tr>
+<td>MNT</td>
+<td>Mount points</td>
+<td>The host's full filesystem layout; its own mount view.</td>
+</tr>
+<tr>
+<td>UTS</td>
+<td>Hostname and domain</td>
+<td>The host hostname; it can set its own.</td>
+</tr>
+<tr>
+<td>IPC</td>
+<td>Inter-process communication</td>
+<td>Host POSIX message queues and shared memory.</td>
+</tr>
+<tr>
+<td>USER</td>
+<td>User and group IDs</td>
+<td>Host user account mapping; it can map its own UIDs.</td>
+</tr>
+</tbody>
+</table>
+<h3>How It Works Internally</h3>
+<p>When the kubelet starts a Pod (which contains containers), it reads the Pod spec and configures the two mechanisms:</p>
+<ul>
+<li>For <strong>requests and limits</strong>, it configures cgroups such as <code>cpu.shares</code> and <code>memory.limit_in_bytes</code>.</li>
+<li>For <strong>isolation</strong>, it configures namespaces such as PID, NET, and MNT.</li>
+<li>If a process exceeds <code>memory.limit_in_bytes</code>, the Linux kernel invokes the OOM Killer and terminates the process.</li>
+</ul>
+<h3>Step-by-Step Workflow</h3>
+<p>When you run a container, whether through Docker or Kubernetes, the following steps happen under the hood:</p>
+<ol>
+<li>The user runs <code>docker run</code> or <code>kubectl apply</code>.</li>
+<li>The container runtime receives the instruction.</li>
+<li>The runtime downloads the image (if not already present locally).</li>
+<li>The runtime extracts the image filesystem.</li>
+<li>The runtime calls the Linux kernel to create a new process.</li>
+<li>The kernel creates new namespaces for the process (PID, NET, MNT, etc.).</li>
+<li>The kernel applies cgroup limits to the process (CPU, memory).</li>
+<li>The process starts inside its isolated bubble.</li>
+</ol>
+<p>From the container's perspective, it is the only thing running on the machine. From the host's perspective, it is just another process with restricted visibility and resource usage.</p>
+<h3>Container Lifecycle</h3>
+<p>A container is not always running. It passes through a defined set of states:</p>
+<table>
+<thead>
+<tr>
+<th>State</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Created</td>
+<td>The runtime has registered the container with the OS, but the application process has not started yet.</td>
+</tr>
+<tr>
+<td>Running</td>
+<td>The application process is executing inside the container.</td>
+</tr>
+<tr>
+<td>Paused</td>
+<td>(Optional) The process is frozen by the runtime. All threads are suspended.</td>
+</tr>
+<tr>
+<td>Stopped</td>
+<td>The process has exited or been killed (either intentionally or by the OOM killer).</td>
+</tr>
+<tr>
+<td>Deleted</td>
+<td>The container filesystem and metadata are removed. All traces are gone.</td>
+</tr>
+</tbody>
+</table>
+<p>Understanding the lifecycle matters for debugging. A container stuck in <code>Created</code> means the runtime could not start the process. A container that keeps transitioning between <code>Running</code> and <code>Stopped</code> with high exit codes usually indicates a bug or a missing dependency.</p>
+<h3>Containers vs Virtual Machines</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Virtual Machine (VM)</th>
+<th>Container</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OS Kernel</td>
+<td>Has its own full guest kernel</td>
+<td>Shares the host kernel</td>
+</tr>
+<tr>
+<td>Isolation</td>
+<td>Hardware-level (Hypervisor)</td>
+<td>OS-level (Namespaces)</td>
+</tr>
+<tr>
+<td>Size</td>
+<td>Gigabytes (GB)</td>
+<td>Megabytes (MB)</td>
+</tr>
+<tr>
+<td>Boot Time</td>
+<td>Minutes</td>
+<td>Seconds</td>
+</tr>
+<tr>
+<td>Resource Overhead</td>
+<td>High (runs full OS)</td>
+<td>Low (shares kernel)</td>
+</tr>
+<tr>
+<td>Security Boundary</td>
+<td>Stronger (hardware isolation)</td>
+<td>Weaker (kernel is shared)</td>
+</tr>
+</tbody>
+</table>
+<p>The shared-kernel model is why containers are fast and lightweight. It is also why you must be careful: if the host kernel panics, all containers on that host die. VMs do not have this problem because each has its own isolated kernel.</p>
+<h3>Real Company Examples</h3>
+<p><strong>Google:</strong> At Google, everything runs in containers. They invented the concept of Borg, which directly inspired Kubernetes. When you run a search on Google, a container processes it. They use strict cgroup limits to ensure a query from one user does not starve resources from another user's query.</p>
+<p><strong>Netflix:</strong> Netflix uses containers to run its streaming algorithms. By using cgroups, they ensure that the recommendation engine never consumes so much CPU that the actual video streaming service crashes.</p>
+<h3>Common Myths</h3>
+<table>
+<thead>
+<tr>
+<th>Myth</th>
+<th>Fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Containers are just lightweight VMs.&quot;</td>
+<td>This is dangerously wrong. VMs virtualize hardware. Containers virtualize the OS. They do not have their own kernel. If the host kernel panics, all containers on that host die.</td>
+</tr>
+<tr>
+<td>&quot;Containers are a strong security boundary by default.&quot;</td>
+<td>Containers provide OS-level isolation, not a hardened boundary. A namespace breakout can grant access to the host. Defense in depth is required.</td>
+</tr>
+<tr>
+<td>&quot;Docker is the only way to run containers.&quot;</td>
+<td>Docker is one container runtime. Kubernetes can use containerd, CRI-O, or any CRI-compliant runtime. Docker is not required.</td>
+</tr>
+</tbody>
+</table>
+<p>The result is that the container's resource usage is both accounted for and bounded by the kernel itself, independent of what any user-space component decides to do.</p>
+<h2>ASCII Diagrams</h2>
+<p>Think of a container as a regular Linux process wearing a blindfold (namespaces) and tied to a leash (cgroups).</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ Linux Kernel ]
+  |
+   +----------+        &lt;- Isolation (Blindfold = Namespaces)
+   | Process  |        &lt;- It only sees its own PID (e.g. PID 1)
+   | (Container) |      &lt;- It only sees its own IP address
+   +----------+
+  |
+   [ cgroups ]         &lt;- Limitation (Leash)
+  |
+   Max 512MB RAM
+   Max 0.5 CPU
+</code></pre>
+</div>
+<h3>Host View</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code> Host Machine
++--------------------------------------------------------------+
+|                      Linux Kernel (Shared)                     |
+|                                                                |
+|   +-----------------------------+   +-----------------------+   |
+|   |  Namespace Container 1 (PID/NET/MNT) |   |  cgroup Container 1 |   |
+|   |    - App code              |   |  Max 512MB RAM      |   |
+|   |    - Libraries             |   |  Max 0.5 CPU        |   |
+|   +-----------------------------+   +-----------------------+   |
+|                                                                |
+|   +-----------------------------+   +-----------------------+   |
+|   |  Namespace Container 2 (PID/NET/MNT) |   |  cgroup Container 2 |   |
+|   |    - App code              |   |  Max 1GB RAM        |   |
+|   |    - Libraries             |   |  Max 1.0 CPU        |   |
+|   +-----------------------------+   +-----------------------+   |
++----------------------------------------------------------------+
+</code></pre>
+</div>
+<p>Each container believes it owns the machine, while the kernel silently hides the rest (namespace) and caps its appetite (cgroup).</p>
+<h2>Hands-on</h2>
+<p>Objective: <strong>Prove that two containers can run the same process (for example <code>sh</code>) and each believes it is Process ID 1, without conflicting.</strong></p>
+<p>This mirrors the <code>isolation</code> half of the container story. A matching lab lives at <a href="../../labs/lab-01-anatomy-of-a-container.md">labs/lab-01-anatomy-of-a-container.md</a>.</p>
+<p>Step 1 - Check the host's processes:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash">ps aux | head -n 10
+</code></pre>
+</div>
+<p>You will see the host's normal processes, with <code>systemd</code> or <code>init</code> as PID 1.</p>
+<p>Step 2 - Start an isolated container:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash">docker run -it --memory=&quot;512m&quot; --cpus=&quot;1&quot; ubuntu:22.04 /bin/bash
+</code></pre>
+</div>
+<ul>
+<li><code>-it</code>: interactive terminal.</li>
+<li><code>--memory=&quot;512m&quot;</code>: creates a cgroup limiting RAM to 512MB.</li>
+<li><code>--cpus=&quot;1&quot;</code>: creates a cgroup limiting CPU to one core.</li>
+</ul>
+<p>Step 3 - Look around inside the container:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash">ps aux
+</code></pre>
+</div>
+<p>The output shows <code>/bin/bash</code> as PID 1. The host's <code>systemd</code> and other processes are invisible. This is the PID namespace working.</p>
+<p>Step 4 - Optional: confirm the cgroup limit is real by running a memory-heavy command and watching the container get killed (see the Mini Project in <a href="#scenario-questions">Scenario Questions</a> and the Troubleshooting section for the <code>OOMKilled</code> result).</p>
+<p>Step 5 - Cleanup:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash">exit
+</code></pre>
+</div>
+<p>Verification: You created a Linux namespace in which a process believes it is the only thing running, and a cgroup that restricts its resources.</p>
+<h2>Commands</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash"># Inspect the host's process tree
+ps aux | head -n 10
+
+# Run an isolated container with a memory and CPU cgroup
+docker run -it --memory=&quot;512m&quot; --cpus=&quot;1&quot; ubuntu:22.04 /bin/bash
+
+# See only the container's processes (PID namespace)
+ps aux
+
+# Inspect cgroups directly on a Linux host (namespaces/cgroups for this shell)
+cat /proc/self/cgroup
+
+# Inspect the memory cgroup limit for the current process
+cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2&gt;/dev/null
+
+# Inspect the network namespace
+ip link
+
+# Leave the container
+exit
+
+# See containers that were killed for exceeding memory limits
+docker ps -a
+
+# Inspect exit metadata of a previously run container
+docker inspect &lt;container-id&gt; | grep -i oom
+</code></pre>
+</div>
+<h2>YAML Explanation</h2>
+<p>Containers do not have to be authored in YAML, but in Kubernetes a Pod manifest's <code>resources</code> field is translated by the kubelet into the exact cgroup settings we discussed. This is where namespaces and cgroups meet Kubernetes declarations.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-yaml">apiVersion: v1
+kind: Pod
+metadata:
+  name: resource-demo
+spec:
+  containers:
+ - name: app
+   image: nginx:1.25.2-alpine
+   resources:
+  requests:
+ cpu: &quot;0.5&quot;
+ memory: &quot;256Mi&quot;
+  limits:
+ cpu: &quot;1&quot;
+ memory: &quot;512Mi&quot;
+</code></pre>
+</div>
+<p>Field-by-field explanation:</p>
+<ul>
+<li><code>requests.cpu</code> and <code>requests.memory</code>: a <em>guarantee</em>. These map to cgroup shares (<code>cpu.shares</code> and cgroup memory) and reserve capacity so the scheduler places the Pod safely. The kernel guarantees this much.</li>
+<li><code>limits.cpu</code>: a hard ceiling enforced by the Completely Fair Scheduler (CFS). The process may be throttled to stay under it.</li>
+<li><code>limits.memory</code>: a hard ceiling enforced by the memory cgroup. Exceeding it triggers the OOM Killer and the container exits with code 137 (<code>OOMKilled</code>).</li>
+</ul>
+<p>The rule of thumb: requests protect you from noisy neighbors, limits protect your neighbors from you. In Kubernetes you should usually set requests and limits together.</p>
+<h2>Production Notes</h2>
+<p>From Listing in an image, to operating at scale, some things change:</p>
+<ul>
+<li><strong>Always set memory limits.</strong> If a container leaks, it would otherwise consume the whole node and crash critical system processes. Setting the memory limit gives the kernel a boundary it can enforce before damage spreads.</li>
+<li><strong>Run as non-root.</strong> Even though containers are isolated, if an attacker escapes the namespace they are root on the host node. Use a dedicated non-root user in the image and a read-only root filesystem.</li>
+<li><strong>Pin image tags.</strong> Never use <code>latest</code>. If you use <code>nginx:latest</code>, a new version might be pulled tomorrow that breaks your app. Use <code>nginx:1.25.2-alpine</code> and promote images by immutable digest in serious environments.</li>
+<li><strong>Set CPU limits carefully.</strong> Aggressive CPU limits can cause CFS throttling and latency spikes. Measure before capping.</li>
+<li><strong>Do not store state inside the container.</strong> A container is ephemeral by design. Use volumes for anything that must survive a restart.</li>
+<li><strong>Distinguish requests from limits.</strong> In production, requests protect you and limits protect neighbors. Match them to expected capacity and headroom.</li>
+</ul>
+<h3>When to Use / When NOT to Use</h3>
+<p>Use containers when you need:</p>
+<ul>
+<li>Microservices architecture.</li>
+<li>Identical behavior across dev, staging, and prod.</li>
+<li>To pack many applications onto a single server efficiently.</li>
+</ul>
+<p>Do NOT use containers when:</p>
+<ul>
+<li>The workload needs strict hardware-level isolation or custom kernel modules. Use a VM.</li>
+<li>The application needs a specific kernel version to run, for example a specialized network appliance. Containers share the host kernel.</li>
+</ul>
+<h3>Performance and Security Considerations</h3>
+<p><strong>Performance:</strong> Containers have near-zero performance overhead compared to bare metal because they use the host kernel directly. However, with strict CPU limits the Linux CFS may throttle the CPU, which can cause latency spikes. Tune limits to your real workload.</p>
+<p><strong>Security:</strong> Containers are not a security boundary by default. If an attacker escapes the namespace (a container breakout), they gain access to the host. Mitigate by running with a read-only filesystem, dropping all Linux capabilities where possible, using rootless builds, and applying namespace-isolation plus resource limits at the cluster level (covered in Module 07).</p>
+<h2>Best Practices</h2>
+<ul>
+<li>Set memory and CPU limits on every container.</li>
+<li>Run application processes as a non-root user with minimal capabilities.</li>
+<li>Pin images to immutable tags or digests, never <code>latest</code>.</li>
+<li>Use volumes for any persistent state.</li>
+<li>Keep images small: use a minimal base, multi-stage builds, and remove unnecessary packages.</li>
+<li>Place requests (guarantee) and limits (ceiling) deliberately and review them under load.</li>
+<li>Prefer read-only root filesystems and drop the <code>ALL</code> capabilities, then re-add only what is needed.</li>
+<li>Never store credentials or secrets in the image; inject them via Secrets (Module 06).</li>
+</ul>
+<h2>Common Mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Why It Happens</th>
+<th>How to Avoid It</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Running containers as root</td>
+<td>Convenience; base images default to root</td>
+<td>Add a non-root user, run with <code>USER</code> in the Dockerfile, drop capabilities.</td>
+</tr>
+<tr>
+<td>Not setting resource limits</td>
+<td>Oversight, or fear of throttling</td>
+<td>Always set <code>resources.limits</code>; start from observed baselines.</td>
+</tr>
+<tr>
+<td>Storing data inside the container</td>
+<td>Not understanding containers are ephemeral</td>
+<td>Use volumes or Persistent Volumes for state.</td>
+</tr>
+<tr>
+<td>Using <code>latest</code> tags</td>
+<td>Speed of iteration</td>
+<td>Use pinned tags, then promote by digest.</td>
+</tr>
+<tr>
+<td>Treating containers as VMs</td>
+<td>Confusing isolation models</td>
+<td>Remember the shared kernel; security and kernel assumptions differ.</td>
+</tr>
+<tr>
+<td>Blindly setting huge CPU limits</td>
+<td>Trying to avoid throttling</td>
+<td>Measure real usage and set matching requests and limits.</td>
+</tr>
+</tbody>
+</table>
+<h2>Troubleshooting</h2>
+<p><strong>Symptom: container dies immediately with exit code 137 and is reported <code>OOMKilled</code>.</strong>
+Cause: the Linux kernel terminated the process because it exceeded the memory limit set by the memory cgroup.
+Fix: increase the memory limit in the container or Pod configuration, or fix the memory leak in the application code.</p>
+<p>Diagnosis steps:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash"># List all containers, including stopped ones
+docker ps -a
+
+# Inspect the OOM/state of a specific container
+docker inspect &lt;container-id&gt; | grep -i -E &quot;state|oom&quot;
+
+# On Kubernetes
+kubectl describe pod &lt;pod-name&gt;
+kubectl get pod &lt;pod-name&gt; -o jsonpath='{.status.containerStatuses[0].state}'
+</code></pre>
+</div>
+<p>Other frequent issues:</p>
+<ul>
+<li><strong><code>CrashLoopBackOff</code></strong>: the process exits immediately, often due to missing config or a failed start. Check logs.</li>
+<li><strong>High latency under CPU limit</strong>: CFS throttling. Relax the CPU limit or request more CPU.</li>
+<li><strong>Cannot see host processes</strong>: expected inside a PID namespace. Use the host PID namespace if you intentionally want to see them.</li>
+<li><strong><code>Permission denied</code> on startup</strong>: often the container runs as root or lacks a device/capability.</li>
+</ul>
+<h2>Interview Questions</h2>
+<p>If asked about this topic, be precise and concrete.</p>
+<p><strong>Q: What is the difference between a container and a virtual machine?</strong>
+A: A VM virtualizes the hardware and runs a full guest operating system kernel. A container shares the host's kernel and uses Linux features, namespaces for isolation and cgroups for resource limits.
+<em>Common wrong answer:</em> &quot;Containers are just smaller VMs.&quot; This fails to mention the shared kernel, which is the defining difference.</p>
+<p><strong>Q: How do containers isolate processes if they share the same kernel?</strong>
+A: Through Linux namespaces. Namespace types such as PID, NET, and MNT restrict what a process can see, making it believe it is the only process on the system.</p>
+<p><strong>Q: What is an <code>OOMKilled</code> container and which kernel feature is responsible?</strong>
+A: An <code>OOMKilled</code> container tried to consume more memory than allowed. The Linux kernel's cgroup feature enforces the limit, and when it is breached the OOM Killer terminates the process.</p>
+<p><strong>Q: Does Kubernetes run containers directly?</strong>
+A: No. The kubelet talks to a Container Runtime Interface (CRI) implementation, for example containerd or CRI-O, which makes the kernel calls that create the namespaces and cgroups.</p>
+<p><strong>Q: What namespace types do you know and what do they isolate?</strong>
+A: PID (processes), NET (network stack), MNT (mount points), UTS (hostname), IPC (inter-process communication), and USER (user and group IDs).</p>
+<p><strong>Q: Are containers a strong security boundary by default?</strong>
+A: No. They provide OS-level isolation, not a hardened boundary. A namespace breakout can grant access to the host. Defense in depth is required.</p>
+<h2>Scenario Questions</h2>
+<p><strong>Scenario 1:</strong> You have two containers on the same node. Container A starts consuming 100% of the CPU and container B becomes unresponsive. Why did this happen, and how do you fix it?
+A: Container A most likely has no CPU cgroup limit, so it starves the node of CPU resources. Apply CPU requests and limits so the kernel scheduler throttles container A, leaving CPU for container B.</p>
+<p><strong>Scenario 2 (Mini Project - The Resource Hog):</strong> Prove the OOM behavior yourself.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash"># Run a container with NO memory limit and observe how it affects the host
+docker run -it ubuntu:22.04 /bin/bash
+# inside: run yes &gt; /dev/null and observe CPU saturation
+
+# Stop it, then run again with a hard memory limit
+docker run -it --memory=&quot;100m&quot; ubuntu:22.04 /bin/bash
+# inside: run a command that allocates a lot of RAM
+</code></pre>
+</div>
+<p>Observe that the unlimited container can destabilize the CPU, while the limited container is killed as soon as it exceeds 100MB.</p>
+<h2>Quiz</h2>
+<ol>
+<li>
+<p>What do cgroups provide?</p>
+<ul>
+<li>A. Networking isolation</li>
+<li>B. Resource accounting and limits for CPU, memory, and I/O</li>
+<li>C. The container image format</li>
+<li>D. A separate operating system kernel</li>
+</ul>
+</li>
+<li>
+<p>Which statement about containers is correct?</p>
+<ul>
+<li>A. Containers have their own full kernel</li>
+<li>B. Containers share the host's Linux kernel</li>
+<li>C. Containers require a hypervisor</li>
+<li>D. Containers cannot run on Linux</li>
+</ul>
+</li>
+<li>
+<p>Which kernel feature enforces a memory limit and triggers the OOM killer?</p>
+<ul>
+<li>A. Namespaces</li>
+<li>B. cgroups</li>
+<li>C. iptables</li>
+<li>D. SELinux</li>
+</ul>
+</li>
+<li>
+<p>The PID namespace lets a container process believe it is which PID?</p>
+<ul>
+<li>A. 0</li>
+<li>B. 1</li>
+<li>C. 42</li>
+<li>D. 65535</li>
+</ul>
+</li>
+<li>
+<p>What does the kubelet actually instruct the runtime to do?</p>
+<ul>
+<li>A. Compile the application</li>
+<li>B. Run a container image via the CRI</li>
+<li>C. Install a hypervisor</li>
+<li>D. Create a virtual machine</li>
+</ul>
+</li>
+</ol>
+<p>Answers: 1-B, 2-B, 3-B, 4-B, 5-B.</p>
+<h2>Revision</h2>
+<p>One-minute revision:</p>
+<ul>
+<li>A container is a standard Linux process.</li>
+<li>Namespaces isolate what the process sees.</li>
+<li>cgroups limit what the process can use.</li>
+<li>Kubernetes does not run containers itself; it tells a container runtime, which tells the Linux kernel to create namespaces and cgroups.</li>
+<li>Not a VM: containers share the host kernel; VMs have their own kernel.</li>
+</ul>
+<p>Memory trick:</p>
+<ul>
+<li>Namespace = the blindfold (isolation).</li>
+<li>cgroup = the leash (limitation).</li>
+</ul>
+<p>Key facts:</p>
+<ul>
+<li>Container = Process + Namespace + cgroup.</li>
+<li>Exceeding a memory cgroup limit triggers the OOM Killer (exit code 137).</li>
+<li>CPU limits are enforced by the Completely Fair Scheduler (CFS).</li>
+</ul>
+<h2>Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>Command / Concept</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker run -it --memory=&quot;512m&quot; ubuntu</code></td>
+<td>Runs a container with a 512MB RAM cgroup limit.</td>
+</tr>
+<tr>
+<td><code>docker run -it --cpus=&quot;1&quot; ubuntu</code></td>
+<td>Runs a container with a one-CPU cgroup limit.</td>
+</tr>
+<tr>
+<td><code>ps aux</code></td>
+<td>Lists running processes; inside a container it shows only that container's PIDs.</td>
+</tr>
+<tr>
+<td><code>OOMKilled</code> (exit 137)</td>
+<td>Kernel killed the process for exceeding its cgroup memory limit.</td>
+</tr>
+<tr>
+<td><code>/proc/self/cgroup</code></td>
+<td>Shows the cgroups the current process belongs to.</td>
+</tr>
+<tr>
+<td><code>kubectl run</code> / Pod <code>resources</code></td>
+<td>The Kubernetes way to express requests and limits, mapped to cgroups by the kubelet.</td>
+</tr>
+</tbody>
+</table>
+<h2>References</h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/containers/">Kubernetes Documentation: Containers</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">Kubernetes Documentation: Resource Management for Pods and Containers</a></li>
+<li><a href="https://man7.org/linux/man-pages/man2/unshare.2.html">Linux man page: unshare(2)</a></li>
+<li><a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">Linux man page: namespaces(7)</a></li>
+<li><a href="https://man7.org/linux/man-pages/man7/cgroups.7.html">Linux man page: cgroups(7)</a></li>
+<li><a href="https://docs.docker.com/">Docker Documentation</a></li>
+<li><a href="https://containerd.io/">containerd</a></li>
+<li><a href="https://cri-o.io/">CRI-O</a></li>
+</ul>
+<h2>Standalone Diagrams</h2>
+<p>For a larger, reusable view of the concepts above, see these ASCII diagrams:</p>
+<ul>
+<li><a href="../../diagrams/01-fundamentals-container-anatomy.txt"><code>01-fundamentals-container-anatomy.txt</code></a>  — 01 Fundamentals Container Anatomy</li>
+</ul>
+<h2>Related Lessons</h2>
+<ul>
+<li><a href="../03-workloads/README.md">Module 03: Workloads - Pods</a> - why Pods, not containers, are the smallest unit in Kubernetes.</li>
+<li><a href="../06-configuration/README.md">Module 06: Configuration - resource requests and limits</a> - how namespaces and cgroups map to Kubernetes <code>resources</code>.</li>
+<li><a href="../07-security/README.md">Module 07: Security - image security</a> - running containers safely as non-root.</li>
+<li><a href="../13-troubleshooting/README.md">Module 13: Troubleshooting - workload diagnosis</a> - diagnosing <code>OOMKilled</code> and resource issues.</li>
+</ul>
+<h2>Coming Next</h2>
+<p>Now that you understand the low-level building blocks, the next lesson moves up one level: what container orchestration is, why manually managing dozens of containers breaks down, and the problems Kubernetes was built to solve. The thinking &quot;container = process + isolation + limits&quot; will motivate everything that follows.</p>
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<h1><strong>درس اول: کالبدشناسی یک کانتینر (Namespaces و cgroups)</strong></h1>
+<p>این درس درباره ساختار داخلی کانتینرها در سطح کرنل لینوکس است. هدف این است که بفهمیم کانتینر واقعاً چیست، چطور فرآیندها را از یکدیگر جدا می‌کند و چطور مصرف منابعی مانند CPU و RAM را محدود می‌کند.</p>
+<h2><strong>فهرست مطالب</strong></h2>
+<ol>
+<li>اهداف یادگیری</li>
+<li>پیش‌نیازها</li>
+<li>انگیزه‌های دنیای واقعی</li>
+<li>مفاهیم اصلی</li>
+<li>معماری کانتینر</li>
+<li>نمودارهای معماری</li>
+<li>تمرین عملی (Hands-on)</li>
+<li>دستورات</li>
+<li>توضیح YAML</li>
+<li>نکات محیط Production</li>
+<li>بهترین روش‌ها</li>
+<li>اشتباهات رایج</li>
+<li>عیب‌یابی</li>
+<li>سؤالات مصاحبه</li>
+<li>سؤالات سناریومحور</li>
+<li>آزمون</li>
+<li>مرور درس</li>
+<li>برگه تقلب (Cheat Sheet)</li>
+<li>منابع</li>
+<li>درس‌های مرتبط</li>
+<li>موضوع درس بعدی</li>
+</ol>
+<h2><strong>۱. اهداف یادگیری (Learning Objectives)</strong></h2>
+<p>در پایان این درس باید بتوانید:</p>
+<ul>
+<li>توضیح دهید کانتینر در سطح کرنل لینوکس واقعاً چیست، نه صرفاً یک جعبه برای اجرای برنامه‌ها.</li>
+<li>تفاوت Linux Namespaces و cgroups را توضیح دهید:
+<ul>
+<li>Namespaces مشخص می‌کنند یک فرآیند چه چیزهایی را می‌تواند ببیند.</li>
+<li>cgroups مشخص می‌کنند یک فرآیند چه مقدار منابع می‌تواند مصرف کند.</li>
+</ul>
+</li>
+<li>کانتینرها را با ماشین‌های مجازی (VM) مقایسه کنید و مدل استفاده از کرنل مشترک را توضیح دهید.</li>
+<li>توضیح دهید Kubernetes، رابط CRI و کرنل لینوکس چگونه با یکدیگر برای اجرای کانتینر همکاری می‌کنند.</li>
+<li>با Docker یک کانتینر ایجاد کنید، آن را بررسی کنید و در پایان حذف کنید تا واقعی بودن Namespaces و cgroups را عملاً مشاهده کنید.</li>
+<li>سیگنال‌های رایج محیط Production مانند <code>OOMKilled</code> و کد خروج <code>137</code> را توضیح دهید.</li>
+</ul>
+<p>این درس پایه مفهومی تمام درس‌های بعدی است. اگر این مفاهیم را به‌خوبی یاد بگیرید، عیب‌یابی مشکلات محیط Production در آینده بسیار ساده‌تر خواهد شد.</p>
+<h2><strong>۲. پیش‌نیازها (Prerequisites)</strong></h2>
+<ul>
+<li>یک سیستم لینوکس (ترجیحاً Ubuntu) یا دسترسی به ترمینال.</li>
+<li>آشنایی مقدماتی با ترمینال و اجرای دستورات.</li>
+<li>نصب بودن Docker برای انجام تمرین‌های عملی.</li>
+</ul>
+<p>اگر Docker در دسترس نباشد، مفاهیم همچنان قابل یادگیری هستند و می‌توان دستورات را مستقیماً روی سیستم لینوکس اجرا کرد؛ البته ممکن است خروجی کمی متفاوت باشد.</p>
+<p>برای این درس نیازی به دانش قبلی Kubernetes ندارید. آموزش از مفاهیم پایه شروع می‌شود.</p>
+<h3><strong>نصب Docker</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code># Ubuntu / Debian
+sudo apt-get update
+sudo apt-get install -y docker.io
+sudo usermod -aG docker $USER
+
+# برای اعمال تغییرات گروه، از سیستم خارج شوید
+# و دوباره وارد شوید.
+
+# بررسی نصب
+docker --version
+</code></pre>
+</div>
+<h3><strong>نصب اختیاری kind برای درس‌های بعدی</strong></h3>
+<p>در ادامه این دوره به یک کلاستر Kubernetes نیاز خواهیم داشت. بنابراین می‌توانید از همین حالا ابزار kind را نصب کنید.</p>
+<p><code>kind</code> ابزاری برای اجرای کلاستر Kubernetes با استفاده از کانتینرهاست.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code># Linux (amd64)
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.23.0/kind-linux-amd64
+
+chmod +x ./kind
+sudo mv ./kind /usr/local/bin/kind
+
+# ایجاد کلاستر
+kind create cluster --name learning
+
+# بررسی وضعیت
+kubectl cluster-info --context kind-learning
+kubectl get nodes
+</code></pre>
+</div>
+<p>برای حذف کلاستر پس از پایان کار:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind delete cluster --name learning
+</code></pre>
+</div>
+<h2><strong>۳. انگیزه‌های دنیای واقعی (Real-world Motivation)</strong></h2>
+<p>دو مشکل اساسی در تحویل و اجرای نرم‌افزار باعث شکل‌گیری ایده کانتینرها شدند.</p>
+<h3><strong>مشکل اول: روی سیستم من کار می‌کند!</strong></h3>
+<p>فرض کنید یک برنامه‌نویس کدی را روی لپ‌تاپ خود می‌نویسد و برنامه بدون مشکل اجرا می‌شود.</p>
+<p>اما وقتی همان کد را به سرور Production منتقل می‌کند، برنامه از کار می‌افتد.</p>
+<p>چرا؟</p>
+<p>چون ممکن است سرور Production شرایط متفاوتی داشته باشد:</p>
+<ul>
+<li>نسخه متفاوتی از Java نصب شده باشد.</li>
+<li>یک کتابخانه سیستمی موردنیاز وجود نداشته باشد.</li>
+<li>نسخه قدیمی‌تری از glibc نصب شده باشد.</li>
+<li>تنظیمات سیستم‌عامل متفاوت باشد.</li>
+</ul>
+<p>در واقع برنامه روی لپ‌تاپ اجرا می‌شد، نه به این دلیل که در همه محیط‌ها درست کار می‌کرد، بلکه چون با شرایط دقیق همان لپ‌تاپ سازگار بود.</p>
+<h3><strong>مشکل دوم: کمبود منابع و مشکل همسایه پرمصرف (Noisy Neighbor)</strong></h3>
+<p>فرض کنید چندین برنامه روی یک سرور مشترک اجرا می‌شوند.</p>
+<p>یکی از برنامه‌ها دچار Memory Leak می‌شود و به‌تدریج تمام RAM سرور را مصرف می‌کند.</p>
+<p>در این شرایط، مکانیزم Out-Of-Memory Killer در کرنل لینوکس شروع به متوقف کردن فرآیندها می‌کند تا مشکل کمبود حافظه برطرف شود.</p>
+<p>اما چون هیچ مکانیزمی برنامه‌ها را از نظر مصرف منابع از یکدیگر جدا نکرده است، ممکن است برنامه‌های سالم و نامرتبط نیز متوقف شوند.</p>
+<p>در نتیجه یک برنامه معیوب می‌تواند کل سرور را از کار بیندازد.</p>
+<h3><strong>کانتینرها چگونه این مشکلات را حل می‌کنند؟</strong></h3>
+<p>کانتینرها دو راهکار اصلی ارائه می‌دهند:</p>
+<ol>
+<li>کد برنامه به همراه تمام وابستگی‌های آن، شامل کتابخانه‌ها، Runtimeها و تنظیمات، در قالب یک Image بسته‌بندی می‌شود. این Image در محیط‌های مختلف رفتار یکسانی خواهد داشت.</li>
+<li>میزان مصرف CPU، حافظه و ورودی/خروجی هر برنامه محدود می‌شود تا یک برنامه معیوب نتواند منابع برنامه‌های دیگر را تمام کند.</li>
+</ol>
+<p>درک این مفاهیم صرفاً یک موضوع تئوری نیست.</p>
+<p>برای مثال، وقتی در محیط Kubernetes با یک Pod مواجه می‌شوید که در وضعیت <code>CrashLoopBackOff</code> قرار دارد و کد خروج آن <code>137</code> است، یا وقتی یک Node بدون دلیل مشخص با کمبود حافظه مواجه می‌شود، پاسخ بسیاری از این مشکلات در همین مفاهیم قرار دارد.</p>
+<h3><strong>نمونه شرکت‌های واقعی</strong></h3>
+<p><strong>Google:</strong></p>
+<p>در گوگل استفاده از کانتینرها بسیار گسترده است. این شرکت سیستم Borg را توسعه داد که مستقیماً الهام‌بخش Kubernetes شد.</p>
+<p>گوگل از محدودیت‌های سخت‌گیرانه cgroups استفاده می‌کند تا درخواست یک کاربر نتواند منابع موردنیاز درخواست‌های دیگر را مصرف کند.</p>
+<p><strong>Netflix:</strong></p>
+<p>نتفلیکس از کانتینرها برای اجرای الگوریتم‌های مربوط به سرویس Streaming استفاده می‌کند.</p>
+<p>با کمک cgroups، مصرف CPU موتور پیشنهاد فیلم کنترل می‌شود تا این بخش نتواند منابع موردنیاز سرویس اصلی پخش ویدئو را از بین ببرد.</p>
+<h2><strong>۴. مفاهیم اصلی (Core Concepts)</strong></h2>
+<p>یک کانتینر در واقع یک فرآیند استاندارد لینوکس است که میزان دسترسی آن به منابع سیستم و میزان مصرف منابعش توسط دو قابلیت کرنل محدود شده است.</p>
+<p>فرمول اصلی:</p>
+<h1><strong>Container</strong></h1>
+<h2><strong>Linux Process + Namespaces + cgroups</strong></h2>
+<p>Namespaces</p>
+<p><strong>جداسازی (Isolation)</strong></p>
+<p>مشخص می‌کند فرآیند چه چیزهایی را می‌تواند ببیند.</p>
+<p>cgroups</p>
+<p><strong>محدودیت منابع (Limitation)</strong></p>
+<p>مشخص می‌کند فرآیند چه مقدار منابع می‌تواند مصرف کند.</p>
+<h3><strong>۴.۱. Namespaces (جداسازی)</strong></h3>
+<p>Namespaces را مانند یک چشم‌بند در نظر بگیرید.</p>
+<p>این قابلیت بخش‌هایی از سیستم را از دید یک فرآیند مخفی می‌کند.</p>
+<p>هر کانتینر نمای مخصوص خود را از موارد زیر دارد:</p>
+<ul>
+<li>درخت فرآیندها (Process Tree)</li>
+<li>رابط‌های شبکه (Network Interfaces)</li>
+<li>سیستم فایل (Filesystem)</li>
+</ul>
+<p>بنابراین فرآیندی که داخل کانتینر اجرا می‌شود، تصور می‌کند به‌تنهایی روی سیستم قرار دارد.</p>
+<p>این کار با اختصاص ساختارهای داده جداگانه کرنل برای مواردی مانند PID، Mount و Network Stack انجام می‌شود.</p>
+<h3><strong>۴.۲. cgroups (محدودیت منابع)</strong></h3>
+<p>cgroups مخفف Control Groups است.</p>
+<p>این قابلیت برای کنترل، محاسبه و محدود کردن میزان مصرف منابع توسط مجموعه‌ای از فرآیندها استفاده می‌شود.</p>
+<p>از جمله:</p>
+<ul>
+<li>CPU</li>
+<li>حافظه RAM</li>
+<li>ورودی و خروجی دیسک</li>
+<li>ورودی و خروجی شبکه</li>
+</ul>
+<p>اگر یک کانتینر بخواهد از محدودیت حافظه تعیین‌شده در Memory cgroup عبور کند، مکانیزم OOM Killer در کرنل لینوکس فرآیند متخلف را متوقف می‌کند.</p>
+<h3><strong>توضیح ساده برای درک بهتر (Explain Like I'm 12)</strong></h3>
+<p>فرض کنید با خانواده خود در یک خانه بزرگ زندگی می‌کنید.</p>
+<p>همه به‌صورت مشترک از آشپزخانه، اتاق نشیمن و برق استفاده می‌کنند.</p>
+<p>حالا تصور کنید داخل اتاق شما یک دیوار عایق صدا بسازیم.</p>
+<p>شما صدای دیگران را نمی‌شنوید و آن‌ها هم صدای شما را نمی‌شنوند.</p>
+<p>از دید شما انگار تنها فرد خانه هستید.</p>
+<p>این همان Namespace است.</p>
+<p>حالا فرض کنید روی کنتور برق اتاق شما محدودیتی قرار دهیم تا فقط بتوانید از ۱۰ درصد برق کل خانه استفاده کنید.</p>
+<p>اگر بیشتر از این مقدار مصرف کنید، برق اتاق شما قطع می‌شود.</p>
+<p>این همان cgroup است.</p>
+<p>پس:</p>
+<p><strong>کانتینر = یک اتاق با دیوار عایق صدا (Namespace) و محدودیت مصرف برق (cgroup).</strong></p>
+<h3><strong>توضیح برای یک مهندس تازه‌کار (Junior Engineer)</strong></h3>
+<p>کانتینر ماشین مجازی نیست.</p>
+<ul>
+<li>ماشین مجازی (VM) سیستم‌عامل و کرنل مستقل خودش را دارد.</li>
+<li>کانتینر از کرنل لینوکس میزبان استفاده می‌کند.</li>
+</ul>
+<p>برای جداسازی کانتینرها، لینوکس دو قابلیت ارائه می‌دهد:</p>
+<p><strong>Namespaces:</strong> مسئول جداسازی هستند. انواع مهم آن‌ها:</p>
+<ul>
+<li>PID: جداسازی فرآیندها</li>
+<li>NET: جداسازی شبکه</li>
+<li>MNT: جداسازی نقاط Mount</li>
+<li>UTS: جداسازی نام میزبان</li>
+<li>IPC: جداسازی ارتباط بین فرآیندها</li>
+<li>USER: جداسازی شناسه کاربران و گروه‌ها</li>
+</ul>
+<p><strong>cgroups:</strong> مسئول محاسبه و محدود کردن مصرف منابع هستند.</p>
+<p>زمان‌بند CPU و مدیر حافظه کرنل، این محدودیت‌ها را اعمال می‌کنند.</p>
+<h3><strong>توضیح فنی (Explain Technically)</strong></h3>
+<p>کانتینرها در اصل فرآیندهای لینوکس هستند که با قابلیت‌های کرنل محدود شده‌اند:</p>
+<ul>
+<li>Namespaces منابع مشترک کرنل را از دید فرآیند مخفی می‌کنند تا هر فرآیند نمای خصوصی خودش را داشته باشد.</li>
+<li>cgroups مشخص می‌کنند فرآیندها چه مقدار از منابعی مانند زمان CPU، صفحات حافظه و ورودی/خروجی را می‌توانند مصرف کنند.</li>
+<li>Container Runtime فراخوانی‌های لازم به کرنل را مدیریت می‌کند؛ اما خودش قابلیت جادویی جدیدی به کرنل اضافه نمی‌کند.</li>
+</ul>
+<h2><strong>۵. Kubernetes در پشت صحنه چگونه این کار را انجام می‌دهد؟</strong></h2>
+<p>Kubernetes خودش مستقیماً کانتینر ایجاد نمی‌کند.</p>
+<p>در هر Worker Node، یک Agent به نام <code>kubelet</code> اجرا می‌شود.</p>
+<p>kubelet با پیاده‌سازی رابط Container Runtime Interface یا همان CRI ارتباط برقرار می‌کند.</p>
+<p>برای مثال:</p>
+<ul>
+<li>containerd</li>
+<li>CRI-O</li>
+</ul>
+<p>سپس Runtime با استفاده از System Callهای لینوکس مانند <code>clone()</code> و <code>unshare()</code>، Namespaceها و cgroupهای مربوط به فرآیند کانتینر را ایجاد می‌کند.</p>
+<p>در واقع kubelet فقط دستور اجرای Image را صادر می‌کند.</p>
+<p><strong>kubectl apply</strong></p>
+<p><strong>kubelet</strong></p>
+<p><strong>containerd (CRI)</strong></p>
+<p><strong>Linux Kernel</strong></p>
+<p>clone() / unshare()</p>
+<p><strong>ایجاد Namespaces و cgroups</strong></p>
+<p>Container Process</p>
+<h3><strong>چرا Kubernetes با این معماری طراحی شده است؟</strong></h3>
+<p>Kubernetes عمداً از سخت‌افزار و سیستم‌عامل زیرین مستقل طراحی شده است.</p>
+<p>با استفاده از قابلیت‌های استاندارد لینوکس از طریق رابط CRI، Kubernetes می‌تواند روی سیستم‌های مختلف لینوکسی اجرا شود.</p>
+<p>مزایای این طراحی:</p>
+<ul>
+<li>اجرای امن تعداد زیادی کانتینر روی یک Node</li>
+<li>جلوگیری از تداخل کانتینرها با یکدیگر</li>
+<li>امکان تعویض Runtime مانند containerd و CRI-O بدون نیاز به تغییر نحوه نوشتن Manifestهای Kubernetes</li>
+</ul>
+<h2><strong>۶. معماری کانتینر (Architecture)</strong></h2>
+<p>برای درک کانتینر باید به کرنل لینوکس نگاه کنیم.</p>
+<p>کانتینر ماشین مجازی نیست.</p>
+<p>ماشین مجازی کرنل سیستم‌عامل مستقل دارد، اما کانتینر از کرنل میزبان استفاده می‌کند.</p>
+<p>دو مکانیزم اصلی داخل همین کرنل مشترک قرار دارند:</p>
+<ul>
+<li>Namespaces: مشخص می‌کنند هر کانتینر چه چیزهایی را می‌تواند ببیند.</li>
+<li>cgroups: مشخص می‌کنند هر کانتینر چه مقدار منابع می‌تواند مصرف کند.</li>
+</ul>
+<p>به همین دلیل چند کانتینر روی یک میزبان، مانند چند ماشین مستقل و خصوصی به نظر می‌رسند؛ در حالی که همگی از یک کرنل مشترک استفاده می‌کنند.</p>
+<h3><strong>اصطلاحات مهم</strong></h3>
+<table>
+<thead>
+<tr>
+<th>اصطلاح</th>
+<th>تعریف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Namespace</td>
+<td>قابلیت کرنل لینوکس برای تقسیم منابع کرنل و ایجاد دیدگاه‌های مجزا برای فرآیندها</td>
+</tr>
+<tr>
+<td>cgroup</td>
+<td>قابلیت کرنل برای محدودسازی، محاسبه و جداسازی مصرف منابع</td>
+</tr>
+<tr>
+<td>Container Runtime</td>
+<td>نرم‌افزاری برای اجرای کانتینرها، مانند containerd، CRI-O و Docker</td>
+</tr>
+<tr>
+<td>Image</td>
+<td>قالب فقط‌خواندنی که دستورالعمل‌ها و محتوای لازم برای ایجاد کانتینر را در خود دارد</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td>مکانیزمی برای نگهداری اطلاعات خارج از سیستم فایل موقت کانتینر</td>
+</tr>
+<tr>
+<td>OOM Killer</td>
+<td>مکانیزم لینوکس برای متوقف کردن فرآیندها در شرایط اتمام حافظه</td>
+</tr>
+<tr>
+<td>CFS</td>
+<td>زمان‌بند Completely Fair Scheduler در کرنل لینوکس که محدودیت‌های CPU را اعمال می‌کند</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>انواع Namespace</strong></h3>
+<table>
+<thead>
+<tr>
+<th>نوع</th>
+<th>چه چیزی را جدا می‌کند؟</th>
+<th>نتیجه</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PID</td>
+<td>شناسه فرآیندها</td>
+<td>فرآیندهای میزبان دیده نمی‌شوند</td>
+</tr>
+<tr>
+<td>NET</td>
+<td>پشته شبکه</td>
+<td>رابط‌ها و IP مستقل</td>
+</tr>
+<tr>
+<td>MNT</td>
+<td>نقاط Mount</td>
+<td>نمای مستقل از سیستم فایل</td>
+</tr>
+<tr>
+<td>UTS</td>
+<td>Hostname و Domain</td>
+<td>نام میزبان مستقل</td>
+</tr>
+<tr>
+<td>IPC</td>
+<td>ارتباط بین فرآیندها</td>
+<td>حافظه مشترک و Message Queue مستقل</td>
+</tr>
+<tr>
+<td>USER</td>
+<td>شناسه کاربران و گروه‌ها</td>
+<td>نگاشت مستقل UID و GID</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>عملکرد داخلی</strong></h3>
+<p>وقتی kubelet یک Pod را اجرا می‌کند، مشخصات Pod را می‌خواند و دو مکانیزم اصلی را پیکربندی می‌کند:</p>
+<ol>
+<li>برای Requestها و Limitها، تنظیمات cgroups مانند <code>cpu.shares</code> و <code>memory.limit_in_bytes</code> را اعمال می‌کند.</li>
+<li>برای جداسازی، Namespaceهایی مانند PID، NET و MNT را تنظیم می‌کند.</li>
+</ol>
+<p>اگر فرآیندی از محدودیت <code>memory.limit_in_bytes</code> عبور کند، کرنل لینوکس OOM Killer را فعال کرده و فرآیند را متوقف می‌کند.</p>
+<h3><strong>مراحل اجرای یک کانتینر</strong></h3>
+<p>وقتی از طریق Docker یا Kubernetes یک کانتینر اجرا می‌کنید، مراحل زیر در پشت صحنه اتفاق می‌افتند:</p>
+<ol>
+<li>کاربر دستور <code>docker run</code> یا <code>kubectl apply</code> را اجرا می‌کند.</li>
+<li>دستور به Container Runtime می‌رسد.</li>
+<li>اگر Image قبلاً دانلود نشده باشد، Runtime آن را دریافت می‌کند.</li>
+<li>فایل‌های Image استخراج می‌شوند.</li>
+<li>Runtime از کرنل لینوکس می‌خواهد یک فرآیند جدید ایجاد کند.</li>
+<li>کرنل Namespaceهای جدیدی مانند PID، NET و MNT ایجاد می‌کند.</li>
+<li>محدودیت‌های cgroup مانند CPU و حافظه اعمال می‌شوند.</li>
+<li>فرآیند در محیط ایزوله‌شده خود اجرا می‌شود.</li>
+</ol>
+<p>از دید کانتینر، تنها خودش روی سیستم اجرا می‌شود؛ اما از دید میزبان، کانتینر صرفاً یک فرآیند دیگر است که دید و مصرف منابع آن محدود شده است.</p>
+<h2><strong>۷. چرخه عمر کانتینر (Container Lifecycle)</strong></h2>
+<p>یک کانتینر همیشه در حال اجرا نیست. در طول عمر خود وضعیت‌های مختلفی را تجربه می‌کند.</p>
+<table>
+<thead>
+<tr>
+<th>وضعیت</th>
+<th>توضیح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Created</td>
+<td>Runtime کانتینر را در سیستم ثبت کرده، اما فرآیند برنامه هنوز شروع نشده است.</td>
+</tr>
+<tr>
+<td>Running</td>
+<td>فرآیند برنامه داخل کانتینر در حال اجراست.</td>
+</tr>
+<tr>
+<td>Paused</td>
+<td>(اختیاری) فرآیند توسط Runtime متوقف موقت شده و تمام Threadها معلق هستند.</td>
+</tr>
+<tr>
+<td>Stopped</td>
+<td>فرآیند خارج شده یا متوقف شده است؛ چه به‌صورت عمدی و چه توسط OOM Killer.</td>
+</tr>
+<tr>
+<td>Deleted</td>
+<td>فایل‌سیستم و Metadata کانتینر حذف شده‌اند و اثری از آن باقی نمانده است.</td>
+</tr>
+</tbody>
+</table>
+<p>درک چرخه عمر برای عیب‌یابی اهمیت زیادی دارد.</p>
+<ul>
+<li>اگر کانتینر در وضعیت <code>Created</code> گیر کند، احتمالاً Runtime نتوانسته فرآیند را اجرا کند.</li>
+<li>اگر کانتینر مرتباً بین <code>Running</code> و <code>Stopped</code> جابه‌جا شود و کدهای خروج غیرعادی داشته باشد، معمولاً مشکل از برنامه یا وابستگی‌های ناقص آن است.</li>
+</ul>
+<h2><strong>۸. مقایسه کانتینر و ماشین مجازی (Containers vs Virtual Machines)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th>ماشین مجازی (VM)</th>
+<th>کانتینر</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>کرنل سیستم‌عامل</td>
+<td>کرنل مستقل دارد</td>
+<td>از کرنل میزبان استفاده می‌کند</td>
+</tr>
+<tr>
+<td>جداسازی</td>
+<td>در سطح سخت‌افزار با Hypervisor</td>
+<td>در سطح سیستم‌عامل با Namespace</td>
+</tr>
+<tr>
+<td>اندازه</td>
+<td>چند گیگابایت</td>
+<td>چند مگابایت</td>
+</tr>
+<tr>
+<td>زمان راه‌اندازی</td>
+<td>چند دقیقه</td>
+<td>چند ثانیه</td>
+</tr>
+<tr>
+<td>سربار منابع</td>
+<td>زیاد، چون سیستم‌عامل کامل اجرا می‌شود</td>
+<td>کم، چون کرنل مشترک است</td>
+</tr>
+<tr>
+<td>مرز امنیتی</td>
+<td>قوی‌تر به دلیل جداسازی سخت‌افزاری</td>
+<td>ضعیف‌تر به دلیل کرنل مشترک</td>
+</tr>
+</tbody>
+</table>
+<p>مدل استفاده از کرنل مشترک دلیل اصلی سرعت و سبک بودن کانتینرهاست.</p>
+<p>اما همین موضوع باعث می‌شود احتیاط بیشتری لازم باشد.</p>
+<p>اگر کرنل میزبان دچار Kernel Panic شود، تمام کانتینرهای روی آن میزبان از کار می‌افتند.</p>
+<p>ماشین‌های مجازی چنین مشکلی را به همین شکل ندارند، زیرا هرکدام کرنل مستقل خودشان را دارند.</p>
+<h3><strong>نمونه‌های واقعی شرکت‌ها</strong></h3>
+<p><strong>Google:</strong> از کانتینرها در مقیاس گسترده استفاده می‌کند. سیستم Borg این شرکت الهام‌بخش مستقیم Kubernetes بوده است. محدودیت‌های cgroup مانع از آن می‌شوند که درخواست یک کاربر منابع درخواست کاربران دیگر را مصرف کند.</p>
+<p><strong>Netflix:</strong> از کانتینرها برای اجرای الگوریتم‌های Streaming استفاده می‌کند. cgroups کمک می‌کنند موتور پیشنهاد فیلم تمام منابع CPU موردنیاز سرویس پخش ویدئو را مصرف نکند.</p>
+<h3><strong>باورهای اشتباه رایج (Common Myths)</strong></h3>
+<table>
+<thead>
+<tr>
+<th>باور اشتباه</th>
+<th>واقعیت</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>کانتینرها فقط VMهای سبک هستند.</td>
+<td>این تصور اشتباه است. VM سخت‌افزار را مجازی‌سازی می‌کند، اما کانتینر سیستم‌عامل را در سطح کرنل ایزوله می‌کند. کانتینر کرنل مستقل ندارد.</td>
+</tr>
+<tr>
+<td>کانتینرها به‌صورت پیش‌فرض مرز امنیتی بسیار قدرتمندی دارند.</td>
+<td>کانتینرها جداسازی در سطح سیستم‌عامل ارائه می‌دهند، نه یک مرز امنیتی کاملاً مقاوم. خروج از Namespace می‌تواند دسترسی به میزبان ایجاد کند.</td>
+</tr>
+<tr>
+<td>تنها راه اجرای کانتینر Docker است.</td>
+<td>Docker فقط یکی از Runtimeهاست. Kubernetes می‌تواند از containerd، CRI-O یا Runtimeهای سازگار با CRI استفاده کند.</td>
+</tr>
+</tbody>
+</table>
+<p>نتیجه این است که مصرف منابع کانتینر مستقیماً توسط کرنل کنترل و محدود می‌شود و این موضوع مستقل از تصمیمات نرم‌افزارهای User Space است.</p>
+<h2><strong>۹. نمودارهای ASCII</strong></h2>
+<p>کانتینر را مانند یک فرآیند معمولی لینوکس تصور کنید که:</p>
+<ul>
+<li>یک چشم‌بند دارد (Namespaces).</li>
+<li>با یک قلاده محدود شده است (cgroups).</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>  [ Linux Kernel ]
+   |
+   |
+  +--------------+
+  |   Process    |  &lt;-- Namespaces
+  |  (Container) |      جداسازی
+  +--------------+
+   |
+   |
+  [ cgroups ]  &lt;-- محدودیت منابع
+   |
+ Max 512MB RAM
+ Max 0.5 CPU
+</code></pre>
+</div>
+<p>در این مثال:</p>
+<ul>
+<li>فرآیند فقط PIDهای مربوط به محیط خودش را می‌بیند؛ مثلاً PID 1.</li>
+<li>فقط IP مربوط به شبکه خودش را می‌بیند.</li>
+<li>حداکثر 512 مگابایت RAM می‌تواند مصرف کند.</li>
+<li>حداکثر 0.5 واحد CPU در اختیار دارد.</li>
+</ul>
+<h3><strong>نمای میزبان (Host View)</strong></h3>
+<p>در سیستم میزبان، چند کانتینر از یک کرنل مشترک استفاده می‌کنند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>+------------------------------------------------------+
+|                  Host Machine                        |
+|                                                      |
+|              Linux Kernel (Shared)                   |
+|                                                      |
+|  +----------------------+  +----------------------+  |
+|  | Namespace Container 1|  | cgroup Container 1   |  |
+|  |                      |  |                      |  |
+|  | - App code           |  | Max 512MB RAM        |  |
+|  | - Libraries          |  | Max 0.5 CPU          |  |
+|  +----------------------+  +----------------------+  |
+|                                                      |
+|  +----------------------+  +----------------------+  |
+|  | Namespace Container 2|  | cgroup Container 2   |  |
+|  |                      |  |                      |  |
+|  | - App code           |  | Max 1GB RAM          |  |
+|  | - Libraries          |  | Max 1.0 CPU          |  |
+|  +----------------------+  +----------------------+  |
+|                                                      |
++------------------------------------------------------+
+</code></pre>
+</div>
+<p>هر کانتینر تصور می‌کند مالک کل ماشین است، درحالی‌که کرنل به‌صورت نامرئی بقیه منابع را از دید آن مخفی می‌کند (Namespace) و میزان مصرف آن را محدود می‌کند (cgroup).</p>
+<h2><strong>۱۰. تمرین عملی (Hands-on)</strong></h2>
+<p><strong>هدف:</strong> اثبات کنیم دو کانتینر می‌توانند یک فرآیند یکسان (مثلاً <code>sh</code>) را اجرا کنند و هرکدام تصور کنند شناسه فرآیندشان PID 1 است، بدون اینکه با یکدیگر تداخل داشته باشند.</p>
+<p>این تمرین بخش جداسازی کانتینرها را نشان می‌دهد.</p>
+<h3><strong>مرحله اول: بررسی فرآیندهای میزبان</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>ps aux | head -n 10
+</code></pre>
+</div>
+<p>فرآیندهای معمول سیستم را مشاهده خواهید کرد.</p>
+<p>معمولاً <code>systemd</code> یا <code>init</code> دارای PID برابر با 1 است.</p>
+<h3><strong>مرحله دوم: اجرای یک کانتینر ایزوله‌شده</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>docker run -it --memory=&quot;512m&quot; --cpus=&quot;1&quot; ubuntu:22.04 /bin/bash
+</code></pre>
+</div>
+<p>معنی پارامترها:</p>
+<ul>
+<li><code>-it</code>: اجرای کانتینر با ترمینال تعاملی.</li>
+<li><code>--memory=&quot;512m&quot;</code>: ایجاد محدودیت cgroup برای RAM به میزان 512 مگابایت.</li>
+<li><code>--cpus=&quot;1&quot;</code>: ایجاد محدودیت cgroup برای استفاده از یک هسته CPU.</li>
+</ul>
+<h3><strong>مرحله سوم: بررسی محیط داخل کانتینر</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>ps aux
+</code></pre>
+</div>
+<p>خروجی نشان می‌دهد که فرآیند <code>/bin/bash</code> دارای PID برابر با 1 است.</p>
+<p>فرآیندهای میزبان مانند systemd و سایر برنامه‌ها از دید کانتینر قابل مشاهده نیستند.</p>
+<p>این همان عملکرد PID Namespace است.</p>
+<h3><strong>مرحله چهارم: بررسی اختیاری محدودیت حافظه</strong></h3>
+<p>می‌توانید یک دستور با مصرف حافظه زیاد اجرا کنید و مشاهده کنید که کانتینر چگونه متوقف می‌شود.</p>
+<p>برای این کار به بخش پروژه کوچک در سؤالات سناریومحور و بخش عیب‌یابی مراجعه کنید.</p>
+<h3><strong>مرحله پنجم: خروج و پاک‌سازی</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>exit
+</code></pre>
+</div>
+<p><strong>نتیجه تمرین:</strong></p>
+<p>شما یک Linux Namespace ایجاد کردید که در آن فرآیند تصور می‌کند تنها فرآیند در حال اجرای سیستم است.</p>
+<p>همچنین یک cgroup ایجاد کردید که مصرف منابع آن را محدود می‌کند.</p>
+<h2><strong>۱۱. دستورات مهم (Commands)</strong></h2>
+<h3><strong>بررسی فرآیندهای میزبان</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>ps aux | head -n 10
+</code></pre>
+</div>
+<h3><strong>اجرای کانتینر با محدودیت حافظه و CPU</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>docker run -it --memory=&quot;512m&quot; --cpus=&quot;1&quot; ubuntu:22.04 /bin/bash
+</code></pre>
+</div>
+<h3><strong>مشاهده فرآیندهای داخل کانتینر</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>ps aux
+</code></pre>
+</div>
+<h3><strong>بررسی مستقیم cgroups در سیستم لینوکس</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cat /proc/self/cgroup
+</code></pre>
+</div>
+<p>این دستور cgroupهایی را نشان می‌دهد که Shell فعلی عضو آن‌هاست.</p>
+<h3><strong>بررسی محدودیت حافظه cgroup</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2&gt;/dev/null
+</code></pre>
+</div>
+<h3><strong>بررسی Network Namespace</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>ip link
+</code></pre>
+</div>
+<h3><strong>خروج از کانتینر</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>exit
+</code></pre>
+</div>
+<h3><strong>مشاهده کانتینرهایی که به دلیل محدودیت حافظه متوقف شده‌اند</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>docker ps -a
+</code></pre>
+</div>
+<h3><strong>بررسی اطلاعات خروج کانتینر</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>docker inspect &lt;container-id&gt; | grep -i oom
+</code></pre>
+</div>
+<h2><strong>۱۲. توضیح YAML در Kubernetes</strong></h2>
+<p>برای تعریف کانتینرها الزاماً نیازی به YAML نیست.</p>
+<p>اما در Kubernetes، تنظیمات بخش <code>resources</code> در Manifest مربوط به Pod توسط kubelet به تنظیمات واقعی cgroup تبدیل می‌شوند.</p>
+<p>اینجاست که Namespaces و cgroups با تعاریف Kubernetes ارتباط پیدا می‌کنند.</p>
+<h3><strong>نمونه YAML</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: resource-demo
+spec:
+  containers:
+ - name: app
+   image: nginx:1.25.2-alpine
+   resources:
+  requests:
+ cpu: &quot;0.5&quot;
+ memory: &quot;256Mi&quot;
+  limits:
+ cpu: &quot;1&quot;
+ memory: &quot;512Mi&quot;
+</code></pre>
+</div>
+<h3><strong>توضیح خط به خط</strong></h3>
+<p><strong>requests.cpu و requests.memory</strong></p>
+<p>این مقادیر نشان‌دهنده منابع موردنیاز و درخواست‌شده توسط کانتینر هستند.</p>
+<p>Kubernetes از این اطلاعات برای زمان‌بندی Pod روی Node مناسب استفاده می‌کند.</p>
+<p>در نتیجه، Scheduler تلاش می‌کند Pod را روی Nodeای قرار دهد که ظرفیت کافی برای تأمین درخواست‌های آن داشته باشد.</p>
+<p><strong>limits.cpu</strong></p>
+<p>این مقدار سقف سخت مصرف CPU را مشخص می‌کند.</p>
+<p>این محدودیت توسط Completely Fair Scheduler یا CFS اعمال می‌شود.</p>
+<p>اگر فرآیند بخواهد بیشتر از حد تعیین‌شده CPU مصرف کند، زمان اجرای آن محدود یا Throttle می‌شود.</p>
+<p><strong>limits.memory</strong></p>
+<p>این مقدار حداکثر حافظه قابل استفاده را مشخص می‌کند.</p>
+<p>این محدودیت توسط Memory cgroup اعمال می‌شود.</p>
+<p>عبور از این محدودیت می‌تواند باعث فعال شدن OOM Killer و خروج کانتینر با کد 137 شود.</p>
+<p><strong>یک قانون ساده برای به خاطر سپردن</strong></p>
+<p>requests</p>
+<p>از شما در برابر همسایه‌های پرمصرف محافظت می‌کند.</p>
+<p>limits</p>
+<p>از همسایه‌های شما در برابر مصرف بیش از حد منابع توسط شما محافظت می‌کند.</p>
+<p>در Kubernetes معمولاً بهتر است برای هر دو مورد requests و limits تعیین کنید.</p>
+<h2><strong>۱۳. نکات محیط Production</strong></h2>
+<p>وقتی از اجرای یک کانتینر ساده به اجرای تعداد زیادی کانتینر در محیط Production می‌رسیم، باید به نکات زیر توجه کنیم.</p>
+<h3><strong>۱. همیشه Memory Limit تعیین کنید</strong></h3>
+<p>اگر یک کانتینر دچار Memory Leak شود و محدودیت حافظه نداشته باشد، ممکن است تمام حافظه Node را مصرف کند و فرآیندهای حیاتی سیستم را از کار بیندازد.</p>
+<p>تعیین Memory Limit به کرنل اجازه می‌دهد قبل از گسترش مشکل، مصرف حافظه را کنترل کند.</p>
+<h3><strong>۲. برنامه را با کاربر غیر Root اجرا کنید</strong></h3>
+<p>با وجود ایزوله بودن کانتینرها، اگر مهاجم بتواند از محیط Namespace خارج شود، ممکن است روی Node میزبان دسترسی Root پیدا کند.</p>
+<p>بنابراین:</p>
+<ul>
+<li>یک کاربر اختصاصی غیر Root در Image ایجاد کنید.</li>
+<li>از فایل‌سیستم Root فقط‌خواندنی استفاده کنید.</li>
+</ul>
+<h3><strong>۳. نسخه Image را ثابت نگه دارید (Pin Image Tags)</strong></h3>
+<p>هرگز از تگ <code>latest</code> استفاده نکنید.</p>
+<p>برای مثال، اگر از <code>nginx:latest</code> استفاده کنید، ممکن است فردا نسخه جدیدی دانلود شود که باعث خراب شدن برنامه شما شود.</p>
+<p>به‌جای آن از نسخه مشخص استفاده کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>nginx:1.25.2-alpine
+</code></pre>
+</div>
+<p>در محیط‌های حرفه‌ای بهتر است Imageها را با Digest تغییرناپذیر نیز مشخص کنید.</p>
+<h3><strong>۴. محدودیت CPU را با دقت تنظیم کنید</strong></h3>
+<p>محدودیت شدید CPU ممکن است باعث CFS Throttling و افزایش ناگهانی تأخیر پاسخ‌ها شود.</p>
+<p>قبل از تعیین محدودیت، میزان مصرف واقعی برنامه را اندازه‌گیری کنید.</p>
+<h3><strong>۵. اطلاعات پایدار را داخل کانتینر ذخیره نکنید</strong></h3>
+<p>کانتینر ذاتاً موقتی است.</p>
+<p>برای اطلاعاتی که باید بعد از Restart باقی بمانند، از Volume استفاده کنید.</p>
+<h3><strong>۶. تفاوت Requests و Limits را درک کنید</strong></h3>
+<p>در محیط Production:</p>
+<ul>
+<li>Requests برای برنامه شما ظرفیت موردنیاز را در زمان زمان‌بندی مشخص می‌کند.</li>
+<li>Limits سقف مصرف منابع را تعیین می‌کند تا برنامه شما به همسایه‌هایش آسیب نزند.</li>
+</ul>
+<p>این مقادیر باید بر اساس ظرفیت مورد انتظار و فضای اطمینان منابع تنظیم شوند.</p>
+<h2><strong>۱۴. چه زمانی از کانتینر استفاده کنیم و چه زمانی نکنیم؟</strong></h2>
+<h3><strong>موارد مناسب برای استفاده از کانتینر</strong></h3>
+<ul>
+<li>معماری Microservices</li>
+<li>نیاز به رفتار یکسان در محیط‌های Development، Staging و Production</li>
+<li>اجرای تعداد زیادی برنامه روی یک سرور با استفاده بهینه از منابع</li>
+</ul>
+<h3><strong>موارد نامناسب برای استفاده از کانتینر</strong></h3>
+<p>در شرایط زیر استفاده از VM ممکن است انتخاب بهتری باشد:</p>
+<ul>
+<li>برنامه به جداسازی سخت‌افزاری بسیار قوی نیاز دارد.</li>
+<li>برنامه به Kernel Module اختصاصی نیاز دارد.</li>
+<li>برنامه به نسخه مشخصی از کرنل نیاز دارد؛ مثلاً یک تجهیزات تخصصی شبکه.</li>
+</ul>
+<p>دلیل این است که کانتینر از کرنل میزبان استفاده می‌کند.</p>
+<h2><strong>۱۵. ملاحظات عملکرد و امنیت (Performance and Security)</strong></h2>
+<h3><strong>عملکرد (Performance)</strong></h3>
+<p>کانتینرها در مقایسه با اجرای مستقیم روی سخت‌افزار، سربار عملکردی بسیار کمی دارند؛ زیرا مستقیماً از کرنل میزبان استفاده می‌کنند.</p>
+<p>اما اگر محدودیت‌های سخت CPU اعمال شوند، Linux CFS ممکن است اجرای فرآیند را محدود کند.</p>
+<p>این موضوع می‌تواند باعث افزایش ناگهانی زمان پاسخ شود.</p>
+<p>بنابراین محدودیت‌ها باید بر اساس بار کاری واقعی تنظیم شوند.</p>
+<h3><strong>امنیت (Security)</strong></h3>
+<p>کانتینرها به‌صورت پیش‌فرض یک مرز امنیتی کاملاً مقاوم نیستند.</p>
+<p>اگر مهاجم بتواند از Namespace خارج شود (Container Breakout)، ممکن است به میزبان دسترسی پیدا کند.</p>
+<p>برای کاهش ریسک:</p>
+<ul>
+<li>از فایل‌سیستم فقط‌خواندنی استفاده کنید.</li>
+<li>تا حد امکان Linux Capabilities غیرضروری را حذف کنید.</li>
+<li>از Rootless Build استفاده کنید.</li>
+<li>جداسازی Namespace و محدودیت منابع را در سطح کلاستر اعمال کنید.</li>
+</ul>
+<p>این موضوع در ماژول ۷، یعنی Security، با جزئیات بیشتری بررسی خواهد شد.</p>
+<h2><strong>۱۶. بهترین روش‌ها (Best Practices)</strong></h2>
+<ol>
+<li>برای تمام کانتینرها محدودیت CPU و حافظه تعیین کنید.</li>
+<li>فرآیندهای برنامه را با کاربر غیر Root و حداقل دسترسی‌های لازم اجرا کنید.</li>
+<li>نسخه Image را ثابت یا Digest آن را مشخص کنید؛ هرگز از <code>latest</code> استفاده نکنید.</li>
+<li>برای اطلاعاتی که باید باقی بمانند از Volume استفاده کنید.</li>
+<li>Imageها را کوچک نگه دارید:
+<ul>
+<li>استفاده از Base Image حداقلی</li>
+<li>استفاده از Multi-stage Build</li>
+<li>حذف Packageهای غیرضروری</li>
+</ul>
+</li>
+<li>مقادیر Requests (منابع موردنیاز) و Limits (سقف مصرف) را با دقت تعیین کرده و در زمان بارگذاری سیستم بررسی کنید.</li>
+<li>ترجیحاً Root Filesystem را Read-only کنید و تمام Capabilities را حذف کنید؛ سپس فقط موارد موردنیاز را مجدداً اضافه کنید.</li>
+<li>رمزهای عبور و اطلاعات محرمانه را داخل Image ذخیره نکنید. آن‌ها را از طریق Secrets به برنامه تزریق کنید. (موضوع ماژول ۶)</li>
+</ol>
+<h2><strong>۱۷. اشتباهات رایج (Common Mistakes)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>اشتباه</th>
+<th>دلیل وقوع</th>
+<th>روش جلوگیری</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>اجرای کانتینر با Root</td>
+<td>راحتی و تنظیم پیش‌فرض Base Image</td>
+<td>ایجاد کاربر غیر Root، استفاده از USER در Dockerfile و حذف Capabilities غیرضروری</td>
+</tr>
+<tr>
+<td>تعیین نکردن محدودیت منابع</td>
+<td>فراموشی یا نگرانی از Throttling</td>
+<td>همیشه resources.limits را تنظیم کنید و از مقادیر اندازه‌گیری‌شده شروع کنید</td>
+</tr>
+<tr>
+<td>ذخیره اطلاعات داخل کانتینر</td>
+<td>درک نکردن موقتی بودن کانتینر</td>
+<td>استفاده از Volume یا Persistent Volume</td>
+</tr>
+<tr>
+<td>استفاده از تگ latest</td>
+<td>سرعت در توسعه و انتشار</td>
+<td>استفاده از نسخه مشخص و سپس انتشار با Digest</td>
+</tr>
+<tr>
+<td>در نظر گرفتن کانتینر به‌عنوان VM</td>
+<td>اشتباه گرفتن مدل‌های جداسازی</td>
+<td>به خاطر داشته باشید کرنل مشترک است و فرضیات امنیتی متفاوت هستند</td>
+</tr>
+<tr>
+<td>تعیین کورکورانه محدودیت بسیار زیاد CPU</td>
+<td>تلاش برای جلوگیری از Throttling</td>
+<td>مصرف واقعی را اندازه‌گیری و Requests و Limits را متناسب تنظیم کنید</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۸. عیب‌یابی (Troubleshooting)</strong></h2>
+<h3><strong>مشکل اول: کانتینر بلافاصله با کد خروج 137 متوقف می‌شود</strong></h3>
+<p>OOMKilled</p>
+<p><strong>علت:</strong></p>
+<p>کرنل لینوکس فرآیند را متوقف کرده است، زیرا مصرف حافظه آن از محدودیت تعیین‌شده توسط Memory cgroup بیشتر شده است.</p>
+<p><strong>راه‌حل:</strong></p>
+<ul>
+<li>محدودیت حافظه کانتینر یا Pod را افزایش دهید.</li>
+<li>یا Memory Leak را در کد برنامه برطرف کنید.</li>
+</ul>
+<h3><strong>مراحل تشخیص مشکل</strong></h3>
+<p>مشاهده تمام کانتینرها، حتی کانتینرهای متوقف‌شده:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>docker ps -a
+</code></pre>
+</div>
+<p>بررسی وضعیت OOM یک کانتینر مشخص:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>docker inspect &lt;container-id&gt; | grep -i -E &quot;state|oom&quot;
+</code></pre>
+</div>
+<p>در Kubernetes:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe pod &lt;pod-name&gt;
+
+kubectl get pod &lt;pod-name&gt; \
+  -o jsonpath='{.status.containerStatuses[0].state}'
+</code></pre>
+</div>
+<h3><strong>سایر مشکلات رایج</strong></h3>
+<table>
+<thead>
+<tr>
+<th>مشکل</th>
+<th>علت احتمالی</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CrashLoopBackOff</td>
+<td>فرآیند بلافاصله خارج می‌شود؛ معمولاً به دلیل تنظیمات ناقص یا شکست در شروع برنامه. لاگ‌ها را بررسی کنید.</td>
+</tr>
+<tr>
+<td>تأخیر زیاد تحت محدودیت CPU</td>
+<td>CFS Throttling. محدودیت CPU را افزایش دهید یا CPU بیشتری درخواست کنید.</td>
+</tr>
+<tr>
+<td>عدم مشاهده فرآیندهای میزبان</td>
+<td>رفتار طبیعی PID Namespace است.</td>
+</tr>
+<tr>
+<td>Permission denied هنگام شروع</td>
+<td>معمولاً مشکل دسترسی کاربر یا نداشتن Device/Capability موردنیاز است.</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۹. سؤالات مصاحبه (Interview Questions)</strong></h2>
+<p>در مصاحبه باید دقیق و همراه با مثال پاسخ دهید.</p>
+<p><strong>سؤال ۱: تفاوت کانتینر و ماشین مجازی چیست؟</strong></p>
+<p>پاسخ:</p>
+<p>ماشین مجازی سخت‌افزار را مجازی‌سازی می‌کند و یک سیستم‌عامل کامل با کرنل مستقل اجرا می‌کند.</p>
+<p>اما کانتینر از کرنل میزبان استفاده می‌کند و برای جداسازی از قابلیت‌های لینوکس مانند Namespaces و محدودسازی منابع از cgroups استفاده می‌کند.</p>
+<p>پاسخ اشتباه رایج:</p>
+<p>«کانتینر فقط یک VM کوچک‌تر است.»</p>
+<p>این پاسخ تفاوت اصلی یعنی استفاده از کرنل مشترک را بیان نمی‌کند.</p>
+<p><strong>سؤال ۲: اگر کانتینرها از یک کرنل مشترک استفاده می‌کنند، چگونه فرآیندها را از هم جدا می‌کنند؟</strong></p>
+<p>پاسخ:</p>
+<p>با استفاده از Linux Namespaces.</p>
+<p>انواعی مانند PID، NET و MNT مشخص می‌کنند هر فرآیند چه منابعی را می‌تواند مشاهده کند.</p>
+<p>در نتیجه هر فرآیند تصور می‌کند تنها فرآیند سیستم است.</p>
+<p><strong>سؤال ۳: کانتینر OOMKilled چیست و کدام قابلیت کرنل مسئول آن است؟</strong></p>
+<p>پاسخ:</p>
+<p>کانتینری است که تلاش کرده بیش از حافظه مجاز مصرف کند.</p>
+<p>قابلیت cgroups در کرنل لینوکس محدودیت حافظه را اعمال می‌کند و در صورت عبور از آن، OOM Killer فرآیند را متوقف می‌کند.</p>
+<p><strong>سؤال ۴: آیا Kubernetes مستقیماً کانتینرها را اجرا می‌کند؟</strong></p>
+<p>پاسخ:</p>
+<p>خیر.</p>
+<p>kubelet با یک پیاده‌سازی CRI مانند containerd یا CRI-O ارتباط برقرار می‌کند.</p>
+<p>Runtime فراخوانی‌های لازم به کرنل را برای ایجاد Namespaceها و cgroups انجام می‌دهد.</p>
+<p><strong>سؤال ۵: چه انواعی از Namespace را می‌شناسید و هرکدام چه چیزی را جدا می‌کنند؟</strong></p>
+<p>پاسخ:</p>
+<ul>
+<li>PID: فرآیندها</li>
+<li>NET: پشته شبکه</li>
+<li>MNT: نقاط Mount</li>
+<li>UTS: نام میزبان</li>
+<li>IPC: ارتباط بین فرآیندها</li>
+<li>USER: شناسه کاربران و گروه‌ها</li>
+</ul>
+<p><strong>سؤال ۶: آیا کانتینرها به‌صورت پیش‌فرض مرز امنیتی قدرتمندی دارند؟</strong></p>
+<p>پاسخ:</p>
+<p>خیر.</p>
+<p>کانتینرها جداسازی در سطح سیستم‌عامل ارائه می‌دهند، نه یک مرز امنیتی کاملاً مقاوم.</p>
+<p>خروج از Namespace ممکن است دسترسی به میزبان را فراهم کند؛ بنابراین باید از چندین لایه امنیتی استفاده کرد.</p>
+<h2><strong>۲۰. سؤالات سناریومحور (Scenario Questions)</strong></h2>
+<h3><strong>سناریو اول: مصرف بیش از حد CPU</strong></h3>
+<p>فرض کنید دو کانتینر روی یک Node اجرا می‌شوند.</p>
+<p>کانتینر A صددرصد CPU را مصرف می‌کند و کانتینر B دیگر پاسخ‌گو نیست.</p>
+<p><strong>سؤال:</strong> چرا این اتفاق افتاده و چطور آن را برطرف می‌کنید؟</p>
+<p>پاسخ:</p>
+<p>احتمالاً کانتینر A محدودیت CPU در cgroup ندارد و تمام منابع CPU در دسترس Node را مصرف کرده است.</p>
+<p>باید برای آن CPU Request و Limit تعیین کنیم تا زمان‌بند کرنل، مصرف CPU آن را محدود کند و منابع کافی برای کانتینر B باقی بماند.</p>
+<h3><strong>سناریو دوم: پروژه کوچک ــ کانتینر پرمصرف منابع (Resource Hog)</strong></h3>
+<p>هدف این تمرین اثبات رفتار OOM است.</p>
+<p><strong>مرحله اول: اجرای کانتینر بدون محدودیت حافظه</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>docker run -it ubuntu:22.04 /bin/bash
+</code></pre>
+</div>
+<p>داخل کانتینر دستور زیر را اجرا کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>yes &gt; /dev/null
+</code></pre>
+</div>
+<p>مصرف CPU را مشاهده کنید.</p>
+<p>این دستور به‌طور مداوم خروجی تولید می‌کند و آن را دور می‌ریزد؛ بنابراین CPU را به‌شدت درگیر می‌کند.</p>
+<p><strong>مرحله دوم: توقف کانتینر و اجرای مجدد با محدودیت حافظه</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>docker run -it --memory=&quot;100m&quot; ubuntu:22.04 /bin/bash
+</code></pre>
+</div>
+<p>داخل کانتینر دستوری اجرا کنید که مقدار زیادی RAM تخصیص دهد.</p>
+<p>مشاهده کنید که کانتینر بدون محدودیت می‌تواند منابع CPU را تحت فشار قرار دهد، اما کانتینر دارای محدودیت حافظه، به‌محض عبور از 100 مگابایت ممکن است توسط OOM Killer متوقف شود.</p>
+<h2><strong>۲۱. آزمون (Quiz)</strong></h2>
+<p>برای بررسی میزان یادگیری، به سؤالات زیر پاسخ دهید.</p>
+<p><strong>سؤال ۱: cgroups چه قابلیتی ارائه می‌دهند؟</strong></p>
+<ul>
+<li>A) جداسازی شبکه</li>
+<li>B) محاسبه و محدود کردن منابع CPU، حافظه و I/O</li>
+<li>C) قالب Image کانتینر</li>
+<li>D) یک کرنل سیستم‌عامل جداگانه</li>
+</ul>
+<p><strong>سؤال ۲: کدام عبارت درباره کانتینرها صحیح است؟</strong></p>
+<ul>
+<li>A) کانتینرها کرنل مستقل دارند.</li>
+<li>B) کانتینرها از کرنل لینوکس میزبان استفاده می‌کنند.</li>
+<li>C) کانتینرها به Hypervisor نیاز دارند.</li>
+<li>D) کانتینرها نمی‌توانند روی لینوکس اجرا شوند.</li>
+</ul>
+<p><strong>سؤال ۳: کدام قابلیت کرنل محدودیت حافظه را اعمال کرده و باعث فعال شدن OOM Killer می‌شود؟</strong></p>
+<ul>
+<li>A) Namespaces</li>
+<li>B) cgroups</li>
+<li>C) iptables</li>
+<li>D) SELinux</li>
+</ul>
+<p><strong>سؤال ۴: PID Namespace به فرآیند داخل کانتینر اجازه می‌دهد تصور کند شناسه PID آن چند است؟</strong></p>
+<ul>
+<li>A) 0</li>
+<li>B) 1</li>
+<li>C) 42</li>
+<li>D) 65535</li>
+</ul>
+<p><strong>سؤال ۵: kubelet در واقع به Runtime چه دستوری می‌دهد؟</strong></p>
+<ul>
+<li>A) کامپایل برنامه</li>
+<li>B) اجرای یک Container Image از طریق CRI</li>
+<li>C) نصب Hypervisor</li>
+<li>D) ایجاد ماشین مجازی</li>
+</ul>
+<p>پاسخ‌های صحیح</p>
+<table>
+<thead>
+<tr>
+<th>سؤال</th>
+<th>پاسخ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>۱</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۲</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۳</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۴</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۵</td>
+<td>B</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۲۲. مرور درس (Revision)</strong></h2>
+<h3><strong>مرور یک‌دقیقه‌ای</strong></h3>
+<ul>
+<li>کانتینر یک فرآیند استاندارد لینوکس است.</li>
+<li>Namespaces مشخص می‌کنند فرآیند چه چیزهایی را می‌تواند ببیند.</li>
+<li>cgroups مشخص می‌کنند فرآیند چه مقدار منابع می‌تواند مصرف کند.</li>
+<li>Kubernetes خودش کانتینرها را اجرا نمی‌کند؛ بلکه به Container Runtime دستور می‌دهد و Runtime از کرنل لینوکس برای ایجاد Namespaces و cgroups استفاده می‌کند.</li>
+<li>کانتینر ماشین مجازی نیست؛ کانتینر از کرنل میزبان استفاده می‌کند، اما VM کرنل مستقل دارد.</li>
+</ul>
+<h3><strong>روش ساده برای به خاطر سپردن</strong></h3>
+<p><strong>Namespace = چشم‌بند (Blindfold)</strong></p>
+<p>جداسازی و مخفی کردن منابع از دید فرآیند</p>
+<p><strong>cgroup = قلاده (Leash)</strong></p>
+<p>محدود کردن میزان مصرف منابع</p>
+<h3><strong>نکات کلیدی</strong></h3>
+<ul>
+<li>Container = Process + Namespace + cgroup</li>
+<li>عبور از محدودیت حافظه cgroup باعث فعال شدن OOM Killer می‌شود (کد خروج 137).</li>
+<li>محدودیت CPU توسط Completely Fair Scheduler یا CFS اعمال می‌شود.</li>
+</ul>
+<h2><strong>۲۳. برگه تقلب (Cheat Sheet)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>دستور یا مفهوم</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docker run -it --memory=&quot;512m&quot; ubuntu</code></td>
+<td>اجرای کانتینر با محدودیت RAM برابر 512 مگابایت</td>
+</tr>
+<tr>
+<td><code>docker run -it --cpus=&quot;1&quot; ubuntu</code></td>
+<td>اجرای کانتینر با محدودیت یک CPU</td>
+</tr>
+<tr>
+<td><code>ps aux</code></td>
+<td>نمایش فرآیندهای در حال اجرا؛ داخل کانتینر فقط PIDهای قابل مشاهده همان کانتینر را نشان می‌دهد</td>
+</tr>
+<tr>
+<td><code>OOMKilled (exit 137)</code></td>
+<td>کرنل به دلیل عبور از محدودیت حافظه cgroup فرآیند را متوقف کرده است</td>
+</tr>
+<tr>
+<td><code>/proc/self/cgroup</code></td>
+<td>نمایش cgroupهایی که فرآیند فعلی عضو آن‌هاست</td>
+</tr>
+<tr>
+<td><code>kubectl run / Pod resources</code></td>
+<td>روش تعریف Requests و Limits در Kubernetes که توسط kubelet به cgroups تبدیل می‌شوند</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۲۴. منابع (References)</strong></h2>
+<p>برای مطالعه بیشتر:</p>
+<ol>
+<li>مستندات Kubernetes درباره Containers</li>
+<li>مستندات Kubernetes درباره مدیریت منابع Pod و Container</li>
+<li>راهنمای لینوکس <code>unshare(2)</code></li>
+<li>راهنمای لینوکس <code>namespaces(7)</code></li>
+<li>راهنمای لینوکس <code>cgroups(7)</code></li>
+<li>مستندات Docker</li>
+<li>مستندات containerd</li>
+<li>مستندات CRI-O</li>
+</ol>
+<h2><strong>۲۵. درس‌های مرتبط (Related Lessons)</strong></h2>
+<p>این درس با بخش‌های زیر از دوره ارتباط دارد:</p>
+<p>- <strong>ماژول 03: Workloads</strong></p>
+<ul>
+<li>مفهوم Pod و دلیل اینکه چرا Pod کوچک‌ترین واحد قابل زمان‌بندی در Kubernetes است، نه خود Container.</li>
+</ul>
+<p>- <strong>ماژول 06: Configuration</strong></p>
+<ul>
+<li>Resource Requests و Limits و نحوه ارتباط Namespaces و cgroups با تنظیمات منابع Kubernetes.</li>
+</ul>
+<p>- <strong>ماژول 07: Security</strong></p>
+<ul>
+<li>امنیت Image و اجرای ایمن کانتینرها با کاربر غیر Root.</li>
+</ul>
+<p>- <strong>ماژول 13: Troubleshooting</strong></p>
+<ul>
+<li>عیب‌یابی Workloadها و تشخیص مشکلات OOMKilled و مصرف منابع.</li>
+</ul>
+<h2><strong>۲۶. درس بعدی (Coming Next)</strong></h2>
+<p>حالا که با اجزای اصلی و سطح پایین کانتینرها آشنا شده‌اید، در درس بعدی یک سطح بالاتر می‌رویم.</p>
+<p>موضوع درس بعدی:</p>
+<p><strong>Container Orchestration یا هماهنگ‌سازی کانتینرها</strong></p>
+<p>در درس بعد بررسی خواهیم کرد:</p>
+<ul>
+<li>Container Orchestration چیست؟</li>
+<li>چرا مدیریت دستی ده‌ها کانتینر به‌مرور دشوار و غیرقابل مدیریت می‌شود؟</li>
+<li>Kubernetes برای حل چه مشکلاتی طراحی شده است؟</li>
+</ul>
+<p>مفهوم اصلی این درس:</p>
+<p><code>Container = Process + Isolation + Limits</code></p>
+<p>این مفهوم پایه درک تمام مباحث بعدی Kubernetes خواهد بود.</p>
+<p><strong>پیشنهاد برای یادگیری:</strong> قبل از رفتن به درس دوم، حتماً تفاوت <code>Namespace</code> و <code>cgroups</code> را با اجرای یک کانتینر Docker و بررسی PID و محدودیت حافظه آن عملاً آزمایش کن.</p>
+</div>
 <!-- SOURCE: 2.r2.md -->
 <h1>File: 2.r2.md</h1>
 <h1>Location: pragraming/spring/springBoot/interView</h1>
