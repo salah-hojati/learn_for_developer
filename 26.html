@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>26-26</title>
+    <title>26</title>
     <style>
         html, body {
             margin: 0;
@@ -84,2836 +84,1128 @@
 </head>
 <body>
 <div class="content">
-<!-- SOURCE: 2.r2.md -->
-<h1>File: 2.r2.md</h1>
-<h1>File: pragraming\spring\springBoot\interView</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>هر چهار Annotation در Spring برای معرفی یک کلاس به‌عنوان <strong>Spring Bean</strong> استفاده می‌شوند؛ اما هرکدام نشان‌دهنده نقش متفاوتی در معماری برنامه هستند.</p>
-<p>به زبان ساده:</p>
-<ul>
-<li><code>@Component</code>: یک کامپوننت عمومی</li>
-<li><code>@Service</code>: لایه منطق کسب‌وکار</li>
-<li><code>@Repository</code>: لایه دسترسی به دیتابیس</li>
-<li><code>@Controller</code>: لایه کنترل درخواست‌های وب</li>
-</ul>
-<h1><strong>۱. تفاوت اصلی این چهار Annotation</strong></h1>
+<p>I reviewed your uploaded file. It contains several different technical subjects, so I've prepared a <strong>comprehensive exam covering all the major topics</strong>, rather than testing only one section.</p>
+<p>The exam is designed for technical interview preparation and knowledge assessment.</p>
+<h1><strong>Complete Technical Assessment</strong></h1>
+<h1><strong>Comprehensive Exam</strong></h1>
+<p>Java Core · Docker · Kubernetes · JPA · JSF · React · Spring Boot</p>
+<h1><strong>70</strong></h1>
+<p>Questions</p>
+<h1><strong>100</strong></h1>
+<p>Maximum points</p>
+<p><strong>Difficulty</strong></p>
+<p>Intermediate–Advanced</p>
+<p><strong>Format</strong></p>
+<p>Interview + Practical</p>
+<p><strong>Recommended time:</strong> 120 minutes</p>
+<p><strong>Passing score:</strong> 70/100</p>
+<h2><strong>Exam structure</strong></h2>
 <table>
 <thead>
 <tr>
-<th>Annotation</th>
-<th>کاربرد</th>
-<th>لایه معماری</th>
+<th>Section</th>
+<th>Subject</th>
+<th>Questions</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>@Component</code></td>
-<td>کامپوننت عمومی</td>
-<td>عمومی</td>
+<td>A</td>
+<td>Docker Volumes and Networks</td>
+<td>12</td>
 </tr>
 <tr>
-<td><code>@Service</code></td>
-<td>منطق کسب‌وکار</td>
-<td>Service</td>
+<td>B</td>
+<td>Java Lambdas and Stream Collectors</td>
+<td>10</td>
 </tr>
 <tr>
-<td><code>@Repository</code></td>
-<td>ارتباط با دیتابیس</td>
-<td>Persistence</td>
+<td>C</td>
+<td>CompletableFuture</td>
+<td>10</td>
 </tr>
 <tr>
-<td><code>@Controller</code></td>
-<td>مدیریت درخواست‌های وب و MVC</td>
-<td>Presentation</td>
+<td>D</td>
+<td>Linux Containers and Kubernetes Fundamentals</td>
+<td>12</td>
+</tr>
+<tr>
+<td>E</td>
+<td>JPA Entity Lifecycle</td>
+<td>8</td>
+</tr>
+<tr>
+<td>F</td>
+<td>JSF and PrimeFaces AJAX</td>
+<td>8</td>
+</tr>
+<tr>
+<td>G</td>
+<td>React and Spring Boot</td>
+<td>10</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td></td>
+<td><strong>70</strong></td>
 </tr>
 </tbody>
 </table>
-<p>نکته مهم: هر سه Annotation یعنی <code>@Service</code>، <code>@Repository</code> و <code>@Controller</code> از <code>@Component</code> مشتق شده‌اند؛ به همین دلیل Spring آن‌ها را با Component Scanning شناسایی می‌کند.</p>
-<h1><strong>۲. بررسی هر Annotation با مثال</strong></h1>
-<h2><strong>الف) @Component</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که نقش مشخصی مانند Service یا Repository ندارند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<h1>Comprehensive Technical Exam</h1>
+<p><strong>Topics:</strong> Java Core, Docker, Kubernetes, JPA, JSF, React, Spring Boot</p>
+<p><strong>Time:</strong> 120 minutes<br />
+<strong>Total Questions:</strong> 70<br />
+<strong>Total Score:</strong> 100 points<br />
+<strong>Passing Score:</strong> 70 points</p>
+<hr />
+<h1>Section A — Docker Volumes and Networks</h1>
+<p><strong>12 questions — 18 points</strong></p>
+<h3>Multiple Choice</h3>
+<p><strong>1.</strong> What happens to data stored in a container's writable layer when the container is removed?</p>
+<p>A. It is automatically transferred to an image.</p>
+<p>B. It is deleted with the container.</p>
+<p>C. It is stored in Docker's default volume.</p>
+<p>D. It remains available to the next container.</p>
+<p><strong>2.</strong> Which Docker storage option is generally recommended for database persistence?</p>
+<p>A. tmpfs</p>
+<p>B. Bind Mount</p>
+<p>C. Named Volume</p>
+<p>D. Container writable layer</p>
+<p><strong>3.</strong> What does <code>:ro</code> mean in the following command?</p>
+<pre><code>docker run -v $(pwd)/html:/usr/share/nginx/html:ro nginx
+</code></pre>
+<p>A. The container can write but cannot read.</p>
+<p>B. The mount is read-only.</p>
+<p>C. The mount is temporary.</p>
+<p>D. Docker automatically backs up the directory.</p>
+<p><strong>4.</strong> What happens when you remove a container that uses a named volume?</p>
+<p>A. The named volume is always deleted.</p>
+<p>B. The volume is deleted only if it is empty.</p>
+<p>C. The named volume normally remains.</p>
+<p>D. The volume becomes a Docker image.</p>
+<p><strong>5.</strong> Which mount type stores data in RAM rather than persistent disk storage?</p>
+<p>A. Named Volume</p>
+<p>B. Bind Mount</p>
+<p>C. tmpfs</p>
+<p>D. Overlay</p>
+<p><strong>6.</strong> What is the primary advantage of a user-defined bridge network?</p>
+<p>A. Containers receive public IP addresses.</p>
+<p>B. Automatic DNS resolution between containers.</p>
+<p>C. Containers no longer need ports.</p>
+<p>D. It automatically creates persistent volumes.</p>
+<h3>Technical Questions</h3>
+<p><strong>7.</strong> Explain the difference between Named Volume and Bind Mount. Give one practical example of each.</p>
+<p><strong>8.</strong> What is the purpose of this Dockerfile instruction?</p>
+<pre><code>VOLUME /data
+</code></pre>
+<p>What happens if the user does not explicitly provide a volume?</p>
+<p><strong>9.</strong> Explain the difference between the default bridge network and a user-defined bridge network.</p>
+<p><strong>10.</strong> What is the difference between these commands?</p>
+<pre><code>docker run -p 8080:80 nginx
+</code></pre>
+<pre><code>EXPOSE 80
+</code></pre>
+<p><strong>11.</strong> Explain why the following command is dangerous:</p>
+<pre><code>docker volume prune
+</code></pre>
+<p>What should you do before executing it?</p>
+<p><strong>12.</strong> You have a Spring Boot application, PostgreSQL and Redis running in three containers.</p>
+<p>Design a Docker configuration strategy that:</p>
+<ul>
+<li>Allows the application to connect to PostgreSQL and Redis using container names.</li>
+<li>Preserves PostgreSQL data after container removal.</li>
+<li>Does not expose database and Redis ports publicly.</li>
+<li>Allows users to access the Spring Boot application.</li>
+</ul>
+<hr />
+<h1>Section B — Java Lambdas and Stream Collectors</h1>
+<p><strong>10 questions — 14 points</strong></p>
+<h3>Multiple Choice</h3>
+<p><strong>13.</strong> Which lambda expression represents a function that receives no parameters and returns 42?</p>
+<p>A. <code>() -&gt; 42</code></p>
+<p>B. <code>x -&gt; 42</code></p>
+<p>C. <code>(x) -&gt; 42</code></p>
+<p>D. <code>return () -&gt; 42</code></p>
+<p><strong>14.</strong> Which local variable can be captured by a lambda?</p>
+<p>A. A variable that is reassigned several times.</p>
+<p>B. An effectively final variable.</p>
+<p>C. Only static variables.</p>
+<p>D. Only instance variables.</p>
+<p><strong>15.</strong> What happens when <code>Collectors.toMap()</code> encounters duplicate keys without a merge function?</p>
+<p>A. The first value is retained.</p>
+<p>B. The last value is retained.</p>
+<p>C. An IllegalStateException is thrown.</p>
+<p>D. The duplicate entry is ignored.</p>
+<p><strong>16.</strong> Which collector returns a Map with Boolean keys?</p>
+<p>A. <code>groupingBy()</code></p>
+<p>B. <code>partitioningBy()</code></p>
+<p>C. <code>mapping()</code></p>
+<p>D. <code>joining()</code></p>
+<p><strong>17.</strong> What is the purpose of <code>Collectors.collectingAndThen()</code>?</p>
+<p>A. Execute two streams sequentially.</p>
+<p>B. Transform a collector's final result.</p>
+<p>C. Sort a collection.</p>
+<p>D. Remove duplicate elements.</p>
+<h3>Code Analysis</h3>
+<p><strong>18.</strong> What is the output?</p>
+<pre><code>int base = 10;
+
+Function&lt;Integer, Integer&gt; f =
+    x -&gt; x + base;
+
+System.out.println(f.apply(5));
+</code></pre>
+<p>Explain why this code compiles.</p>
+<p><strong>19.</strong> Does this code compile? Explain.</p>
+<pre><code>int counter = 0;
+
+counter++;
+
+Function&lt;Integer, Integer&gt; f =
+    x -&gt; x + counter;
+</code></pre>
+<p><strong>20.</strong> What is the result of this operation?</p>
+<pre><code>List&lt;String&gt; names =
+    Arrays.asList(&quot;Ali&quot;, &quot;Sara&quot;, &quot;John&quot;);
+
+String result = names.stream()
+    .collect(Collectors.joining(&quot;, &quot;, &quot;[&quot;, &quot;]&quot;));
+
+System.out.println(result);
+</code></pre>
+<p><strong>21.</strong> Explain the purpose of the following collector:</p>
+<pre><code>Map&lt;String, Long&gt; counts =
+    people.stream()
+        .collect(Collectors.groupingBy(
+            Person::getDepartment,
+            Collectors.counting()
+        ));
+</code></pre>
+<p>What is the resulting data structure?</p>
+<p><strong>22.</strong> Explain the four main components of a custom Collector:</p>
+<ul>
+<li>Supplier</li>
+<li>Accumulator</li>
+<li>Combiner</li>
+<li>Finisher</li>
+</ul>
+<p>Also explain why the Combiner is important for parallel streams.</p>
+<hr />
+<h1>Section C — CompletableFuture</h1>
+<p><strong>10 questions — 14 points</strong></p>
+<h3>Multiple Choice</h3>
+<p><strong>23.</strong> What is the difference between <code>supplyAsync()</code> and <code>runAsync()</code>?</p>
+<p>A. Both return String.</p>
+<p>B. supplyAsync returns a value; runAsync does not.</p>
+<p>C. runAsync is always synchronous.</p>
+<p>D. supplyAsync cannot use an Executor.</p>
+<p><strong>24.</strong> What is the default executor used by CompletableFuture asynchronous methods when no executor is supplied?</p>
+<p>A. A new Thread for every operation.</p>
+<p>B. ForkJoinPool.commonPool().</p>
+<p>C. The main thread.</p>
+<p>D. ExecutorService with 10 threads.</p>
+<p><strong>25.</strong> Which method should you use when a transformation function returns another CompletableFuture?</p>
+<p>A. thenApply()</p>
+<p>B. thenCompose()</p>
+<p>C. thenAccept()</p>
+<p>D. whenComplete()</p>
+<p><strong>26.</strong> Which method combines the results of two independent futures?</p>
+<p>A. thenCombine()</p>
+<p>B. thenApply()</p>
+<p>C. exceptionally()</p>
+<p>D. runAsync()</p>
+<p><strong>27.</strong> What does <code>CompletableFuture.allOf()</code> return?</p>
+<p>A. List of all results.</p>
+<p>B. CompletableFuture&lt;Void&gt;.</p>
+<p>C. CompletableFuture&lt;List&lt;Object&gt;&gt;.</p>
+<p>D. Boolean.</p>
+<h3>Code Analysis</h3>
+<p><strong>28.</strong> What is the difference between these two operations?</p>
+<pre><code>future.thenApply(
+    value -&gt; value.length()
+);
+</code></pre>
+<pre><code>future.thenCompose(
+    value -&gt; loadUserAsync(value)
+);
+</code></pre>
+<p>Explain their return types.</p>
+<p><strong>29.</strong> What is the difference between <code>exceptionally()</code>, <code>handle()</code> and <code>whenComplete()</code>?</p>
+<p>Give a practical example of each.</p>
+<p><strong>30.</strong> What happens when one future fails in this pipeline?</p>
+<pre><code>CompletableFuture&lt;String&gt; result =
+    CompletableFuture.supplyAsync(() -&gt; {
+        throw new RuntimeException(&quot;Failed&quot;);
+    })
+    .thenApply(value -&gt; value.toUpperCase())
+    .thenApply(value -&gt; value + &quot;!&quot;);
+</code></pre>
+<p>Does either thenApply operation execute?</p>
+<p><strong>31.</strong> Why is using the common pool for blocking I/O operations potentially problematic?</p>
+<p>How can you solve this problem?</p>
+<p><strong>32.</strong> Explain the difference between <code>allOf()</code> and <code>anyOf()</code>.</p>
+<p>How do you retrieve the individual results after using <code>allOf()</code>?</p>
+<hr />
+<h1>Section D — Linux Containers and Kubernetes Fundamentals</h1>
+<p><strong>12 questions — 18 points</strong></p>
+<h3>Multiple Choice</h3>
+<p><strong>33.</strong> What is the fundamental difference between a container and a virtual machine?</p>
+<p>A. Containers have their own complete kernel.</p>
+<p>B. Containers share the host kernel.</p>
+<p>C. VMs do not have operating systems.</p>
+<p>D. Containers require a hypervisor.</p>
+<p><strong>34.</strong> What is the primary responsibility of Linux namespaces?</p>
+<p>A. Limit CPU usage.</p>
+<p>B. Limit RAM usage.</p>
+<p>C. Isolate what processes can see.</p>
+<p>D. Compress container images.</p>
+<p><strong>35.</strong> What is the primary responsibility of cgroups?</p>
+<p>A. Process visibility.</p>
+<p>B. Resource accounting and limitation.</p>
+<p>C. Network DNS resolution.</p>
+<p>D. Image management.</p>
+<p><strong>36.</strong> Which namespace isolates process IDs?</p>
+<p>A. NET</p>
+<p>B. PID</p>
+<p>C. MNT</p>
+<p>D. IPC</p>
+<p><strong>37.</strong> Which Linux component enforces CPU scheduling limits?</p>
+<p>A. OOM Killer</p>
+<p>B. CFS</p>
+<p>C. Docker daemon</p>
+<p>D. kube-proxy</p>
+<p><strong>38.</strong> What does exit code 137 commonly indicate in an OOMKilled container?</p>
+<p>A. Successful termination.</p>
+<p>B. Network failure.</p>
+<p>C. The process was killed, commonly because of memory limit exhaustion.</p>
+<p>D. Image download failure.</p>
+<p><strong>39.</strong> Which component communicates with the container runtime through the CRI?</p>
+<p>A. kubelet</p>
+<p>B. kube-proxy</p>
+<p>C. etcd</p>
+<p>D. CoreDNS</p>
+<h3>Technical Questions</h3>
+<p><strong>40.</strong> Explain the difference between Namespaces and cgroups using a practical example.</p>
+<p><strong>41.</strong> Name and explain six Linux namespace types:</p>
+<ul>
+<li>PID</li>
+<li>NET</li>
+<li>MNT</li>
+<li>UTS</li>
+<li>IPC</li>
+<li>USER</li>
+</ul>
+<p><strong>42.</strong> Describe the process of starting a container through Kubernetes.</p>
+<p>Include:</p>
+<ul>
+<li>kubectl</li>
+<li>kubelet</li>
+<li>Container Runtime</li>
+<li>CRI</li>
+<li>Linux kernel</li>
+</ul>
+<p><strong>43.</strong> Explain the following container lifecycle states:</p>
+<ul>
+<li>Created</li>
+<li>Running</li>
+<li>Paused</li>
+<li>Stopped</li>
+<li>Deleted</li>
+</ul>
+<p><strong>44.</strong> Explain the difference between Kubernetes resource requests and limits.</p>
+<p>What happens when a container exceeds its memory limit?</p>
+<hr />
+<h1>Section E — JPA Entity Lifecycle</h1>
+<p><strong>8 questions — 12 points</strong></p>
+<h3>Multiple Choice</h3>
+<p><strong>45.</strong> Which method moves a new entity into the Managed state?</p>
+<p>A. detach()</p>
+<p>B. persist()</p>
+<p>C. remove()</p>
+<p>D. clear()</p>
+<p><strong>46.</strong> What happens when you call <code>merge()</code> with a detached entity?</p>
+<p>A. The original detached entity becomes managed.</p>
+<p>B. A managed copy is returned.</p>
+<p>C. The entity is deleted.</p>
+<p>D. The transaction is committed.</p>
+<p><strong>47.</strong> What does <code>flush()</code> do?</p>
+<p>A. Always commits the transaction.</p>
+<p>B. Synchronizes the Persistence Context with the database.</p>
+<p>C. Closes the EntityManager.</p>
+<p>D. Detaches all entities.</p>
+<h3>Technical Questions</h3>
+<p><strong>48.</strong> Explain the four main JPA entity states:</p>
+<ul>
+<li>New / Transient</li>
+<li>Managed / Persistent</li>
+<li>Detached</li>
+<li>Removed</li>
+</ul>
+<p><strong>49.</strong> What is Dirty Checking in JPA?</p>
+<p>Explain using this example:</p>
+<pre><code>User user = em.find(User.class, 1L);
+
+user.setName(&quot;Ali&quot;);
+</code></pre>
+<p>Why might no explicit update method be required?</p>
+<p><strong>50.</strong> What is the difference between <code>detach()</code> and <code>clear()</code>?</p>
+<p><strong>51.</strong> What happens when you call <code>remove()</code> on a detached entity?</p>
+<p><strong>52.</strong> Explain the difference between CascadeType.REMOVE and orphanRemoval.</p>
+<hr />
+<h1>Section F — JSF and PrimeFaces AJAX</h1>
+<p><strong>8 questions — 12 points</strong></p>
+<h3>Multiple Choice</h3>
+<p><strong>53.</strong> Which JSF lifecycle phase transfers validated input values into Managed Bean properties?</p>
+<p>A. Restore View</p>
+<p>B. Apply Request Values</p>
+<p>C. Update Model Values</p>
+<p>D. Render Response</p>
+<p><strong>54.</strong> What is the difference between PrimeFaces <code>process</code> and <code>update</code>?</p>
+<p>A. Both control database transactions.</p>
+<p>B. process controls execution; update controls rendering.</p>
+<p>C. process controls rendering; update controls validation.</p>
+<p>D. Both are equivalent.</p>
+<p><strong>55.</strong> In which phase does a normal JSF action execute?</p>
+<p>A. Restore View</p>
+<p>B. Apply Request Values</p>
+<p>C. Invoke Application</p>
+<p>D. Render Response</p>
+<p><strong>56.</strong> What is the purpose of <code>immediate=&quot;true&quot;</code> on a command button?</p>
+<p>A. It disables AJAX.</p>
+<p>B. It changes the event processing phase.</p>
+<p>C. It automatically commits a transaction.</p>
+<p>D. It skips rendering.</p>
+<h3>Scenario Questions</h3>
+<p><strong>57.</strong> Consider this code:</p>
+<pre><code>&lt;p:inputText id=&quot;name&quot;
+             value=&quot;#{bean.name}&quot;
+             required=&quot;true&quot; /&gt;
+
+&lt;p:inputText id=&quot;email&quot;
+             value=&quot;#{bean.email}&quot;
+             required=&quot;true&quot; /&gt;
+
+&lt;p:commandButton
+    value=&quot;Save&quot;
+    action=&quot;#{bean.save}&quot;
+    process=&quot;@this name&quot;
+    update=&quot;result&quot; /&gt;
+</code></pre>
+<p>Answer:</p>
+<p>a. Is email validation executed?</p>
+<p>b. Is name transferred to the Managed Bean?</p>
+<p>c. Which component is rendered again?</p>
+<p>d. If name validation fails, will save execute?</p>
+<p><strong>58.</strong> Why is <code>immediate=&quot;true&quot;</code> useful for a Cancel button?</p>
+<p><strong>59.</strong> What is the difference between a Full Request and a Partial AJAX Request in JSF?</p>
+<p><strong>60.</strong> Explain the six JSF lifecycle phases in the correct order.</p>
+<hr />
+<h1>Section G — React and Spring Boot</h1>
+<p><strong>10 questions — 12 points</strong></p>
+<h3>React</h3>
+<p><strong>61.</strong> What does the React expression below represent?</p>
+<pre><code>UI = f(state)
+</code></pre>
+<p><strong>62.</strong> What is JSX?</p>
+<p>Explain why JSX looks like HTML but is actually JavaScript syntax.</p>
+<p><strong>63.</strong> What is the difference between Props and State?</p>
+<p>Can a component directly modify its own props?</p>
+<p><strong>64.</strong> What is the purpose of <code>useState()</code>?</p>
+<p>Give a simple example.</p>
+<p><strong>65.</strong> What is the difference between <code>class</code> and <code>className</code> in JSX?</p>
+<h3>Spring Boot</h3>
+<p><strong>66.</strong> What is the main difference between these annotations?</p>
 <pre><code>@Component
-public class EmailFormatter {
-
-    public String format(String email) {
-        return email.toLowerCase().trim();
-    }
-}
+@Service
+@Repository
+@Controller
 </code></pre>
-</div>
-<p>Spring این کلاس را شناسایی می‌کند و یک Bean از آن می‌سازد.</p>
-<p>استفاده:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Autowired
-private EmailFormatter emailFormatter;
+<p>Explain their architectural responsibilities.</p>
+<p><strong>67.</strong> What is the purpose of <code>@Repository</code> exception translation?</p>
+<p><strong>68.</strong> What is the difference between <code>@Controller</code> and <code>@RestController</code>?</p>
+<p><strong>69.</strong> Can you use <code>@Transactional</code> on a class annotated with <code>@Component</code>?</p>
+<p>Explain your answer.</p>
+<p><strong>70.</strong> Consider this architecture:</p>
+<pre><code>UserController
+      |
+      v
+UserService
+      |
+      v
+UserRepository
+      |
+      v
+Database
 </code></pre>
-</div>
-<p>مثلاً برای کلاس‌های زیر مناسب است:</p>
+<p>Explain the responsibility of each layer and why separating these responsibilities is useful.</p>
+<hr />
+<h1>End of Exam</h1>
+<p><strong>Before checking the answer key:</strong></p>
+<ol>
+<li>Complete all questions.</li>
+<li>Write explanations for technical questions.</li>
+<li>For code questions, provide the actual output or compilation result.</li>
+<li>For scenario questions, explain your reasoning rather than memorizing definitions.</li>
+</ol>
+<p><strong>Suggested grading:</strong></p>
 <ul>
-<li>Helper</li>
-<li>Utility</li>
-<li>Formatter</li>
-<li>Custom Component</li>
+<li>90–100: Excellent — strong technical understanding.</li>
+<li>80–89: Very Good — interview-ready in most areas.</li>
+<li>70–79: Good — review weaker topics.</li>
+<li>60–69: Needs improvement.</li>
+<li>Below 60: Review the source lessons and retake the exam.</li>
 </ul>
-<h2><strong>ب) @Service</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که منطق کسب‌وکار برنامه را پیاده‌سازی می‌کنند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<h2><strong>How to take the exam</strong></h2>
+<p>I recommend answering it in seven stages rather than looking at solutions immediately.</p>
+<p>I can also evaluate your answers, explain mistakes, and calculate your score.</p>
+<p><strong>Important:</strong> This is a question-based assessment of the distinct topics in your uploaded material. Some topics in the file appear more than once, so duplicate material has been consolidated rather than tested repeatedly.</p>
+<hr />
+<h2>Section A — Docker</h2>
+<ol>
+<li><strong>B</strong> — Deleted with the container.</li>
+<li><strong>C</strong> — Named Volume.</li>
+<li><strong>B</strong> — The mount is read-only.</li>
+<li><strong>C</strong> — The named volume normally remains.</li>
+<li><strong>C</strong> — tmpfs.</li>
+<li><strong>B</strong> — Automatic DNS resolution between containers.</li>
+<li><strong>Named Volume</strong>: Docker-managed storage, portable, good for persistence. Example: <code>-v dbdata:/var/lib/postgresql/data</code>. <strong>Bind Mount</strong>: maps a host directory into the container. Example: <code>-v $(pwd)/html:/usr/share/nginx/html</code>.</li>
+<li><code>VOLUME /data</code> declares a mount point and creates an anonymous volume if none is supplied. Data persists outside the writable layer; the anonymous volume remains unless removed.</li>
+<li>Default bridge has no automatic DNS by container name and weaker isolation. User-defined bridge provides automatic DNS resolution, better isolation, and easier container-to-container networking.</li>
+<li><code>-p 8080:80</code> publishes container port 80 to host port 8080. <code>EXPOSE 80</code> only documents/exposes the port inside the image/network; it does not publish it to the host.</li>
+<li><code>docker volume prune</code> deletes all unused volumes and can cause data loss. First inspect volumes with <code>docker volume ls</code>, verify backups, and use filters/labels if possible.</li>
+<li>Use a user-defined bridge network with services <code>app</code>, <code>postgres</code>, <code>redis</code>. Use a named volume for PostgreSQL. Do not publish PostgreSQL/Redis ports. Publish only the Spring Boot port, e.g. <code>-p 8080:8080</code>. App connects to <code>postgres:5432</code> and <code>redis:6379</code>.</li>
+</ol>
+<h2>Section B — Java Lambdas and Stream Collectors</h2>
+<ol start="13">
+<li><strong>A</strong> — <code>() -&gt; 42</code></li>
+<li><strong>B</strong> — An effectively final variable.</li>
+<li><strong>C</strong> — <code>IllegalStateException</code>.</li>
+<li><strong>B</strong> — <code>partitioningBy()</code>.</li>
+<li><strong>B</strong> — Transform a collector’s final result.</li>
+<li>Output: <code>15</code>. It compiles because <code>base</code> is effectively final and can be captured by the lambda.</li>
+<li>No. <code>counter</code> is incremented, so it is not effectively final and cannot be captured.</li>
+<li><code>[Ali, Sara, John]</code></li>
+<li>Groups people by department and counts each group. Result: <code>Map&lt;String, Long&gt;</code> mapping department name to count.</li>
+<li><strong>Supplier</strong> creates the result container. <strong>Accumulator</strong> adds one element. <strong>Combiner</strong> merges partial containers. <strong>Finisher</strong> transforms the final container. Combiner is essential for parallel streams to merge partial results.</li>
+</ol>
+<h2>Section C — CompletableFuture</h2>
+<ol start="23">
+<li><strong>B</strong> — <code>supplyAsync</code> returns a value; <code>runAsync</code> does not.</li>
+<li><strong>B</strong> — <code>ForkJoinPool.commonPool()</code>.</li>
+<li><strong>B</strong> — <code>thenCompose()</code>.</li>
+<li><strong>A</strong> — <code>thenCombine()</code>.</li>
+<li><strong>B</strong> — <code>CompletableFuture&lt;Void&gt;</code>.</li>
+<li><code>thenApply</code> maps the value and returns <code>CompletableFuture&lt;Integer&gt;</code>. <code>thenCompose</code> flattens an async result and returns <code>CompletableFuture&lt;User&gt;</code> rather than a nested future.</li>
+<li><code>exceptionally</code>: recovers with fallback value. <code>handle</code>: handles success or failure and returns a result. <code>whenComplete</code>: performs side effect but does not recover/transform. Examples: <code>exceptionally(e -&gt; &quot;default&quot;)</code>, <code>handle((v,e) -&gt; e != null ? 0 : v)</code>, <code>whenComplete((v,e) -&gt; log(v,e))</code>.</li>
+<li>Neither <code>thenApply</code> executes. The first stage throws, and the exception propagates through the pipeline.</li>
+<li>Common pool has limited threads; blocking I/O can starve it. Use a dedicated <code>Executor</code> with <code>supplyAsync(..., executor)</code>.</li>
+<li><code>allOf()</code> completes when all futures complete and returns <code>CompletableFuture&lt;Void&gt;</code>. <code>anyOf()</code> completes when any future completes and returns <code>CompletableFuture&lt;Object&gt;</code>. After <code>allOf()</code>, call <code>join()</code> on each individual future to retrieve results.</li>
+</ol>
+<h2>Section D — Linux Containers and Kubernetes</h2>
+<ol start="33">
+<li><strong>B</strong> — Containers share the host kernel.</li>
+<li><strong>C</strong> — Isolate what processes can see.</li>
+<li><strong>B</strong> — Resource accounting and limitation.</li>
+<li><strong>B</strong> — PID.</li>
+<li><strong>B</strong> — CFS.</li>
+<li><strong>C</strong> — Process killed, commonly due to memory limit exhaustion.</li>
+<li><strong>A</strong> — kubelet.</li>
+<li>Namespaces isolate visibility, e.g. PID namespace gives a container its own PID 1. cgroups limit/account resources, e.g. memory limit prevents a container from using too much RAM.</li>
+<li><strong>PID</strong>: process IDs. <strong>NET</strong>: network interfaces/ports. <strong>MNT</strong>: mount points. <strong>UTS</strong>: hostname/domain. <strong>IPC</strong>: IPC resources. <strong>USER</strong>: user/group IDs.</li>
+<li><code>kubectl</code> sends manifest to API server; scheduler assigns pod to node; kubelet on node calls CRI runtime; runtime creates container via OCI/runc; Linux kernel enforces namespaces and cgroups.</li>
+<li><strong>Created</strong>: created but not started. <strong>Running</strong>: process running. <strong>Paused</strong>: processes frozen. <strong>Stopped</strong>: process exited. <strong>Deleted</strong>: resources removed.</li>
+<li>Requests are guaranteed minimum resources for scheduling. Limits are maximum allowed. Exceeding memory limit causes OOMKill, often exit code 137.</li>
+</ol>
+<h2>Section E — JPA Entity Lifecycle</h2>
+<ol start="45">
+<li><strong>B</strong> — <code>persist()</code>.</li>
+<li><strong>B</strong> — A managed copy is returned.</li>
+<li><strong>B</strong> — Synchronizes Persistence Context with the database.</li>
+<li><strong>New/Transient</strong>: not associated, no ID. <strong>Managed</strong>: tracked by Persistence Context. <strong>Detached</strong>: no longer tracked but has ID. <strong>Removed</strong>: scheduled for deletion.</li>
+<li>Dirty checking compares managed entity state with snapshot at flush. <code>user.setName(&quot;Ali&quot;)</code> modifies a managed entity, so JPA updates it automatically within the transaction.</li>
+<li><code>detach()</code> removes one entity from Persistence Context. <code>clear()</code> clears the entire Persistence Context, detaching all entities.</li>
+<li><code>remove()</code> on a detached entity usually throws <code>IllegalArgumentException</code>/<code>IllegalStateException</code>. Merge first, then remove the managed instance.</li>
+<li><code>CascadeType.REMOVE</code> removes associated entities when parent is removed. <code>orphanRemoval</code> removes a child when it is disassociated from its parent.</li>
+</ol>
+<h2>Section F — JSF and PrimeFaces AJAX</h2>
+<ol start="53">
+<li><strong>C</strong> — Update Model Values.</li>
+<li><strong>B</strong> — <code>process</code> controls execution; <code>update</code> controls rendering.</li>
+<li><strong>C</strong> — Invoke Application.</li>
+<li><strong>B</strong> — It changes event processing phase, skipping validation/update model for immediate actions.</li>
+<li>a. No, email validation is not executed. b. Yes, <code>name</code> is transferred. c. <code>result</code> is rendered again. d. No, <code>save</code> will not execute if <code>name</code> validation fails.</li>
+<li>Cancel should bypass validation/model updates and invoke its action immediately.</li>
+<li>Full request runs the entire JSF lifecycle and renders the full page. Partial AJAX request processes selected components and updates selected parts.</li>
+<li>Restore View → Apply Request Values → Process Validations → Update Model Values → Invoke Application → Render Response.</li>
+</ol>
+<h2>Section G — React and Spring Boot</h2>
+<ol start="61">
+<li>The UI is derived from state; when state changes, React re-renders the UI.</li>
+<li>JSX is a JavaScript syntax extension compiled to <code>React.createElement</code> calls. It looks like HTML but is JavaScript.</li>
+<li>Props are immutable inputs from parent. State is internal mutable data managed by the component. Props cannot be directly modified by the component.</li>
+<li><code>useState()</code> adds state to function components. Example: <code>const [count, setCount] = useState(0);</code></li>
+<li><code>class</code> is the HTML attribute; in JSX, use <code>className</code> because <code>class</code> is a reserved JavaScript keyword.</li>
+<li><code>@Component</code>: generic Spring bean. <code>@Service</code>: business/service layer. <code>@Repository</code>: persistence/DAO plus exception translation. <code>@Controller</code>: web MVC controller.</li>
+<li>It translates vendor-specific persistence exceptions into Spring’s <code>DataAccessException</code> hierarchy.</li>
+<li><code>@Controller</code> typically returns views; <code>@RestController</code> = <code>@Controller</code> + <code>@ResponseBody</code> and returns data directly.</li>
+<li>Yes, <code>@Transactional</code> can be used on a <code>@Component</code> class if it is proxied and methods are called through the proxy. It is usually placed on service classes.</li>
+<li>Controller handles HTTP/request mapping. Service contains business logic and transactions. Repository handles data access. Database stores data. Separation improves maintainability, testability, reuse, and decoupling.</li>
+</ol>
+<hr />
+<h1><strong>Complete Answer Key — 73 Questions</strong></h1>
+<p>The answers below follow the exam's original section order. For code-analysis and scenario questions, I’ve included the reasoning as well as the expected answer.</p>
+<h1>Answer Key — Complete Technical Test</h1>
+<h2>Section A — Spring Boot (Questions 1–10)</h2>
+<p><strong>1. What is the primary purpose of Spring Boot Auto-Configuration?</strong></p>
+<p>To configure Spring beans automatically based on:</p>
+<ul>
+<li>Classes available on the classpath.</li>
+<li>Existing beans in the ApplicationContext.</li>
+<li>Configuration properties.</li>
+<li>Conditions such as <code>@ConditionalOnClass</code> and <code>@ConditionalOnMissingBean</code>.</li>
+</ul>
+<p>It reduces manual configuration. It does not prevent developers from overriding the defaults.</p>
+<p><strong>2. What is the difference between <code>@Component</code>, <code>@Service</code>, <code>@Repository</code>, and <code>@Controller</code>?</strong></p>
+<p>All four register Spring-managed beans through component scanning.</p>
+<ul>
+<li><code>@Component</code>: General-purpose Spring bean.</li>
+<li><code>@Service</code>: Represents the service/business-logic layer.</li>
+<li><code>@Repository</code>: Represents the persistence layer and supports persistence exception translation.</li>
+<li><code>@Controller</code>: Represents the MVC presentation layer and handles web requests.</li>
+</ul>
+<p><strong>3. What is dependency injection?</strong></p>
+<p>Dependency Injection means that an object receives its dependencies from an external container rather than creating them itself.</p>
+<p>Constructor injection is generally preferred:</p>
 <pre><code>@Service
-public class UserService {
+public class OrderService {
+    private final OrderRepository repository;
 
-    @Autowired
-    private UserRepository userRepository;
-
-    public void registerUser(User user) {
-
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new RuntimeException(
-                &quot;Email already exists&quot;
-            );
-        }
-
-        userRepository.save(user);
+    public OrderService(OrderRepository repository) {
+        this.repository = repository;
     }
 }
 </code></pre>
-</div>
-<p>وظایف Service معمولاً عبارت‌اند از:</p>
+<p>Benefits include easier testing, loose coupling, and clearer dependencies.</p>
+<p><strong>4. What is the difference between <code>@Bean</code> and <code>@Component</code>?</strong></p>
 <ul>
-<li>اجرای Business Logic</li>
-<li>مدیریت عملیات چندمرحله‌ای</li>
-<li>هماهنگی بین چند Repository</li>
-<li>مدیریت Transaction</li>
+<li><code>@Component</code> is placed on a class discovered through component scanning.</li>
+<li><code>@Bean</code> is placed on a method, usually inside a <code>@Configuration</code> class, to explicitly register the returned object as a bean.</li>
 </ul>
-<p>مثلاً اگر ثبت سفارش شامل بررسی موجودی، ثبت سفارش و کاهش موجودی باشد، این منطق بهتر است در Service قرار بگیرد.</p>
-<h2><strong>ج) @Repository</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که مسئول دسترسی به داده‌ها هستند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Repository
-public class UserRepository {
+<p>Use <code>@Bean</code> when configuring third-party classes or when you need explicit construction logic.</p>
+<p><strong>5. What is the purpose of Spring Profiles?</strong></p>
+<p>Profiles allow different configurations for different environments.</p>
+<pre><code>@Configuration
+@Profile(&quot;dev&quot;)
+public class DevConfig {
+}
+</code></pre>
+<p>Activate a profile using:</p>
+<pre><code>spring.profiles.active=dev
+</code></pre>
+<p>Typical profiles include <code>dev</code>, <code>test</code>, and <code>prod</code>.</p>
+<p><strong>6. What is the purpose of Spring Boot Actuator?</strong></p>
+<p>Actuator provides operational endpoints for monitoring and managing an application.</p>
+<p>Examples include:</p>
+<ul>
+<li><code>/actuator/health</code></li>
+<li><code>/actuator/info</code></li>
+<li><code>/actuator/metrics</code></li>
+<li><code>/actuator/env</code></li>
+</ul>
+<p>Production endpoints should be exposed selectively and protected with appropriate authentication and authorization.</p>
+<p><strong>7. What is the difference between Spring Data JPA and JPA?</strong></p>
+<p>JPA is a specification defining object-relational mapping and persistence APIs.</p>
+<p>Spring Data JPA is a Spring abstraction built on top of JPA. It provides repository interfaces, query derivation, pagination, and integration with Spring.</p>
+<p><strong>8. What is <code>@ControllerAdvice</code> used for?</strong></p>
+<p>It provides centralized handling of exceptions across controllers.</p>
+<pre><code>@RestControllerAdvice
+public class GlobalExceptionHandler {
 
-    @PersistenceContext
-    private EntityManager entityManager;
+    @ExceptionHandler(EntityNotFoundException.class)
+    public ResponseEntity&lt;String&gt; handleNotFound(
+            EntityNotFoundException ex) {
 
-    public void save(User user) {
-        entityManager.persist(user);
-    }
-
-    public User findById(Long id) {
-        return entityManager.find(User.class, id);
+        return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(ex.getMessage());
     }
 }
 </code></pre>
-</div>
-<p>یکی از ویژگی‌های مهم <code>@Repository</code>، پشتیبانی از <strong>Exception Translation</strong> است.</p>
-<p>یعنی Spring می‌تواند برخی Exceptionهای اختصاصی Persistence مانند Exceptionهای مربوط به JPA یا Hibernate را به Exceptionهای استاندارد Spring مانند <code>DataAccessException</code> تبدیل کند.</p>
-<p>نکته: این قابلیت از طریق سازوکارهای Persistence Exception Translation انجام می‌شود و صرفاً به معنی تغییر همه Exceptionها نیست.</p>
-<p>همچنین اگر از Spring Data JPA استفاده کنیم، معمولاً نیازی نیست Repository را دستی با <code>@Repository</code> علامت‌گذاری کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>public interface UserRepository
-        extends JpaRepository&lt;User, Long&gt; {
+<p><strong>9. What is the difference between <code>@WebMvcTest</code> and <code>@SpringBootTest</code>?</strong></p>
+<ul>
+<li><code>@WebMvcTest</code>: Loads a limited MVC test context, typically for testing controllers. Dependencies are usually mocked.</li>
+<li><code>@SpringBootTest</code>: Loads the full Spring application context and is suitable for broader integration tests.</li>
+</ul>
+<p>Use the smallest test context that adequately tests the behavior.</p>
+<p><strong>10. What is the purpose of Spring Security's Filter Chain and JWT?</strong></p>
+<p>The Security Filter Chain processes incoming HTTP requests through security filters.</p>
+<p>A JWT commonly contains:</p>
+<ul>
+<li>Subject or user identity.</li>
+<li>Claims such as roles.</li>
+<li>Issued-at and expiration information.</li>
+<li>A cryptographic signature.</li>
+</ul>
+<p>A typical flow is:</p>
+<ol>
+<li>User authenticates.</li>
+<li>Server issues a signed token.</li>
+<li>Client sends the token in the <code>Authorization: Bearer ...</code> header.</li>
+<li>A security filter validates the token.</li>
+<li>The authenticated identity and authorities are placed in the SecurityContext.</li>
+</ol>
+<p>JWT validation must include signature and expiration checks.</p>
+<hr />
+<h2>Section B — Java 8 (Questions 11–22)</h2>
+<p><strong>11. What is a functional interface?</strong></p>
+<p>An interface with exactly one abstract method. It can be implemented using a lambda expression.</p>
+<pre><code>@FunctionalInterface
+interface Calculator {
+    int calculate(int a, int b);
 }
+
+Calculator sum = (a, b) -&gt; a + b;
 </code></pre>
-</div>
-<p>Spring Data JPA پیاده‌سازی لازم را به‌صورت خودکار فراهم می‌کند.</p>
-<h2><strong>د) @Controller</strong></h2>
-<p>برای کلاس‌هایی استفاده می‌شود که درخواست‌های HTTP را در معماری Spring MVC مدیریت می‌کنند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Controller
-public class UserController {
+<p>Default and static methods do not count as abstract methods.</p>
+<p><strong>12. What is a lambda expression?</strong></p>
+<p>A concise implementation of a functional interface.</p>
+<pre><code>(a, b) -&gt; a + b
+</code></pre>
+<p>It consists of parameters, the arrow operator, and a body.</p>
+<p><strong>13. What does effectively final mean?</strong></p>
+<p>A local variable is effectively final if it is assigned once and never reassigned.</p>
+<pre><code>int multiplier = 2;
 
-    @Autowired
-    private UserService userService;
-
-    @GetMapping(&quot;/users&quot;)
-    public String users(Model model) {
-
-        model.addAttribute(
-            &quot;users&quot;,
-            userService.findAll()
+Function&lt;Integer, Integer&gt; f =
+        value -&gt; value * multiplier;
+</code></pre>
+<p>This is valid because <code>multiplier</code> is not reassigned.</p>
+<p><strong>14. What is the difference between <code>map()</code> and <code>filter()</code>?</strong></p>
+<ul>
+<li><code>map()</code> transforms each element.</li>
+<li><code>filter()</code> keeps only elements satisfying a condition.</li>
+</ul>
+<pre><code>List&lt;Integer&gt; result = numbers.stream()
+        .filter(n -&gt; n &gt; 10)
+        .map(n -&gt; n * 2)
+        .collect(Collectors.toList());
+</code></pre>
+<p><strong>15. What is the difference between <code>findFirst()</code> and <code>findAny()</code>?</strong></p>
+<ul>
+<li><code>findFirst()</code> returns the first element according to encounter order, when an order exists.</li>
+<li><code>findAny()</code> may return any matching element and can be useful with parallel streams.</li>
+</ul>
+<p>Both return <code>Optional&lt;T&gt;</code>.</p>
+<p><strong>16. What happens when <code>Collectors.toMap()</code> encounters duplicate keys?</strong></p>
+<p>Without a merge function, it throws <code>IllegalStateException</code>.</p>
+<pre><code>Map&lt;Integer, String&gt; map = people.stream()
+        .collect(Collectors.toMap(
+                Person::getId,
+                Person::getName,
+                (oldValue, newValue) -&gt; oldValue
+        ));
+</code></pre>
+<p>The merge function determines how duplicate keys are handled.</p>
+<p><strong>17. What is <code>groupingBy()</code> used for?</strong></p>
+<p>It groups stream elements by a classification function.</p>
+<pre><code>Map&lt;String, List&lt;Person&gt;&gt; grouped =
+        people.stream()
+                .collect(Collectors.groupingBy(
+                        Person::getDepartment
+                ));
+</code></pre>
+<p><strong>18. What is <code>partitioningBy()</code>?</strong></p>
+<p>It divides elements into two groups based on a predicate.</p>
+<pre><code>Map&lt;Boolean, List&lt;Person&gt;&gt; result =
+        people.stream()
+                .collect(Collectors.partitioningBy(
+                        p -&gt; p.getSalary() &gt; 100_000
+                ));
+</code></pre>
+<p>The result has <code>true</code> and <code>false</code> keys.</p>
+<p><strong>19. What is the purpose of <code>Collectors.mapping()</code>?</strong></p>
+<p>It transforms elements before passing them to a downstream collector.</p>
+<pre><code>Map&lt;String, List&lt;String&gt;&gt; namesByDepartment =
+        people.stream().collect(
+                Collectors.groupingBy(
+                        Person::getDepartment,
+                        Collectors.mapping(
+                                Person::getName,
+                                Collectors.toList()
+                        )
+                )
         );
-
-        return &quot;users&quot;;
-    }
-}
 </code></pre>
-</div>
-<p>در این مثال:</p>
+<p><strong>20. What is the difference between <code>joining()</code> and <code>collectingAndThen()</code>?</strong></p>
 <ul>
-<li>درخواست HTTP دریافت می‌شود.</li>
-<li>Controller، متد Service را فراخوانی می‌کند.</li>
-<li>اطلاعات در Model قرار می‌گیرد.</li>
-<li>نام View برای نمایش به کاربر برگردانده می‌شود.</li>
+<li><code>joining()</code> combines strings into one string.</li>
+<li><code>collectingAndThen()</code> applies a finishing transformation to a collector's result.</li>
 </ul>
-<h3><strong>تفاوت @Controller و @RestController</strong></h3>
-<p>این تفاوت در مصاحبه بسیار مهم است.</p>
-<p><code>@Controller</code> معمولاً برای MVC و بازگرداندن View استفاده می‌شود.</p>
-<p>اما <code>@RestController</code> برای ساخت REST API است و در واقع ترکیب دو Annotation زیر است:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Controller
-@ResponseBody
+<pre><code>String names = people.stream()
+        .map(Person::getName)
+        .collect(Collectors.joining(&quot;, &quot;));
 </code></pre>
-</div>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@RestController
-@RequestMapping(&quot;/api/users&quot;)
-public class UserRestController {
-
-    @GetMapping
-    public List&lt;User&gt; getUsers() {
-        return userService.findAll();
-    }
-}
-</code></pre>
-</div>
-<p>در اینجا خروجی متد به‌صورت HTTP Response Body، معمولاً JSON، ارسال می‌شود.</p>
-<h1><strong>۳. ارتباط این چهار Annotation در معماری واقعی</strong></h1>
-<p>فرض کن یک سیستم مدیریت کاربران داریم.</p>
-<p>معماری مناسب می‌تواند به شکل زیر باشد:</p>
-<p><strong>UserController</strong></p>
-<p>@Controller</p>
-<p>دریافت درخواست HTTP</p>
-<p><strong>UserService</strong></p>
-<p>@Service</p>
-<p>اجرای Business Logic</p>
-<p><strong>UserRepository</strong></p>
-<p>@Repository</p>
-<p>دسترسی به دیتابیس</p>
-<p><strong>Database</strong></p>
-<p>برای مثال، وقتی کاربر درخواست زیر را ارسال می‌کند:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>POST /api/users
-</code></pre>
-</div>
-<p>مراحل به این صورت است:</p>
+<p><strong>21. What are the four main functions of a custom Collector?</strong></p>
+<ul>
+<li><code>supplier</code>: Creates an accumulator.</li>
+<li><code>accumulator</code>: Adds an element to the accumulator.</li>
+<li><code>combiner</code>: Merges two accumulators.</li>
+<li><code>finisher</code>: Converts the accumulator into the final result.</li>
+</ul>
+<p>The collector can also declare characteristics such as <code>CONCURRENT</code>, <code>UNORDERED</code>, and <code>IDENTITY_FINISH</code>.</p>
+<p><strong>22. Are parallel streams always faster?</strong></p>
+<p>No.</p>
+<p>They are more suitable for sufficiently large, CPU-bound, stateless, splittable workloads.</p>
+<p>They can be slower or problematic for:</p>
+<ul>
+<li>Small collections.</li>
+<li>Blocking I/O.</li>
+<li>Shared mutable state.</li>
+<li>Operations with expensive synchronization.</li>
+</ul>
+<p>Streams are also single-use: after a terminal operation, the stream cannot be reused.</p>
+<hr />
+<h2>Section C — JPA / Hibernate (Questions 23–32)</h2>
+<p><strong>23. What are the four main JPA entity states?</strong></p>
 <ol>
-<li><code>UserController</code> درخواست را دریافت می‌کند.</li>
-<li><code>UserService</code> قوانین کسب‌وکار را اجرا می‌کند.</li>
-<li><code>UserRepository</code> اطلاعات را ذخیره می‌کند.</li>
-<li>نتیجه به Controller برمی‌گردد.</li>
-<li>Controller پاسخ HTTP را ارسال می‌کند.</li>
+<li>New/Transient: Not associated with a persistence context.</li>
+<li>Managed: Tracked by an EntityManager.</li>
+<li>Detached: No longer tracked by the persistence context.</li>
+<li>Removed: Marked for deletion.</li>
 </ol>
-<h1><strong>۴. آیا از نظر فنی می‌توانیم همه را با @Component جایگزین کنیم؟</strong></h1>
-<p>از نظر شناسایی Bean، در اغلب موارد بله.</p>
-<p>مثلاً این کد:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-}
+<p><strong>24. What does <code>persist()</code> do?</strong></p>
+<p>It makes a new entity managed. Its insertion is synchronized with the database at flush or commit.</p>
+<pre><code>User user = new User();
+user.setName(&quot;Alex&quot;);
+
+entityManager.persist(user);
 </code></pre>
-</div>
-<p>از نظر Component Scanning می‌تواند با این کد جایگزین شود:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Component
-public class UserService {
-}
+<p><strong>25. What does <code>merge()</code> do?</strong></p>
+<p>It copies the state of a detached entity into a managed entity and returns that managed instance.</p>
+<pre><code>User managedUser = entityManager.merge(detachedUser);
 </code></pre>
-</div>
-<p>اما چرا از Annotationهای تخصصی استفاده می‌کنیم؟</p>
-<p>سه دلیل مهم:</p>
-<ol>
-<li><strong>خوانایی کد:</strong> نقش هر کلاس مشخص می‌شود.</li>
-<li><strong>معماری بهتر:</strong> مسئولیت هر لایه مشخص است.</li>
-<li><strong>رفتارهای تخصصی:</strong> مانند Exception Translation در <code>@Repository</code> و رفتارهای خاص Spring MVC در <code>@Controller</code>.</li>
-</ol>
-<p>نکته فنی: <code>@Service</code> به‌تنهایی Transaction ایجاد نمی‌کند. برای مدیریت Transaction معمولاً از <code>@Transactional</code> استفاده می‌کنیم.</p>
-<h1><strong>۵. جمع‌بندی برای مصاحبه</strong></h1>
-<p>نکته طلایی</p>
-<p>هر چهار Annotation باعث می‌شوند Spring کلاس را به‌عنوان Bean شناسایی کند، اما هدف آن‌ها متفاوت است:</p>
+<p>Important: the object passed to <code>merge()</code> does not itself become managed. Use the returned object.</p>
+<p><strong>26. What is the difference between <code>remove()</code> and <code>detach()</code>?</strong></p>
 <ul>
-<li><code>@Component</code>: برای کامپوننت‌های عمومی</li>
-<li><code>@Service</code>: برای Business Logic</li>
-<li><code>@Repository</code>: برای Data Access و Exception Translation</li>
-<li><code>@Controller</code>: برای مدیریت درخواست‌های Web MVC</li>
+<li><code>remove()</code>: Marks a managed entity for deletion.</li>
+<li><code>detach()</code>: Removes an entity from the persistence context without deleting its database row.</li>
 </ul>
-<p><strong>سؤال مصاحبه‌ای:</strong></p>
-<p>اگر یک کلاس را با <code>@Component</code> علامت‌گذاری کنیم، آیا می‌توانیم روی همان کلاس از <code>@Transactional</code> استفاده کنیم؟</p>
-<p>پاسخ: بله. <code>@Transactional</code> محدود به <code>@Service</code> نیست؛ روی Beanهای Spring که شرایط لازم برای مدیریت Transaction را دارند نیز قابل استفاده است. البته باید Transaction Management فعال باشد و محدودیت‌های Proxy مانند فراخوانی داخلی متدها (Self-invocation) را هم در نظر گرفت.</p>
-</div>
-<!-- SOURCE: 2.s1.2.md -->
-<h1>File: 2.s1.2.md</h1>
-<h1>File: pragraming\javaCore\java8</h1>
-<p>Great — here’s a deeper Java 8 core review focused on the two areas I mentioned: <strong>advanced Stream collectors</strong> and <strong>CompletableFuture composition patterns</strong>.</p>
+<p><strong>27. What is the purpose of <code>flush()</code>?</strong></p>
+<p>It synchronizes pending persistence-context changes with the database.</p>
+<p>It does not commit the transaction.</p>
+<pre><code>entityManager.persist(user);
+entityManager.flush();
+</code></pre>
+<p><strong>28. What is dirty checking?</strong></p>
+<p>Hibernate/JPA tracks managed entity state. If a managed entity changes, the provider can detect the change and generate an SQL <code>UPDATE</code> during flush.</p>
+<pre><code>User user = entityManager.find(User.class, 1L);
+user.setName(&quot;Updated&quot;);
+</code></pre>
+<p>An explicit <code>update()</code> call is normally unnecessary for a managed entity.</p>
+<p><strong>29. What is the difference between <code>CascadeType.REMOVE</code> and <code>orphanRemoval = true</code>?</strong></p>
+<ul>
+<li><code>CascadeType.REMOVE</code>: Removing the parent propagates removal to related entities.</li>
+<li><code>orphanRemoval = true</code>: Removing a child from the parent relationship can cause that child to be deleted.</li>
+</ul>
+<p>They solve related but different problems.</p>
+<p><strong>30. What happens when <code>EntityManager.clear()</code> is called?</strong></p>
+<p>All managed entities become detached. Changes not yet flushed may no longer be tracked.</p>
+<p><strong>31. What is the difference between first-level and second-level cache?</strong></p>
+<ul>
+<li>First-level cache: Associated with an EntityManager/Persistence Context; enabled by default.</li>
+<li>Second-level cache: Shared across persistence contexts within a persistence-unit/provider configuration; optional and provider-dependent.</li>
+</ul>
+<p><strong>32. What is lazy loading?</strong></p>
+<p>Related entities or collections are loaded when accessed rather than necessarily being loaded immediately.</p>
+<p>A common problem is <code>LazyInitializationException</code> when accessing an uninitialized association after the persistence context is closed.</p>
+<p>Solutions include appropriate fetch joins, entity graphs, or accessing the association inside the intended transaction. Avoid indiscriminately switching every relationship to eager loading.</p>
 <hr />
-<h2>1. Advanced Stream Collectors</h2>
-<p><code>Collectors</code> is the workhorse of terminal stream operations. Basic <code>toList()</code> is common, but Java 8’s collector API supports grouping, partitioning, mapping, reducing, and post-processing.</p>
-<h3>1.1 <code>toMap</code> — and duplicate-key handling</h3>
-<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
-    .collect(Collectors.toMap(
-        Person::getId,
-        Person::getName
-    ));
+<h2>Section D — Bash (Questions 33–50)</h2>
+<p><strong>33. How do you declare a variable in Bash?</strong></p>
+<pre><code>name=&quot;Alex&quot;
+echo &quot;$name&quot;
 </code></pre>
-<p>If two elements produce the same key, <code>toMap</code> throws <code>IllegalStateException</code>. Provide a merge function:</p>
-<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
-    .collect(Collectors.toMap(
-        Person::getId,
-        Person::getName,
-        (existing, replacement) -&gt; existing // keep first
-    ));
-</code></pre>
-<p>You can also specify the map supplier:</p>
-<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
-    .collect(Collectors.toMap(
-        Person::getId,
-        Person::getName,
-        (a, b) -&gt; a,
-        LinkedHashMap::new
-    ));
-</code></pre>
-<h3>1.2 <code>groupingBy</code> with downstream collectors</h3>
-<p><code>groupingBy</code> becomes powerful when you add a downstream collector.</p>
-<pre><code class="language-java">// Group people by department, then collect names
-Map&lt;String, List&lt;String&gt;&gt; namesByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.mapping(Person::getName, Collectors.toList())
-    ));
-</code></pre>
-<pre><code class="language-java">// Count people per department
-Map&lt;String, Long&gt; countByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.counting()
-    ));
-</code></pre>
-<pre><code class="language-java">// Average salary per department
-Map&lt;String, Double&gt; avgSalaryByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.averagingDouble(Person::getSalary)
-    ));
-</code></pre>
-<pre><code class="language-java">// Sum salaries per department
-Map&lt;String, Integer&gt; totalSalaryByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.summingInt(Person::getSalary)
-    ));
-</code></pre>
-<pre><code class="language-java">// Group by department, then by role
-Map&lt;String, Map&lt;String, List&lt;Person&gt;&gt;&gt; byDeptThenRole = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.groupingBy(Person::getRole)
-    ));
-</code></pre>
-<h3>1.3 <code>partitioningBy</code></h3>
-<p><code>partitioningBy</code> always returns a <code>Map&lt;Boolean, ...&gt;</code> with both <code>true</code> and <code>false</code> keys.</p>
-<pre><code class="language-java">Map&lt;Boolean, List&lt;Person&gt;&gt; partitioned = people.stream()
-    .collect(Collectors.partitioningBy(p -&gt; p.getSalary() &gt; 100_000));
-
-List&lt;Person&gt; highEarners = partitioned.get(true);
-List&lt;Person&gt; others = partitioned.get(false);
-</code></pre>
-<p>With downstream collector:</p>
-<pre><code class="language-java">Map&lt;Boolean, Long&gt; counts = people.stream()
-    .collect(Collectors.partitioningBy(
-        p -&gt; p.getSalary() &gt; 100_000,
-        Collectors.counting()
-    ));
-</code></pre>
-<h3>1.4 <code>joining</code></h3>
-<pre><code class="language-java">String names = people.stream()
-    .map(Person::getName)
-    .collect(Collectors.joining(&quot;, &quot;, &quot;[&quot;, &quot;]&quot;));
-// [Alice, Bob, Charlie]
-</code></pre>
-<h3>1.5 <code>collectingAndThen</code></h3>
-<p>Use <code>collectingAndThen</code> to post-process the collector result.</p>
-<pre><code class="language-java">List&lt;String&gt; immutableNames = people.stream()
-    .map(Person::getName)
-    .collect(Collectors.collectingAndThen(
-        Collectors.toList(),
-        Collections::unmodifiableList
-    ));
-</code></pre>
-<h3>1.6 <code>summarizingInt</code> / <code>summarizingDouble</code></h3>
-<pre><code class="language-java">IntSummaryStatistics stats = people.stream()
-    .collect(Collectors.summarizingInt(Person::getAge));
-
-System.out.println(stats.getCount());
-System.out.println(stats.getMin());
-System.out.println(stats.getMax());
-System.out.println(stats.getAverage());
-System.out.println(stats.getSum());
-</code></pre>
-<h3>1.7 Custom collector — when built-ins are not enough</h3>
-<p>A <code>Collector&lt;T, A, R&gt;</code> has:</p>
+<p>Do not put spaces around <code>=</code> when assigning a variable.</p>
+<p><strong>34. What is the difference between single and double quotes?</strong></p>
 <ul>
-<li><strong>supplier</strong> — creates the mutable accumulator</li>
-<li><strong>accumulator</strong> — adds one element</li>
-<li><strong>combiner</strong> — merges two accumulators for parallel streams</li>
-<li><strong>finisher</strong> — transforms accumulator into final result</li>
-<li><strong>characteristics</strong> — e.g. <code>CONCURRENT</code>, <code>UNORDERED</code></li>
+<li>Single quotes preserve literal characters.</li>
+<li>Double quotes allow variable and command expansion.</li>
 </ul>
-<p>Example: collect to an immutable <code>Set</code> without <code>collectingAndThen</code>:</p>
-<pre><code class="language-java">Collector&lt;String, ?, Set&lt;String&gt;&gt; toImmutableSet =
-    Collector.of(
-        HashSet::new,
-        Set::add,
-        (left, right) -&gt; { left.addAll(right); return left; },
-        Collections::unmodifiableSet
-    );
+<pre><code>name=&quot;Alex&quot;
+
+echo '$name'   # prints $name
+echo &quot;$name&quot;   # prints Alex
 </code></pre>
-<h3>1.8 Common Stream/Collector pitfalls</h3>
+<p><strong>35. What does <code>$?</code> represent?</strong></p>
+<p>The exit status of the most recently executed command.</p>
 <ul>
-<li><strong>Streams are single-use</strong>: a stream cannot be reused after a terminal operation.</li>
-<li><strong>Avoid side effects in <code>map</code>/<code>filter</code></strong>; prefer pure functions.</li>
-<li><strong>Parallel streams are not automatically faster</strong>; they help for CPU-bound, splittable, stateless workloads. Avoid for I/O and small collections.</li>
-<li><strong><code>groupingBy</code> does not preserve encounter order by default</strong> unless you use <code>LinkedHashMap::new</code> as the map supplier.</li>
-<li><strong><code>toMap</code> needs a merge function</strong> when duplicate keys are possible.</li>
-<li><strong><code>null</code> values in streams</strong> can cause <code>NullPointerException</code> in collectors like <code>toMap</code>; filter or wrap with <code>Optional</code>.</li>
+<li><code>0</code>: Usually success.</li>
+<li>Non-zero: Usually failure.</li>
 </ul>
-<hr />
-<h2>2. CompletableFuture Composition Patterns</h2>
-<p><code>CompletableFuture&lt;T&gt;</code> implements <code>Future&lt;T&gt;</code> and <code>CompletionStage&lt;T&gt;</code>. It supports non-blocking composition of asynchronous tasks.</p>
-<h3>2.1 Creating async tasks</h3>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; supply = CompletableFuture.supplyAsync(() -&gt; &quot;value&quot;);
-CompletableFuture&lt;Void&gt; run = CompletableFuture.runAsync(() -&gt; System.out.println(&quot;task&quot;));
+<pre><code>mkdir test
+echo $?
 </code></pre>
-<p>By default, async methods use <code>ForkJoinPool.commonPool()</code>. For blocking I/O, pass a dedicated executor:</p>
-<pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(10);
-
-CompletableFuture&lt;String&gt; future = CompletableFuture.supplyAsync(() -&gt; {
-    // blocking call
-    return callRemoteService();
-}, executor);
-</code></pre>
-<h3>2.2 <code>thenApply</code> vs <code>thenCompose</code></h3>
+<p><strong>36. What is the difference between <code>$1</code>, <code>$2</code>, and <code>$@</code>?</strong></p>
 <ul>
-<li><strong><code>thenApply</code></strong> transforms the result: <code>T -&gt; U</code></li>
-<li><strong><code>thenCompose</code></strong> flattens a future-returning function: <code>T -&gt; CompletableFuture&lt;U&gt;</code></li>
+<li><code>$1</code>: First positional argument.</li>
+<li><code>$2</code>: Second positional argument.</li>
+<li><code>$@</code>: All positional arguments, preserving individual argument boundaries when quoted as <code>&quot;$@&quot;</code>.</li>
 </ul>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; nameFuture = CompletableFuture.supplyAsync(() -&gt; &quot;alice&quot;);
-
-CompletableFuture&lt;Integer&gt; lengthFuture = nameFuture
-    .thenApply(String::length); // String -&gt; Integer
+<p><strong>37. What is the purpose of <code>$#</code>?</strong></p>
+<p>It represents the number of positional arguments passed to a script or function.</p>
+<pre><code>echo &quot;Arguments: $#&quot;
 </code></pre>
-<pre><code class="language-java">CompletableFuture&lt;User&gt; userFuture = CompletableFuture.supplyAsync(() -&gt; findUserId(&quot;alice&quot;))
-    .thenCompose(id -&gt; loadUserAsync(id)); // avoids CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;
-</code></pre>
-<p>If you used <code>thenApply</code> with a future-returning function, you would get <code>CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;</code>.</p>
-<h3>2.3 <code>thenCombine</code> — combine two independent futures</h3>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; firstName = CompletableFuture.supplyAsync(() -&gt; &quot;Alice&quot;);
-CompletableFuture&lt;String&gt; lastName = CompletableFuture.supplyAsync(() -&gt; &quot;Smith&quot;);
-
-CompletableFuture&lt;String&gt; fullName = firstName.thenCombine(
-    lastName,
-    (first, last) -&gt; first + &quot; &quot; + last
-);
-</code></pre>
-<h3>2.4 <code>allOf</code> and <code>anyOf</code></h3>
-<p><code>allOf</code> waits for all futures:</p>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; f1 = CompletableFuture.supplyAsync(() -&gt; &quot;A&quot;);
-CompletableFuture&lt;String&gt; f2 = CompletableFuture.supplyAsync(() -&gt; &quot;B&quot;);
-CompletableFuture&lt;String&gt; f3 = CompletableFuture.supplyAsync(() -&gt; &quot;C&quot;);
-
-CompletableFuture&lt;Void&gt; all = CompletableFuture.allOf(f1, f2, f3);
-
-CompletableFuture&lt;List&lt;String&gt;&gt; results = all.thenApply(v -&gt;
-    Stream.of(f1, f2, f3)
-        .map(CompletableFuture::join)
-        .collect(Collectors.toList())
-);
-</code></pre>
-<p><code>anyOf</code> completes when any future completes:</p>
-<pre><code class="language-java">CompletableFuture&lt;Object&gt; any = CompletableFuture.anyOf(f1, f2, f3);
-</code></pre>
-<p>Note: <code>allOf</code> returns <code>CompletableFuture&lt;Void&gt;</code>, so you must join the individual futures to get results.</p>
-<h3>2.5 Exception handling</h3>
-<p>Three common patterns:</p>
-<pre><code class="language-java">// 1. exceptionally: recover with a fallback value
-CompletableFuture&lt;String&gt; recovered = future.exceptionally(ex -&gt; &quot;fallback&quot;);
-
-// 2. handle: transform result or exception
-CompletableFuture&lt;String&gt; handled = future.handle((result, ex) -&gt; {
-    if (ex != null) return &quot;error: &quot; + ex.getMessage();
-    return result;
-});
-
-// 3. whenComplete: observe result/exception without changing it
-CompletableFuture&lt;String&gt; observed = future.whenComplete((result, ex) -&gt; {
-    if (ex != null) log.error(&quot;failed&quot;, ex);
-    else log.info(&quot;result={}&quot;, result);
-});
-</code></pre>
-<p><code>handle</code> can change the result type; <code>whenComplete</code> preserves the original result or exception.</p>
-<h3>2.6 Async variants and thread execution</h3>
-<p>Methods ending in <code>Async</code> run the continuation on a thread pool:</p>
-<pre><code class="language-java">future.thenApplyAsync(fn);          // common pool
-future.thenApplyAsync(fn, executor); // custom executor
-</code></pre>
-<p>Without <code>Async</code>, the continuation may run on the thread that completed the previous stage, or the calling thread. For predictable behavior, use the <code>Async</code> variants with an explicit executor.</p>
-<h3>2.7 Practical composition pipeline</h3>
-<pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(8);
-
-CompletableFuture&lt;OrderSummary&gt; pipeline =
-    CompletableFuture.supplyAsync(() -&gt; loadOrder(orderId), executor)
-        .thenCompose(order -&gt; CompletableFuture.supplyAsync(
-            () -&gt; loadCustomer(order.getCustomerId()), executor))
-        .thenCombine(
-            CompletableFuture.supplyAsync(() -&gt; loadInventory(orderId), executor),
-            (customer, inventory) -&gt; new OrderSummary(customer, inventory)
-        )
-        .exceptionally(ex -&gt; {
-            log.error(&quot;order pipeline failed&quot;, ex);
-            return OrderSummary.empty();
-        })
-        .whenComplete((summary, ex) -&gt; executor.shutdown());
-</code></pre>
-<h3>2.8 Common <code>CompletableFuture</code> pitfalls</h3>
+<p><strong>38. What is the difference between <code>$*</code> and <code>$@</code>?</strong></p>
+<p>When quoted:</p>
 <ul>
-<li><strong>Blocking on <code>join()</code>/<code>get()</code> defeats async composition</strong>; compose instead.</li>
-<li><strong>Do not use the common pool for blocking I/O</strong>; pass a dedicated executor.</li>
-<li><strong><code>thenApply</code> vs <code>thenCompose</code></strong>: use <code>thenCompose</code> when the function returns a <code>CompletableFuture</code>.</li>
-<li><strong><code>allOf</code> does not propagate individual results</strong>; join each future.</li>
-<li><strong>Exception handling is per-stage</strong>; an exception skips subsequent non-exception-handling stages until <code>exceptionally</code>/<code>handle</code>.</li>
-<li><strong>Java 8 lacks <code>orTimeout</code> and <code>completeOnTimeout</code></strong> — those arrived in Java 9.</li>
+<li><code>&quot;$@&quot;</code> expands to separate arguments.</li>
+<li><code>&quot;$*&quot;</code> expands to one combined argument, separated by the first character of <code>IFS</code>.</li>
 </ul>
-<hr />
-<h3>Quick review checklist</h3>
+<p>Use <code>&quot;$@&quot;</code> when forwarding arguments.</p>
+<p><strong>39. How do you write an if statement?</strong></p>
+<pre><code>if [ &quot;$age&quot; -ge 18 ]; then
+    echo &quot;Adult&quot;
+else
+    echo &quot;Minor&quot;
+fi
+</code></pre>
+<p><strong>40. What is the difference between <code>=</code> and <code>-eq</code> in Bash tests?</strong></p>
 <ul>
-<li>Can you write <code>groupingBy</code> with a downstream <code>mapping</code>/<code>counting</code>/<code>averaging</code> collector?</li>
-<li>Can you explain <code>thenApply</code> vs <code>thenCompose</code> vs <code>thenCombine</code>?</li>
-<li>Can you recover from a failed future with <code>exceptionally</code> and <code>handle</code>?</li>
-<li>Do you know when to pass a custom <code>Executor</code> to <code>supplyAsync</code>?</li>
-<li>Can you collect parallel stream results with <code>allOf</code> and <code>join</code>?</li>
+<li><code>=</code> compares strings.</li>
+<li><code>-eq</code> compares integers.</li>
 </ul>
-<p>If you want, I can turn this into a set of practice questions or a compact cheat sheet.</p>
-<!-- SOURCE: 1.s2.1.md -->
-<h1>File: 1.s2.1.md</h1>
-<h1>File: pragraming\jee\jpa\interView</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>چرخهٔ حیات Entity در JPA به وضعیت آن نسبت به <strong>Persistence Context</strong> (که با <code>EntityManager</code> مدیریت می‌شود) بستگی دارد، نه فقط به وجود یا نبود رکورد در دیتابیس. چهار وضعیت اصلی:</p>
-<table>
-<thead>
-<tr>
-<th>وضعیت</th>
-<th>در Persistence Context؟</th>
-<th>رکورد در DB؟</th>
-<th>تغییرات Track می‌شود؟</th>
-<th>توضیح</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>New / Transient</strong></td>
-<td>نه</td>
-<td>معمولاً نه</td>
-<td>نه</td>
-<td>با <code>new</code> ساخته شده و هنوز به EntityManager معرفی نشده</td>
-</tr>
-<tr>
-<td><strong>Managed / Persistent</strong></td>
-<td>بله</td>
-<td>معمولاً بله</td>
-<td>بله</td>
-<td>تحت مدیریت EntityManager؛ Dirty Checking فعال</td>
-</tr>
-<tr>
-<td><strong>Detached</strong></td>
-<td>نه</td>
-<td>معمولاً بله</td>
-<td>نه</td>
-<td>قبلاً Managed بوده ولی از Persistence Context خارج شده</td>
-</tr>
-<tr>
-<td><strong>Removed</strong></td>
-<td>بله تا flush</td>
-<td>هنوز بله تا flush</td>
-<td>—</td>
-<td>برای حذف علامت‌گذاری شده و در flush حذف می‌شود</td>
-</tr>
-</tbody>
-</table>
-<h2>1. New / Transient</h2>
-<ul>
-<li>با <code>new Entity()</code> ساخته می‌شود.</li>
-<li>در Persistence Context نیست.</li>
-<li>JPA آن را Track نمی‌کند؛ تغییراتش خودکار ذخیره نمی‌شود.</li>
-<li>ممکن است ID هنوز تولید نشده باشد.</li>
-<li>انتقال به Managed با <code>em.persist(entity)</code> انجام می‌شود.</li>
-<li>INSERT معمولاً در زمان flush یا commit انجام می‌شود؛ زمان دقیق تولید ID به استراتژی تولید ID بستگی دارد.</li>
-</ul>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">User u = new User();   // New/Transient
-em.persist(u);         // Managed
+<pre><code>[ &quot;$name&quot; = &quot;Alex&quot; ]
+[ &quot;$age&quot; -eq 18 ]
 </code></pre>
-</div>
-<h2>2. Managed / Persistent</h2>
-<ul>
-<li>Entity در Persistence Context قرار دارد.</li>
-<li>JPA تغییرات آن را ردیابی می‌کند (Dirty Checking) و در flush به‌صورت UPDATE/INSERT اعمال می‌کند.</li>
-<li><code>find()</code>، <code>getReference()</code>، query و <code>persist()</code> می‌توانند Entity را Managed کنند.</li>
-<li>اگر همان Entity دوباره با <code>find()</code> خوانده شود، معمولاً همان نمونهٔ داخل Persistence Context برگردانده می‌شود (Identity Map).</li>
-<li>خروج از این وضعیت با <code>detach()</code>، <code>clear()</code>، <code>close()</code> یا پایان Transaction (در Persistence Context از نوع transaction-scoped) رخ می‌دهد.</li>
-<li><code>remove()</code> آن را به Removed می‌برد.</li>
-</ul>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">User u = em.find(User.class, 1L); // Managed
-u.setName(&quot;Ali&quot;);                 // Dirty Checking → UPDATE در flush
-</code></pre>
-</div>
-<h2>3. Detached</h2>
-<ul>
-<li>قبلاً Managed بوده ولی دیگر در Persistence Context نیست.</li>
-<li>معمولاً ID دارد و رکوردش در DB وجود دارد.</li>
-<li>تغییرات آن به‌صورت خودکار Track و ذخیره نمی‌شود.</li>
-<li>Lazy Loading ممکن است در این وضعیت با خطا مواجه شود، مثل <code>LazyInitializationException</code>.</li>
-<li>برای برگرداندن به Managed از <code>merge()</code> استفاده می‌شود.</li>
-</ul>
-<p>نکتهٔ مهم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">User managed = em.merge(detachedUser);
-</code></pre>
-</div>
-<p><code>merge()</code> خود شیء detached را Managed نمی‌کند؛ بلکه یک <strong>کپی Managed</strong> برمی‌گرداند. شیء اصلی همچنان Detached می‌ماند.</p>
-<ul>
-<li><code>remove()</code> روی Entity Detached معمولاً <code>IllegalArgumentException</code> می‌دهد.</li>
-<li><code>persist()</code> روی Entity Detached روش درستی نیست و ممکن است <code>EntityExistsException</code> یا خطای مشابه بدهد.</li>
-</ul>
-<h2>4. Removed</h2>
-<ul>
-<li>با <code>em.remove(managedEntity)</code> ایجاد می‌شود.</li>
-<li>Entity هنوز تا زمان flush در Persistence Context است، ولی برای حذف علامت‌گذاری شده.</li>
-<li>در flush یا commit، DELETE اجرا می‌شود.</li>
-<li>بعد از commit، Entity دیگر Managed نیست و عملاً Detached/حذف‌شده محسوب می‌شود.</li>
-<li><code>persist()</code> روی Entity Removed می‌تواند آن را دوباره Managed کند، ولی این کار معمولاً توصیه نمی‌شود.</li>
-</ul>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">User u = em.find(User.class, 1L); // Managed
-em.remove(u);                      // Removed
-// در flush/commit: DELETE FROM ...
-</code></pre>
-</div>
-<h2>نمودار سادهٔ انتقال‌ها</h2>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-text">New/Transient
-    │ persist()
-    ▼
-Managed ────────────── remove() ─────────────► Removed
-    │                                             │
-    │ detach()/clear()/close()/پایان tx           │ flush/commit
-    ▼                                             ▼
-Detached ◄────────────────────────────────── حذف از DB
-    │
-    │ merge()
-    ▼
-Managed (نمونهٔ کپی‌شده)
-</code></pre>
-</div>
-<h2>چند نکتهٔ کلیدی</h2>
-<ul>
-<li>وضعیت Entity همیشه نسبت به یک <code>EntityManager</code> و Persistence Context مشخص معنا دارد.</li>
-<li><code>flush()</code> فقط Persistence Context را با DB همگام می‌کند؛ Transaction را commit نمی‌کند.</li>
-<li><code>clear()</code> همهٔ Entityها را Detached می‌کند.</li>
-<li><code>close()</code> EntityManager را می‌بندد و Entityهای Managed آن Detached می‌شوند.</li>
-<li><code>cascade</code> می‌تواند این انتقال‌ها را به Entityهای مرتبط هم منتقل کند؛ مثلاً <code>CascadeType.PERSIST</code> یا <code>CascadeType.REMOVE</code>.</li>
-<li><code>orphanRemoval</code> مکانیزم دیگری برای حذف Entityهای وابسته است و با چرخهٔ Removed مستقیم یکی نیست.</li>
-</ul>
-</div>
-<!-- SOURCE: 4.md -->
-<h1>File: 4.md</h1>
-<h1>File: important</h1>
-<!-- SOURCE: 2.s1.2.md -->
-<h1>File: 2.s1.2.md</h1>
-<p>Great — here’s a deeper Java 8 core review focused on the two areas I mentioned: <strong>advanced Stream collectors</strong> and <strong>CompletableFuture composition patterns</strong>.</p>
-<hr />
-<h2>1. Advanced Stream Collectors</h2>
-<p><code>Collectors</code> is the workhorse of terminal stream operations. Basic <code>toList()</code> is common, but Java 8’s collector API supports grouping, partitioning, mapping, reducing, and post-processing.</p>
-<h3>1.1 <code>toMap</code> — and duplicate-key handling</h3>
-<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
-    .collect(Collectors.toMap(
-        Person::getId,
-        Person::getName
-    ));
-</code></pre>
-<p>If two elements produce the same key, <code>toMap</code> throws <code>IllegalStateException</code>. Provide a merge function:</p>
-<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
-    .collect(Collectors.toMap(
-        Person::getId,
-        Person::getName,
-        (existing, replacement) -&gt; existing // keep first
-    ));
-</code></pre>
-<p>You can also specify the map supplier:</p>
-<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
-    .collect(Collectors.toMap(
-        Person::getId,
-        Person::getName,
-        (a, b) -&gt; a,
-        LinkedHashMap::new
-    ));
-</code></pre>
-<h3>1.2 <code>groupingBy</code> with downstream collectors</h3>
-<p><code>groupingBy</code> becomes powerful when you add a downstream collector.</p>
-<pre><code class="language-java">// Group people by department, then collect names
-Map&lt;String, List&lt;String&gt;&gt; namesByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.mapping(Person::getName, Collectors.toList())
-    ));
-</code></pre>
-<pre><code class="language-java">// Count people per department
-Map&lt;String, Long&gt; countByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.counting()
-    ));
-</code></pre>
-<pre><code class="language-java">// Average salary per department
-Map&lt;String, Double&gt; avgSalaryByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.averagingDouble(Person::getSalary)
-    ));
-</code></pre>
-<pre><code class="language-java">// Sum salaries per department
-Map&lt;String, Integer&gt; totalSalaryByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.summingInt(Person::getSalary)
-    ));
-</code></pre>
-<pre><code class="language-java">// Group by department, then by role
-Map&lt;String, Map&lt;String, List&lt;Person&gt;&gt;&gt; byDeptThenRole = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.groupingBy(Person::getRole)
-    ));
-</code></pre>
-<h3>1.3 <code>partitioningBy</code></h3>
-<p><code>partitioningBy</code> always returns a <code>Map&lt;Boolean, ...&gt;</code> with both <code>true</code> and <code>false</code> keys.</p>
-<pre><code class="language-java">Map&lt;Boolean, List&lt;Person&gt;&gt; partitioned = people.stream()
-    .collect(Collectors.partitioningBy(p -&gt; p.getSalary() &gt; 100_000));
-
-List&lt;Person&gt; highEarners = partitioned.get(true);
-List&lt;Person&gt; others = partitioned.get(false);
-</code></pre>
-<p>With downstream collector:</p>
-<pre><code class="language-java">Map&lt;Boolean, Long&gt; counts = people.stream()
-    .collect(Collectors.partitioningBy(
-        p -&gt; p.getSalary() &gt; 100_000,
-        Collectors.counting()
-    ));
-</code></pre>
-<h3>1.4 <code>joining</code></h3>
-<pre><code class="language-java">String names = people.stream()
-    .map(Person::getName)
-    .collect(Collectors.joining(&quot;, &quot;, &quot;[&quot;, &quot;]&quot;));
-// [Alice, Bob, Charlie]
-</code></pre>
-<h3>1.5 <code>collectingAndThen</code></h3>
-<p>Use <code>collectingAndThen</code> to post-process the collector result.</p>
-<pre><code class="language-java">List&lt;String&gt; immutableNames = people.stream()
-    .map(Person::getName)
-    .collect(Collectors.collectingAndThen(
-        Collectors.toList(),
-        Collections::unmodifiableList
-    ));
-</code></pre>
-<h3>1.6 <code>summarizingInt</code> / <code>summarizingDouble</code></h3>
-<pre><code class="language-java">IntSummaryStatistics stats = people.stream()
-    .collect(Collectors.summarizingInt(Person::getAge));
-
-System.out.println(stats.getCount());
-System.out.println(stats.getMin());
-System.out.println(stats.getMax());
-System.out.println(stats.getAverage());
-System.out.println(stats.getSum());
-</code></pre>
-<h3>1.7 Custom collector — when built-ins are not enough</h3>
-<p>A <code>Collector&lt;T, A, R&gt;</code> has:</p>
-<ul>
-<li><strong>supplier</strong> — creates the mutable accumulator</li>
-<li><strong>accumulator</strong> — adds one element</li>
-<li><strong>combiner</strong> — merges two accumulators for parallel streams</li>
-<li><strong>finisher</strong> — transforms accumulator into final result</li>
-<li><strong>characteristics</strong> — e.g. <code>CONCURRENT</code>, <code>UNORDERED</code></li>
-</ul>
-<p>Example: collect to an immutable <code>Set</code> without <code>collectingAndThen</code>:</p>
-<pre><code class="language-java">Collector&lt;String, ?, Set&lt;String&gt;&gt; toImmutableSet =
-    Collector.of(
-        HashSet::new,
-        Set::add,
-        (left, right) -&gt; { left.addAll(right); return left; },
-        Collections::unmodifiableSet
-    );
-</code></pre>
-<h3>1.8 Common Stream/Collector pitfalls</h3>
-<ul>
-<li><strong>Streams are single-use</strong>: a stream cannot be reused after a terminal operation.</li>
-<li><strong>Avoid side effects in <code>map</code>/<code>filter</code></strong>; prefer pure functions.</li>
-<li><strong>Parallel streams are not automatically faster</strong>; they help for CPU-bound, splittable, stateless workloads. Avoid for I/O and small collections.</li>
-<li><strong><code>groupingBy</code> does not preserve encounter order by default</strong> unless you use <code>LinkedHashMap::new</code> as the map supplier.</li>
-<li><strong><code>toMap</code> needs a merge function</strong> when duplicate keys are possible.</li>
-<li><strong><code>null</code> values in streams</strong> can cause <code>NullPointerException</code> in collectors like <code>toMap</code>; filter or wrap with <code>Optional</code>.</li>
-</ul>
-<hr />
-<h2>2. CompletableFuture Composition Patterns</h2>
-<p><code>CompletableFuture&lt;T&gt;</code> implements <code>Future&lt;T&gt;</code> and <code>CompletionStage&lt;T&gt;</code>. It supports non-blocking composition of asynchronous tasks.</p>
-<h3>2.1 Creating async tasks</h3>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; supply = CompletableFuture.supplyAsync(() -&gt; &quot;value&quot;);
-CompletableFuture&lt;Void&gt; run = CompletableFuture.runAsync(() -&gt; System.out.println(&quot;task&quot;));
-</code></pre>
-<p>By default, async methods use <code>ForkJoinPool.commonPool()</code>. For blocking I/O, pass a dedicated executor:</p>
-<pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(10);
-
-CompletableFuture&lt;String&gt; future = CompletableFuture.supplyAsync(() -&gt; {
-    // blocking call
-    return callRemoteService();
-}, executor);
-</code></pre>
-<h3>2.2 <code>thenApply</code> vs <code>thenCompose</code></h3>
-<ul>
-<li><strong><code>thenApply</code></strong> transforms the result: <code>T -&gt; U</code></li>
-<li><strong><code>thenCompose</code></strong> flattens a future-returning function: <code>T -&gt; CompletableFuture&lt;U&gt;</code></li>
-</ul>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; nameFuture = CompletableFuture.supplyAsync(() -&gt; &quot;alice&quot;);
-
-CompletableFuture&lt;Integer&gt; lengthFuture = nameFuture
-    .thenApply(String::length); // String -&gt; Integer
-</code></pre>
-<pre><code class="language-java">CompletableFuture&lt;User&gt; userFuture = CompletableFuture.supplyAsync(() -&gt; findUserId(&quot;alice&quot;))
-    .thenCompose(id -&gt; loadUserAsync(id)); // avoids CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;
-</code></pre>
-<p>If you used <code>thenApply</code> with a future-returning function, you would get <code>CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;</code>.</p>
-<h3>2.3 <code>thenCombine</code> — combine two independent futures</h3>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; firstName = CompletableFuture.supplyAsync(() -&gt; &quot;Alice&quot;);
-CompletableFuture&lt;String&gt; lastName = CompletableFuture.supplyAsync(() -&gt; &quot;Smith&quot;);
-
-CompletableFuture&lt;String&gt; fullName = firstName.thenCombine(
-    lastName,
-    (first, last) -&gt; first + &quot; &quot; + last
-);
-</code></pre>
-<h3>2.4 <code>allOf</code> and <code>anyOf</code></h3>
-<p><code>allOf</code> waits for all futures:</p>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; f1 = CompletableFuture.supplyAsync(() -&gt; &quot;A&quot;);
-CompletableFuture&lt;String&gt; f2 = CompletableFuture.supplyAsync(() -&gt; &quot;B&quot;);
-CompletableFuture&lt;String&gt; f3 = CompletableFuture.supplyAsync(() -&gt; &quot;C&quot;);
-
-CompletableFuture&lt;Void&gt; all = CompletableFuture.allOf(f1, f2, f3);
-
-CompletableFuture&lt;List&lt;String&gt;&gt; results = all.thenApply(v -&gt;
-    Stream.of(f1, f2, f3)
-        .map(CompletableFuture::join)
-        .collect(Collectors.toList())
-);
-</code></pre>
-<p><code>anyOf</code> completes when any future completes:</p>
-<pre><code class="language-java">CompletableFuture&lt;Object&gt; any = CompletableFuture.anyOf(f1, f2, f3);
-</code></pre>
-<p>Note: <code>allOf</code> returns <code>CompletableFuture&lt;Void&gt;</code>, so you must join the individual futures to get results.</p>
-<h3>2.5 Exception handling</h3>
-<p>Three common patterns:</p>
-<pre><code class="language-java">// 1. exceptionally: recover with a fallback value
-CompletableFuture&lt;String&gt; recovered = future.exceptionally(ex -&gt; &quot;fallback&quot;);
-
-// 2. handle: transform result or exception
-CompletableFuture&lt;String&gt; handled = future.handle((result, ex) -&gt; {
-    if (ex != null) return &quot;error: &quot; + ex.getMessage();
-    return result;
-});
-
-// 3. whenComplete: observe result/exception without changing it
-CompletableFuture&lt;String&gt; observed = future.whenComplete((result, ex) -&gt; {
-    if (ex != null) log.error(&quot;failed&quot;, ex);
-    else log.info(&quot;result={}&quot;, result);
-});
-</code></pre>
-<p><code>handle</code> can change the result type; <code>whenComplete</code> preserves the original result or exception.</p>
-<h3>2.6 Async variants and thread execution</h3>
-<p>Methods ending in <code>Async</code> run the continuation on a thread pool:</p>
-<pre><code class="language-java">future.thenApplyAsync(fn);          // common pool
-future.thenApplyAsync(fn, executor); // custom executor
-</code></pre>
-<p>Without <code>Async</code>, the continuation may run on the thread that completed the previous stage, or the calling thread. For predictable behavior, use the <code>Async</code> variants with an explicit executor.</p>
-<h3>2.7 Practical composition pipeline</h3>
-<pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(8);
-
-CompletableFuture&lt;OrderSummary&gt; pipeline =
-    CompletableFuture.supplyAsync(() -&gt; loadOrder(orderId), executor)
-        .thenCompose(order -&gt; CompletableFuture.supplyAsync(
-            () -&gt; loadCustomer(order.getCustomerId()), executor))
-        .thenCombine(
-            CompletableFuture.supplyAsync(() -&gt; loadInventory(orderId), executor),
-            (customer, inventory) -&gt; new OrderSummary(customer, inventory)
-        )
-        .exceptionally(ex -&gt; {
-            log.error(&quot;order pipeline failed&quot;, ex);
-            return OrderSummary.empty();
-        })
-        .whenComplete((summary, ex) -&gt; executor.shutdown());
-</code></pre>
-<h3>2.8 Common <code>CompletableFuture</code> pitfalls</h3>
-<ul>
-<li><strong>Blocking on <code>join()</code>/<code>get()</code> defeats async composition</strong>; compose instead.</li>
-<li><strong>Do not use the common pool for blocking I/O</strong>; pass a dedicated executor.</li>
-<li><strong><code>thenApply</code> vs <code>thenCompose</code></strong>: use <code>thenCompose</code> when the function returns a <code>CompletableFuture</code>.</li>
-<li><strong><code>allOf</code> does not propagate individual results</strong>; join each future.</li>
-<li><strong>Exception handling is per-stage</strong>; an exception skips subsequent non-exception-handling stages until <code>exceptionally</code>/<code>handle</code>.</li>
-<li><strong>Java 8 lacks <code>orTimeout</code> and <code>completeOnTimeout</code></strong> — those arrived in Java 9.</li>
-</ul>
-<hr />
-<h3>Quick review checklist</h3>
-<ul>
-<li>Can you write <code>groupingBy</code> with a downstream <code>mapping</code>/<code>counting</code>/<code>averaging</code> collector?</li>
-<li>Can you explain <code>thenApply</code> vs <code>thenCompose</code> vs <code>thenCombine</code>?</li>
-<li>Can you recover from a failed future with <code>exceptionally</code> and <code>handle</code>?</li>
-<li>Do you know when to pass a custom <code>Executor</code> to <code>supplyAsync</code>?</li>
-<li>Can you collect parallel stream results with <code>allOf</code> and <code>join</code>?</li>
-</ul>
-<p>If you want, I can turn this into a set of practice questions or a compact cheat sheet.</p>
-<!-- SOURCE: 3.s4.4.md -->
-<h1>File: 3.s4.4.md</h1>
-<h1>File: devOps\base\docker</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<h1>مرحله ۳: Volume و Network — قلب Docker عملی 🗄️🌐</h1>
-<p>هدف این مرحله: بفهمی <strong>دیتا چطور زنده می‌مونه</strong> و <strong>container ها چطور با هم حرف می‌زنن</strong>. این دو تا مفاهیم، همون‌هایی هستن که compose هات رو زنده نگه می‌دارن.</p>
-<hr />
-<h2>بخش اول: Volume — چرا و چطور</h2>
-<h3>۱. مشکل: دیتا با <code>rm</code> می‌ره</h3>
-<p>بیایم یه آزمایش کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># یه Postgres راه بنداز
-docker run -d --name learn-pg1 -e POSTGRES_PASSWORD=secret postgres:15
-
-# صبر کن تا بالا بیاد (چند ثانیه)
-sleep 5
-
-# یه جدول و دیتا بساز
-docker exec -it learn-pg1 psql -U postgres -c &quot;CREATE TABLE test(id int, name text);&quot;
-docker exec -it learn-pg1 psql -U postgres -c &quot;INSERT INTO test VALUES (1, 'hello');&quot;
-docker exec -it learn-pg1 psql -U postgres -c &quot;SELECT * FROM test;&quot;
-
-# حالا container رو حذف کن
-docker rm -f learn-pg1
-
-# یه container جدید بساز
-docker run -d --name learn-pg2 -e POSTGRES_PASSWORD=secret postgres:15
-sleep 5
-
-# چک کن دیتا مونده؟
-docker exec -it learn-pg2 psql -U postgres -c &quot;SELECT * FROM test;&quot;
-# ❌ خطا: relation &quot;test&quot; does not exist
-</code></pre>
-</div>
-<p><strong>درس:</strong> دیتا با container مرد. چون فایل‌های Postgres داخل <strong>لایه نوشتنی</strong> container بودن.</p>
-<h3>۲. ذهنیت درست: لایه‌های یک container</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>┌─────────────────────────────┐
-│  لایه نوشتنی (Read-Write)    │  ← این با rm می‌ره!
-│  (همه تغییرات runtime)       │
-├─────────────────────────────┤
-│  لایه ۳: COPY . .            │
-│  لایه ۲: RUN npm install     │  ← اینا از image میان
-│  لایه ۱: FROM node           │
-├─────────────────────────────┤
-│  image (Read-Only)          │
-└─────────────────────────────┘
-</code></pre>
-</div>
-<p><strong>ایده Volume:</strong> یه تیکه از فایل‌سیستم <strong>بیرون</strong> این دیاگرام قرار می‌گیره و به مسیر داخل container <strong>mount</strong> می‌شه. با <code>rm</code> container، اون تیکه <strong>می‌مونه</strong>.</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>   ┌──────────────┐
-   │  Volume      │  ← بیرون، مستقل از container
-   │  /var/lib/docker/volumes/...
-   └──────┬───────┘
-          │ mount
-   ┌──────▼───────┐
-   │  Container   │
-   │  /var/lib/pg │
-   └──────────────┘
-</code></pre>
-</div>
-<hr />
-<h3>۳. سه نوع mount در Docker</h3>
-<h3>🔹 A. <strong>Named Volume</strong> (پیشنهاد اول برای دیتا)</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash">docker volume create learn-pgdata
-docker run -d --name learn-pg3 -e POSTGRES_PASSWORD=secret \
-  -v learn-pgdata:/var/lib/postgresql/data \
-  postgres:15
-</code></pre>
-</div>
-<ul>
-<li>Docker خودش یه مسیر مدیریت می‌کنه (<code>/var/lib/docker/volumes/learn-pgdata/_data</code>)</li>
-<li><strong>بهترین گزینه برای دیتابیس</strong></li>
-<li>با بکاپ گرفتن Docker راحته</li>
-<li>cross-platform (روی Mac/Windows هم کار می‌کنه)</li>
-</ul>
-<p><strong>تست کنیم دیتا می‌مونه:</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash">sleep 5
-docker exec -it learn-pg3 psql -U postgres -c &quot;CREATE TABLE test(id int);&quot;
-docker exec -it learn-pg3 psql -U postgres -c &quot;INSERT INTO test VALUES (1);&quot;
-
-# حذف container
-docker rm -f learn-pg3
-
-# container جدید با همون volume
-docker run -d --name learn-pg4 -e POSTGRES_PASSWORD=secret \
-  -v learn-pgdata:/var/lib/postgresql/data \
-  postgres:15
-sleep 5
-
-# دیتا هست؟
-docker exec -it learn-pg4 psql -U postgres -c &quot;SELECT * FROM test;&quot;
-# ✅ دیتا موند!
-</code></pre>
-</div>
-<p><strong>پاک کردن:</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash">docker rm -f learn-pg4
-# volume هنوز هست
-docker volume ls | grep learn-pgdata
-
-# پاک کردن دستی (⚠️ دیتا می‌ره!)
-docker volume rm learn-pgdata
-</code></pre>
-</div>
-<hr />
-<h3>🔹 B. <strong>Bind Mount</strong> (برای development)</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash">docker run -d --name learn-nginx-dev -p 8888:80 \
-  -v $(pwd)/html:/usr/share/nginx/html:ro \
-  nginx:alpine
-</code></pre>
-</div>
-<ul>
-<li>یه <strong>پوشه واقعی از هاستت</strong> رو mount می‌کنه</li>
-<li>برای dev عالیه: کد رو ویرایش کنی، container فوراً می‌بینه</li>
-<li><code>:ro</code> = read-only (برای امنیت)</li>
-</ul>
-<p><strong>تفاوت با Named Volume:</strong></p>
-<table>
-<thead>
-<tr>
-<th>Named Volume</th>
-<th>Bind Mount</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Docker مدیریت می‌کنه</td>
-<td>خودت مدیریت می‌کنی</td>
-</tr>
-<tr>
-<td>بهترین برای دیتا</td>
-<td>بهترین برای dev</td>
-</tr>
-<tr>
-<td>cross-platform</td>
-<td>مسیر absolute می‌خواد</td>
-</tr>
-<tr>
-<td>بکاپش با Docker راحته</td>
-<td>بکاپش با cp/r sync</td>
-</tr>
-<tr>
-<td>performance تو Mac/Windows بهتر</td>
-<td>ممکنه کند باشه</td>
-</tr>
-</tbody>
-</table>
-<p><strong>آزمایش bind mount:</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash">mkdir -p ~/docker-learn/step3/html
-echo &quot;&lt;h1&gt;V1&lt;/h1&gt;&quot; &gt; ~/docker-learn/step3/html/index.html
-
-docker run -d --name learn-nginx-dev -p 8888:80 \
-  -v ~/docker-learn/step3/html:/usr/share/nginx/html:ro \
-  nginx:alpine
-
-curl http://localhost:8888   # V1
-
-# از هاست فایل رو عوض کن
-echo &quot;&lt;h1&gt;V2 - changed!&lt;/h1&gt;&quot; &gt; ~/docker-learn/step3/html/index.html
-
-curl http://localhost:8888   # V2 - فوری!
-</code></pre>
-</div>
-<hr />
-<h3>🔹 C. <strong>tmpfs mount</strong> (برای دیتای موقت و امنیتی)</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash">docker run --tmpfs /tmp:size=100m myimage
-</code></pre>
-</div>
-<ul>
-<li>فقط تو <strong>RAM</strong> ذخیره می‌شه (روی دیسک نمی‌نویسه)</li>
-<li>با <code>stop</code> می‌ره</li>
-<li>برای دیتای حساس (مثل رمز موقت) یا فایل‌های موقت سریع</li>
-</ul>
-<hr />
-<h3>۴. <code>VOLUME</code> در Dockerfile</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-dockerfile">VOLUME /data
-</code></pre>
-</div>
-<p><strong>این چیکار می‌کنه؟</strong></p>
-<ul>
-<li>اعلام می‌کنه این پوشه دیتا داره</li>
-<li>اگه کاربر <code>-v</code> نده، Docker <strong>anonymous volume</strong> می‌سازه</li>
-<li><strong>مشکل:</strong> هر بار <code>docker run</code> یه volume جدید → دیتای قدیمی گم می‌شه</li>
-</ul>
-<p><strong>بهترین practice:</strong></p>
-<ul>
-<li><code>VOLUME</code> تو Dockerfile: نه ممنوع، نه ضروری</li>
-<li>برای دیتابیس‌های رسمی (postgres, mysql) گذاشتنش عالیه</li>
-<li>برای app: بهتره تو compose یا runtime تعریف بشه</li>
-</ul>
-<hr />
-<h3>۵. دستورات Volume</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># ساخت
-docker volume create myvol
-
-# لیست
-docker volume ls
-
-# جزئیات (مسیر واقعی!)
-docker volume inspect myvol
-
-# حذف یکی
-docker volume rm myvol
-
-# ⚠️ خطرناک: حذف همه volume های بلااستفاده
-docker volume prune
-</code></pre>
-</div>
-<p><strong>قانون امنیتی برای تو:</strong> ❌ <strong>هرگز <code>docker volume prune</code> نزن</strong> بدون اینکه <code>docker volume ls</code> رو چک کنی. ممکنه volume های setup اصلیت رو نابود کنه.</p>
-<hr />
-<h3>۶. بکاپ و ریستور Volume</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># بکاپ از یه volume به فایل tar
-docker run --rm \
-  -v learn-pgdata:/data:ro \
-  -v $(pwd):/backup \
-  alpine tar czf /backup/pgdata-backup.tar.gz -C /data .
-
-# ریستور
-docker run --rm \
-  -v learn-pgdata:/data \
-  -v $(pwd):/backup \
-  alpine sh -c &quot;cd /data &amp;&amp; tar xzf /backup/pgdata-backup.tar.gz&quot;
-
-# کپی محتوا از یه volume به volume دیگه
-docker run --rm \
-  -v learn-pgdata:/from:ro \
-  -v learn-pgdata-new:/to \
-  alpine sh -c &quot;cp -av /from/. /to/&quot;
-</code></pre>
-</div>
-<p><strong>سناریو واقعی:</strong> قبل از آپدیت setup اصلیت، از volume هاش بکاپ بگیر. یاد بگیر این کارو.</p>
-<hr />
-<h2>بخش دوم: Network — چطور container ها با هم حرف می‌زنن</h2>
-<h3>۱. مشکل: پیش‌فرض همه isolation</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># دو تا container تو پیش‌فرض
-docker run -d --name learn-a alpine sleep 3600
-docker run -d --name learn-b alpine sleep 3600
-
-# از b، a رو ping کن
-docker exec learn-b ping -c 2 learn-a
-# ❌ ping: bad address 'learn-a'
-</code></pre>
-</div>
-<p><strong>چرا؟</strong> هر container تو یه <strong>namespace شبکه مجزا</strong> با IP خودشه، ولی DNS خودکار ندارن.</p>
-<hr />
-<h3>۲. انواع Network در Docker</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>┌─────────────────────────────────────────────────┐
-│  bridge   → پیش‌فرض، isolation تو یه هاست     │
-│  host     → container از شبکه هاست استفاده می‌کنه│
-│  none     → هیچ شبکه‌ای نداره                  │
-│  overlay  → برای swarm، بین چند هاست          │
-│  macvlan  → MAC address جدا                   │
-│  ipvlan   → IP جدا                            │
-└─────────────────────────────────────────────────┘
-</code></pre>
-</div>
-<p><strong>۹۹٪ کارها با <code>bridge</code> (یا user-defined bridge) انجام می‌شه.</strong></p>
-<hr />
-<h3>۳. Bridge پیش‌فرض vs User-defined Bridge</h3>
-<h3>Bridge پیش‌فرض (<code>docker0</code>):</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash">docker network ls
-# NETWORK ID     NAME      DRIVER
-# abc...         bridge    bridge    ← اینه پیش‌فرض
-# def...         host      host
-# ghi...         none      null
-
-# container جدید به این network می‌ره اگه چیزی نگیم
-docker run -d --name app1 nginx
-docker inspect app1 --format '{{.NetworkSettings.Networks}}'
-# map[bridge:...]
-</code></pre>
-</div>
-<p><strong>محدودیت‌های bridge پیش‌فرض:</strong></p>
-<ul>
-<li>❌ DNS داخلی نداره (اسم container resolve نمی‌شه!)</li>
-<li>❌ فقط با IP می‌تونی وصل شی</li>
-<li>❌ همه container های روی bridge پیش‌فرض با هم accessible هستن (امنیت پایین)</li>
-</ul>
-<h3>User-defined Bridge (پیشنهاد همیشگی):</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash">docker network create learn-net
-
-docker run -d --name learn-a --network learn-net alpine sleep 3600
-docker run -d --name learn-b --network learn-net alpine sleep 3600
-
-# حالا DNS کار می‌کنه!
-docker exec learn-b ping -c 2 learn-a
-# ✅ PING learn-a (172.xx.xx.xx): 56 data bytes
-</code></pre>
-</div>
-<p><strong>مزایای user-defined bridge:</strong></p>
-<ul>
-<li>✅ <strong>DNS خودکار</strong> — با اسم container بهش وصل می‌شی</li>
-<li>✅ <strong>isolation</strong> — فقط container های این network با هم حرف می‌زنن</li>
-<li>✅ <strong>alias</strong> و <strong>static IP</strong> قابل تنظیمه</li>
-<li>✅ <strong>بهبود امنیت</strong></li>
-</ul>
-<p><strong>قانون:</strong> برای هر stack (مثل یه compose)، یه network جدا بساز. اینجوری stack ها از هم ایزوله می‌شن.</p>
-<hr />
-<h3>۴. دستورات Network</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># ساخت
-docker network create learn-net
-
-# ساخت با subnet مشخص
-docker network create --subnet 172.20.0.0/16 learn-net
-
-# لیست
-docker network ls
-
-# جزئیات (چه container هایی وصلن؟)
-docker network inspect learn-net
-
-# connect / disconnect container
-docker network connect learn-net learn-a
-docker network disconnect learn-net learn-a
-
-# حذف
-docker network rm learn-net
-</code></pre>
-</div>
-<hr />
-<h3>۵. سناریوی واقعی: App + DB + Cache</h3>
-<p>بیایم یه stack دستی بسازیم (بدون compose هنوز — برای فهم):</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># ۱. شبکه جدا
-docker network create learn-stack-net
-
-# ۲. Postgres
-docker volume create learn-stack-pgdata
-docker run -d --name learn-stack-db \
-  --network learn-stack-net \
-  -e POSTGRES_PASSWORD=secret \
-  -e POSTGRES_DB=mydb \
-  -v learn-stack-pgdata:/var/lib/postgresql/data \
-  postgres:15
-
-# ۳. Redis
-docker run -d --name learn-stack-cache \
-  --network learn-stack-net \
-  redis:alpine
-
-# ۴. یه &quot;app&quot; ساده (alpine با ابزارهای تست)
-docker run -d --name learn-stack-app \
-  --network learn-stack-net \
-  alpine sleep 3600
-
-# حالا از app به db و cache وصل شو:
-docker exec learn-stack-app sh -c &quot;apk add --no-cache postgresql-client redis&quot;
-
-# تست اتصال به Postgres با اسم container
-docker exec learn-stack-app psql -h learn-stack-db -U postgres -c &quot;\l&quot;
-# ✅ لیست دیتابیس‌ها
-
-# تست Redis
-docker exec learn-stack-app redis-cli -h learn-stack-cache PING
-# ✅ PONG
-</code></pre>
-</div>
-<p><strong>نتیجه:</strong> بدون اینکه IP بدونی، با اسم container به همه وصل شدی. <strong>این کلیدیه که compose روش کار می‌کنه.</strong></p>
-<hr />
-<h3>۶. تفاوت <code>localhost</code> و اسم سرویس (اشتباه رایج)</h3>
-<p>اگه تو container یه app داری که به <code>localhost:5432</code> وصل می‌شه، <strong>اشتباهه</strong> — چون localhost یعنی <strong>خود container</strong>، نه هاست.</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>❌ app → localhost:5432    → خود app (پورت 5432 باز نیست)
-✅ app → learn-stack-db:5432 → container دیتابیس
-</code></pre>
-</div>
-<p><strong>تست:</strong></p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># اشتباه: از app به localhost
-docker exec learn-stack-app sh -c &quot;nc -zv localhost 5432&quot;
-# ❌ connection refused
-
-# درست: با اسم
-docker exec learn-stack-app sh -c &quot;nc -zv learn-stack-db 5432&quot;
-# ✅ open
-</code></pre>
-</div>
-<hr />
-<h3>۷. پورت publish vs expose</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>┌──────────────────────────────────────┐
-│  هاست                                │
-│  ┌────────────────────────────────┐  │
-│  │  پورت 8888 (publish با -p)     │  │  ← از بیرون accessible
-│  └──────────┬─────────────────────┘  │
-│             │                        │
-│  ┌──────────▼─────────────────────┐  │
-│  │  network learn-net             │  │  ← بین container ها
-│  │  ┌────────┐  ┌────────┐       │  │
-│  │  │ app    │  │ db:5432│       │  │
-│  │  │ :3000  │──┤        │       │  │
-│  │  └────────┘  └────────┘       │  │
-│  └────────────────────────────────┘  │
-└──────────────────────────────────────┘
-</code></pre>
-</div>
-<ul>
-<li><code>-p 8888:3000</code> = پورت ۸۸۸۸ هاست → ۳۰۰۰ container. از <strong>بیرون</strong> accessible.</li>
-<li><code>EXPOSE 3000</code> = فقط <strong>مستند</strong>. برای <strong>داخل</strong> network.</li>
-</ul>
-<p><strong>قانون:</strong></p>
-<ul>
-<li>برای db و cache: <strong>هیچ‌وقت</strong> <code>-p</code> نده (فقط داخل network دسترسی باشن)</li>
-<li>برای app که کاربر بهش وصل می‌شه: <code>-p</code> بده</li>
-<li>اگه فقط برای dev می‌خوای از بیرون تست کنی: <code>-p 127.0.0.1:8888:3000</code> (فقط از localhost)</li>
-</ul>
-<hr />
-<h3>۸. بررسی شبکه</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># چه container هایی تو network هستن؟
-docker network inspect learn-stack-net --format '{{json .Containers}}' | jq
-
-# چه IP دارن؟
-docker network inspect learn-stack-net \
-  --format '{{range .Containers}}{{.Name}}: {{.IPv4Address}}{{&quot;\n&quot;}}{{end}}'
-
-# چک اتصال
-docker exec learn-stack-app ping -c 2 learn-stack-db
-</code></pre>
-</div>
-<hr />
-<h2>بخش سوم: تمرین بزرگ — همه با هم</h2>
-<p><strong>هدف:</strong> یه stack ساده با volume + network بساز، بعد دیتا رو زنده نگه دار.</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># پاک‌سازی اول
-docker rm -f learn-stack-app learn-stack-db learn-stack-cache 2&gt;/dev/null
-docker network rm learn-stack-net 2&gt;/dev/null
-docker volume rm learn-stack-pgdata 2&gt;/dev/null
-
-# ─── ساخت ───
-docker network create learn-final-net
-docker volume create learn-final-pgdata
-
-docker run -d --name learn-final-db \
-  --network learn-final-net \
-  -e POSTGRES_PASSWORD=secret \
-  -e POSTGRES_DB=testdb \
-  -v learn-final-pgdata:/var/lib/postgresql/data \
-  postgres:15
-
-sleep 5
-
-# ─── تست دیتا ───
-docker exec learn-final-db psql -U postgres -d testdb -c &quot;
-  CREATE TABLE items (id serial primary key, name text);
-  INSERT INTO items (name) VALUES ('first'), ('second');
-  SELECT * FROM items;
-&quot;
-
-# ─── حالا container رو نابود کن ───
-docker rm -f learn-final-db
-
-# ─── با همون volume، دوباره بساز ───
-docker run -d --name learn-final-db2 \
-  --network learn-final-net \
-  -e POSTGRES_PASSWORD=secret \
-  -e POSTGRES_DB=testdb \
-  -v learn-final-pgdata:/var/lib/postgresql/data \
-  postgres:15
-
-sleep 5
-
-# ─── دیتا هست؟ ───
-docker exec learn-final-db2 psql -U postgres -d testdb -c &quot;SELECT * FROM items;&quot;
-# ✅ باید دو ردیف ببینی!
-</code></pre>
-</div>
-<p><strong>این دقیقاً همون کاریه که compose خودکار انجام می‌ده.</strong></p>
-<hr />
-<h2>بخش چهارم: نکات مهم برای setup فعلیت</h2>
-<h3>🔴 خطرات پنهان که ممکنه setup اصلیت رو نابود کنه:</h3>
-<ol>
-<li><strong><code>docker volume prune</code></strong> — همه volume های بلااستفاده رو می‌بره. دیتابیس setup اصلیت رو نابود می‌کنه.</li>
-<li><strong><code>docker system prune -a --volumes</code></strong> — همه چیز.</li>
-<li><strong><code>docker network rm $(docker network ls -q)</code></strong> — network های setup رو می‌بره.</li>
-<li><strong>اسم network تکراری</strong> — اگه یه network به اسم <code>backend</code> تو setup داری و تو یه network به همین اسم بسازی، collide می‌شه.</li>
-</ol>
-<h3>✅ راه‌های امن:</h3>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># فقط چیزهایی که learn- دارن رو ببین
-docker network ls | grep learn
-docker volume ls | grep learn
-
-# پاک‌سازی امن (فقط learn-)
-docker ps -a --filter &quot;name=learn-&quot; --format &quot;{{.Names}}&quot; | xargs -r docker rm -f
-docker network ls --filter &quot;name=learn-&quot; --format &quot;{{.Name}}&quot; | xargs -r docker network rm
-docker volume ls --filter &quot;name=learn-&quot; --format &quot;{{.Name}}&quot; | xargs -r docker volume rm
-
-# ⚠️ دقت: --filter name=learn- خیلی مهمه
-</code></pre>
-</div>
-<hr />
-<h2>بخش پنجم: برای درک بهتر setup فعلیت</h2>
-<p>برو یه نگاه کن (فقط خوندن، تغییر نده):</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-bash"># network هایی که setup استفاده می‌کنه
-docker network ls
-
-# کدوم container ها تو کدوم network هستن؟
-for net in $(docker network ls --format &quot;{{.Name}}&quot;); do
-  echo &quot;=== $net ===&quot;
-  docker network inspect &quot;$net&quot; --format '{{range .Containers}}{{.Name}} {{end}}'
-done
-
-# volume های setup
-docker volume ls
-
-# کدوم container به کدوم volume وصله؟
-docker ps -a --format &quot;{{.Names}}&quot; | while read c; do
-  echo &quot;=== $c ===&quot;
-  docker inspect &quot;$c&quot; --format '{{range .Mounts}}{{.Type}} {{.Name}} -&gt; {{.Destination}}{{&quot;\n&quot;}}{{end}}'
+<p><strong>41. How do you write a for loop?</strong></p>
+<pre><code>for file in *.txt; do
+    echo &quot;$file&quot;
 done
 </code></pre>
-</div>
-<p><strong>این تحلیل بهت نشون می‌ده compose هات زیر کاپوت چطور کار می‌کنن.</strong> اینطوری وقتی به مرحله ۴ (Compose) برسیم، همه‌چیز طبیعی به نظر می‌رسه.</p>
-<hr />
-<h2>سوالات خودآزمایی</h2>
-<ol>
-<li>تفاوت named volume و bind mount چیه؟ کِی از هر کدوم استفاده می‌کنی؟</li>
-<li>چرا <code>docker rm -f</code> روی container دیتابیس بدون volume، دیتا رو نابود می‌کنه؟</li>
-<li>چرا user-defined bridge بهتر از bridge پیش‌فرضه؟</li>
-<li>تفاوت <code>-p 8080:80</code> و <code>EXPOSE 80</code> چیه؟</li>
-<li>اگه یه app تو container هست که به <code>localhost:5432</code> وصل می‌شه، چرا کار نمی‌کنه؟</li>
-<li>چطور از یه named volume بکاپ بگیری؟</li>
-<li>چرا برای دیتابیس نباید <code>-p 5432:5432</code> بدی؟ کِی ممکنه لازم باشه؟</li>
-<li><code>docker volume prune</code> چرا برای setup فعلیت خطرناکه؟</li>
-</ol>
-<details>
-<summary>جواب‌ها</summary>
-<ol>
-<li>Named: Docker مدیریت می‌کنه، برای دیتا. Bind: مسیر هاست، برای dev.</li>
-<li>چون دیتا تو لایه نوشتنی container بود که با rm می‌ره. Volume خارج از این لایه‌ست.</li>
-<li>DNS داخلی، isolation بین network ها، امنیت بالاتر.</li>
-<li><code>-p</code> پورت رو از هاست باز می‌کنه (از بیرون). <code>EXPOSE</code> فقط مستندسازیه.</li>
-<li>چون localhost یعنی خود container، نه هاست یا db. باید اسم container یا service رو بدی.</li>
-<li>با <code>docker run --rm -v vol:/data:ro -v $(pwd):/b alpine tar czf /b/backup.tar.gz -C /data .</code></li>
-<li>چون از بیرون دسترسی به db خطرناکه (brute force، SQL injection). فقط اگه برای dev/debug لازمه و از <code>127.0.0.1:</code> استفاده کن.</li>
-<li>همه volume های بلااستفاده (حتی setup اصلیت که موقتاً متوقفن) رو پاک می‌کنه.</li>
-</ol>
-</details>
-<hr />
-<h2>چک‌لیست پایان مرحله ۳</h2>
-<p>قبل از رفتن به مرحله ۴ (Compose)، مطمئن شو:</p>
-<ul>
-<li>[ ] تونستم دیتا رو با volume بین دو container زنده نگه دارم</li>
-<li>[ ] تونستم با اسم container (نه IP) به یه db وصل شم</li>
-<li>[ ] تفاوت bind mount و named volume رو می‌فهمم</li>
-<li>[ ] می‌تونم از یه volume بکاپ بگیرم</li>
-<li>[ ] می‌دونم چرا <code>docker volume prune</code> خطره</li>
-<li>[ ] setup اصلیت رو با <code>docker network inspect</code> و <code>docker inspect</code> تحلیل کردم</li>
-</ul>
-<hr />
-<p><strong>قدم بعدی:</strong> مرحله ۴ (Docker Compose) — که همه‌ی اینا (network, volume, depends_on, healthcheck) رو یه جا با YAML به هم وصل می‌کنه. حالا که مفاهیم پایه رو داری، Compose <strong>خیلی منطقی</strong> به نظر می‌رسه.</p>
-<p><strong>آماده‌ای بریم مرحله ۴؟</strong> یا می‌خوای روی یکی از این تمرین‌ها عمیق‌تر کار کنیم؟</p>
-</div>
-<!-- SOURCE: 3.s5.3.md -->
-<h1>File: 3.s5.3.md</h1>
-<h1>File: pragraming\jee\jsf_prime\interView</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>این مبحث یکی از مهم‌ترین بخش‌های JSF و PrimeFaces است. وقتی درک کنی که در یک AJAX Request کدام Phaseها اجرا می‌شوند و کدام کامپوننت‌ها پردازش می‌شوند، بسیاری از مشکلات پیچیده JSF برایت قابل حل می‌شوند.</p>
-<p>بیایید با یک مثال واقعی و مرحله‌به‌مرحله بررسی کنیم.</p>
-<h1><strong>1. چرخه حیات JSF چیست؟</strong></h1>
-<p>JSF برای پردازش هر HTTP Request از یک چرخه مشخص استفاده می‌کند که شامل ۶ مرحله اصلی است.</p>
-<h2><strong>JSF Lifecycle</strong></h2>
-<ol>
-<li>
-<p><strong>Restore View</strong></p>
-<p>ساخت یا بازیابی Component Tree صفحه</p>
-</li>
-<li>
-<p><strong>Apply Request Values</strong></p>
-<p>خواندن مقادیر ارسال‌شده از مرورگر</p>
-</li>
-<li>
-<p><strong>Process Validations</strong></p>
-<p>اعتبارسنجی و تبدیل مقادیر ورودی</p>
-</li>
-<li>
-<p><strong>Update Model Values</strong></p>
-<p>انتقال مقادیر معتبر به فیلدهای Managed Bean</p>
-</li>
-<li>
-<p><strong>Invoke Application</strong></p>
-<p>اجرای Action و ActionListener</p>
-</li>
-<li>
-<p><strong>Render Response</strong></p>
-<p>تولید HTML و ارسال پاسخ به مرورگر</p>
-</li>
-</ol>
-<p>نکته مهم: این شش مرحله برای درخواست‌های معمولی JSF هستند؛ در AJAX هم از همین Lifecycle استفاده می‌شود، اما ممکن است فقط بخشی از کامپوننت‌ها پردازش یا Render شوند.</p>
-<h1><strong>2. دو مفهوم Execute و Render در AJAX</strong></h1>
-<p>در JSF Partial AJAX Request دو مفهوم اصلی داریم:</p>
-<p>Execute</p>
-<p><strong>چه چیزی پردازش شود؟</strong></p>
-<p>کامپوننت‌هایی که در مراحل دریافت مقدار، Validation و Update Model شرکت می‌کنند.</p>
-<p>معادل مفهومی: process</p>
-<p>Render</p>
-<p><strong>چه چیزی نمایش داده شود؟</strong></p>
-<p>کامپوننت‌هایی که HTML آن‌ها دوباره تولید و به مرورگر ارسال می‌شود.</p>
-<p>معادل مفهومی: update</p>
-<p>در استاندارد JSF این دو مفهوم با این پارامترها شناخته می‌شوند:</p>
-<table>
-<thead>
-<tr>
-<th>مفهوم</th>
-<th>پارامتر AJAX</th>
-<th>PrimeFaces</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Execute</td>
-<td><code>execute</code></td>
-<td><code>process</code></td>
-</tr>
-<tr>
-<td>Render</td>
-<td><code>render</code></td>
-<td><code>update</code></td>
-</tr>
-</tbody>
-</table>
-<p>در PrimeFaces معمولاً از <code>process</code> و <code>update</code> استفاده می‌کنیم.</p>
-<h1><strong>3. یک مثال واقعی از Partial AJAX Request</strong></h1>
-<p>فرض کن صفحه‌ای برای ثبت اطلاعات کاربر داریم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>&lt;h:form id=&quot;userForm&quot;&gt;
+<p><strong>42. How do you write a while loop?</strong></p>
+<pre><code>counter=1
 
-    &lt;p:inputText id=&quot;name&quot;
-                 value=&quot;#{userBean.name}&quot;
-                 required=&quot;true&quot; /&gt;
-
-    &lt;p:inputText id=&quot;email&quot;
-                 value=&quot;#{userBean.email}&quot; /&gt;
-
-    &lt;p:commandButton
-        value=&quot;Save&quot;
-        action=&quot;#{userBean.save}&quot;
-        process=&quot;@this name email&quot;
-        update=&quot;result&quot; /&gt;
-
-    &lt;p:outputPanel id=&quot;result&quot;&gt;
-        &lt;h:outputText value=&quot;#{userBean.message}&quot; /&gt;
-    &lt;/p:outputPanel&gt;
-
-&lt;/h:form&gt;
+while [ &quot;$counter&quot; -le 5 ]; do
+    echo &quot;$counter&quot;
+    counter=$((counter + 1))
+done
 </code></pre>
-</div>
-Managed Bean:
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Named
-@ViewScoped
-public class UserBean implements Serializable {
-
-    private String name;
-    private String email;
-    private String message;
-
-    public void save() {
-        message = &quot;User saved: &quot; + name;
-    }
-
-    // Getters and Setters
+<p><strong>43. How do you define a function?</strong></p>
+<pre><code>greet() {
+    echo &quot;Hello, $1&quot;
 }
+
+greet &quot;Alex&quot;
 </code></pre>
-</div>
-فرض کن کاربر این اطلاعات را وارد کرده:
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>Name  = Ali
-Email = ali@example.com
+<p><strong>44. How do you capture command output in a variable?</strong></p>
+<pre><code>current_date=$(date)
+echo &quot;$current_date&quot;
 </code></pre>
-</div>
-و روی Save کلیک می‌کند.
-<p>حالا ببینیم در پشت صحنه چه اتفاقی می‌افتد.</p>
-<h1><strong>4. اجرای Lifecycle در AJAX</strong></h1>
-<h2><strong>Phase 1: Restore View</strong></h2>
-<p>JSF صفحه قبلی را بازیابی می‌کند.</p>
-<p>در این مرحله Component Tree شامل موارد زیر است:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>userForm
- ├── name
- ├── email
- ├── saveButton
- └── result
-</code></pre>
-</div>
-چون درخواست AJAX است، JSF وضعیت View قبلی را بازیابی می‌کند.
-<h2><strong>Phase 2: Apply Request Values</strong></h2>
-<p>در این مرحله JSF مقادیر ارسال‌شده از مرورگر را در کامپوننت‌های مربوطه قرار می‌دهد.</p>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>name = Ali
-email = ali@example.com
-</code></pre>
-</div>
-این مقادیر فعلاً در خود کامپوننت‌های JSF قرار دارند، نه لزوماً در Managed Bean.
-<p>این تفاوت بسیار مهم است.</p>
-<h2><strong>Phase 3: Process Validations</strong></h2>
-<p>JSF مقادیر را بررسی می‌کند:</p>
+<p>This is command substitution.</p>
+<p><strong>45. What is the difference between <code>&gt;</code> and <code>&gt;&gt;</code>?</strong></p>
 <ul>
-<li>آیا مقدار Required خالی است؟</li>
-<li>آیا نوع داده معتبر است؟</li>
-<li>آیا Converter موفق بوده است؟</li>
-<li>آیا Validator موفق بوده است؟</li>
+<li><code>&gt;</code> redirects output and overwrites the destination file.</li>
+<li><code>&gt;&gt;</code> appends output to the destination file.</li>
 </ul>
-<p>مثلاً اگر <code>name</code> خالی باشد، Validation شکست می‌خورد.</p>
-<p>در این شرایط:</p>
+<p><strong>46. What does the pipe (<code>|</code>) do?</strong></p>
+<p>It sends the standard output of one command to the standard input of another.</p>
+<pre><code>ps aux | grep java
+</code></pre>
+<p><strong>47. What is the difference between <code>2&gt;</code> and <code>&amp;&gt;</code>?</strong></p>
 <ul>
-<li>فازهای Update Model Values و Invoke Application معمولاً اجرا نمی‌شوند.</li>
-<li>متد <code>save()</code> اجرا نمی‌شود.</li>
-<li>JSF به Render Response می‌رود تا خطاها را نمایش دهد.</li>
+<li><code>2&gt;</code> redirects standard error.</li>
+<li><code>&amp;&gt;</code> redirects both standard output and standard error in Bash.</li>
 </ul>
-<h2><strong>Phase 4: Update Model Values</strong></h2>
-<p>اگر Validation موفق باشد، مقادیر کامپوننت‌ها به فیلدهای Bean منتقل می‌شوند.</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>userBean.setName(&quot;Ali&quot;);
-
-userBean.setEmail(&quot;ali@example.com&quot;);
+<pre><code>command &gt;output.log 2&gt;error.log
+command &amp;&gt;all.log
 </code></pre>
-</div>
-حالا Managed Bean دارای مقادیر جدید است.
-<h2><strong>Phase 5: Invoke Application</strong></h2>
-<p>در این مرحله Action اجرا می‌شود:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>public void save() {
-
-    message = &quot;User saved: &quot; + name;
-
-}
+<p><strong>48. What does <code>grep</code> do?</strong></p>
+<p>It searches input for lines matching a pattern.</p>
+<pre><code>grep -i &quot;error&quot; application.log
 </code></pre>
-</div>
-متد `save()` اجرا شده و مقدار message تغییر می‌کند.
-<h2><strong>Phase 6: Render Response</strong></h2>
-<p>حالا JSF خروجی HTML کامپوننت‌هایی را که در Render مشخص شده‌اند تولید می‌کند.</p>
-<p>در مثال ما:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>update=&quot;result&quot;
-</code></pre>
-</div>
-بنابراین فقط `result` دوباره Render می‌شود.
-<p>مرورگر نیز HTML جدید را در همان قسمت جایگزین می‌کند.</p>
-<p><a href="https://images.openai.com/static-rsc-4/D97Br0zg3sTzAjJrCl4IIgnTjVTCAglwLe_Tq70TH4ZRtDoLZDw53r_Lq7lJuzxC4VP0JkWw_FNnPRtF3ud8iN34Op2oD6H69ejLbwoUQY9ahQ3nVdPhKPpG-SPvyMPWMewWu-AJZnSuM4-pAcwe_hjVpDSH5X6enFEeUHxMPXM?purpose=inline">4. JSF Validation and AJAX | Java EE 7 Web Application Development</a></p>
-<p><a href="https://subscription.packtpub.com/book/web-development/9781782176640/4/ch04lvl1sec39/a-partial-jsf-lifecycle?utm_source=chatgpt.com">subscription.packtpub.com</a></p>
-<h1><strong>5. تفاوت Full Request و Partial AJAX Request</strong></h1>
-<p>این دو را با هم مقایسه کنیم:</p>
-<table>
-<thead>
-<tr>
-<th>ویژگی</th>
-<th>Full Request</th>
-<th>Partial AJAX</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>HTTP Request</td>
-<td>بله</td>
-<td>بله</td>
-</tr>
-<tr>
-<td>Lifecycle JSF</td>
-<td>کامل</td>
-<td>همان Lifecycle با پردازش جزئی</td>
-</tr>
-<tr>
-<td>پردازش ورودی‌ها</td>
-<td>معمولاً کل فرم</td>
-<td>محدوده Execute</td>
-</tr>
-<tr>
-<td>Validation</td>
-<td>کامپوننت‌های پردازش‌شده</td>
-<td>محدوده Execute</td>
-</tr>
-<tr>
-<td>اجرای Action</td>
-<td>بله</td>
-<td>بله</td>
-</tr>
-<tr>
-<td>Render</td>
-<td>کل View</td>
-<td>محدوده Render</td>
-</tr>
-<tr>
-<td>Reload کامل مرورگر</td>
-<td>بله</td>
-<td>خیر</td>
-</tr>
-</tbody>
-</table>
-<p>نکته: در AJAX فقط بخش‌های مشخص‌شده در Render به مرورگر ارسال می‌شوند؛ این به معنی حذف سایر مراحل Lifecycle نیست.</p>
-<h1><strong>6. نکته بسیار مهم: Immediate Attribute</strong></h1>
-<p>یکی از موضوعات پیچیده JSF، ویژگی <code>immediate</code> است.</p>
-<p>فرض کن یک فرم داری که فیلدهای اجباری دارد و یک دکمه Cancel نیز در آن قرار داده‌ای.</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>&lt;h:form&gt;
-
-    &lt;p:inputText value=&quot;#{bean.name}&quot;
-                 required=&quot;true&quot; /&gt;
-
-    &lt;p:commandButton
-        value=&quot;Save&quot;
-        action=&quot;#{bean.save}&quot; /&gt;
-
-    &lt;p:commandButton
-        value=&quot;Cancel&quot;
-        action=&quot;#{bean.cancel}&quot;
-        immediate=&quot;true&quot;
-        process=&quot;@this&quot; /&gt;
-
-&lt;/h:form&gt;
-</code></pre>
-</div>
-چرا برای Cancel از `immediate="true"` استفاده می‌کنیم؟
-<p>چون ممکن است کاربر فرم را پر نکرده باشد و بخواهد عملیات را لغو کند.</p>
-<p>بدون Immediate، Validation فیلدهای فرم ممکن است مانع اجرای Cancel شود.</p>
-<p>با <code>immediate=&quot;true&quot;</code>:</p>
+<p><code>-i</code> makes the search case-insensitive.</p>
+<p><strong>49. What is the purpose of <code>set -e</code>, <code>set -u</code>, and <code>set -o pipefail</code>?</strong></p>
 <ul>
-<li>رویداد دکمه زودتر پردازش می‌شود.</li>
-<li>Action دکمه در فاز Apply Request Values اجرا می‌شود، نه Invoke Application.</li>
-<li>Validation ورودی‌های دیگر مانع اجرای Action نمی‌شود.</li>
+<li><code>set -e</code>: Exits on many unhandled command failures.</li>
+<li><code>set -u</code>: Treats unset variables as errors.</li>
+<li><code>set -o pipefail</code>: Makes a pipeline return a failure if a command in it fails, rather than considering only the final command.</li>
 </ul>
-<p>البته <code>process=&quot;@this&quot;</code> نیز در این مثال باعث می‌شود سایر ورودی‌ها اصلاً پردازش نشوند.</p>
-<p><strong>تفاوت مهم:</strong></p>
-<ul>
-<li><code>process=&quot;@this&quot;</code> محدوده کامپوننت‌های پردازش‌شده را محدود می‌کند.</li>
-<li><code>immediate=&quot;true&quot;</code> زمان پردازش رویداد را تغییر می‌دهد.</li>
-</ul>
-<p>این دو جایگزین یکدیگر نیستند.</p>
-<h1><strong>7. چگونه فازهای JSF را در عمل مشاهده کنیم؟</strong></h1>
-<p>می‌توانی از <code>PhaseListener</code> استفاده کنی.</p>
-<p>این ابزار به تو اجازه می‌دهد اجرای Phaseهای JSF را در Console مشاهده کنی.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>import jakarta.faces.event.PhaseListener;
-import jakarta.faces.event.PhaseEvent;
-import jakarta.faces.event.PhaseId;
-
-public class MyPhaseListener implements PhaseListener {
-
-    @Override
-    public PhaseId getPhaseId() {
-        return PhaseId.ANY_PHASE;
-    }
-
-    @Override
-    public void beforePhase(PhaseEvent event) {
-
-        System.out.println(
-            &quot;BEFORE: &quot; +
-            event.getPhaseId()
-        );
-    }
-
-    @Override
-    public void afterPhase(PhaseEvent event) {
-
-        System.out.println(
-            &quot;AFTER: &quot; +
-            event.getPhaseId()
-        );
-    }
-}
+<p>These options improve script safety, but <code>set -e</code> has exceptions and should not replace explicit error handling.</p>
+<p><strong>50. How do you make a Bash script executable and run it?</strong></p>
+<pre><code>chmod +x script.sh
+./script.sh
 </code></pre>
-</div>
-<p>ثبت آن در <code>faces-config.xml</code>:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>&lt;lifecycle&gt;
-    &lt;phase-listener&gt;
-        com.example.MyPhaseListener
-    &lt;/phase-listener&gt;
-&lt;/lifecycle&gt;
+<p>A script commonly begins with:</p>
+<pre><code>#!/usr/bin/env bash
 </code></pre>
-</div>
-حالا هنگام اجرای درخواست می‌توانی ببینی هر Phase چه زمانی اجرا شده است.
-<p>برای AJAX هم می‌توانی Partial Request را در مرورگر، از مسیر Developer Tools → Network → Fetch/XHR بررسی کنی.</p>
-<h1><strong>8. یک نکته حرفه‌ای: Partial Request و Partial Response</strong></h1>
-<p>در JSF استاندارد، AJAX Request معمولاً پارامترهایی مانند این دارد:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>jakarta.faces.partial.ajax=true
-
-jakarta.faces.source=userForm:saveButton
-
-jakarta.faces.partial.execute=
-userForm:saveButton userForm:name userForm:email
-
-jakarta.faces.partial.render=
-userForm:result
-</code></pre>
-</div>
-این پارامترها به JSF می‌گویند:
-<ul>
-<li>کدام کامپوننت درخواست را ایجاد کرده است.</li>
-<li>چه کامپوننت‌هایی Execute شوند.</li>
-<li>چه کامپوننت‌هایی Render شوند.</li>
-</ul>
-<p>پاسخ سرور نیز یک Partial Response است که می‌تواند شامل HTML جدید، پیام‌های خطا و اطلاعات دیگر باشد.</p>
-<h1><strong>9. تمرین مصاحبه‌ای</strong></h1>
-<p>این مثال را با دقت بررسی کن:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>&lt;h:form id=&quot;form&quot;&gt;
-
-    &lt;p:inputText id=&quot;name&quot;
-                 value=&quot;#{bean.name}&quot;
-                 required=&quot;true&quot; /&gt;
-
-    &lt;p:inputText id=&quot;email&quot;
-                 value=&quot;#{bean.email}&quot;
-                 required=&quot;true&quot; /&gt;
-
-    &lt;p:commandButton
-        value=&quot;Save&quot;
-        action=&quot;#{bean.save}&quot;
-        process=&quot;@this name&quot;
-        update=&quot;result&quot; /&gt;
-
-    &lt;p:outputPanel id=&quot;result&quot;&gt;
-        &lt;h:outputText value=&quot;#{bean.message}&quot; /&gt;
-    &lt;/p:outputPanel&gt;
-
-&lt;/h:form&gt;
-</code></pre>
-</div>
-**آزمون JSF Lifecycle**
-<p>0 از 4 پاسخ</p>
-<p><strong>1. آیا Validation مربوط به email اجرا می‌شود؟</strong></p>
-<p>بله، چون در همان فرم است.</p>
-<p>خیر، چون در process قرار ندارد.</p>
-<p><strong>2. آیا مقدار جدید name به Managed Bean منتقل می‌شود؟</strong></p>
-<p>بله، در صورت موفقیت Validation.</p>
-<p>خیر، چون AJAX است.</p>
-<p><strong>3. کدام قسمت صفحه دوباره Render می‌شود؟</strong></p>
-<p>کل فرم</p>
-<p>فقط result</p>
-<p>فقط name</p>
-<p><strong>4. اگر Validation مربوط به name شکست بخورد، آیا save اجرا می‌شود؟</strong></p>
-<p>بله</p>
-<p>خیر</p>
-<p>بررسی پاسخ‌ها</p>
-<h2><strong>جمع‌بندی نهایی</strong></h2>
-<p>این جدول را برای مصاحبه به خاطر بسپار:</p>
-<table>
-<thead>
-<tr>
-<th>مفهوم</th>
-<th>وظیفه</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Restore View</td>
-<td>بازیابی صفحه</td>
-</tr>
-<tr>
-<td>Apply Request Values</td>
-<td>دریافت مقادیر ورودی</td>
-</tr>
-<tr>
-<td>Process Validations</td>
-<td>اعتبارسنجی</td>
-</tr>
-<tr>
-<td>Update Model Values</td>
-<td>انتقال مقادیر به Bean</td>
-</tr>
-<tr>
-<td>Invoke Application</td>
-<td>اجرای Action</td>
-</tr>
-<tr>
-<td>Render Response</td>
-<td>تولید خروجی</td>
-</tr>
-<tr>
-<td>Execute / process</td>
-<td>تعیین محدوده پردازش</td>
-</tr>
-<tr>
-<td>Render / update</td>
-<td>تعیین محدوده نمایش مجدد</td>
-</tr>
-<tr>
-<td>Immediate</td>
-<td>تغییر زمان پردازش Event</td>
-</tr>
-</tbody>
-</table>
-<p><strong>پیشنهاد برای ادامه یادگیری:</strong> موضوع بسیار مهم بعدی در JSF، تفاوت <code>ValueChangeListener</code>، <code>AjaxBehaviorListener</code>، <code>ActionListener</code> و <code>Action</code> است؛ این چهار مورد در پروژه‌های واقعی PrimeFaces کاربرد زیادی دارند.</p>
-</div>
-<!-- SOURCE: 2.md -->
-<h1>File: 2.md</h1>
-<h1>File: split</h1>
-<h3>2.2 Lambda syntax</h3>
-<pre><code class="language-java">Comparator&lt;String&gt; c = (a, b) -&gt; a.length() - b.length();
-</code></pre>
-<p>Three parts:</p>
-<table>
-<thead>
-<tr>
-<th>Part</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Parameter list</td>
-<td><code>(a, b)</code></td>
-</tr>
-<tr>
-<td>Arrow</td>
-<td><code>-&gt;</code></td>
-</tr>
-<tr>
-<td>Body (expression or block)</td>
-<td><code>a.length() - b.length()</code> or <code>{ return ...; }</code></td>
-</tr>
-</tbody>
-</table>
-<h3>2.3 Syntax variations</h3>
-<pre><code class="language-java">() -&gt; 42                              // no params
-x -&gt; x * 2                            // one param, no parens
-(x) -&gt; x * 2                          // one param with parens
-(x, y) -&gt; x + y                       // two params
-(int x, int y) -&gt; x + y               // explicit types
-(x, y) -&gt; { return x + y; }           // block body
-</code></pre>
-<h3>2.4 What lambdas can capture</h3>
-<p>Lambdas can capture <strong>effectively final</strong> local variables (never reassigned).</p>
-<pre><code class="language-java">int base = 10;                        // effectively final
-Function&lt;Integer, Integer&gt; f = x -&gt; x + base; // OK
-
-int counter = 0;
-counter++;                            // now NOT effectively final
-// Function&lt;Integer,Integer&gt; g = x -&gt; x + counter; // compile error
-</code></pre>
-<p>They can also use <code>this</code> (refers to enclosing instance) — unlike anonymous classes.</p>
+<p>This is the shebang, which identifies the interpreter.</p>
 <hr />
-<!-- SOURCE: 1.s7.1.md -->
-<h1>File: 1.s7.1.md</h1>
-<h1>File: pragraming\web\react</h1>
-<p>Yes! I’ll be your React instructor. We’ll do this step by step, with small lessons, exercises, and projects. Since you’ve built apps with AI but never learned React, we’ll focus on <strong>understanding what the code is doing</strong>, not just copying it.</p>
-<h2>How this course works</h2>
+<h2>Section E — Docker (Questions 51–55)</h2>
+<p><strong>51. What is the difference between an image and a container?</strong></p>
 <ul>
-<li>I give you one lesson at a time.</li>
-<li>You type the code yourself, run it, and send me your code or errors.</li>
-<li>I review, correct, and explain.</li>
-<li>We build small projects: profile card → todo app → API app → full app.</li>
-<li>Recommended pace: 30–60 minutes/day for 4–6 weeks.</li>
+<li>Image: An immutable template containing application files and dependencies.</li>
+<li>Container: A running or stopped instance created from an image, with its own writable layer and runtime configuration.</li>
 </ul>
-<h2>Course outline</h2>
-<p><strong>Module 0 — JavaScript you need for React</strong></p>
+<p><strong>52. Why does data disappear when a container is removed?</strong></p>
+<p>Data stored only in the container's writable layer is removed with the container.</p>
+<p>Use a volume or bind mount for data that must survive container replacement.</p>
+<p><strong>53. What is the difference between a named volume and a bind mount?</strong></p>
 <ul>
-<li>let/const, arrow functions, destructuring, spread</li>
-<li><code>.map()</code>, <code>.filter()</code>, <code>.find()</code></li>
-<li>import/export</li>
-<li>promises, async/await</li>
+<li>Named volume: Managed by Docker; useful for persistent application and database data.</li>
+<li>Bind mount: Maps a specific host filesystem path into a container; useful for development and sharing host files.</li>
 </ul>
-<p><strong>Module 1 — React basics</strong></p>
+<p><strong>54. What is the difference between <code>EXPOSE</code> and <code>-p</code>?</strong></p>
 <ul>
-<li>Why React exists</li>
-<li>Components, JSX, props</li>
-<li>Conditional rendering, lists, keys</li>
+<li><code>EXPOSE 80</code> documents the container port in the image.</li>
+<li><code>-p 8080:80</code> publishes container port 80 on host port 8080.</li>
 </ul>
-<p><strong>Module 2 — State and events</strong></p>
+<p><code>EXPOSE</code> alone does not publish a port.</p>
+<p><strong>55. Why is a user-defined bridge network useful?</strong></p>
+<p>It provides:</p>
 <ul>
-<li><code>useState</code></li>
-<li>Click events, forms, controlled inputs</li>
-<li>Lifting state up</li>
+<li>Automatic DNS resolution by container name.</li>
+<li>Isolation between separate networks.</li>
+<li>Easier communication between containers.</li>
 </ul>
-<p><strong>Module 3 — Effects and data</strong></p>
-<ul>
-<li><code>useEffect</code></li>
-<li>Fetching APIs</li>
-<li>Loading/error states</li>
-<li>Dependency arrays and cleanup</li>
-</ul>
-<p><strong>Module 4 — Component patterns</strong></p>
-<ul>
-<li>Composition, <code>children</code></li>
-<li>Context</li>
-<li><code>useReducer</code></li>
-<li>Custom hooks</li>
-</ul>
-<p><strong>Module 5 — Routing and app structure</strong></p>
-<ul>
-<li>React Router</li>
-<li>Layouts, pages, protected routes</li>
-</ul>
-<p><strong>Module 6 — Styling and tooling</strong></p>
-<ul>
-<li>CSS modules, Tailwind optional</li>
-<li>Environment variables</li>
-<li>Debugging and build</li>
-</ul>
-<p><strong>Module 7 — Real project</strong></p>
-<ul>
-<li>Full app with API, forms, CRUD, routing, deployment</li>
-</ul>
-<p><strong>Module 8 — Next steps</strong></p>
-<ul>
-<li>TypeScript, testing, React Query, Next.js</li>
-</ul>
+<p>For example, an application container can connect to a database using <code>db:5432</code> rather than a hard-coded IP.</p>
 <hr />
-<h1>Lesson 1: React mental model + your first app</h1>
-<h2>1. The core idea</h2>
-<p>React is a JavaScript library for building user interfaces.</p>
-<p>The main mental model is:</p>
-<blockquote>
-<p>UI = f(state)</p>
-</blockquote>
-<p>Meaning: your screen is a function of your data. When data changes, React updates the UI.</p>
-<p>A React app is made of <strong>components</strong>. A component is a JavaScript function that returns <strong>JSX</strong>.</p>
+<h2>Section F — JSF / PrimeFaces (Questions 56–65)</h2>
+<p><strong>56. What are the six phases of the JSF lifecycle?</strong></p>
+<ol>
+<li>Restore View.</li>
+<li>Apply Request Values.</li>
+<li>Process Validations.</li>
+<li>Update Model Values.</li>
+<li>Invoke Application.</li>
+<li>Render Response.</li>
+</ol>
+<p><strong>57. What is the difference between <code>process</code> and <code>update</code> in PrimeFaces?</strong></p>
+<ul>
+<li><code>process</code>: Specifies which components participate in request processing, including conversion, validation, and model update.</li>
+<li><code>update</code>: Specifies which components are rendered again and sent back to the browser.</li>
+</ul>
 <p>Example:</p>
-<pre><code class="language-jsx">function Welcome() {
-  return &lt;h1&gt;Hello, React!&lt;/h1&gt;;
-}
+<pre><code>&lt;p:commandButton
+    value=&quot;Save&quot;
+    action=&quot;#{bean.save}&quot;
+    process=&quot;@this name&quot;
+    update=&quot;result&quot; /&gt;
 </code></pre>
-<p><code>Welcome</code> is a component. It returns JSX that looks like HTML but is actually JavaScript.</p>
-<h2>2. Setup</h2>
-<p>Install Node.js if you don’t have it. Then in your terminal:</p>
-<pre><code class="language-bash">cd code
-npm create vite@latest my-react-app -- --template react
-</code></pre>
-<pre><code class="language-bash">cd my-react-app
-npm install
-npm run dev
-</code></pre>
-<hr />
-<p>run to continue develop</p>
-<pre><code class="language-bash">cd code
-cd my-react-app
-npm run dev
-</code></pre>
-<p>Open the local URL it gives you, usually <code>http://localhost:5173</code>.</p>
-<p>Important files:</p>
+<p>Only the button and the <code>name</code> input are processed. The <code>result</code> component is re-rendered.</p>
+<p><strong>58. What does <code>process=&quot;@this&quot;</code> mean?</strong></p>
+<p>Only the component that triggered the AJAX request is processed.</p>
+<p>Other input components are not included in the normal processing of that request.</p>
+<p><strong>59. What is the purpose of <code>immediate=&quot;true&quot;</code>?</strong></p>
+<p>It changes the phase in which certain events are processed.</p>
+<p>For example, an action event can be processed during Apply Request Values rather than waiting until Invoke Application.</p>
+<p>It should not be described as simply disabling all validation in the entire page.</p>
+<p><strong>60. What happens when a required input fails validation?</strong></p>
+<p>The lifecycle normally skips Update Model Values and Invoke Application for the normal request flow, and proceeds to Render Response.</p>
+<p>The model is not updated with the invalid submitted value, and the normal action method is not invoked.</p>
+<p><strong>61. What is a JSF Managed Bean?</strong></p>
+<p>A managed bean is an object managed by the JSF/CDI container and used to hold page state and application logic.</p>
+<p>It can expose properties, actions, and event handlers to JSF pages through Expression Language.</p>
+<p><strong>62. What is the difference between Request Scope and View Scope?</strong></p>
 <ul>
-<li><code>src/main.jsx</code> — starts the app</li>
-<li><code>src/App.jsx</code> — your main component</li>
-<li><code>src/index.css</code> — styles</li>
+<li>Request Scope: Bean data exists for one HTTP request.</li>
+<li>View Scope: Bean data remains associated with the same JSF view across postbacks, until navigation or view expiration.</li>
 </ul>
-<h2>3. Your first component edit</h2>
-<p>Open <code>src/App.jsx</code>. Replace everything with:</p>
-<pre><code class="language-jsx">function App() {
-  return (
-    &lt;div&gt;
-      &lt;h1&gt;Hello React&lt;/h1&gt;
-      &lt;p&gt;This is my first component.&lt;/p&gt;
-    &lt;/div&gt;
-  );
-}
-
-export default App;
-</code></pre>
-<p>Save it. The browser should update automatically.</p>
-<p>JSX rules to remember:</p>
-<ol>
-<li>Return <strong>one parent element</strong>.</li>
-<li>Use <code>className</code>, not <code>class</code>.</li>
-<li>Use <code>{ }</code> to insert JavaScript.</li>
-<li>Component names must start with a capital letter.</li>
-</ol>
-<h2>4. Props: passing data into components</h2>
-<p>Props are like function arguments for components.</p>
-<pre><code class="language-jsx">function Greeting({ name }) {
-  return &lt;h1&gt;Hello, {name}!&lt;/h1&gt;;
-}
-
-function App() {
-  return (
-    &lt;div&gt;
-      &lt;Greeting name=&quot;Alex&quot; /&gt;
-      &lt;Greeting name=&quot;Sam&quot; /&gt;
-      &lt;Greeting name=&quot;Taylor&quot; /&gt;
-    &lt;/div&gt;
-  );
-}
-
-export default App;
-</code></pre>
-<p>Here <code>name</code> is a prop. Props are <strong>read-only</strong>. A component should never change its own props.</p>
-<h2>Your exercise</h2>
-<ol>
-<li>Create a new Vite React app.</li>
-<li>Replace <code>App.jsx</code> with the <code>Greeting</code> example above.</li>
-<li>Create a new component called <code>UserCard</code>.</li>
-<li><code>UserCard</code> should accept these props: <code>name</code>, <code>role</code>, <code>age</code>.</li>
-<li>Display them like this:</li>
-</ol>
-<pre><code class="language-text">Name: Alex
-Role: Developer
-Age: 28
-</code></pre>
-<ol start="6">
-<li>Use <code>&lt;UserCard /&gt;</code> at least twice with different data.</li>
-<li>Bonus: if <code>age &gt;= 18</code>, show <code>Adult</code>; otherwise show <code>Minor</code>.</li>
-</ol>
-<p>Example structure:</p>
-<pre><code class="language-jsx">function UserCard({ name, role, age }) {
-  return (
-    &lt;div&gt;
-      &lt;h2&gt;{name}&lt;/h2&gt;
-      &lt;p&gt;Role: {role}&lt;/p&gt;
-      &lt;p&gt;Age: {age}&lt;/p&gt;
-    &lt;/div&gt;
-  );
-}
-</code></pre>
-<p>Try it yourself before asking me for the answer.</p>
-<hr />
-<p>When you reply, tell me:</p>
-<ol>
-<li>Your operating system: Windows, Mac, or Linux?</li>
-<li>How comfortable are you with JavaScript basics: 1–10?</li>
-<li>Send me your <code>App.jsx</code> code or any error you get.</li>
-</ol>
-<p>Then we’ll start Lesson 2: <strong>state and events with <code>useState</code></strong>.</p>
-<!-- SOURCE: lesson-01-anatomy-of-a-container.md -->
-<h1>File: lesson-01-anatomy-of-a-container.md</h1>
-<h1>File: devOps\Kubernetes\kubernetes_for_developer_ CKAD\kubernetes-zero-to-production\docs\01-fundamentals</h1>
-<hr />
-<h2>title: Lesson 01 - The Anatomy of a Container
-module: 01 Fundamentals
-lesson: 1
-status: Complete
-tags: [kubernetes, containers, namespaces, cgroups, linux, docker]</h2>
-<h1>Lesson 01 - The Anatomy of a Container (Namespaces and cgroups)</h1>
-<h2>Table of Contents</h2>
+<p><strong>63. What is the purpose of a JSF Converter?</strong></p>
+<p>A converter transforms values between their string representation in the browser and their Java representation.</p>
+<p>For example, it can convert submitted text into a <code>LocalDate</code> or entity object.</p>
+<p><strong>64. What is the purpose of a JSF Validator?</strong></p>
+<p>A validator checks whether submitted data satisfies business or input constraints.</p>
+<p>Examples include checking that a value is within a range or that an email field is valid.</p>
+<p><strong>65. What is the difference between Action and ActionListener?</strong></p>
 <ul>
-<li><a href="#learning-objectives">Learning Objectives</a></li>
-<li><a href="#prerequisites">Prerequisites</a></li>
-<li><a href="#real-world-motivation">Real-world Motivation</a></li>
-<li><a href="#core-concepts">Core Concepts</a></li>
-<li><a href="#architecture">Architecture</a></li>
-<li><a href="#ascii-diagrams">ASCII Diagrams</a></li>
-<li><a href="#standalone-diagrams">Standalone Diagrams</a></li>
-<li><a href="#hands-on">Hands-on</a></li>
-<li><a href="#commands">Commands</a></li>
-<li><a href="#yaml-explanation">YAML Explanation</a></li>
-<li><a href="#production-notes">Production Notes</a></li>
-<li><a href="#best-practices">Best Practices</a></li>
-<li><a href="#common-mistakes">Common Mistakes</a></li>
-<li><a href="#troubleshooting">Troubleshooting</a></li>
-<li><a href="#interview-questions">Interview Questions</a></li>
-<li><a href="#scenario-questions">Scenario Questions</a></li>
-<li><a href="#quiz">Quiz</a></li>
-<li><a href="#revision">Revision</a></li>
-<li><a href="#cheat-sheet">Cheat Sheet</a></li>
-<li><a href="#references">References</a></li>
-<li><a href="#related-lessons">Related Lessons</a></li>
-<li><a href="#coming-next">Coming Next</a></li>
+<li>Action: Usually performs application logic and may return a navigation outcome.</li>
+<li>ActionListener: Handles an action event and typically performs event-related processing without being responsible for navigation.</li>
 </ul>
 <hr />
-<h2>Learning Objectives</h2>
-<p>By the end of this lesson you will be able to:</p>
+<h2>Section G — React (Questions 66–73)</h2>
+<p><strong>66. What is React?</strong></p>
+<p>React is a JavaScript library for building user interfaces using reusable components.</p>
+<p>A component is commonly a JavaScript function that returns JSX.</p>
+<p><strong>67. What is JSX?</strong></p>
+<p>JSX is a syntax extension that allows developers to describe UI using HTML-like syntax inside JavaScript.</p>
+<pre><code>function App() {
+    return &lt;h1&gt;Hello React&lt;/h1&gt;;
+}
+</code></pre>
+<p>Important rules:</p>
 <ul>
-<li>Explain what a container actually is at the Linux kernel level, not just &quot;a box that runs apps&quot;.</li>
-<li>Distinguish between Linux <strong>Namespaces</strong> (what a process can <em>see</em>) and <strong>cgroups</strong> (what a process can <em>use</em>).</li>
-<li>Compare containers with Virtual Machines and explain the shared-kernel model.</li>
-<li>Describe how Kubernetes, the Container Runtime Interface (CRI), and the Linux kernel work together to run a container.</li>
-<li>Create, inspect, and clean up a container with Docker to prove namespaces and cgroups are real.</li>
-<li>Explain common production signals such as <code>OOMKilled</code> (exit code 137).</li>
+<li>Use <code>className</code> instead of <code>class</code>.</li>
+<li>Use <code>{}</code> to embed JavaScript expressions.</li>
+<li>Return one parent element or a fragment.</li>
+<li>Component names begin with uppercase letters.</li>
 </ul>
-<p>This is the conceptual foundation for every later lesson. If you master this now, debugging production incidents later becomes dramatically easier.</p>
-<h2>Prerequisites</h2>
-<ul>
-<li>A Linux machine (Ubuntu preferred) or a terminal.</li>
-<li>Basic terminal comfort: running commands and reading output.</li>
-<li>Docker installed for the hands-on section. If Docker is not available, the concepts still apply and the commands can be run on a Linux host without it (with slightly different output).</li>
-<li>No prior Kubernetes knowledge is required. This lesson starts from first principles.</li>
-</ul>
-<h3>Installing Docker</h3>
-<pre><code class="language-bash"># Ubuntu/Debian
-sudo apt-get update
-sudo apt-get install -y docker.io
-sudo usermod -aG docker $USER
-# Log out and back in for group changes to take effect
+<p><strong>68. What is a React component?</strong></p>
+<p>A reusable piece of UI.</p>
+<pre><code>function Greeting({ name }) {
+    return &lt;h1&gt;Hello, {name}&lt;/h1&gt;;
+}
+</code></pre>
+<p><strong>69. What are props?</strong></p>
+<p>Props are read-only inputs passed from a parent component to a child component.</p>
+<pre><code>&lt;Greeting name=&quot;Alex&quot; /&gt;
+</code></pre>
+<p>A component should not directly mutate its props.</p>
+<p><strong>70. What is state in React?</strong></p>
+<p>State is data managed by a component. Updating state causes React to schedule a re-render.</p>
+<pre><code>const [count, setCount] = useState(0);
+</code></pre>
+<p><strong>71. What is the purpose of <code>useState()</code>?</strong></p>
+<p>It allows a functional component to hold and update state.</p>
+<pre><code>function Counter() {
+    const [count, setCount] = useState(0);
 
-# Verify
-docker --version
+    return (
+        &lt;button onClick={() =&gt; setCount(c =&gt; c + 1)}&gt;
+            Count: {count}
+        &lt;/button&gt;
+    );
+}
 </code></pre>
-<h3>Optional: Setting Up kind for Later Lessons</h3>
-<p>As you progress through this curriculum, you will need a Kubernetes cluster. Install kind now so you are ready:</p>
-<pre><code class="language-bash"># Linux (amd64)
-curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.23.0/kind-linux-amd64
-chmod +x ./kind
-sudo mv ./kind /usr/local/bin/kind
+<p>Use the setter instead of directly changing the state variable.</p>
+<p><strong>72. Why does React use keys when rendering lists?</strong></p>
+<p>Keys help React identify elements between renders so it can correctly reconcile additions, removals, and changes.</p>
+<pre><code>users.map(user =&gt; (
+    &lt;UserCard key={user.id} user={user} /&gt;
+))
+</code></pre>
+<p>Prefer stable unique IDs instead of array indexes when list items can be reordered or removed.</p>
+<p><strong>73. Why is this incorrect?</strong></p>
+<pre><code>function UserCard({ age }) {
+    age = 20;
+    return &lt;p&gt;{age}&lt;/p&gt;;
+}
+</code></pre>
+<p>Props are read-only. The component should not assign a new value to <code>age</code>.</p>
+<p>If the component needs its own changeable value, it should use state. If the displayed value should be derived from another value, calculate it without mutating the prop.</p>
+<p>For example:</p>
+<pre><code>function UserCard({ age }) {
+    const displayedAge = 20;
 
-# Create a cluster
-kind create cluster --name learning
-
-# Verify
-kubectl cluster-info --context kind-learning
-kubectl get nodes
+    return &lt;p&gt;{displayedAge}&lt;/p&gt;;
+}
 </code></pre>
-<p>Clean up when done:</p>
-<pre><code class="language-bash">kind delete cluster --name learning
-</code></pre>
-<h2>Real-world Motivation</h2>
-<p>Two classic failure modes in software delivery directly motivated containers:</p>
-<p><strong>1. The &quot;It Works on My Machine&quot; problem.</strong> A developer writes code on a laptop and it runs perfectly. They ship the same code to a production server and it crashes. Why? The production server has a different Java version, a missing system library, an older glibc, or a different operating system configuration. The application worked on the laptop not because it was correct everywhere but because it only worked with <em>that laptop's</em> exact environment.</p>
-<p><strong>2. The resource starvation (noisy neighbor) problem.</strong> Multiple applications share one server. One application develops a memory leak and gradually consumes all of the server's RAM. The kernel's Out-Of-Memory killer starts terminating processes until the leak is gone. Because nothing isolated one app from another, unrelated healthy applications are killed too. A single bad application takes down the whole machine.</p>
-<p>Containers solve both problems:</p>
-<ul>
-<li>They package the application <strong>code plus all of its dependencies</strong> (libraries, runtimes, config) into a single image that runs identically anywhere.</li>
-<li>They restrict how much <strong>CPU, memory, and I/O</strong> an application may use, so one faulty app can no longer starve or crash its neighbors.</li>
-</ul>
-<p>Understanding these fundamentals is not academic. When you see a Pod stuck in <code>CrashLoopBackOff</code> with exit code 137, or a node mysteriously under memory pressure, the answer lives in the mechanisms covered in this lesson.</p>
-<h3>Real Company Examples</h3>
-<p><strong>Google:</strong> At Google, everything runs in containers. They invented the concept of Borg, which directly inspired Kubernetes. When you run a search on Google, a container processes it. They use strict cgroup limits to ensure a query from one user does not starve resources from another user's query.</p>
-<p><strong>Netflix:</strong> Netflix uses containers to run its streaming algorithms. By using cgroups, they ensure that the recommendation engine never consumes so much CPU that the actual video streaming service crashes.</p>
-<h2>Core Concepts</h2>
-<p>A container is a <strong>standard Linux process</strong> whose visibility and resource usage are constrained by two kernel features. Nothing more, nothing less.</p>
-<blockquote>
-<p>Container = Linux process + Namespaces (isolation) + cgroups (limitation)</p>
-</blockquote>
-<p><strong>Namespaces (isolation): the blindfold.</strong> Namespaces hide parts of the system from a process. Each container gets its own view of the process tree, network interfaces, and filesystem. A process inside a container believes it is alone on the machine. This is achieved by giving each container its own set of kernel data structures for things like PIDs, mounts, and network stacks.</p>
-<p><strong>cgroups (limitation): the leash.</strong> Control Groups limit, account for, and isolate how much CPU, memory, and I/O a collection of processes may use. If a container tries to exceed its memory cgroup limit, the Linux kernel's Out-Of-Memory Killer terminates the offending process.</p>
-<h3>Explain Like I'm 12</h3>
-<p>Imagine you live in a big house with your family. Normally everyone shares the kitchen, the living room, and the electricity. Now imagine we build a soundproof wall inside your room. You cannot hear anyone else and they cannot hear you. From your perspective you are the only person in the house. That is a <strong>namespace</strong>.</p>
-<p>Now we put a lock on your electrical panel so you can only use 10% of the house's electricity. If you try to use more, the lights in your room go out. That is a <strong>cgroup</strong>.</p>
-<p>A container is simply a room with a soundproof wall (namespace) and an electricity limit (cgroup).</p>
-<h3>Explain Like I'm a Junior Engineer</h3>
-<p>A container is <strong>not</strong> a virtual machine.</p>
-<ul>
-<li>A VM has its own complete guest operating system kernel.</li>
-<li>A container <strong>shares</strong> the host's Linux kernel.</li>
-</ul>
-<p>To keep containers isolated, Linux provides two features:</p>
-<ul>
-<li><strong>Namespaces</strong> give isolation. Key types include PID (processes), NET (network), MNT (mount points), UTS (hostname), IPC (inter-process communication), and USER (user ID mapping).</li>
-<li><strong>cgroups</strong> give resource accounting and limitation. The kernel's CPU scheduler and memory manager enforce these limits.</li>
-</ul>
-<h3>Explain Technically</h3>
-<p>Containers are simply Linux processes constrained by kernel features:</p>
-<ul>
-<li><strong>Namespaces</strong> hide shared kernel resources so each container sees a private copy of them.</li>
-<li><strong>cgroups</strong> bound how many resources (CPU time, memory pages, block and network I/O) those processes can consume.</li>
-</ul>
-<p>The container runtime marshals the underlying kernel calls, but it does not add any magic of its own.</p>
-<h3>How Kubernetes Implements It Internally</h3>
-<p>Kubernetes itself does not create containers. The <strong>kubelet</strong>, an agent running on every worker node, communicates with a <strong>Container Runtime Interface (CRI)</strong> implementation such as <code>containerd</code> or <code>CRI-O</code>. The runtime in turn invokes Linux system calls such as <code>clone()</code> and <code>unshare()</code> to create the namespaces and cgroups for the container process. The kubelet simply says &quot;run this image&quot;.</p>
-<pre><code>kubectl apply --&gt; kubelet --&gt; containerd (CRI) --&gt; Linux kernel
-                                              --&gt; clone()/unshare()
-                                              --&gt; create namespaces and cgroups --&gt; container process
-</code></pre>
-<h3>Why Kubernetes Was Designed That Way</h3>
-<p>Kubernetes is deliberately decoupled from the underlying hardware and operating system. By relying on standard Linux primitives through the CRI abstraction, Kubernetes can run on any Linux machine. This lets many containers run securely on a single node without interfering with one another, and lets you swap runtimes (containerd, CRI-O) without changing how you write manifests.</p>
-<h2>Architecture</h2>
-<p>To understand containers you must look at the Linux kernel. A container is not a virtual machine. A VM has its own entire operating system kernel. A container shares the host's Linux kernel.</p>
-<p>The two mechanisms live inside the shared kernel:</p>
-<ul>
-<li><strong>Namespaces</strong> isolate what each container can see (its own ID, mount, network space).</li>
-<li><strong>cgroups</strong> bound what each container can use (CPU, memory, I/O).</li>
-</ul>
-<p>Different containers on the same host therefore appear as separate, private machines even though they run on one shared kernel.</p>
-<h3>Terminology</h3>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Namespace</td>
-<td>A Linux kernel feature that partitions kernel resources so that one set of processes sees one set of resources while another set sees a different set.</td>
-</tr>
-<tr>
-<td>cgroup</td>
-<td>Control Group. A Linux kernel feature that limits, accounts for, and isolates the resource usage (CPU, memory, disk I/O, network) of a collection of processes.</td>
-</tr>
-<tr>
-<td>Container Runtime</td>
-<td>The software responsible for running containers, for example containerd, CRI-O, or Docker.</td>
-</tr>
-<tr>
-<td>Image</td>
-<td>A read-only template containing instructions and content for creating a container.</td>
-</tr>
-<tr>
-<td>Volume</td>
-<td>A mechanism to persist data outside the container's ephemeral filesystem.</td>
-</tr>
-<tr>
-<td>OOM Killer</td>
-<td>The Linux Out-Of-Memory killer, which terminates processes that exceed their memory cgroup limit.</td>
-</tr>
-<tr>
-<td>CFS</td>
-<td>The Completely Fair Scheduler, the part of the Linux kernel that enforces CPU limits.</td>
-</tr>
-</tbody>
-</table>
-<h3>Namespace Types</h3>
-<table>
-<thead>
-<tr>
-<th>Namespace</th>
-<th>Isolates</th>
-<th>What the container no longer sees</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>PID</td>
-<td>Process IDs</td>
-<td>The host's other processes; container-only process tree.</td>
-</tr>
-<tr>
-<td>NET</td>
-<td>Network stack</td>
-<td>The host's interfaces and routing tables; its own IP address.</td>
-</tr>
-<tr>
-<td>MNT</td>
-<td>Mount points</td>
-<td>The host's full filesystem layout; its own mount view.</td>
-</tr>
-<tr>
-<td>UTS</td>
-<td>Hostname and domain</td>
-<td>The host hostname; it can set its own.</td>
-</tr>
-<tr>
-<td>IPC</td>
-<td>Inter-process communication</td>
-<td>Host POSIX message queues and shared memory.</td>
-</tr>
-<tr>
-<td>USER</td>
-<td>User and group IDs</td>
-<td>Host user account mapping; it can map its own UIDs.</td>
-</tr>
-</tbody>
-</table>
-<h3>How It Works Internally</h3>
-<p>When the kubelet starts a Pod (which contains containers), it reads the Pod spec and configures the two mechanisms:</p>
-<ul>
-<li>For <strong>requests and limits</strong>, it configures cgroups such as <code>cpu.shares</code> and <code>memory.limit_in_bytes</code>.</li>
-<li>For <strong>isolation</strong>, it configures namespaces such as PID, NET, and MNT.</li>
-<li>If a process exceeds <code>memory.limit_in_bytes</code>, the Linux kernel invokes the OOM Killer and terminates the process.</li>
-</ul>
-<h3>Step-by-Step Workflow</h3>
-<p>When you run a container, whether through Docker or Kubernetes, the following steps happen under the hood:</p>
+<p>If the age should be interactive, use <code>useState</code> instead.</p>
+<hr />
+<h2>Final Revision Checklist</h2>
+<p>Before an interview, make sure you can explain these without memorizing the wording:</p>
 <ol>
-<li>The user runs <code>docker run</code> or <code>kubectl apply</code>.</li>
-<li>The container runtime receives the instruction.</li>
-<li>The runtime downloads the image (if not already present locally).</li>
-<li>The runtime extracts the image filesystem.</li>
-<li>The runtime calls the Linux kernel to create a new process.</li>
-<li>The kernel creates new namespaces for the process (PID, NET, MNT, etc.).</li>
-<li>The kernel applies cgroup limits to the process (CPU, memory).</li>
-<li>The process starts inside its isolated bubble.</li>
+<li>Spring Boot auto-configuration and dependency injection.</li>
+<li>Spring Security Filter Chain and JWT validation.</li>
+<li>Java functional interfaces, lambdas, and effectively-final variables.</li>
+<li>Stream collectors, duplicate-key handling, and grouping.</li>
+<li>JPA entity states, <code>persist()</code>, <code>merge()</code>, <code>flush()</code>, and dirty checking.</li>
+<li>Bash quoting, arguments, exit codes, pipes, and redirection.</li>
+<li>Docker images, containers, volumes, networks, and port publishing.</li>
+<li>JSF lifecycle, <code>process</code>, <code>update</code>, and <code>immediate</code>.</li>
+<li>React components, JSX, props, state, and list keys.</li>
 </ol>
-<p>From the container's perspective, it is the only thing running on the machine. From the host's perspective, it is just another process with restricted visibility and resource usage.</p>
-<h3>Container Lifecycle</h3>
-<p>A container is not always running. It passes through a defined set of states:</p>
-<table>
-<thead>
-<tr>
-<th>State</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Created</td>
-<td>The runtime has registered the container with the OS, but the application process has not started yet.</td>
-</tr>
-<tr>
-<td>Running</td>
-<td>The application process is executing inside the container.</td>
-</tr>
-<tr>
-<td>Paused</td>
-<td>(Optional) The process is frozen by the runtime. All threads are suspended.</td>
-</tr>
-<tr>
-<td>Stopped</td>
-<td>The process has exited or been killed (either intentionally or by the OOM killer).</td>
-</tr>
-<tr>
-<td>Deleted</td>
-<td>The container filesystem and metadata are removed. All traces are gone.</td>
-</tr>
-</tbody>
-</table>
-<p>Understanding the lifecycle matters for debugging. A container stuck in <code>Created</code> means the runtime could not start the process. A container that keeps transitioning between <code>Running</code> and <code>Stopped</code> with high exit codes usually indicates a bug or a missing dependency.</p>
-<h3>Containers vs Virtual Machines</h3>
-<table>
-<thead>
-<tr>
-<th>Feature</th>
-<th>Virtual Machine (VM)</th>
-<th>Container</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>OS Kernel</td>
-<td>Has its own full guest kernel</td>
-<td>Shares the host kernel</td>
-</tr>
-<tr>
-<td>Isolation</td>
-<td>Hardware-level (Hypervisor)</td>
-<td>OS-level (Namespaces)</td>
-</tr>
-<tr>
-<td>Size</td>
-<td>Gigabytes (GB)</td>
-<td>Megabytes (MB)</td>
-</tr>
-<tr>
-<td>Boot Time</td>
-<td>Minutes</td>
-<td>Seconds</td>
-</tr>
-<tr>
-<td>Resource Overhead</td>
-<td>High (runs full OS)</td>
-<td>Low (shares kernel)</td>
-</tr>
-<tr>
-<td>Security Boundary</td>
-<td>Stronger (hardware isolation)</td>
-<td>Weaker (kernel is shared)</td>
-</tr>
-</tbody>
-</table>
-<p>The shared-kernel model is why containers are fast and lightweight. It is also why you must be careful: if the host kernel panics, all containers on that host die. VMs do not have this problem because each has its own isolated kernel.</p>
-<h3>Real Company Examples</h3>
-<p><strong>Google:</strong> At Google, everything runs in containers. They invented the concept of Borg, which directly inspired Kubernetes. When you run a search on Google, a container processes it. They use strict cgroup limits to ensure a query from one user does not starve resources from another user's query.</p>
-<p><strong>Netflix:</strong> Netflix uses containers to run its streaming algorithms. By using cgroups, they ensure that the recommendation engine never consumes so much CPU that the actual video streaming service crashes.</p>
-<h3>Common Myths</h3>
-<table>
-<thead>
-<tr>
-<th>Myth</th>
-<th>Fact</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&quot;Containers are just lightweight VMs.&quot;</td>
-<td>This is dangerously wrong. VMs virtualize hardware. Containers virtualize the OS. They do not have their own kernel. If the host kernel panics, all containers on that host die.</td>
-</tr>
-<tr>
-<td>&quot;Containers are a strong security boundary by default.&quot;</td>
-<td>Containers provide OS-level isolation, not a hardened boundary. A namespace breakout can grant access to the host. Defense in depth is required.</td>
-</tr>
-<tr>
-<td>&quot;Docker is the only way to run containers.&quot;</td>
-<td>Docker is one container runtime. Kubernetes can use containerd, CRI-O, or any CRI-compliant runtime. Docker is not required.</td>
-</tr>
-</tbody>
-</table>
-<p>The result is that the container's resource usage is both accounted for and bounded by the kernel itself, independent of what any user-space component decides to do.</p>
-<h2>ASCII Diagrams</h2>
-<p>Think of a container as a regular Linux process wearing a blindfold (namespaces) and tied to a leash (cgroups).</p>
-<pre><code>[ Linux Kernel ]
-        |
-   +----------+        &lt;- Isolation (Blindfold = Namespaces)
-   | Process  |        &lt;- It only sees its own PID (e.g. PID 1)
-   | (Container) |      &lt;- It only sees its own IP address
-   +----------+
-        |
-   [ cgroups ]         &lt;- Limitation (Leash)
-        |
-   Max 512MB RAM
-   Max 0.5 CPU
-</code></pre>
-<h3>Host View</h3>
-<pre><code>                         Host Machine
-+--------------------------------------------------------------+
-|                      Linux Kernel (Shared)                     |
-|                                                                |
-|   +-----------------------------+   +-----------------------+   |
-|   |  Namespace Container 1 (PID/NET/MNT) |   |  cgroup Container 1 |   |
-|   |    - App code              |   |  Max 512MB RAM      |   |
-|   |    - Libraries             |   |  Max 0.5 CPU        |   |
-|   +-----------------------------+   +-----------------------+   |
-|                                                                |
-|   +-----------------------------+   +-----------------------+   |
-|   |  Namespace Container 2 (PID/NET/MNT) |   |  cgroup Container 2 |   |
-|   |    - App code              |   |  Max 1GB RAM        |   |
-|   |    - Libraries             |   |  Max 1.0 CPU        |   |
-|   +-----------------------------+   +-----------------------+   |
-+----------------------------------------------------------------+
-</code></pre>
-<p>Each container believes it owns the machine, while the kernel silently hides the rest (namespace) and caps its appetite (cgroup).</p>
-<h2>Hands-on</h2>
-<p>Objective: <strong>Prove that two containers can run the same process (for example <code>sh</code>) and each believes it is Process ID 1, without conflicting.</strong></p>
-<p>This mirrors the <code>isolation</code> half of the container story. A matching lab lives at <a href="../../labs/lab-01-anatomy-of-a-container.md">labs/lab-01-anatomy-of-a-container.md</a>.</p>
-<p>Step 1 - Check the host's processes:</p>
-<pre><code class="language-bash">ps aux | head -n 10
-</code></pre>
-<p>You will see the host's normal processes, with <code>systemd</code> or <code>init</code> as PID 1.</p>
-<p>Step 2 - Start an isolated container:</p>
-<pre><code class="language-bash">docker run -it --memory=&quot;512m&quot; --cpus=&quot;1&quot; ubuntu:22.04 /bin/bash
-</code></pre>
-<ul>
-<li><code>-it</code>: interactive terminal.</li>
-<li><code>--memory=&quot;512m&quot;</code>: creates a cgroup limiting RAM to 512MB.</li>
-<li><code>--cpus=&quot;1&quot;</code>: creates a cgroup limiting CPU to one core.</li>
-</ul>
-<p>Step 3 - Look around inside the container:</p>
-<pre><code class="language-bash">ps aux
-</code></pre>
-<p>The output shows <code>/bin/bash</code> as PID 1. The host's <code>systemd</code> and other processes are invisible. This is the PID namespace working.</p>
-<p>Step 4 - Optional: confirm the cgroup limit is real by running a memory-heavy command and watching the container get killed (see the Mini Project in <a href="#scenario-questions">Scenario Questions</a> and the Troubleshooting section for the <code>OOMKilled</code> result).</p>
-<p>Step 5 - Cleanup:</p>
-<pre><code class="language-bash">exit
-</code></pre>
-<p>Verification: You created a Linux namespace in which a process believes it is the only thing running, and a cgroup that restricts its resources.</p>
-<h2>Commands</h2>
-<pre><code class="language-bash"># Inspect the host's process tree
-ps aux | head -n 10
-
-# Run an isolated container with a memory and CPU cgroup
-docker run -it --memory=&quot;512m&quot; --cpus=&quot;1&quot; ubuntu:22.04 /bin/bash
-
-# See only the container's processes (PID namespace)
-ps aux
-
-# Inspect cgroups directly on a Linux host (namespaces/cgroups for this shell)
-cat /proc/self/cgroup
-
-# Inspect the memory cgroup limit for the current process
-cat /sys/fs/cgroup/memory/memory.limit_in_bytes 2&gt;/dev/null
-
-# Inspect the network namespace
-ip link
-
-# Leave the container
-exit
-
-# See containers that were killed for exceeding memory limits
-docker ps -a
-
-# Inspect exit metadata of a previously run container
-docker inspect &lt;container-id&gt; | grep -i oom
-</code></pre>
-<h2>YAML Explanation</h2>
-<p>Containers do not have to be authored in YAML, but in Kubernetes a Pod manifest's <code>resources</code> field is translated by the kubelet into the exact cgroup settings we discussed. This is where namespaces and cgroups meet Kubernetes declarations.</p>
-<pre><code class="language-yaml">apiVersion: v1
-kind: Pod
-metadata:
-  name: resource-demo
-spec:
-  containers:
-    - name: app
-      image: nginx:1.25.2-alpine
-      resources:
-        requests:
-          cpu: &quot;0.5&quot;
-          memory: &quot;256Mi&quot;
-        limits:
-          cpu: &quot;1&quot;
-          memory: &quot;512Mi&quot;
-</code></pre>
-<p>Field-by-field explanation:</p>
-<ul>
-<li><code>requests.cpu</code> and <code>requests.memory</code>: a <em>guarantee</em>. These map to cgroup shares (<code>cpu.shares</code> and cgroup memory) and reserve capacity so the scheduler places the Pod safely. The kernel guarantees this much.</li>
-<li><code>limits.cpu</code>: a hard ceiling enforced by the Completely Fair Scheduler (CFS). The process may be throttled to stay under it.</li>
-<li><code>limits.memory</code>: a hard ceiling enforced by the memory cgroup. Exceeding it triggers the OOM Killer and the container exits with code 137 (<code>OOMKilled</code>).</li>
-</ul>
-<p>The rule of thumb: requests protect you from noisy neighbors, limits protect your neighbors from you. In Kubernetes you should usually set requests and limits together.</p>
-<h2>Production Notes</h2>
-<p>From Listing in an image, to operating at scale, some things change:</p>
-<ul>
-<li><strong>Always set memory limits.</strong> If a container leaks, it would otherwise consume the whole node and crash critical system processes. Setting the memory limit gives the kernel a boundary it can enforce before damage spreads.</li>
-<li><strong>Run as non-root.</strong> Even though containers are isolated, if an attacker escapes the namespace they are root on the host node. Use a dedicated non-root user in the image and a read-only root filesystem.</li>
-<li><strong>Pin image tags.</strong> Never use <code>latest</code>. If you use <code>nginx:latest</code>, a new version might be pulled tomorrow that breaks your app. Use <code>nginx:1.25.2-alpine</code> and promote images by immutable digest in serious environments.</li>
-<li><strong>Set CPU limits carefully.</strong> Aggressive CPU limits can cause CFS throttling and latency spikes. Measure before capping.</li>
-<li><strong>Do not store state inside the container.</strong> A container is ephemeral by design. Use volumes for anything that must survive a restart.</li>
-<li><strong>Distinguish requests from limits.</strong> In production, requests protect you and limits protect neighbors. Match them to expected capacity and headroom.</li>
-</ul>
-<h3>When to Use / When NOT to Use</h3>
-<p>Use containers when you need:</p>
-<ul>
-<li>Microservices architecture.</li>
-<li>Identical behavior across dev, staging, and prod.</li>
-<li>To pack many applications onto a single server efficiently.</li>
-</ul>
-<p>Do NOT use containers when:</p>
-<ul>
-<li>The workload needs strict hardware-level isolation or custom kernel modules. Use a VM.</li>
-<li>The application needs a specific kernel version to run, for example a specialized network appliance. Containers share the host kernel.</li>
-</ul>
-<h3>Performance and Security Considerations</h3>
-<p><strong>Performance:</strong> Containers have near-zero performance overhead compared to bare metal because they use the host kernel directly. However, with strict CPU limits the Linux CFS may throttle the CPU, which can cause latency spikes. Tune limits to your real workload.</p>
-<p><strong>Security:</strong> Containers are not a security boundary by default. If an attacker escapes the namespace (a container breakout), they gain access to the host. Mitigate by running with a read-only filesystem, dropping all Linux capabilities where possible, using rootless builds, and applying namespace-isolation plus resource limits at the cluster level (covered in Module 07).</p>
-<h2>Best Practices</h2>
-<ul>
-<li>Set memory and CPU limits on every container.</li>
-<li>Run application processes as a non-root user with minimal capabilities.</li>
-<li>Pin images to immutable tags or digests, never <code>latest</code>.</li>
-<li>Use volumes for any persistent state.</li>
-<li>Keep images small: use a minimal base, multi-stage builds, and remove unnecessary packages.</li>
-<li>Place requests (guarantee) and limits (ceiling) deliberately and review them under load.</li>
-<li>Prefer read-only root filesystems and drop the <code>ALL</code> capabilities, then re-add only what is needed.</li>
-<li>Never store credentials or secrets in the image; inject them via Secrets (Module 06).</li>
-</ul>
-<h2>Common Mistakes</h2>
-<table>
-<thead>
-<tr>
-<th>Mistake</th>
-<th>Why It Happens</th>
-<th>How to Avoid It</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Running containers as root</td>
-<td>Convenience; base images default to root</td>
-<td>Add a non-root user, run with <code>USER</code> in the Dockerfile, drop capabilities.</td>
-</tr>
-<tr>
-<td>Not setting resource limits</td>
-<td>Oversight, or fear of throttling</td>
-<td>Always set <code>resources.limits</code>; start from observed baselines.</td>
-</tr>
-<tr>
-<td>Storing data inside the container</td>
-<td>Not understanding containers are ephemeral</td>
-<td>Use volumes or Persistent Volumes for state.</td>
-</tr>
-<tr>
-<td>Using <code>latest</code> tags</td>
-<td>Speed of iteration</td>
-<td>Use pinned tags, then promote by digest.</td>
-</tr>
-<tr>
-<td>Treating containers as VMs</td>
-<td>Confusing isolation models</td>
-<td>Remember the shared kernel; security and kernel assumptions differ.</td>
-</tr>
-<tr>
-<td>Blindly setting huge CPU limits</td>
-<td>Trying to avoid throttling</td>
-<td>Measure real usage and set matching requests and limits.</td>
-</tr>
-</tbody>
-</table>
-<h2>Troubleshooting</h2>
-<p><strong>Symptom: container dies immediately with exit code 137 and is reported <code>OOMKilled</code>.</strong>
-Cause: the Linux kernel terminated the process because it exceeded the memory limit set by the memory cgroup.
-Fix: increase the memory limit in the container or Pod configuration, or fix the memory leak in the application code.</p>
-<p>Diagnosis steps:</p>
-<pre><code class="language-bash"># List all containers, including stopped ones
-docker ps -a
-
-# Inspect the OOM/state of a specific container
-docker inspect &lt;container-id&gt; | grep -i -E &quot;state|oom&quot;
-
-# On Kubernetes
-kubectl describe pod &lt;pod-name&gt;
-kubectl get pod &lt;pod-name&gt; -o jsonpath='{.status.containerStatuses[0].state}'
-</code></pre>
-<p>Other frequent issues:</p>
-<ul>
-<li><strong><code>CrashLoopBackOff</code></strong>: the process exits immediately, often due to missing config or a failed start. Check logs.</li>
-<li><strong>High latency under CPU limit</strong>: CFS throttling. Relax the CPU limit or request more CPU.</li>
-<li><strong>Cannot see host processes</strong>: expected inside a PID namespace. Use the host PID namespace if you intentionally want to see them.</li>
-<li><strong><code>Permission denied</code> on startup</strong>: often the container runs as root or lacks a device/capability.</li>
-</ul>
-<h2>Interview Questions</h2>
-<p>If asked about this topic, be precise and concrete.</p>
-<p><strong>Q: What is the difference between a container and a virtual machine?</strong>
-A: A VM virtualizes the hardware and runs a full guest operating system kernel. A container shares the host's kernel and uses Linux features, namespaces for isolation and cgroups for resource limits.
-<em>Common wrong answer:</em> &quot;Containers are just smaller VMs.&quot; This fails to mention the shared kernel, which is the defining difference.</p>
-<p><strong>Q: How do containers isolate processes if they share the same kernel?</strong>
-A: Through Linux namespaces. Namespace types such as PID, NET, and MNT restrict what a process can see, making it believe it is the only process on the system.</p>
-<p><strong>Q: What is an <code>OOMKilled</code> container and which kernel feature is responsible?</strong>
-A: An <code>OOMKilled</code> container tried to consume more memory than allowed. The Linux kernel's cgroup feature enforces the limit, and when it is breached the OOM Killer terminates the process.</p>
-<p><strong>Q: Does Kubernetes run containers directly?</strong>
-A: No. The kubelet talks to a Container Runtime Interface (CRI) implementation, for example containerd or CRI-O, which makes the kernel calls that create the namespaces and cgroups.</p>
-<p><strong>Q: What namespace types do you know and what do they isolate?</strong>
-A: PID (processes), NET (network stack), MNT (mount points), UTS (hostname), IPC (inter-process communication), and USER (user and group IDs).</p>
-<p><strong>Q: Are containers a strong security boundary by default?</strong>
-A: No. They provide OS-level isolation, not a hardened boundary. A namespace breakout can grant access to the host. Defense in depth is required.</p>
-<h2>Scenario Questions</h2>
-<p><strong>Scenario 1:</strong> You have two containers on the same node. Container A starts consuming 100% of the CPU and container B becomes unresponsive. Why did this happen, and how do you fix it?
-A: Container A most likely has no CPU cgroup limit, so it starves the node of CPU resources. Apply CPU requests and limits so the kernel scheduler throttles container A, leaving CPU for container B.</p>
-<p><strong>Scenario 2 (Mini Project - The Resource Hog):</strong> Prove the OOM behavior yourself.</p>
-<pre><code class="language-bash"># Run a container with NO memory limit and observe how it affects the host
-docker run -it ubuntu:22.04 /bin/bash
-# inside: run yes &gt; /dev/null and observe CPU saturation
-
-# Stop it, then run again with a hard memory limit
-docker run -it --memory=&quot;100m&quot; ubuntu:22.04 /bin/bash
-# inside: run a command that allocates a lot of RAM
-</code></pre>
-<p>Observe that the unlimited container can destabilize the CPU, while the limited container is killed as soon as it exceeds 100MB.</p>
-<h2>Quiz</h2>
-<ol>
-<li>
-<p>What do cgroups provide?</p>
-<ul>
-<li>A. Networking isolation</li>
-<li>B. Resource accounting and limits for CPU, memory, and I/O</li>
-<li>C. The container image format</li>
-<li>D. A separate operating system kernel</li>
-</ul>
-</li>
-<li>
-<p>Which statement about containers is correct?</p>
-<ul>
-<li>A. Containers have their own full kernel</li>
-<li>B. Containers share the host's Linux kernel</li>
-<li>C. Containers require a hypervisor</li>
-<li>D. Containers cannot run on Linux</li>
-</ul>
-</li>
-<li>
-<p>Which kernel feature enforces a memory limit and triggers the OOM killer?</p>
-<ul>
-<li>A. Namespaces</li>
-<li>B. cgroups</li>
-<li>C. iptables</li>
-<li>D. SELinux</li>
-</ul>
-</li>
-<li>
-<p>The PID namespace lets a container process believe it is which PID?</p>
-<ul>
-<li>A. 0</li>
-<li>B. 1</li>
-<li>C. 42</li>
-<li>D. 65535</li>
-</ul>
-</li>
-<li>
-<p>What does the kubelet actually instruct the runtime to do?</p>
-<ul>
-<li>A. Compile the application</li>
-<li>B. Run a container image via the CRI</li>
-<li>C. Install a hypervisor</li>
-<li>D. Create a virtual machine</li>
-</ul>
-</li>
-</ol>
-<p>Answers: 1-B, 2-B, 3-B, 4-B, 5-B.</p>
-<h2>Revision</h2>
-<p>One-minute revision:</p>
-<ul>
-<li>A container is a standard Linux process.</li>
-<li>Namespaces isolate what the process sees.</li>
-<li>cgroups limit what the process can use.</li>
-<li>Kubernetes does not run containers itself; it tells a container runtime, which tells the Linux kernel to create namespaces and cgroups.</li>
-<li>Not a VM: containers share the host kernel; VMs have their own kernel.</li>
-</ul>
-<p>Memory trick:</p>
-<ul>
-<li>Namespace = the blindfold (isolation).</li>
-<li>cgroup = the leash (limitation).</li>
-</ul>
-<p>Key facts:</p>
-<ul>
-<li>Container = Process + Namespace + cgroup.</li>
-<li>Exceeding a memory cgroup limit triggers the OOM Killer (exit code 137).</li>
-<li>CPU limits are enforced by the Completely Fair Scheduler (CFS).</li>
-</ul>
-<h2>Cheat Sheet</h2>
-<table>
-<thead>
-<tr>
-<th>Command / Concept</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>docker run -it --memory=&quot;512m&quot; ubuntu</code></td>
-<td>Runs a container with a 512MB RAM cgroup limit.</td>
-</tr>
-<tr>
-<td><code>docker run -it --cpus=&quot;1&quot; ubuntu</code></td>
-<td>Runs a container with a one-CPU cgroup limit.</td>
-</tr>
-<tr>
-<td><code>ps aux</code></td>
-<td>Lists running processes; inside a container it shows only that container's PIDs.</td>
-</tr>
-<tr>
-<td><code>OOMKilled</code> (exit 137)</td>
-<td>Kernel killed the process for exceeding its cgroup memory limit.</td>
-</tr>
-<tr>
-<td><code>/proc/self/cgroup</code></td>
-<td>Shows the cgroups the current process belongs to.</td>
-</tr>
-<tr>
-<td><code>kubectl run</code> / Pod <code>resources</code></td>
-<td>The Kubernetes way to express requests and limits, mapped to cgroups by the kubelet.</td>
-</tr>
-</tbody>
-</table>
-<h2>References</h2>
-<ul>
-<li><a href="https://kubernetes.io/docs/concepts/containers/">Kubernetes Documentation: Containers</a></li>
-<li><a href="https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/">Kubernetes Documentation: Resource Management for Pods and Containers</a></li>
-<li><a href="https://man7.org/linux/man-pages/man2/unshare.2.html">Linux man page: unshare(2)</a></li>
-<li><a href="https://man7.org/linux/man-pages/man7/namespaces.7.html">Linux man page: namespaces(7)</a></li>
-<li><a href="https://man7.org/linux/man-pages/man7/cgroups.7.html">Linux man page: cgroups(7)</a></li>
-<li><a href="https://docs.docker.com/">Docker Documentation</a></li>
-<li><a href="https://containerd.io/">containerd</a></li>
-<li><a href="https://cri-o.io/">CRI-O</a></li>
-</ul>
-<h2>Standalone Diagrams</h2>
-<p>For a larger, reusable view of the concepts above, see these ASCII diagrams:</p>
-<ul>
-<li><a href="../../diagrams/01-fundamentals-container-anatomy.txt"><code>01-fundamentals-container-anatomy.txt</code></a>  — 01 Fundamentals Container Anatomy</li>
-</ul>
-<h2>Related Lessons</h2>
-<ul>
-<li><a href="../03-workloads/README.md">Module 03: Workloads - Pods</a> - why Pods, not containers, are the smallest unit in Kubernetes.</li>
-<li><a href="../06-configuration/README.md">Module 06: Configuration - resource requests and limits</a> - how namespaces and cgroups map to Kubernetes <code>resources</code>.</li>
-<li><a href="../07-security/README.md">Module 07: Security - image security</a> - running containers safely as non-root.</li>
-<li><a href="../13-troubleshooting/README.md">Module 13: Troubleshooting - workload diagnosis</a> - diagnosing <code>OOMKilled</code> and resource issues.</li>
-</ul>
-<h2>Coming Next</h2>
-<p>Now that you understand the low-level building blocks, the next lesson moves up one level: what container orchestration is, why manually managing dozens of containers breaks down, and the problems Kubernetes was built to solve. The thinking &quot;container = process + isolation + limits&quot; will motivate everything that follows.</p>
+<p><strong>Important:</strong> The answer key explains the expected concepts. For code-output questions, verify the exact code in the question before deciding the output; small differences in scope, quoting, lifecycle phase, or collector configuration can change the answer.</p>
+<p>If you send me your answers, I can grade them against this key and explain every incorrect answer.</p>
 
 </div>
 

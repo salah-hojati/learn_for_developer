@@ -113,7 +113,7 @@ public class MarkdownMergerStepSeq {
     private static void generateHtml(String htmlName, ArrayList<String> step0) throws IOException {
         String outputFileName = htmlName + ".md";
 
-        List<Path> inputPath = step0.stream().map(Paths::get).collect(Collectors.toList());
+        Set<Path> inputPath = step0.stream().map(Paths::get).collect(Collectors.toSet());
         Path outputPath = Paths.get(outputFileName);
 
         mergeMarkdownFiles(inputPath, outputPath);
@@ -125,7 +125,7 @@ public class MarkdownMergerStepSeq {
     /**
      * متد اصلی برای جستجو و ادغام فایل‌ها (با جاسازی تصاویر به‌صورت Base64)
      */
-    public static void mergeMarkdownFiles(List<Path> sourceDirs, Path outputFile) throws IOException {
+    public static void mergeMarkdownFiles(Set<Path> sourceDirs, Path outputFile) throws IOException {
         List<Path> mdFiles = new ArrayList<>();
         Path outAbs = outputFile.toAbsolutePath().normalize();
 
