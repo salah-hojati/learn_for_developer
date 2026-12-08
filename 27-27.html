@@ -84,364 +84,741 @@
 </head>
 <body>
 <div class="content">
-<!-- SOURCE: 3.r3.md -->
-<h1>File: 3.r3.md</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>Annotation <code>@Transactional</code> در Spring برای مدیریت خودکار Transactionهای دیتابیس استفاده می‌شود؛ اما محدودیت‌هایی دارد که یکی از مهم‌ترین آن‌ها <strong>Self-invocation</strong> است.</p>
-<p>برای درک این موضوع، ابتدا باید بدانیم Spring چگونه Transaction را مدیریت می‌کند.</p>
-<h1><strong>۱. @Transactional چگونه کار می‌کند؟</strong></h1>
-<p>وقتی روی یک متد از <code>@Transactional</code> استفاده می‌کنیم، Spring معمولاً با استفاده از <strong>AOP Proxy</strong> اجرای آن متد را کنترل می‌کند.</p>
-<p>یعنی فراخوانی متد از Proxy عبور می‌کند و Proxy مسئول موارد زیر می‌شود:</p>
-<ol>
-<li>شروع Transaction یا پیوستن به Transaction موجود</li>
-<li>اجرای متد</li>
-<li>Commit در صورت موفقیت</li>
-<li>Rollback در صورت وقوع Exception مناسب</li>
-</ol>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    @Transactional
-    public void createUser(User user) {
-
-        userRepository.save(user);
-
-        // Other database operations
-    }
-}
-</code></pre>
-</div>
-<p>به‌صورت مفهومی، Spring چیزی شبیه این رفتار ایجاد می‌کند:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>beginTransaction();
-
-try {
-    createUser(user);
-    commit();
-} catch (RuntimeException e) {
-    rollback();
-    throw e;
-}
-</code></pre>
-</div>
-<p>البته این فقط نمایش مفهومی است؛ پیاده‌سازی واقعی Spring از Transaction Manager و AOP استفاده می‌کند.</p>
-<h1><strong>۲. Self-invocation چیست؟</strong></h1>
-<p>Self-invocation یعنی یک متد داخل یک کلاس، متد دیگری از همان کلاس را مستقیماً فراخوانی کند.</p>
-<p>به مثال زیر توجه کن:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    public void registerUser(User user) {
-
-        saveUser(user);
-    }
-
-    @Transactional
-    public void saveUser(User user) {
-
-        userRepository.save(user);
-    }
-}
-</code></pre>
-</div>
-<p>شاید انتظار داشته باشیم وقتی <code>registerUser()</code> متد <code>saveUser()</code> را صدا می‌زند، Spring یک Transaction ایجاد کند.</p>
-<p>اما مشکل اینجاست:</p>
-<p><strong>فراخوانی داخلی متد از Proxy عبور نمی‌کند.</strong></p>
-<p>چرا؟</p>
-<p>چون <code>registerUser()</code> مستقیماً متد <code>saveUser()</code> را روی همان Object فراخوانی می‌کند.</p>
-<p><strong>فراخوانی عادی از خارج Bean</strong></p>
-<p>Controller</p>
-<p>Spring Proxy</p>
-<p>شروع Transaction</p>
-<p>UserService.saveUser()</p>
-<p><strong>فراخوانی داخلی (Self-invocation)</strong></p>
-<p>UserService.registerUser()</p>
-<p>UserService.saveUser()</p>
-<p>بدون عبور از Proxy</p>
-<p>در نتیجه، تنظیمات <code>@Transactional</code> روی <code>saveUser()</code> در این فراخوانی داخلی اعمال نمی‌شوند.</p>
-<p>البته اگر متد بیرونی خودش Transaction داشته باشد، متد داخلی همچنان داخل همان Transaction اجرا می‌شود؛ مشکل این است که تنظیمات اختصاصی متد داخلی از طریق Proxy اعمال نمی‌شوند.</p>
-<h1><strong>۳. راه‌حل Self-invocation چیست؟</strong></h1>
-<p>چند روش وجود دارد.</p>
-<h2><strong>روش اول: انتقال متد به یک Service دیگر (پیشنهاد اصلی)</strong></h2>
-<p>بهترین روش معمولاً جداسازی مسئولیت‌ها است.</p>
-<p>کلاس اول:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    @Autowired
-    private UserTransactionService transactionService;
-
-    public void registerUser(User user) {
-
-        transactionService.saveUser(user);
-    }
-}
-</code></pre>
-</div>
-<p>کلاس دوم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserTransactionService {
-
-    @Transactional
-    public void saveUser(User user) {
-
-        userRepository.save(user);
-    }
-}
-</code></pre>
-</div>
-<p>حالا فراخوانی از Bean اول به Bean دوم از Proxy عبور می‌کند.</p>
-<p>راهکار پیشنهادی</p>
-<p>مزایا:</p>
+<!-- SOURCE: 2.s7.2.md -->
+<h1>File: 2.s7.2.md</h1>
+<h1>Location: pragraming/web/react</h1>
+<p>Great! Windows, JS 7/10 — that’s a solid starting point. We can move at a good pace.</p>
+<h2>Review of your code</h2>
+<p>You did a lot right:</p>
 <ul>
-<li>معماری تمیزتر</li>
-<li>جداسازی مسئولیت‌ها</li>
-<li>تست‌پذیری بهتر</li>
-<li>قابل‌اعتماد بودن Transaction Management</li>
+<li>Created two components: <code>Greeting</code> and <code>UserCard</code>.</li>
+<li>Used props correctly in the function parameters.</li>
+<li>Rendered multiple <code>Greeting</code> components.</li>
+<li>Used JSX expressions like <code>{name}</code>.</li>
 </ul>
-<h2><strong>روش دوم: استفاده از Proxy خود Bean</strong></h2>
-<p>می‌توانیم Proxy خود Bean را تزریق کنیم و متد را از طریق آن صدا بزنیم.</p>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
+<p>Now let’s fix a few things.</p>
+<h3>Issues</h3>
+<ol>
+<li>
+<p><strong>Age is passed as a string, not a number.</strong><br />
+You wrote <code>age=&quot;35&quot;</code>. That sends the string <code>&quot;35&quot;</code>. For numbers, use curly braces: <code>age={35}</code>.</p>
+</li>
+<li>
+<p><strong>You only used <code>UserCard</code> once.</strong><br />
+The exercise asked for at least two. That helps you see how reusable components are.</p>
+</li>
+<li>
+<p><strong>You skipped the bonus.</strong><br />
+The bonus was: if <code>age &gt;= 18</code>, show <code>Adult</code>; otherwise <code>Minor</code>. Let’s add that.</p>
+</li>
+<li>
+<p><strong>No <code>key</code> prop needed yet</strong> because we’re not mapping over an array. That’s fine.</p>
+</li>
+</ol>
+<h3>Corrected <code>App.jsx</code></h3>
+<pre><code class="language-jsx">function Greeting({ name }) {
+  return &lt;h1&gt;Hello, {name}!&lt;/h1&gt;;
+}
 
-    @Autowired
-    private UserService self;
+function UserCard({ name, role, age }) {
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;{name}&lt;/h2&gt;
+      &lt;p&gt;Role: {role}&lt;/p&gt;
+      &lt;p&gt;Age: {age}&lt;/p&gt;
+      &lt;p&gt;Status: {age &gt;= 18 ? &quot;Adult&quot; : &quot;Minor&quot;}&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
 
-    public void registerUser(User user) {
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;Greeting name=&quot;Alex&quot; /&gt;
+      &lt;Greeting name=&quot;Sam&quot; /&gt;
+      &lt;Greeting name=&quot;Taylor&quot; /&gt;
 
-        self.saveUser(user);
-    }
+      &lt;UserCard name=&quot;Ali&quot; role=&quot;manager&quot; age={35} /&gt;
+      &lt;UserCard name=&quot;Sara&quot; role=&quot;designer&quot; age={17} /&gt;
+    &lt;/div&gt;
+  );
+}
 
-    @Transactional
-    public void saveUser(User user) {
+export default App;
+</code></pre>
+<h3>What to notice</h3>
+<ul>
+<li><code>age={35}</code> passes a number.</li>
+<li><code>{age &gt;= 18 ? &quot;Adult&quot; : &quot;Minor&quot;}</code> is a ternary expression inside JSX. It’s a common way to do conditional rendering.</li>
+<li>Props are read-only. You never do <code>age = 20</code> inside <code>UserCard</code>.</li>
+</ul>
+<p>If that makes sense, we move on.</p>
+<hr />
+<h1>Lesson 2: State and events with <code>useState</code></h1>
+<h2>1. Why state?</h2>
+<p>So far, our components only display data passed from outside (props).<br />
+But real apps need to <strong>change</strong> over time: a counter, a form, a toggle, a list.</p>
+<p>In React, data that can change inside a component is called <strong>state</strong>.</p>
+<p>When state changes, React re-renders the component automatically.</p>
+<h2>2. The <code>useState</code> hook</h2>
+<p>We import it from React:</p>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+</code></pre>
+<p>Then inside a component:</p>
+<pre><code class="language-jsx">const [count, setCount] = useState(0);
+</code></pre>
+<ul>
+<li><code>count</code> is the current value.</li>
+<li><code>setCount</code> is the function you call to update it.</li>
+<li><code>0</code> is the initial value.</li>
+</ul>
+<p><strong>Never</strong> do <code>count = count + 1</code>. Always use the setter: <code>setCount(count + 1)</code>.</p>
+<h2>3. Example: a simple counter</h2>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
 
-        userRepository.save(user);
-    }
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;h2&gt;Count: {count}&lt;/h2&gt;
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;+1&lt;/button&gt;
+      &lt;button onClick={() =&gt; setCount(count - 1)}&gt;-1&lt;/button&gt;
+      &lt;button onClick={() =&gt; setCount(0)}&gt;Reset&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default Counter;
+</code></pre>
+<p>Use it in <code>App.jsx</code>:</p>
+<pre><code class="language-jsx">import Counter from &quot;./Counter&quot;;
+
+function App() {
+  return (
+    &lt;div&gt;
+      &lt;Counter /&gt;
+    &lt;/div&gt;
+  );
+}
+
+export default App;
+</code></pre>
+<h3>Key points</h3>
+<ul>
+<li><code>onClick</code> is a React event prop. It expects a function.</li>
+<li>We use an arrow function: <code>() =&gt; setCount(count + 1)</code>.<br />
+If we wrote <code>onClick={setCount(count + 1)}</code>, it would run immediately — wrong.</li>
+<li>Each <code>Counter</code> component has its own independent state.</li>
+</ul>
+<h2>4. Another example: toggle visibility</h2>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+function Toggle() {
+  const [isVisible, setIsVisible] = useState(true);
+
+  return (
+    &lt;div&gt;
+      &lt;button onClick={() =&gt; setIsVisible(!isVisible)}&gt;
+        {isVisible ? &quot;Hide&quot; : &quot;Show&quot;}
+      &lt;/button&gt;
+      {isVisible &amp;&amp; &lt;p&gt;Now you see me!&lt;/p&gt;}
+    &lt;/div&gt;
+  );
 }
 </code></pre>
-</div>
-<p>در این حالت باید مطمئن باشیم <code>self</code> واقعاً Proxy مدیریت‌شده توسط Spring است.</p>
-<p>این روش نسبت به روش اول پیچیدگی بیشتری دارد و معمولاً پیشنهاد نمی‌شود.</p>
-<h2><strong>روش سوم: استفاده از AspectJ</strong></h2>
-<p>Spring علاوه بر Proxy-based AOP، امکان استفاده از AspectJ را نیز فراهم می‌کند.</p>
-<p>در AspectJ، Transaction Advice می‌تواند به‌صورت Bytecode Weaving اعمال شود؛ بنابراین مشکل Self-invocation به شکل Proxy-based وجود ندارد.</p>
-<p>اما پیکربندی و نگهداری آن پیچیده‌تر است.</p>
-<h1><strong>۴. سایر محدودیت‌های مهم @Transactional</strong></h1>
-<p>علاوه بر Self-invocation، چند محدودیت دیگر هم وجود دارد.</p>
-<h3><strong>محدودیت اول: Rollback روی Exceptionها</strong></h3>
-<p>به‌صورت پیش‌فرض در Spring:</p>
+<ul>
+<li><code>!isVisible</code> flips true/false.</li>
+<li><code>{isVisible &amp;&amp; &lt;p&gt;...&lt;/p&gt;}</code> shows the paragraph only when <code>isVisible</code> is true.</li>
+</ul>
+<hr />
+<h2>Your exercise for Lesson 2</h2>
+<ol>
+<li>Create a new file <code>src/Counter.jsx</code> and paste the <code>Counter</code> component.</li>
+<li>Import and use it in <code>App.jsx</code>.</li>
+<li>Add a fourth button: <code>+5</code>.</li>
+<li>Create another component <code>src/Toggle.jsx</code> with the toggle example.</li>
+<li>Add <code>Toggle</code> to <code>App.jsx</code> below <code>Counter</code>.</li>
+<li>Bonus: Make a <code>Greeting</code> component that asks for your name in an <code>&lt;input&gt;</code>.<br />
+When you type, it shows <code>Hello, [name]!</code> below.<br />
+Hint: use <code>useState</code> for the input value and <code>onChange</code>.</li>
+</ol>
+<p>Example for the bonus:</p>
+<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
+
+function NameInput() {
+  const [name, setName] = useState(&quot;&quot;);
+
+  return (
+    &lt;div&gt;
+      &lt;input
+        value={name}
+        onChange={(e) =&gt; setName(e.target.value)}
+        placeholder=&quot;Type your name&quot;
+      /&gt;
+      &lt;p&gt;Hello, {name}!&lt;/p&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+<p>Try it yourself first. When you’re done, send me your <code>App.jsx</code>, <code>Counter.jsx</code>, <code>Toggle.jsx</code>, and the bonus code if you attempted it. If you get any errors, paste them exactly.</p>
+<p>Then we’ll go to Lesson 3: <strong>lists, keys, and rendering multiple items</strong>.</p>
+<!-- SOURCE: lesson-02-namespaces-and-contexts.md -->
+<h1>File: lesson-02-namespaces-and-contexts.md</h1>
+<h1>Location: devOps/Kubernetes/kubernetes_for_developer_CKAD/kubernetes-zero-to-production/docs/01-fundamentals</h1>
+<hr />
+<h2>title: Lesson 2 - Namespaces and Contexts
+module: 01 Fundamentals
+lesson: 2
+status: Complete
+tags: [kubernetes, fundamentals, namespaces, contexts, resourcequotas, limitrange, kubeconfig, multi-tenancy]</h2>
+<h1>Lesson 23 - Namespaces and Contexts</h1>
+<h2>Table of Contents</h2>
+<ul>
+<li><a href="#learning-objectives">Learning Objectives</a></li>
+<li><a href="#prerequisites">Prerequisites</a></li>
+<li><a href="#real-world-motivation">Real-world Motivation</a></li>
+<li><a href="#core-concepts">Core Concepts</a></li>
+<li><a href="#architecture">Architecture</a></li>
+<li><a href="#ascii-diagrams">ASCII Diagrams</a></li>
+<li><a href="#standalone-diagrams">Standalone Diagrams</a></li>
+<li><a href="#hands-on">Hands-on</a></li>
+<li><a href="#commands">Commands</a></li>
+<li><a href="#yaml-explanation">YAML Explanation</a></li>
+<li><a href="#production-notes">Production Notes</a></li>
+<li><a href="#best-practices">Best Practices</a></li>
+<li><a href="#common-mistakes">Common Mistakes</a></li>
+<li><a href="#troubleshooting">Troubleshooting</a></li>
+<li><a href="#interview-questions">Interview Questions</a></li>
+<li><a href="#scenario-questions">Scenario Questions</a></li>
+<li><a href="#quiz">Quiz</a></li>
+<li><a href="#revision">Revision</a></li>
+<li><a href="#cheat-sheet">Cheat Sheet</a></li>
+<li><a href="#references">References</a></li>
+<li><a href="#related-lessons">Related Lessons</a></li>
+<li><a href="#coming-next">Coming Next</a></li>
+</ul>
+<hr />
+<h2>Learning Objectives</h2>
+<p>By the end of this lesson you will be able to:</p>
+<ul>
+<li>Explain what a Namespace is and how it provides logical isolation.</li>
+<li>Use ResourceQuotas to prevent teams from consuming all cluster resources.</li>
+<li>Describe what a Context is and how to use kubeconfig to switch between Namespaces effortlessly.</li>
+<li>Explain how the API Server's Admission Controller enforces quotas.</li>
+</ul>
+<h2>Prerequisites</h2>
+<ul>
+<li>Completion of Lessons 1 through 22.</li>
+<li>A running kind cluster.</li>
+<li>kubectl installed and configured.</li>
+</ul>
+<h2>Real-world Motivation</h2>
+<h3>The Noisy Neighbor &amp; The Messy Desk</h3>
+<p>Imagine a cluster with 100 microservices, all deployed to the default namespace.</p>
+<ul>
+<li>When you run <code>kubectl get pods</code>, you see a massive list of 100 pods. You can't tell which belongs to the frontend team and which belongs to the billing team.</li>
+<li>The data-science team deploys a massive machine learning job that accidentally consumes 100% of the cluster's CPU. The frontend team's web servers crash because there are no resources left.</li>
+</ul>
+<h3>Why This Exists</h3>
+<p>Kubernetes needed a way to support multi-tenancy within a single cluster. Namespaces allow you to group resources logically. ResourceQuotas ensure that one team cannot starve another team of resources. Contexts allow engineers to switch their focus to a specific namespace so they don't accidentally run a command in the wrong environment.</p>
+<h3>Real Company Examples</h3>
+<p><strong>SaaS Companies:</strong> Many SaaS companies provide a dedicated Namespace to each of their enterprise customers. Customer A gets namespace <code>tenant-a</code>, Customer B gets <code>tenant-b</code>. They apply a ResourceQuota so Customer A can only use 10 CPUs. They apply strict RBAC so Customer A's users can't even view <code>tenant-b</code>. This allows them to run 100 customers on one large cluster cheaply, instead of buying 100 small clusters.</p>
+<h2>Core Concepts</h2>
+<h3>Explain Like I'm 12</h3>
+<p>Imagine a big office building. The building is the Cluster. A Namespace is a floor in the building. The frontend team gets the 1st floor, the backend team gets the 2nd floor. They can't see each other's desks (Pods). A ResourceQuota is the building manager telling each floor, &quot;You are only allowed to use 100 amps of electricity. If you try to plug in too many computers, your circuit breaker trips.&quot; A Context is your keycard. It is programmed to take the elevator straight to your floor automatically, so you don't have to press the button every morning.</p>
+<h3>Explain Like I'm a Junior Engineer</h3>
+<p>A Namespace is a way to group resources in Kubernetes. You can have a Pod named <code>api-server</code> in the <code>dev</code> namespace, and another Pod named <code>api-server</code> in the <code>prod</code> namespace, and they won't conflict.</p>
+<p>A ResourceQuota is a policy applied to a Namespace that limits the total amount of CPU or RAM.</p>
+<p>A Context is a setting in your kubeconfig file that changes your default namespace, so you don't have to type <code>-n dev</code> on every single command.</p>
+<h3>Explain Technically</h3>
+<ul>
+<li><strong>Namespace:</strong> A core Kubernetes object. When you run <code>kubectl get pods</code>, the API Server filters by the namespace in your current context.</li>
+<li><strong>ResourceQuota:</strong> Enforced by the ResourceQuota admission controller. When a Pod is created, the API Server intercepts it and checks if adding its requests would exceed the namespace's quota. If so, the API Server rejects the request with a 403 Forbidden.</li>
+<li><strong>Context:</strong> A tuple of (Cluster, User, Namespace) stored in the kubeconfig file. <code>kubectl config use-context &lt;name&gt;</code> changes the current tuple.</li>
+</ul>
+<h3>How Kubernetes Implements It Internally</h3>
+<p>Namespaces are just a string in the <code>metadata.namespace</code> field. The ResourceQuotaController runs in the background, continuously checking resource usage against quotas, but the hard enforcement happens synchronously at the API Server's admission phase during object creation.</p>
+<h3>Why Kubernetes Was Designed That Way</h3>
+<p>Kubernetes was designed to support multi-tenancy. Namespaces allow multiple teams or environments to share a single cluster. ResourceQuotas ensure fair resource allocation. Contexts make it easy for engineers to work in the correct namespace without accidental cross-namespace operations.</p>
+<h2>Architecture</h2>
+<pre><code>[ Cluster ]
+   |
+   +---&gt; [ Namespace: team-a ] (Quota: 2 CPU)
+   |       +-&gt; [ Pod 1 (Req: 1 CPU) ]
+   |       +-&gt; [ Pod 2 (Req: 1 CPU) ]
+   |       +-&gt; [ Pod 3 (Req: 1 CPU) ] ---&gt; API Server: &quot;Forbidden! Quota Exceeded!&quot;
+   |
+   +---&gt; [ Namespace: team-b ] (Quota: 5 CPU)
+           +-&gt; [ Pod 1 (Req: 2 CPU) ]
+</code></pre>
+<h3>Terminology</h3>
 <table>
 <thead>
 <tr>
-<th>نوع Exception</th>
-<th>رفتار پیش‌فرض</th>
+<th>Term</th>
+<th>Definition</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>RuntimeException</code></td>
-<td>Rollback</td>
+<td>Namespace</td>
+<td>A logical cluster partition used to group and isolate resources.</td>
 </tr>
 <tr>
-<td><code>Error</code></td>
-<td>Rollback</td>
+<td>ResourceQuota</td>
+<td>An object that limits the total resource consumption in a namespace.</td>
 </tr>
 <tr>
-<td>Checked Exception</td>
-<td>Commit</td>
+<td>LimitRange</td>
+<td>An object that sets min/max/default resource limits for individual pods.</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>A kubeconfig entry linking a user to a cluster and namespace.</td>
 </tr>
 </tbody>
 </table>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Transactional
-public void saveUser() throws IOException {
-
-    userRepository.save(user);
-
-    throw new IOException(&quot;File error&quot;);
-}
-</code></pre>
-</div>
-<p>در این مثال، چون <code>IOException</code> یک Checked Exception است، Spring به‌صورت پیش‌فرض Transaction را Rollback نمی‌کند.</p>
-<p>برای تغییر رفتار:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Transactional(rollbackFor = Exception.class)
-public void saveUser() throws IOException {
-
-    userRepository.save(user);
-
-    throw new IOException(&quot;File error&quot;);
-}
-</code></pre>
-</div>
-<p>حالا Exception باعث Rollback می‌شود.</p>
-<h3><strong>محدودیت دوم: متدهای Private</strong></h3>
-<p>در حالت استاندارد Proxy-based Spring AOP، متدهای <code>private</code> از طریق Proxy قابل Intercept نیستند.</p>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class UserService {
-
-    public void register() {
-        save();
-    }
-
-    @Transactional
-    private void save() {
-        // Database operation
-    }
-}
-</code></pre>
-</div>
-<p>در این مثال <code>@Transactional</code> روی متد private اعمال نمی‌شود.</p>
-<p>بهتر است متد Transactional را در یک Bean جداگانه یا متد قابل فراخوانی از Proxy قرار دهیم.</p>
-<h3><strong>محدودیت سوم: تفاوت رفتار در Propagation</strong></h3>
-<p>فرض کن یک متد Transactional متد دیگری را فراخوانی می‌کند.</p>
-<p>نوع Propagation تعیین می‌کند که Transaction جدید ایجاد شود یا Transaction فعلی استفاده شود.</p>
-<p>مهم‌ترین حالت‌ها:</p>
+<h3>How It Works Internally</h3>
+<ol>
+<li>You create a Namespace named <code>team-alpha</code>.</li>
+<li>You create a ResourceQuota in <code>team-alpha</code> limiting CPU to 1 core.</li>
+<li>You run <code>kubectl create namespace team-alpha</code> and <code>kubectl apply -f quota.yaml</code>.</li>
+<li>You create a Pod in <code>team-alpha</code> requesting 500m CPU.</li>
+<li>The API Server's Admission Controller checks the quota: 500m (existing) + 500m (new) = 1000m (1 core). This is exactly the limit. The Pod is allowed.</li>
+<li>You create a second Pod requesting 1 CPU.</li>
+<li>The Admission Controller checks: 500m (existing) + 1000m (new) = 1500m. This exceeds the 1000m limit.</li>
+<li>The API Server instantly returns 403 Forbidden: exceeded quota. The Pod is never saved to etcd.</li>
+</ol>
+<h3>Step-by-Step Workflow</h3>
+<ol>
+<li>Admin creates a Namespace.</li>
+<li>Admin creates a ResourceQuota for that Namespace.</li>
+<li>Admin creates a Context pointing to that Namespace.</li>
+<li>Developer switches to the Context.</li>
+<li>Developer deploys Pods. If they exceed the quota, the API Server rejects them.</li>
+</ol>
+<h3>Lifecycle</h3>
 <table>
 <thead>
 <tr>
-<th>Propagation</th>
-<th>رفتار</th>
+<th>State</th>
+<th>Description</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>REQUIRED</code></td>
-<td>استفاده از Transaction موجود یا ایجاد Transaction جدید</td>
+<td>Creation</td>
+<td>Namespace is created. It exists forever until explicitly deleted.</td>
 </tr>
 <tr>
-<td><code>REQUIRES_NEW</code></td>
-<td>ایجاد Transaction مستقل و تعلیق Transaction قبلی</td>
+<td>Deletion</td>
+<td>Deleting a namespace deletes all resources inside it. This is extremely dangerous.</td>
 </tr>
 <tr>
-<td><code>SUPPORTS</code></td>
-<td>استفاده از Transaction در صورت وجود</td>
-</tr>
-<tr>
-<td><code>MANDATORY</code></td>
-<td>الزام به وجود Transaction</td>
-</tr>
-<tr>
-<td><code>NOT_SUPPORTED</code></td>
-<td>اجرای متد بدون Transaction و تعلیق Transaction موجود</td>
-</tr>
-<tr>
-<td><code>NEVER</code></td>
-<td>خطا در صورت وجود Transaction</td>
+<td>Quota Enforcement</td>
+<td>Active continuously. If a quota is lowered below current usage, existing pods are not killed, but no new pods can be created.</td>
 </tr>
 </tbody>
 </table>
-<p>مثال:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Transactional(propagation = Propagation.REQUIRES_NEW)
-public void saveLog() {
-
-    logRepository.save(log);
-}
+<h3>Resource Namespacing</h3>
+<table>
+<thead>
+<tr>
+<th>Resource Type</th>
+<th>Namespaced?</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pods</td>
+<td>Yes</td>
+<td><code>kubectl get pods -n default</code></td>
+</tr>
+<tr>
+<td>Services</td>
+<td>Yes</td>
+<td><code>kubectl get svc -n kube-system</code></td>
+</tr>
+<tr>
+<td>Deployments</td>
+<td>Yes</td>
+<td><code>kubectl get deploy -n prod</code></td>
+</tr>
+<tr>
+<td>Nodes</td>
+<td>No</td>
+<td><code>kubectl get nodes</code> (Cluster-scoped)</td>
+</tr>
+<tr>
+<td>PersistentVolumes</td>
+<td>No</td>
+<td><code>kubectl get pv</code> (Cluster-scoped)</td>
+</tr>
+<tr>
+<td>StorageClasses</td>
+<td>No</td>
+<td><code>kubectl get sc</code> (Cluster-scoped)</td>
+</tr>
+</tbody>
+</table>
+<h3>Common Myths</h3>
+<table>
+<thead>
+<tr>
+<th>Myth</th>
+<th>Fact</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>&quot;Namespaces provide network isolation.&quot;</td>
+<td>False. Namespaces are a logical grouping, not a network boundary. By default, Pod A in Namespace X can ping Pod B in Namespace Y. You need a NetworkPolicy to create a network boundary.</td>
+</tr>
+<tr>
+<td>&quot;ResourceQuotas limit how much CPU a Pod can use.&quot;</td>
+<td>False. Quotas limit the sum of requests in a namespace. To limit an individual Pod's CPU usage, you use <code>resources.limits</code>.</td>
+</tr>
+</tbody>
+</table>
+<h2>ASCII Diagrams</h2>
+<p>Mental Model: A Namespace is a room in a house. A ResourceQuota is the circuit breaker for that room. A Context is your habit of always walking into the living room first when you get home.</p>
+<pre><code>[ kubectl config use-context alpha-context ]
+      |
+      v (Sets default namespace to team-alpha)
+[ kubectl get pods ] -&gt; (Queries API Server for team-alpha pods only)
 </code></pre>
-</div>
-<p>نکته مهم: اگر این متد با Self-invocation فراخوانی شود، <code>REQUIRES_NEW</code> هم اعمال نخواهد شد؛ چون Proxy فرصت اجرای منطق Propagation را پیدا نمی‌کند.</p>
-<h3><strong>محدودیت چهارم: Transaction به معنی Rollback همه عملیات نیست</strong></h3>
-<p>فرض کن داخل یک Transaction این کارها را انجام می‌دهیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Transactional
-public void processOrder() {
+<h2>Hands-on</h2>
+<h3>Objective</h3>
+<p>Create a Namespace, lock it down with a ResourceQuota, set up a Context, and then try to exceed the quota.</p>
+<h3>Step 1: Create a Namespace and Context</h3>
+<pre><code class="language-bash">kubectl create namespace team-alpha
 
-    orderRepository.save(order);
-
-    emailService.sendEmail();
-
-    paymentGateway.charge();
-}
+kubectl config set-context alpha-context --namespace=team-alpha --cluster=kind-$(kind get clusters) --user=kind-$(kind get clusters)
+kubectl config use-context alpha-context
 </code></pre>
-</div>
-<p>اگر Transaction دیتابیس Rollback شود:</p>
+<p>Verify it worked:</p>
+<pre><code class="language-bash">kubectl config current-context
+kubectl get pods
+</code></pre>
+<p>(It should say <code>alpha-context</code> and <code>No resources found in team-alpha namespace.</code>)</p>
+<h3>Step 2: Apply a ResourceQuota</h3>
+<p>Create <code>quota.yaml</code>:</p>
+<pre><code class="language-yaml">apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: compute-quota
+  namespace: team-alpha
+spec:
+  hard:
+    requests.cpu: &quot;1&quot;
+    requests.memory: 1Gi
+    limits.cpu: &quot;2&quot;
+    limits.memory: 2Gi
+</code></pre>
+<p><strong>Field Explanation:</strong></p>
 <ul>
-<li>عملیات دیتابیس می‌تواند Rollback شود.</li>
-<li>ایمیل ارسال‌شده برنمی‌گردد.</li>
-<li>پرداخت خارجی لزوماً برگشت داده نمی‌شود.</li>
+<li><code>hard</code>: The hard limits for the namespace.</li>
+<li><code>requests.cpu</code>: The sum of all Pod CPU requests in this namespace cannot exceed 1 core.</li>
 </ul>
-<p>چون Transaction دیتابیس به‌صورت خودکار عملیات سرویس‌های خارجی را کنترل نمی‌کند.</p>
-<p>برای چنین سیستم‌هایی ممکن است به الگوهایی مانند <strong>Saga Pattern</strong> یا <strong>Transactional Outbox Pattern</strong> نیاز داشته باشیم.</p>
-<h1><strong>۵. یک مثال مهم برای درک کامل Self-invocation</strong></h1>
-<p>فرض کن این کد را داریم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class OrderService {
-
-    @Transactional
-    public void createOrder() {
-
-        orderRepository.save(new Order());
-
-        savePayment();
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void savePayment() {
-
-        paymentRepository.save(new Payment());
-    }
-}
+<p>Apply it:</p>
+<pre><code class="language-bash">kubectl apply -f quota.yaml
 </code></pre>
-</div>
-<p><strong>سؤال: آیا </strong><code>savePayment()</code><strong> یک Transaction مستقل ایجاد می‌کند؟</strong></p>
-<p>خیر</p>
-<p>چون <code>savePayment()</code> از داخل همان کلاس فراخوانی شده و از Proxy عبور نمی‌کند.</p>
-<p>بنابراین <code>REQUIRES_NEW</code> اعمال نمی‌شود و عملیات پرداخت در Transaction فعلی <code>createOrder()</code> اجرا خواهد شد.</p>
-<p>اگر <code>createOrder()</code> با Rollback مواجه شود، عملیات ذخیره Payment نیز Rollback می‌شود.</p>
-<p>راه‌حل: انتقال <code>savePayment()</code> به یک Bean جداگانه و فراخوانی آن از طریق Spring Proxy.</p>
-<h1><strong>۶. نکات مهم برای مصاحبه</strong></h1>
-<p>این موارد را حتماً به خاطر بسپار:</p>
-<ol>
-<li>Spring معمولاً <code>@Transactional</code> را با AOP Proxy پیاده‌سازی می‌کند.</li>
-<li>Self-invocation باعث می‌شود فراخوانی داخلی از Proxy عبور نکند.</li>
-<li>در حالت پیش‌فرض، Checked Exception باعث Rollback نمی‌شود.</li>
-<li>متدهای Private در Proxy-based AOP قابل Intercept نیستند.</li>
-<li><code>REQUIRES_NEW</code> فقط وقتی کار می‌کند که فراخوانی از مسیر Transaction Interceptor عبور کند.</li>
-<li>عملیات خارجی مانند ارسال ایمیل و پرداخت بانکی با Rollback دیتابیس برنمی‌گردند.</li>
-</ol>
-<h2><strong>سؤال تمرینی مصاحبه</strong></h2>
-<p>کد زیر را بررسی کن:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Service
-public class PaymentService {
-
-    @Transactional
-    public void processPayment() {
-
-        savePayment();
-
-        throw new RuntimeException(&quot;Failed&quot;);
-    }
-
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void savePayment() {
-
-        paymentRepository.save(new Payment());
-    }
-}
+<h3>Step 3: Test the Quota (The Good)</h3>
+<p>Deploy a Pod that requests 500m (half a CPU):</p>
+<pre><code class="language-bash">kubectl run good-pod --image=nginx:alpine --requests=&quot;cpu=500m,memory=256Mi&quot; --limits=&quot;cpu=1,memory=512Mi&quot;
 </code></pre>
-</div>
-<p>به این دو سؤال پاسخ بده:</p>
+<p>Verify it's running:</p>
+<pre><code class="language-bash">kubectl get pods
+</code></pre>
+<h3>Step 4: Break Things on Purpose</h3>
+<p>Try to deploy a second Pod that requests 1 full CPU:</p>
+<pre><code class="language-bash">kubectl run bad-pod --image=nginx:alpine --requests=&quot;cpu=1,memory=256Mi&quot; --limits=&quot;cpu=1,memory=512Mi&quot;
+</code></pre>
+<p><strong>Your Task:</strong></p>
+<ul>
+<li>What happened when you tried to run the <code>bad-pod</code> command? Did it give you an error in the terminal immediately, or did it hang?</li>
+<li>Run <code>kubectl get pods</code>. Does <code>bad-pod</code> exist in the namespace?</li>
+<li>Based on the theory of Admission Controllers, at what exact point did Kubernetes reject this Pod, and why?</li>
+</ul>
+<p>(Answer: 1. It gave an error immediately: <code>Error from server (Forbidden): pods &quot;bad-pod&quot; is forbidden: exceeded quota</code>. 2. No, it does not exist. 3. It was rejected at the API Server's Admission Control phase. The request was never saved to etcd, so the Scheduler and Kubelet never saw it).</p>
+<h3>Step 5: Cleanup</h3>
+<pre><code class="language-bash">kubectl config use-context kind-$(kind get clusters)
+kubectl delete namespace team-alpha
+kubectl config delete-context alpha-context
+</code></pre>
+<h2>Commands</h2>
+<pre><code class="language-bash"># Creates a namespace
+kubectl create namespace &lt;name&gt;
+
+# Creates a context
+kubectl config set-context &lt;name&gt; --namespace=&lt;ns&gt; --cluster=&lt;cluster&gt; --user=&lt;user&gt;
+
+# Switches active context
+kubectl config use-context &lt;name&gt;
+
+# Shows current context
+kubectl config current-context
+
+# Shows resource usage vs limits for a namespace
+kubectl describe quota -n &lt;ns&gt;
+
+# Lists all namespaces
+kubectl get ns
+
+# Lists all contexts
+kubectl config get-contexts
+</code></pre>
+<h2>YAML Explanation</h2>
+<pre><code class="language-yaml">apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: compute-quota
+  namespace: team-alpha
+spec:
+  hard:
+    requests.cpu: &quot;1&quot;
+    requests.memory: 1Gi
+    limits.cpu: &quot;2&quot;
+    limits.memory: 2Gi
+</code></pre>
+<h3>Field-by-Field Explanation</h3>
+<ul>
+<li><code>metadata.namespace</code>: The namespace this quota applies to.</li>
+<li><code>spec.hard</code>: The hard limits for the namespace.</li>
+<li><code>requests.cpu</code>: Maximum total CPU requests across all Pods.</li>
+<li><code>requests.memory</code>: Maximum total memory requests across all Pods.</li>
+<li><code>limits.cpu</code>: Maximum total CPU limits across all Pods.</li>
+<li><code>limits.memory</code>: Maximum total memory limits across all Pods.</li>
+</ul>
+<h2>Production Notes</h2>
+<ul>
+<li><strong>Never use <code>default</code>:</strong> Always create specific namespaces for applications and teams.</li>
+<li><strong>Always use ResourceQuotas:</strong> In a multi-tenant cluster, never leave a namespace without a quota. One runaway pod can crash the cluster.</li>
+<li><strong>Use LimitRanges:</strong> If a namespace has a ResourceQuota, Pods must specify CPU/Memory requests. A LimitRange can automatically inject default requests so developers don't have to specify them on every single Pod.</li>
+<li><strong>Protect the Namespace:</strong> Use RBAC to prevent developers from deleting namespaces.</li>
+</ul>
+<h3>When to Use / When NOT to Use</h3>
+<p><strong>Use Namespaces when:</strong></p>
+<ul>
+<li>To separate environments (Dev, Staging, Prod) in the same cluster.</li>
+<li>To separate teams (Frontend, Backend, Data).</li>
+<li>To apply different ResourceQuotas and RBAC policies to different groups.</li>
+</ul>
+<p><strong>Avoid Namespaces when:</strong></p>
+<ul>
+<li>Do not use Namespaces to separate different customers if they require strict physical isolation. Use separate clusters.</li>
+<li>Do not use Namespaces for applications that need to talk to each other with zero network policy friction (though NetworkPolicies can allow cross-namespace traffic, it adds complexity).</li>
+</ul>
+<h3>Performance and Security Considerations</h3>
+<p><strong>Performance:</strong> Namespaces have negligible performance impact. They are just string prefixes in etcd. However, having 5,000+ namespaces can slightly slow down API Server list operations if not filtered properly.</p>
+<p><strong>Security:</strong> Namespaces are the primary boundary for RBAC. You can restrict a user to only see resources in their namespace. However, they are not a network security boundary by default.</p>
+<h2>Best Practices</h2>
+<ul>
+<li>Always create specific namespaces.</li>
+<li>Always use ResourceQuotas.</li>
+<li>Use LimitRanges for default requests.</li>
+<li>Protect namespaces with RBAC.</li>
+<li>Use Contexts to switch namespaces.</li>
+<li>Never delete production namespaces.</li>
+</ul>
+<h2>Common Mistakes</h2>
+<table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>Why It Happens</th>
+<th>How to Avoid It</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl delete namespace prod</code></td>
+<td>Accidental deletion</td>
+<td>Always double-check your context before destructive commands</td>
+</tr>
+<tr>
+<td>Forgetting <code>-n</code></td>
+<td>Not in correct context</td>
+<td>Use Contexts to set default namespace</td>
+</tr>
+<tr>
+<td>Assuming network isolation</td>
+<td>Namespaces don't isolate network</td>
+<td>Use Network Policies for network isolation</td>
+</tr>
+<tr>
+<td>Not using ResourceQuotas</td>
+<td>One team starves others</td>
+<td>Always apply ResourceQuotas in multi-tenant clusters</td>
+</tr>
+</tbody>
+</table>
+<h2>Troubleshooting</h2>
+<p><strong>Symptom: <code>Error from server (Forbidden): exceeded quota</code></strong></p>
+<p>Cause: Pod requests exceed namespace quota.</p>
+<pre><code class="language-bash">kubectl describe quota -n &lt;namespace&gt;
+</code></pre>
+<p>Fix: Either increase the namespace quota, or lower the requests on your new Deployment.</p>
+<p><strong>Symptom: Pod not showing up in <code>kubectl get pods</code></strong></p>
+<p>Cause: Wrong context or namespace.</p>
+<pre><code class="language-bash">kubectl config current-context
+kubectl get pods -n &lt;namespace&gt;
+</code></pre>
+<p>Fix: Switch to the correct context with <code>kubectl config use-context &lt;name&gt;</code>.</p>
+<p><strong>Symptom: Namespace deletion hangs</strong></p>
+<p>Cause: Resources still exist in the namespace.</p>
+<pre><code class="language-bash">kubectl get all -n &lt;namespace&gt;
+</code></pre>
+<p>Fix: Delete all resources in the namespace first, then delete the namespace.</p>
+<h2>Interview Questions</h2>
+<p><strong>Q: What is a Kubernetes Namespace?</strong></p>
+<p>A: A logical partition within a Kubernetes cluster used to group and isolate resources. It allows multiple teams or environments to share a single cluster without interfering with each other.</p>
+<p><strong>Q: Name three Kubernetes resources that are NOT namespaced.</strong></p>
+<p>A: Nodes, PersistentVolumes, and StorageClasses. These are cluster-scoped.</p>
+<p><strong>Q: At what phase does Kubernetes enforce ResourceQuotas?</strong></p>
+<p>A: At the API Server's Admission Control phase. The request is rejected before it is saved to etcd, ensuring the cluster state never exceeds the quota.</p>
+<p><strong>Q: What happens if you create a Pod in a namespace with a ResourceQuota, but you don't specify <code>resources.requests</code>?</strong></p>
+<p>A: The API Server rejects it. If a quota is active, all pods in that namespace must explicitly specify requests so the quota controller can calculate the total usage.</p>
+<p><strong>Q: You want to give a developer access to a cluster, but you only want them to see the dev namespace. How do you achieve this?</strong></p>
+<p>A: I would use a combination of Namespaces, Contexts, and RBAC. I would create a dev namespace. I would create a Role scoped to the dev namespace allowing them to get, list, create resources. I would create a RoleBinding attaching that Role to the developer's user account. Finally, I would provide them a kubeconfig with a Context defaulting to the dev namespace.</p>
+<p><strong>Q: Namespaces provide network isolation by default. True or False?</strong></p>
+<p>A: False. Use Network Policies for network isolation.</p>
+<p><strong>Q: Deleting a namespace deletes all resources inside it. True or False?</strong></p>
+<p>A: True.</p>
+<h2>Scenario Questions</h2>
+<p><strong>Scenario 1:</strong> You need to separate Dev, Staging, and Prod environments in the same cluster. How do you structure this?</p>
+<p>A: I would create three namespaces: <code>dev</code>, <code>staging</code>, and <code>prod</code>. I would apply ResourceQuotas to each namespace. I would create Contexts for each namespace. I would use RBAC to restrict access (developers can only access <code>dev</code>, SREs can access all).</p>
+<p><strong>Scenario 2:</strong> A developer says their Pod is being rejected with &quot;exceeded quota&quot;. How do you diagnose?</p>
+<p>A: I would run <code>kubectl describe quota -n &lt;namespace&gt;</code> to see the Used vs Hard columns. I would check if the Used CPU is equal to the Hard limit. I would then check the Pod's resource requests.</p>
+<p><strong>Scenario 3 (Mini Project - The LimitRange):</strong></p>
+<p>Create a namespace named <code>limits-test</code>. Create a LimitRange object that sets a default CPU request of 100m and a default CPU limit of 500m for any Pod that doesn't specify resources. Deploy an Nginx Pod without specifying any resources. Run <code>kubectl describe pod &lt;name&gt;</code> and verify that Kubernetes automatically injected the default CPU request and limit.</p>
+<h2>Quiz</h2>
 <ol>
-<li>آیا <code>savePayment()</code> دارای Transaction مستقل است؟</li>
-<li>وقتی <code>RuntimeException</code> اتفاق می‌افتد، اطلاعات Payment در دیتابیس باقی می‌ماند یا Rollback می‌شود؟</li>
+<li>
+<p>What is a Namespace?</p>
+<ul>
+<li>A. A physical cluster</li>
+<li>B. A logical partition within a cluster</li>
+<li>C. A type of Pod</li>
+<li>D. A network policy</li>
+</ul>
+</li>
+<li>
+<p>What does a ResourceQuota limit?</p>
+<ul>
+<li>A. Individual Pod CPU usage</li>
+<li>B. Total resource consumption in a namespace</li>
+<li>C. Network traffic</li>
+<li>D. Storage usage</li>
+</ul>
+</li>
+<li>
+<p>What is a Context?</p>
+<ul>
+<li>A. A Pod configuration</li>
+<li>B. A kubeconfig entry linking user, cluster, and namespace</li>
+<li>C. A NetworkPolicy</li>
+<li>D. A Service</li>
+</ul>
+</li>
+<li>
+<p>When are ResourceQuotas enforced?</p>
+<ul>
+<li>A. At the Scheduler</li>
+<li>B. At the API Server's Admission Control phase</li>
+<li>C. At the Kubelet</li>
+<li>D. At the Controller Manager</li>
+</ul>
+</li>
+<li>
+<p>Which resource is NOT namespaced?</p>
+<ul>
+<li>A. Pods</li>
+<li>B. Services</li>
+<li>C. Nodes</li>
+<li>D. Deployments</li>
+</ul>
+</li>
 </ol>
-<p>این دقیقاً یکی از سؤال‌های مفهومی و پرتکرار مصاحبه‌های Spring است.</p>
-</div>
+<p>Answers: 1-B, 2-B, 3-B, 4-B, 5-C.</p>
+<h2>Revision</h2>
+<p>One-minute revision:</p>
+<ul>
+<li>Namespace = Logical group.</li>
+<li>Context = Default namespace switch.</li>
+<li>ResourceQuota = Total resource limit.</li>
+<li>Exceeded Quota = 403 Forbidden at Admission.</li>
+</ul>
+<p>Memory trick:</p>
+<ul>
+<li><strong>Namespace:</strong> A floor in an office building.</li>
+<li><strong>ResourceQuota:</strong> The circuit breaker for that floor. Plug in too many heaters, and the breaker trips before the house burns down.</li>
+<li><strong>Context:</strong> Your keycard. It automatically takes the elevator to your floor.</li>
+</ul>
+<p>Key facts:</p>
+<ul>
+<li>Namespace = Logical isolation.</li>
+<li>ResourceQuota = Total limits.</li>
+<li>Context = Namespace switch.</li>
+<li>Admission Controller = Enforcement.</li>
+<li>403 Forbidden = Quota exceeded.</li>
+</ul>
+<h2>Cheat Sheet</h2>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl create namespace &lt;name&gt;</code></td>
+<td>Creates a namespace</td>
+</tr>
+<tr>
+<td><code>kubectl config set-context &lt;name&gt; --namespace=&lt;ns&gt; ...</code></td>
+<td>Creates a context</td>
+</tr>
+<tr>
+<td><code>kubectl config use-context &lt;name&gt;</code></td>
+<td>Switches active context</td>
+</tr>
+<tr>
+<td><code>kubectl describe quota -n &lt;ns&gt;</code></td>
+<td>Shows resource usage vs limits for a namespace</td>
+</tr>
+<tr>
+<td><code>kubectl get ns</code></td>
+<td>Lists all namespaces</td>
+</tr>
+</tbody>
+</table>
+<h2>References</h2>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/">Kubernetes Documentation: Namespaces</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/policy/resource-quotas/">Kubernetes Documentation: Resource Quotas</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/policy/limit-range/">Kubernetes Documentation: LimitRange</a></li>
+<li><a href="https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/">Kubernetes Documentation: Configure Access to Multiple Clusters</a></li>
+</ul>
+<h2>Standalone Diagrams</h2>
+<p>For a larger, reusable view of the concepts above, see these ASCII diagrams:</p>
+<ul>
+<li><a href="../../diagrams/01-fundamentals-container-anatomy.txt"><code>01-fundamentals-container-anatomy.txt</code></a>  — 01 Fundamentals Container Anatomy</li>
+</ul>
+<h2>Related Lessons</h2>
+<ul>
+<li><a href="lesson-01-anatomy-of-a-container.md">Lesson 1 - The Anatomy of a Container</a> - containers, namespaces, and cgroups.</li>
+<li><a href="../07-security/lesson-22-rbac-and-service-accounts.md">Lesson 11 - RBAC and Service Accounts</a> - API Server security.</li>
+<li><a href="../04-networking/lesson-16-network-policies.md">Lesson 13 - Network Policies</a> - network isolation.</li>
+</ul>
+<h2>Coming Next</h2>
+<p>Now that you understand Namespaces and Contexts, the next lesson covers core Kubernetes concepts and vocabulary.</p>
 <!-- SOURCE: 3.s1.3.md -->
 <h1>File: 3.s1.3.md</h1>
+<h1>Location: pragraming/javaCore/java8</h1>
 <h1>Java 8 Core — Complete Step-by-Step Review</h1>
 <p>I'll walk through Java 8 from the ground up, in a logical learning order. Each step builds on the previous one.</p>
 <hr />
@@ -1322,526 +1699,673 @@ list.stream().parallel()
 <li>Give you a <strong>20-question quiz</strong> with answers</li>
 <li>Deep dive into any single step (e.g., custom <code>Spliterator</code>, advanced <code>Collector</code>, or <code>CompletableFuture</code> backpressure patterns)</li>
 </ul>
-<!-- SOURCE: 2.s2.2.md -->
-<h1>File: 2.s2.2.md</h1>
+<!-- SOURCE: 1.r1.md -->
+<h1>File: 1.r1.md</h1>
+<h1>Location: pragraming/spring/springBoot/interView</h1>
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>این چهار متد همه روی <code>EntityManager</code> کار می‌کنند و اثر اصلی‌شان روی <strong>Persistence Context</strong> است، نه مستقیماً روی دیتابیس. SQL معمولاً در زمان <strong>flush/commit</strong> اجرا می‌شود.</p>
-<h2>خلاصهٔ مقایسه</h2>
+<p>در Spring Boot، مفهوم <strong>Auto-Configuration</strong> یعنی Spring Boot با بررسی وابستگی‌های پروژه، کلاس‌های موجود در Classpath، تنظیمات و Beanهای تعریف‌شده توسط برنامه‌نویس، بسیاری از تنظیمات موردنیاز برنامه را به‌صورت خودکار انجام می‌دهد.</p>
+<p>به زبان ساده، به‌جای اینکه خودمان تمام Beanها و تنظیمات را دستی تعریف کنیم، Spring Boot تشخیص می‌دهد چه چیزهایی لازم داریم و آن‌ها را پیکربندی می‌کند.</p>
+<h1><strong>۱. Auto-Configuration چگونه فعال می‌شود؟</strong></h1>
+<p>وقتی یک پروژه Spring Boot می‌سازیم، معمولاً کلاس اصلی به این شکل است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@SpringBootApplication
+public class MyApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(
+            MyApplication.class, args
+        );
+    }
+}
+</code></pre>
+</div>
+<p>نکته مهم این است که Annotation زیر:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@SpringBootApplication
+</code></pre>
+</div>
+<p>در واقع ترکیبی از سه Annotation است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@SpringBootConfiguration
+@EnableAutoConfiguration
+@ComponentScan
+</code></pre>
+</div>
+<p>هرکدام وظیفه مشخصی دارند:</p>
 <table>
 <thead>
 <tr>
-<th>متد</th>
-<th>ورودی معمول</th>
-<th>اثر روی وضعیت</th>
-<th>SQL</th>
-<th>مقدار برگشتی</th>
-<th>کاربرد اصلی</th>
+<th>Annotation</th>
+<th>وظیفه</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>persist</code></td>
-<td>New</td>
-<td>New → Managed</td>
-<td>INSERT در flush</td>
-<td><code>void</code></td>
-<td>ثبت Entity جدید</td>
+<td><code>@SpringBootConfiguration</code></td>
+<td>مشخص‌کردن کلاس اصلی Configuration</td>
 </tr>
 <tr>
-<td><code>merge</code></td>
-<td>Detached/New/هر حالت</td>
-<td>یک <strong>کپی Managed</strong> برمی‌گرداند</td>
-<td>SELECT/INSERT/UPDATE در flush</td>
-<td>Entity Managed</td>
-<td>برگرداندن Detached به Managed</td>
+<td><code>@EnableAutoConfiguration</code></td>
+<td>فعال‌کردن Auto-Configuration</td>
 </tr>
 <tr>
-<td><code>refresh</code></td>
-<td>Managed</td>
-<td>وضعیت از DB دوباره خوانده می‌شود</td>
-<td>SELECT</td>
-<td><code>void</code></td>
-<td>دور ریختن تغییرات و همگام‌سازی با DB</td>
-</tr>
-<tr>
-<td><code>detach</code></td>
-<td>Managed</td>
-<td>Managed → Detached</td>
-<td>ندارد</td>
-<td><code>void</code></td>
-<td>توقف Track کردن یک Entity</td>
+<td><code>@ComponentScan</code></td>
+<td>اسکن و شناسایی Componentها</td>
 </tr>
 </tbody>
 </table>
-<hr />
-<h2>1. <code>persist</code></h2>
+<p>بنابراین موتور اصلی Auto-Configuration، Annotation زیر است:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">em.persist(entity);
+<pre><code>@EnableAutoConfiguration
 </code></pre>
 </div>
-<ul>
-<li>Entity جدید (New/Transient) را <strong>Managed</strong> می‌کند.</li>
-<li>INSERT معمولاً در flush یا commit انجام می‌شود؛ نه لزوماً همان لحظه.</li>
-<li>مقدار برگشتی ندارد (<code>void</code>).</li>
-<li>اگر Entity از قبل Managed باشد، معمولاً عملیات نادیده گرفته می‌شود.</li>
-<li>اگر Entity Detached باشد، معمولاً خطا می‌دهد؛ مثل <code>EntityExistsException</code> (ممکن است در persist یا flush).</li>
-<li>اگر Entity در وضعیت Removed باشد، طبق spec می‌تواند دوباره Managed شود، ولی معمولاً توصیه نمی‌شود.</li>
-<li><code>CascadeType.PERSIST</code> به روابط اعمال می‌شود.</li>
-</ul>
+<h1><strong>۲. مکانیزم Auto-Configuration چگونه کار می‌کند؟</strong></h1>
+<p>فرض کن در پروژه این Dependency را اضافه کرده‌ای:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">User u = new User();  // New
-em.persist(u);        // u حالا Managed است
-u.setName(&quot;Ali&quot;);     // تغییرات Track می‌شود
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
+&lt;/dependency&gt;
 </code></pre>
 </div>
-<p>نکتهٔ مهم: <code>persist</code> خود شیء را Managed می‌کند و همان شیء را تغییر وضعیت می‌دهد.</p>
-<hr />
-<h2>2. <code>merge</code></h2>
+<p>با اضافه‌شدن این Dependency، کتابخانه‌های مرتبط با JPA و Hibernate وارد Classpath می‌شوند.</p>
+<p>Spring Boot متوجه می‌شود که قابلیت JPA در دسترس است.</p>
+<p>سپس بررسی می‌کند:</p>
+<ol>
+<li>آیا کلاس‌های موردنیاز JPA در Classpath وجود دارند؟</li>
+<li>آیا Beanهای موردنیاز قبلاً توسط برنامه‌نویس تعریف شده‌اند؟</li>
+<li>آیا تنظیمات مربوط به JPA در Configuration موجود است؟</li>
+<li>آیا شرایط لازم برای فعال‌شدن Configuration برقرار است؟</li>
+</ol>
+<p>اگر شرایط برقرار باشند، Beanهای موردنیاز را ایجاد می‌کند.</p>
+<p>برای مثال:</p>
+<ul>
+<li><code>DataSource</code></li>
+<li><code>EntityManagerFactory</code></li>
+<li><code>JpaTransactionManager</code></li>
+</ul>
+<p>البته ایجاد هرکدام به شرایط و تنظیمات پروژه وابسته است.</p>
+<p><strong>اضافه‌شدن Dependency به پروژه</strong></p>
+<p><strong>بررسی Classpath</strong></p>
+<p><strong>بررسی Conditional Annotations</strong></p>
+<p><strong>بررسی Beanهای موجود</strong></p>
+<p><strong>ایجاد Beanهای موردنیاز</strong></p>
+<h1><strong>۳. نقش Conditional Annotations چیست؟</strong></h1>
+<p>این بخش مهم‌ترین قسمت Auto-Configuration است.</p>
+<p>Spring Boot از Annotationهای شرطی استفاده می‌کند تا تصمیم بگیرد یک Configuration باید فعال شود یا خیر.</p>
+<p>مهم‌ترین آن‌ها:</p>
+<table>
+<thead>
+<tr>
+<th>Annotation</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@ConditionalOnClass</code></td>
+<td>اگر کلاس مشخصی در Classpath وجود داشت</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnMissingBean</code></td>
+<td>اگر Bean مشخصی وجود نداشت</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnBean</code></td>
+<td>اگر Bean مشخصی وجود داشت</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnProperty</code></td>
+<td>اگر یک Property مقدار مشخصی داشت</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnWebApplication</code></td>
+<td>اگر برنامه یک Web Application بود</td>
+</tr>
+<tr>
+<td><code>@ConditionalOnResource</code></td>
+<td>اگر Resource مشخصی وجود داشت</td>
+</tr>
+</tbody>
+</table>
+<p>مثلاً:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">User managed = em.merge(detachedUser);
+<pre><code>@Configuration
+@ConditionalOnClass(DataSource.class)
+public class MyDatabaseConfiguration {
+
+    @Bean
+    @ConditionalOnMissingBean
+    public MyDatabaseService myDatabaseService() {
+        return new MyDatabaseService();
+    }
+}
 </code></pre>
 </div>
+<p>این Configuration دو شرط دارد:</p>
 <ul>
-<li>برای برگرداندن Entity Detached به چرخهٔ Managed استفاده می‌شود.</li>
-<li><strong>خود شیء ورودی را Managed نمی‌کند</strong>؛ یک <strong>کپی Managed</strong> برمی‌گرداند.</li>
-<li>اگر Entity Detached باشد، JPA ممکن است اول آن را از DB بخواند، سپس وضعیت شیء ورودی را روی کپی Managed اعمال کند و در flush UPDATE بزند.</li>
-<li>اگر Entity New باشد، یک نمونهٔ Managed جدید ساخته می‌شود و persist می‌شود.</li>
-<li>اگر Entity از قبل Managed باشد، معمولاً همان نمونه یا نمونهٔ Managed مربوطه برگردانده می‌شود.</li>
-<li>مقدار برگشتی را باید استفاده کنید:</li>
+<li>کلاس <code>DataSource</code> باید در Classpath موجود باشد.</li>
+<li>نباید قبلاً Beanای از نوع <code>MyDatabaseService</code> تعریف شده باشد.</li>
 </ul>
+<p>اگر هر دو شرط برقرار باشند، Spring Bean را ایجاد می‌کند.</p>
+<h1><strong>۴. آیا می‌توانیم Auto-Configuration را Override کنیم؟</strong></h1>
+<p>بله؛ این یکی از مهم‌ترین ویژگی‌های Spring Boot است.</p>
+<p>فرض کن Spring Boot قرار است یک Bean از نوع <code>DataSource</code> ایجاد کند.</p>
+<p>اما ما می‌خواهیم DataSource خودمان را تعریف کنیم.</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">User detached = ...;
-User managed = em.merge(detached);
-managed.setName(&quot;New Name&quot;); // این تغییر Track می‌شود
-// detached همچنان Detached است
+<pre><code>@Configuration
+public class DatabaseConfig {
+
+    @Bean
+    public DataSource dataSource() {
+
+        return DataSourceBuilder.create()
+            .url(&quot;jdbc:postgresql://localhost:5432/mydb&quot;)
+            .username(&quot;admin&quot;)
+            .password(&quot;123456&quot;)
+            .driverClassName(
+                &quot;org.postgresql.Driver&quot;
+            )
+            .build();
+    }
+}
 </code></pre>
 </div>
-<ul>
-<li><code>CascadeType.MERGE</code> به روابط اعمال می‌شود.</li>
-<li><code>merge</code> برای New هم کار می‌کند، ولی معمولاً برای New از <code>persist</code> استفاده می‌شود.</li>
-</ul>
-<p>نکتهٔ مهم: اگر نتیجهٔ <code>merge</code> را نادیده بگیرید، تغییرات بعدی روی شیء Detached Track نمی‌شوند.</p>
-<hr />
-<h2>3. <code>refresh</code></h2>
+<p>چون Bean از نوع <code>DataSource</code> را خودمان تعریف کرده‌ایم، Auto-Configuration مربوط به DataSource معمولاً به دلیل شرط <code>@ConditionalOnMissingBean</code> از ایجاد Bean جایگزین خودداری می‌کند.</p>
+<p><strong>اصل مهم:</strong></p>
+<p>Spring Boot به‌صورت پیش‌فرض تنظیمات لازم را فراهم می‌کند، اما اجازه می‌دهد آن‌ها را با تنظیمات خودمان جایگزین کنیم.</p>
+<h1><strong>۵. مثال عملی: Auto-Configuration در Spring MVC</strong></h1>
+<p>فرض کن این Dependency را اضافه می‌کنیم:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">em.refresh(managedEntity);
+<pre><code>&lt;dependency&gt;
+    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
+    &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
+&lt;/dependency&gt;
 </code></pre>
 </div>
+<p>Spring Boot با توجه به Dependencyهای موجود می‌تواند تنظیمات متداول Web Application را فراهم کند؛ از جمله:</p>
 <ul>
-<li>فقط روی Entity <strong>Managed</strong> معنا دارد.</li>
-<li>وضعیت فعلی Entity را از دیتابیس دوباره می‌خواند و روی همان نمونهٔ Managed می‌نویسد.</li>
-<li>تغییرات ذخیره‌نشدهٔ فعلی را دور می‌ریزد.</li>
-<li>برای دیدن تغییرات خارجی در DB یا بازگرداندن وضعیت به آخرین مقدار DB مفید است.</li>
-<li>مقدار برگشتی ندارد (<code>void</code>).</li>
-<li>در صورت نبود رکورد در DB معمولاً <code>EntityNotFoundException</code> می‌دهد.</li>
-<li>روی Entity Detached معمولاً <code>IllegalArgumentException</code> می‌دهد؛ برای Detached از <code>find</code> یا <code>merge</code> استفاده کنید.</li>
-<li>می‌تواند LockMode بگیرد:</li>
+<li>پیکربندی Spring MVC</li>
+<li>ثبت Handler Mappingها</li>
+<li>ثبت Handler Adapterها</li>
+<li>پیکربندی Message Converterها</li>
+<li>راه‌اندازی Embedded Tomcat در حالت پیش‌فرض</li>
 </ul>
+<p>در نتیجه لازم نیست برای راه‌اندازی یک REST API ساده، همه این موارد را دستی تعریف کنیم.</p>
+<p>مثلاً:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">em.refresh(entity, LockModeType.OPTIMISTIC);
+<pre><code>@RestController
+@RequestMapping(&quot;/users&quot;)
+public class UserController {
+
+    @GetMapping
+    public String getUsers() {
+        return &quot;List of users&quot;;
+    }
+}
 </code></pre>
 </div>
-<ul>
-<li><code>CascadeType.REFRESH</code> به روابط اعمال می‌شود.</li>
-</ul>
+<p>با همین کد می‌توانیم یک Endpoint داشته باشیم.</p>
+<h1><strong>۶. فایل‌های Auto-Configuration کجا هستند؟</strong></h1>
+<p>این سؤال برای مصاحبه بسیار مهم است.</p>
+<p>در نسخه‌های جدید Spring Boot، کلاس‌های Auto-Configuration معمولاً از طریق فایل زیر معرفی می‌شوند:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">User u = em.find(User.class, 1L); // Managed
-u.setName(&quot;Temp&quot;);
-em.refresh(u); // Name دوباره از DB خوانده می‌شود؛ Temp دور ریخته می‌شود
+<pre><code>META-INF/spring/
+    org.springframework.boot.autoconfigure.AutoConfiguration.imports
 </code></pre>
 </div>
-<p>تفاوت با <code>find</code>: <code>find</code> اگر Entity در Persistence Context باشد، همان را برمی‌گرداند و ممکن است به DB نزند؛ ولی <code>refresh</code> حتماً وضعیت را از DB بازخوانی می‌کند.</p>
-<hr />
-<h2>4. <code>detach</code></h2>
+<p>این فایل نام کلاس‌های Auto-Configuration را در اختیار Spring Boot قرار می‌دهد.</p>
+<p>برای مثال ممکن است نام کلاس‌هایی مانند این را در آن ببینی:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">em.detach(entity);
+<pre><code>org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
 </code></pre>
 </div>
-<ul>
-<li>Entity Managed را از Persistence Context خارج می‌کند و به <strong>Detached</strong> تبدیل می‌کند.</li>
-<li>هیچ SQL یا عملیات دیتابیسی انجام نمی‌دهد.</li>
-<li>مقدار برگشتی ندارد (<code>void</code>).</li>
-<li>بعد از detach، تغییرات Entity به‌صورت خودکار Track و ذخیره نمی‌شوند.</li>
-<li>اگر قبل از flush detach کنید، تغییرات ذخیره‌نشده از دست می‌روند.</li>
-<li>اگر تغییرات قبلاً flush شده باشند، در DB باقی می‌مانند.</li>
-<li><code>CascadeType.DETACH</code> به روابط اعمال می‌شود.</li>
-<li><code>detach</code> یک Entity را خارج می‌کند؛ <code>clear()</code> همه را Detached می‌کند و <code>close()</code> کل EntityManager را می‌بندد.</li>
-</ul>
+<p>در نسخه‌های قدیمی‌تر Spring Boot، از فایل زیر استفاده می‌شد:</p>
 <div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code class="language-java">User u = em.find(User.class, 1L); // Managed
-em.detach(u);                     // Detached
-u.setName(&quot;Ali&quot;);                 // ذخیره نمی‌شود
+<pre><code>META-INF/spring.factories
 </code></pre>
 </div>
-<p><code>detach</code> با <code>remove</code> فرق دارد: <code>remove</code> برای حذف علامت‌گذاری می‌کند، اما <code>detach</code> فقط Track شدن را متوقف می‌کند.</p>
-<hr />
-<h2>قاعدهٔ انتخاب سریع</h2>
-<ul>
-<li>Entity جدید داری؟ → <code>persist</code></li>
-<li>Entity Detached داری و می‌خواهی تغییراتش ذخیره شود؟ → <code>merge</code> و <strong>نتیجه‌اش را استفاده کن</strong></li>
-<li>می‌خواهی تغییرات فعلی را دور بریزی و از DB بخوانی؟ → <code>refresh</code></li>
-<li>می‌خواهی Entity دیگر Track نشود / read-only شود؟ → <code>detach</code></li>
-<li>می‌خواهی حذف شود؟ → <code>remove</code></li>
-</ul>
-<p>نکتهٔ کلی: همهٔ این وضعیت‌ها نسبت به یک Persistence Context فعال معنا دارند. بعد از commit یا close شدن EntityManager، Entityهای Managed معمولاً Detached می‌شوند.</p>
+<p>بنابراین نباید سازوکار نسخه‌های قدیمی و جدید را با هم اشتباه بگیریم.</p>
+<h1><strong>۷. چگونه بفهمیم Spring Boot چه Auto-Configurationهایی را فعال کرده است؟</strong></h1>
+<p>برای بررسی تصمیمات Spring Boot می‌توانیم از گزینه زیر استفاده کنیم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>debug=true
+</code></pre>
 </div>
-<!-- SOURCE: 1.md -->
-<h1>File: 1.md</h1>
-<!-- SOURCE: 2.s1.2.md -->
-<h1>File: 2.s1.2.md</h1>
-<p>Great — here’s a deeper Java 8 core review focused on the two areas I mentioned: <strong>advanced Stream collectors</strong> and <strong>CompletableFuture composition patterns</strong>.</p>
-<hr />
-<h2>1. Advanced Stream Collectors</h2>
-<p><code>Collectors</code> is the workhorse of terminal stream operations. Basic <code>toList()</code> is common, but Java 8’s collector API supports grouping, partitioning, mapping, reducing, and post-processing.</p>
-<h3>1.1 <code>toMap</code> — and duplicate-key handling</h3>
-<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
-    .collect(Collectors.toMap(
-        Person::getId,
-        Person::getName
-    ));
-</code></pre>
-<p>If two elements produce the same key, <code>toMap</code> throws <code>IllegalStateException</code>. Provide a merge function:</p>
-<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
-    .collect(Collectors.toMap(
-        Person::getId,
-        Person::getName,
-        (existing, replacement) -&gt; existing // keep first
-    ));
-</code></pre>
-<p>You can also specify the map supplier:</p>
-<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
-    .collect(Collectors.toMap(
-        Person::getId,
-        Person::getName,
-        (a, b) -&gt; a,
-        LinkedHashMap::new
-    ));
-</code></pre>
-<h3>1.2 <code>groupingBy</code> with downstream collectors</h3>
-<p><code>groupingBy</code> becomes powerful when you add a downstream collector.</p>
-<pre><code class="language-java">// Group people by department, then collect names
-Map&lt;String, List&lt;String&gt;&gt; namesByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.mapping(Person::getName, Collectors.toList())
-    ));
-</code></pre>
-<pre><code class="language-java">// Count people per department
-Map&lt;String, Long&gt; countByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.counting()
-    ));
-</code></pre>
-<pre><code class="language-java">// Average salary per department
-Map&lt;String, Double&gt; avgSalaryByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.averagingDouble(Person::getSalary)
-    ));
-</code></pre>
-<pre><code class="language-java">// Sum salaries per department
-Map&lt;String, Integer&gt; totalSalaryByDept = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.summingInt(Person::getSalary)
-    ));
-</code></pre>
-<pre><code class="language-java">// Group by department, then by role
-Map&lt;String, Map&lt;String, List&lt;Person&gt;&gt;&gt; byDeptThenRole = people.stream()
-    .collect(Collectors.groupingBy(
-        Person::getDepartment,
-        Collectors.groupingBy(Person::getRole)
-    ));
-</code></pre>
-<h3>1.3 <code>partitioningBy</code></h3>
-<p><code>partitioningBy</code> always returns a <code>Map&lt;Boolean, ...&gt;</code> with both <code>true</code> and <code>false</code> keys.</p>
-<pre><code class="language-java">Map&lt;Boolean, List&lt;Person&gt;&gt; partitioned = people.stream()
-    .collect(Collectors.partitioningBy(p -&gt; p.getSalary() &gt; 100_000));
-
-List&lt;Person&gt; highEarners = partitioned.get(true);
-List&lt;Person&gt; others = partitioned.get(false);
-</code></pre>
-<p>With downstream collector:</p>
-<pre><code class="language-java">Map&lt;Boolean, Long&gt; counts = people.stream()
-    .collect(Collectors.partitioningBy(
-        p -&gt; p.getSalary() &gt; 100_000,
-        Collectors.counting()
-    ));
-</code></pre>
-<h3>1.4 <code>joining</code></h3>
-<pre><code class="language-java">String names = people.stream()
-    .map(Person::getName)
-    .collect(Collectors.joining(&quot;, &quot;, &quot;[&quot;, &quot;]&quot;));
-// [Alice, Bob, Charlie]
-</code></pre>
-<h3>1.5 <code>collectingAndThen</code></h3>
-<p>Use <code>collectingAndThen</code> to post-process the collector result.</p>
-<pre><code class="language-java">List&lt;String&gt; immutableNames = people.stream()
-    .map(Person::getName)
-    .collect(Collectors.collectingAndThen(
-        Collectors.toList(),
-        Collections::unmodifiableList
-    ));
-</code></pre>
-<h3>1.6 <code>summarizingInt</code> / <code>summarizingDouble</code></h3>
-<pre><code class="language-java">IntSummaryStatistics stats = people.stream()
-    .collect(Collectors.summarizingInt(Person::getAge));
-
-System.out.println(stats.getCount());
-System.out.println(stats.getMin());
-System.out.println(stats.getMax());
-System.out.println(stats.getAverage());
-System.out.println(stats.getSum());
-</code></pre>
-<h3>1.7 Custom collector — when built-ins are not enough</h3>
-<p>A <code>Collector&lt;T, A, R&gt;</code> has:</p>
+<p>با اجرای برنامه، گزارشی به نام <strong>Condition Evaluation Report</strong> در خروجی نمایش داده می‌شود.</p>
+<p>این گزارش نشان می‌دهد:</p>
 <ul>
-<li><strong>supplier</strong> — creates the mutable accumulator</li>
-<li><strong>accumulator</strong> — adds one element</li>
-<li><strong>combiner</strong> — merges two accumulators for parallel streams</li>
-<li><strong>finisher</strong> — transforms accumulator into final result</li>
-<li><strong>characteristics</strong> — e.g. <code>CONCURRENT</code>, <code>UNORDERED</code></li>
+<li>کدام Auto-Configuration فعال شده است.</li>
+<li>کدام Configuration فعال نشده است.</li>
+<li>کدام شرط باعث فعال یا غیرفعال‌شدن آن شده است.</li>
 </ul>
-<p>Example: collect to an immutable <code>Set</code> without <code>collectingAndThen</code>:</p>
-<pre><code class="language-java">Collector&lt;String, ?, Set&lt;String&gt;&gt; toImmutableSet =
-    Collector.of(
-        HashSet::new,
-        Set::add,
-        (left, right) -&gt; { left.addAll(right); return left; },
-        Collections::unmodifiableSet
-    );
-</code></pre>
-<h3>1.8 Common Stream/Collector pitfalls</h3>
-<ul>
-<li><strong>Streams are single-use</strong>: a stream cannot be reused after a terminal operation.</li>
-<li><strong>Avoid side effects in <code>map</code>/<code>filter</code></strong>; prefer pure functions.</li>
-<li><strong>Parallel streams are not automatically faster</strong>; they help for CPU-bound, splittable, stateless workloads. Avoid for I/O and small collections.</li>
-<li><strong><code>groupingBy</code> does not preserve encounter order by default</strong> unless you use <code>LinkedHashMap::new</code> as the map supplier.</li>
-<li><strong><code>toMap</code> needs a merge function</strong> when duplicate keys are possible.</li>
-<li><strong><code>null</code> values in streams</strong> can cause <code>NullPointerException</code> in collectors like <code>toMap</code>; filter or wrap with <code>Optional</code>.</li>
-</ul>
-<hr />
-<h2>2. CompletableFuture Composition Patterns</h2>
-<p><code>CompletableFuture&lt;T&gt;</code> implements <code>Future&lt;T&gt;</code> and <code>CompletionStage&lt;T&gt;</code>. It supports non-blocking composition of asynchronous tasks.</p>
-<h3>2.1 Creating async tasks</h3>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; supply = CompletableFuture.supplyAsync(() -&gt; &quot;value&quot;);
-CompletableFuture&lt;Void&gt; run = CompletableFuture.runAsync(() -&gt; System.out.println(&quot;task&quot;));
-</code></pre>
-<p>By default, async methods use <code>ForkJoinPool.commonPool()</code>. For blocking I/O, pass a dedicated executor:</p>
-<pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(10);
+<p>این ابزار هنگام Debug کردن مشکلات Auto-Configuration بسیار مفید است.</p>
+<h1><strong>۸. جمع‌بندی مهم برای مصاحبه</strong></h1>
+<table>
+<thead>
+<tr>
+<th>سؤال</th>
+<th>پاسخ کوتاه</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Auto-Configuration چیست؟</td>
+<td>تنظیم خودکار Beanها براساس شرایط برنامه</td>
+</tr>
+<tr>
+<td>چگونه فعال می‌شود؟</td>
+<td>با <code>@EnableAutoConfiguration</code></td>
+</tr>
+<tr>
+<td><code>@SpringBootApplication</code> چه می‌کند؟</td>
+<td>ترکیب سه Annotation اصلی</td>
+</tr>
+<tr>
+<td>شرط فعال‌شدن Configuration چیست؟</td>
+<td>Conditional Annotations</td>
+</tr>
+<tr>
+<td>آیا می‌توانیم تنظیمات را Override کنیم؟</td>
+<td>بله، با تعریف Bean یا Configuration خودمان</td>
+</tr>
+<tr>
+<td>کلاس‌های Auto-Configuration چگونه پیدا می‌شوند؟</td>
+<td>از طریق فایل <code>AutoConfiguration.imports</code> در نسخه‌های جدید</td>
+</tr>
+</tbody>
+</table>
+<p>نکته طلایی مصاحبه</p>
+<p>Auto-Configuration به معنی ساختن تصادفی Beanها نیست؛ بلکه مجموعه‌ای از Configurationهای از پیش نوشته‌شده است که با استفاده از Conditional Annotations و بررسی محیط برنامه، تصمیم می‌گیرند چه Beanهایی باید ساخته شوند.</p>
+<h1><strong>۹. سؤال تمرینی مصاحبه</strong></h1>
+<p>فرض کن این دو Bean را داریم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Configuration
+public class AppConfig {
 
-CompletableFuture&lt;String&gt; future = CompletableFuture.supplyAsync(() -&gt; {
-    // blocking call
-    return callRemoteService();
-}, executor);
+    @Bean
+    public MyService myService() {
+        return new MyService();
+    }
+}
 </code></pre>
-<h3>2.2 <code>thenApply</code> vs <code>thenCompose</code></h3>
-<ul>
-<li><strong><code>thenApply</code></strong> transforms the result: <code>T -&gt; U</code></li>
-<li><strong><code>thenCompose</code></strong> flattens a future-returning function: <code>T -&gt; CompletableFuture&lt;U&gt;</code></li>
-</ul>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; nameFuture = CompletableFuture.supplyAsync(() -&gt; &quot;alice&quot;);
+</div>
+<p>و در یک Auto-Configuration دیگر:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@AutoConfiguration
+public class MyAutoConfiguration {
 
-CompletableFuture&lt;Integer&gt; lengthFuture = nameFuture
-    .thenApply(String::length); // String -&gt; Integer
+    @Bean
+    @ConditionalOnMissingBean(MyService.class)
+    public MyService defaultMyService() {
+        return new MyService();
+    }
+}
 </code></pre>
-<pre><code class="language-java">CompletableFuture&lt;User&gt; userFuture = CompletableFuture.supplyAsync(() -&gt; findUserId(&quot;alice&quot;))
-    .thenCompose(id -&gt; loadUserAsync(id)); // avoids CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;
-</code></pre>
-<p>If you used <code>thenApply</code> with a future-returning function, you would get <code>CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;</code>.</p>
-<h3>2.3 <code>thenCombine</code> — combine two independent futures</h3>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; firstName = CompletableFuture.supplyAsync(() -&gt; &quot;Alice&quot;);
-CompletableFuture&lt;String&gt; lastName = CompletableFuture.supplyAsync(() -&gt; &quot;Smith&quot;);
-
-CompletableFuture&lt;String&gt; fullName = firstName.thenCombine(
-    lastName,
-    (first, last) -&gt; first + &quot; &quot; + last
-);
-</code></pre>
-<h3>2.4 <code>allOf</code> and <code>anyOf</code></h3>
-<p><code>allOf</code> waits for all futures:</p>
-<pre><code class="language-java">CompletableFuture&lt;String&gt; f1 = CompletableFuture.supplyAsync(() -&gt; &quot;A&quot;);
-CompletableFuture&lt;String&gt; f2 = CompletableFuture.supplyAsync(() -&gt; &quot;B&quot;);
-CompletableFuture&lt;String&gt; f3 = CompletableFuture.supplyAsync(() -&gt; &quot;C&quot;);
-
-CompletableFuture&lt;Void&gt; all = CompletableFuture.allOf(f1, f2, f3);
-
-CompletableFuture&lt;List&lt;String&gt;&gt; results = all.thenApply(v -&gt;
-    Stream.of(f1, f2, f3)
-        .map(CompletableFuture::join)
-        .collect(Collectors.toList())
-);
-</code></pre>
-<p><code>anyOf</code> completes when any future completes:</p>
-<pre><code class="language-java">CompletableFuture&lt;Object&gt; any = CompletableFuture.anyOf(f1, f2, f3);
-</code></pre>
-<p>Note: <code>allOf</code> returns <code>CompletableFuture&lt;Void&gt;</code>, so you must join the individual futures to get results.</p>
-<h3>2.5 Exception handling</h3>
-<p>Three common patterns:</p>
-<pre><code class="language-java">// 1. exceptionally: recover with a fallback value
-CompletableFuture&lt;String&gt; recovered = future.exceptionally(ex -&gt; &quot;fallback&quot;);
-
-// 2. handle: transform result or exception
-CompletableFuture&lt;String&gt; handled = future.handle((result, ex) -&gt; {
-    if (ex != null) return &quot;error: &quot; + ex.getMessage();
-    return result;
-});
-
-// 3. whenComplete: observe result/exception without changing it
-CompletableFuture&lt;String&gt; observed = future.whenComplete((result, ex) -&gt; {
-    if (ex != null) log.error(&quot;failed&quot;, ex);
-    else log.info(&quot;result={}&quot;, result);
-});
-</code></pre>
-<p><code>handle</code> can change the result type; <code>whenComplete</code> preserves the original result or exception.</p>
-<h3>2.6 Async variants and thread execution</h3>
-<p>Methods ending in <code>Async</code> run the continuation on a thread pool:</p>
-<pre><code class="language-java">future.thenApplyAsync(fn);          // common pool
-future.thenApplyAsync(fn, executor); // custom executor
-</code></pre>
-<p>Without <code>Async</code>, the continuation may run on the thread that completed the previous stage, or the calling thread. For predictable behavior, use the <code>Async</code> variants with an explicit executor.</p>
-<h3>2.7 Practical composition pipeline</h3>
-<pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(8);
-
-CompletableFuture&lt;OrderSummary&gt; pipeline =
-    CompletableFuture.supplyAsync(() -&gt; loadOrder(orderId), executor)
-        .thenCompose(order -&gt; CompletableFuture.supplyAsync(
-            () -&gt; loadCustomer(order.getCustomerId()), executor))
-        .thenCombine(
-            CompletableFuture.supplyAsync(() -&gt; loadInventory(orderId), executor),
-            (customer, inventory) -&gt; new OrderSummary(customer, inventory)
-        )
-        .exceptionally(ex -&gt; {
-            log.error(&quot;order pipeline failed&quot;, ex);
-            return OrderSummary.empty();
-        })
-        .whenComplete((summary, ex) -&gt; executor.shutdown());
-</code></pre>
-<h3>2.8 Common <code>CompletableFuture</code> pitfalls</h3>
-<ul>
-<li><strong>Blocking on <code>join()</code>/<code>get()</code> defeats async composition</strong>; compose instead.</li>
-<li><strong>Do not use the common pool for blocking I/O</strong>; pass a dedicated executor.</li>
-<li><strong><code>thenApply</code> vs <code>thenCompose</code></strong>: use <code>thenCompose</code> when the function returns a <code>CompletableFuture</code>.</li>
-<li><strong><code>allOf</code> does not propagate individual results</strong>; join each future.</li>
-<li><strong>Exception handling is per-stage</strong>; an exception skips subsequent non-exception-handling stages until <code>exceptionally</code>/<code>handle</code>.</li>
-<li><strong>Java 8 lacks <code>orTimeout</code> and <code>completeOnTimeout</code></strong> — those arrived in Java 9.</li>
-</ul>
-<hr />
-<h3>Quick review checklist</h3>
-<ul>
-<li>Can you write <code>groupingBy</code> with a downstream <code>mapping</code>/<code>counting</code>/<code>averaging</code> collector?</li>
-<li>Can you explain <code>thenApply</code> vs <code>thenCompose</code> vs <code>thenCombine</code>?</li>
-<li>Can you recover from a failed future with <code>exceptionally</code> and <code>handle</code>?</li>
-<li>Do you know when to pass a custom <code>Executor</code> to <code>supplyAsync</code>?</li>
-<li>Can you collect parallel stream results with <code>allOf</code> and <code>join</code>?</li>
-</ul>
-<p>If you want, I can turn this into a set of practice questions or a compact cheat sheet.</p>
-<!-- SOURCE: 2.p.1.s4.3.md -->
-<h1>File: 2.p.1.s4.3.md</h1>
+</div>
+<p><strong>سؤال:</strong> وقتی برنامه اجرا می‌شود، چند Bean از نوع <code>MyService</code> ساخته خواهد شد؟ چرا؟</p>
+<p>پاسخ این سؤال به تو کمک می‌کند مفهوم <code>@ConditionalOnMissingBean</code> و نحوه Override کردن Auto-Configuration را واقعاً درک کنی.</p>
+</div>
+<!-- SOURCE: 3.r3.md -->
+<h1>File: 3.r3.md</h1>
+<h1>Location: pragraming/spring/springBoot/interView</h1>
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<h1>انتخاب پروژه برای تمرین عملی 🎯</h1>
-<p>عالی! قبل از انتخاب، یه سوال مهم:</p>
-<p><strong>compose های فعلیت چی هستن؟</strong> (مثلاً: WordPress + MySQL؟ Nextcloud؟ یه API؟) اگه بگی، پروژه‌ای انتخاب می‌کنیم که <strong>تداخل نداشته باشه</strong> و حتی بتونه <strong>مکمل</strong> باشه.</p>
-<hr />
-<h2>۴ گزینه پیشنهادی — با مزایا و معایب</h2>
-<h3>🥇 گزینه ۱: <strong>FastAPI + Postgres + Redis</strong> (پیشنهاد من)</h3>
-<p><strong>چرا بهترینه:</strong></p>
+<p>Annotation <code>@Transactional</code> در Spring برای مدیریت خودکار Transactionهای دیتابیس استفاده می‌شود؛ اما محدودیت‌هایی دارد که یکی از مهم‌ترین آن‌ها <strong>Self-invocation</strong> است.</p>
+<p>برای درک این موضوع، ابتدا باید بدانیم Spring چگونه Transaction را مدیریت می‌کند.</p>
+<h1><strong>۱. @Transactional چگونه کار می‌کند؟</strong></h1>
+<p>وقتی روی یک متد از <code>@Transactional</code> استفاده می‌کنیم، Spring معمولاً با استفاده از <strong>AOP Proxy</strong> اجرای آن متد را کنترل می‌کند.</p>
+<p>یعنی فراخوانی متد از Proxy عبور می‌کند و Proxy مسئول موارد زیر می‌شود:</p>
+<ol>
+<li>شروع Transaction یا پیوستن به Transaction موجود</li>
+<li>اجرای متد</li>
+<li>Commit در صورت موفقیت</li>
+<li>Rollback در صورت وقوع Exception مناسب</li>
+</ol>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Service
+public class UserService {
+
+    @Transactional
+    public void createUser(User user) {
+
+        userRepository.save(user);
+
+        // Other database operations
+    }
+}
+</code></pre>
+</div>
+<p>به‌صورت مفهومی، Spring چیزی شبیه این رفتار ایجاد می‌کند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>beginTransaction();
+
+try {
+    createUser(user);
+    commit();
+} catch (RuntimeException e) {
+    rollback();
+    throw e;
+}
+</code></pre>
+</div>
+<p>البته این فقط نمایش مفهومی است؛ پیاده‌سازی واقعی Spring از Transaction Manager و AOP استفاده می‌کند.</p>
+<h1><strong>۲. Self-invocation چیست؟</strong></h1>
+<p>Self-invocation یعنی یک متد داخل یک کلاس، متد دیگری از همان کلاس را مستقیماً فراخوانی کند.</p>
+<p>به مثال زیر توجه کن:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Service
+public class UserService {
+
+    public void registerUser(User user) {
+
+        saveUser(user);
+    }
+
+    @Transactional
+    public void saveUser(User user) {
+
+        userRepository.save(user);
+    }
+}
+</code></pre>
+</div>
+<p>شاید انتظار داشته باشیم وقتی <code>registerUser()</code> متد <code>saveUser()</code> را صدا می‌زند، Spring یک Transaction ایجاد کند.</p>
+<p>اما مشکل اینجاست:</p>
+<p><strong>فراخوانی داخلی متد از Proxy عبور نمی‌کند.</strong></p>
+<p>چرا؟</p>
+<p>چون <code>registerUser()</code> مستقیماً متد <code>saveUser()</code> را روی همان Object فراخوانی می‌کند.</p>
+<p><strong>فراخوانی عادی از خارج Bean</strong></p>
+<p>Controller</p>
+<p>Spring Proxy</p>
+<p>شروع Transaction</p>
+<p>UserService.saveUser()</p>
+<p><strong>فراخوانی داخلی (Self-invocation)</strong></p>
+<p>UserService.registerUser()</p>
+<p>UserService.saveUser()</p>
+<p>بدون عبور از Proxy</p>
+<p>در نتیجه، تنظیمات <code>@Transactional</code> روی <code>saveUser()</code> در این فراخوانی داخلی اعمال نمی‌شوند.</p>
+<p>البته اگر متد بیرونی خودش Transaction داشته باشد، متد داخلی همچنان داخل همان Transaction اجرا می‌شود؛ مشکل این است که تنظیمات اختصاصی متد داخلی از طریق Proxy اعمال نمی‌شوند.</p>
+<h1><strong>۳. راه‌حل Self-invocation چیست؟</strong></h1>
+<p>چند روش وجود دارد.</p>
+<h2><strong>روش اول: انتقال متد به یک Service دیگر (پیشنهاد اصلی)</strong></h2>
+<p>بهترین روش معمولاً جداسازی مسئولیت‌ها است.</p>
+<p>کلاس اول:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Service
+public class UserService {
+
+    @Autowired
+    private UserTransactionService transactionService;
+
+    public void registerUser(User user) {
+
+        transactionService.saveUser(user);
+    }
+}
+</code></pre>
+</div>
+<p>کلاس دوم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Service
+public class UserTransactionService {
+
+    @Transactional
+    public void saveUser(User user) {
+
+        userRepository.save(user);
+    }
+}
+</code></pre>
+</div>
+<p>حالا فراخوانی از Bean اول به Bean دوم از Proxy عبور می‌کند.</p>
+<p>راهکار پیشنهادی</p>
+<p>مزایا:</p>
 <ul>
-<li>✅ پایتون ساده و خوانا — تمرکزت روی Docker می‌مونه نه زبان</li>
-<li>✅ همه مفاهیم مهم رو پوشش می‌ده: web + db + cache</li>
-<li>✅ <code>HEALTHCHECK</code>, <code>depends_on</code>, volume, network — همه یه جا</li>
-<li>✅ multi-stage build معنی‌داره (build deps vs runtime)</li>
-<li>✅ آماده برای مرحله ۴ (Compose) هستش</li>
-<li>✅ کاربردی در دنیای واقعی</li>
+<li>معماری تمیزتر</li>
+<li>جداسازی مسئولیت‌ها</li>
+<li>تست‌پذیری بهتر</li>
+<li>قابل‌اعتماد بودن Transaction Management</li>
 </ul>
-<p><strong>چی یاد می‌گیری:</strong></p>
+<h2><strong>روش دوم: استفاده از Proxy خود Bean</strong></h2>
+<p>می‌توانیم Proxy خود Bean را تزریق کنیم و متد را از طریق آن صدا بزنیم.</p>
+<p>مثلاً:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Service
+public class UserService {
+
+    @Autowired
+    private UserService self;
+
+    public void registerUser(User user) {
+
+        self.saveUser(user);
+    }
+
+    @Transactional
+    public void saveUser(User user) {
+
+        userRepository.save(user);
+    }
+}
+</code></pre>
+</div>
+<p>در این حالت باید مطمئن باشیم <code>self</code> واقعاً Proxy مدیریت‌شده توسط Spring است.</p>
+<p>این روش نسبت به روش اول پیچیدگی بیشتری دارد و معمولاً پیشنهاد نمی‌شود.</p>
+<h2><strong>روش سوم: استفاده از AspectJ</strong></h2>
+<p>Spring علاوه بر Proxy-based AOP، امکان استفاده از AspectJ را نیز فراهم می‌کند.</p>
+<p>در AspectJ، Transaction Advice می‌تواند به‌صورت Bytecode Weaving اعمال شود؛ بنابراین مشکل Self-invocation به شکل Proxy-based وجود ندارد.</p>
+<p>اما پیکربندی و نگهداری آن پیچیده‌تر است.</p>
+<h1><strong>۴. سایر محدودیت‌های مهم @Transactional</strong></h1>
+<p>علاوه بر Self-invocation، چند محدودیت دیگر هم وجود دارد.</p>
+<h3><strong>محدودیت اول: Rollback روی Exceptionها</strong></h3>
+<p>به‌صورت پیش‌فرض در Spring:</p>
+<table>
+<thead>
+<tr>
+<th>نوع Exception</th>
+<th>رفتار پیش‌فرض</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RuntimeException</code></td>
+<td>Rollback</td>
+</tr>
+<tr>
+<td><code>Error</code></td>
+<td>Rollback</td>
+</tr>
+<tr>
+<td>Checked Exception</td>
+<td>Commit</td>
+</tr>
+</tbody>
+</table>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Transactional
+public void saveUser() throws IOException {
+
+    userRepository.save(user);
+
+    throw new IOException(&quot;File error&quot;);
+}
+</code></pre>
+</div>
+<p>در این مثال، چون <code>IOException</code> یک Checked Exception است، Spring به‌صورت پیش‌فرض Transaction را Rollback نمی‌کند.</p>
+<p>برای تغییر رفتار:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Transactional(rollbackFor = Exception.class)
+public void saveUser() throws IOException {
+
+    userRepository.save(user);
+
+    throw new IOException(&quot;File error&quot;);
+}
+</code></pre>
+</div>
+<p>حالا Exception باعث Rollback می‌شود.</p>
+<h3><strong>محدودیت دوم: متدهای Private</strong></h3>
+<p>در حالت استاندارد Proxy-based Spring AOP، متدهای <code>private</code> از طریق Proxy قابل Intercept نیستند.</p>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Service
+public class UserService {
+
+    public void register() {
+        save();
+    }
+
+    @Transactional
+    private void save() {
+        // Database operation
+    }
+}
+</code></pre>
+</div>
+<p>در این مثال <code>@Transactional</code> روی متد private اعمال نمی‌شود.</p>
+<p>بهتر است متد Transactional را در یک Bean جداگانه یا متد قابل فراخوانی از Proxy قرار دهیم.</p>
+<h3><strong>محدودیت سوم: تفاوت رفتار در Propagation</strong></h3>
+<p>فرض کن یک متد Transactional متد دیگری را فراخوانی می‌کند.</p>
+<p>نوع Propagation تعیین می‌کند که Transaction جدید ایجاد شود یا Transaction فعلی استفاده شود.</p>
+<p>مهم‌ترین حالت‌ها:</p>
+<table>
+<thead>
+<tr>
+<th>Propagation</th>
+<th>رفتار</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>REQUIRED</code></td>
+<td>استفاده از Transaction موجود یا ایجاد Transaction جدید</td>
+</tr>
+<tr>
+<td><code>REQUIRES_NEW</code></td>
+<td>ایجاد Transaction مستقل و تعلیق Transaction قبلی</td>
+</tr>
+<tr>
+<td><code>SUPPORTS</code></td>
+<td>استفاده از Transaction در صورت وجود</td>
+</tr>
+<tr>
+<td><code>MANDATORY</code></td>
+<td>الزام به وجود Transaction</td>
+</tr>
+<tr>
+<td><code>NOT_SUPPORTED</code></td>
+<td>اجرای متد بدون Transaction و تعلیق Transaction موجود</td>
+</tr>
+<tr>
+<td><code>NEVER</code></td>
+<td>خطا در صورت وجود Transaction</td>
+</tr>
+</tbody>
+</table>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Transactional(propagation = Propagation.REQUIRES_NEW)
+public void saveLog() {
+
+    logRepository.save(log);
+}
+</code></pre>
+</div>
+<p>نکته مهم: اگر این متد با Self-invocation فراخوانی شود، <code>REQUIRES_NEW</code> هم اعمال نخواهد شد؛ چون Proxy فرصت اجرای منطق Propagation را پیدا نمی‌کند.</p>
+<h3><strong>محدودیت چهارم: Transaction به معنی Rollback همه عملیات نیست</strong></h3>
+<p>فرض کن داخل یک Transaction این کارها را انجام می‌دهیم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Transactional
+public void processOrder() {
+
+    orderRepository.save(order);
+
+    emailService.sendEmail();
+
+    paymentGateway.charge();
+}
+</code></pre>
+</div>
+<p>اگر Transaction دیتابیس Rollback شود:</p>
 <ul>
-<li>Dockerfile بهینه پایتون (با <code>uv</code> یا <code>pip</code>)</li>
-<li>مدیریت secret و env</li>
-<li>اتصال به Postgres با volume</li>
-<li>کش با Redis</li>
-<li>اجرا با <code>uvicorn</code> غیر root</li>
-<li>Healthcheck برای DB</li>
+<li>عملیات دیتابیس می‌تواند Rollback شود.</li>
+<li>ایمیل ارسال‌شده برنمی‌گردد.</li>
+<li>پرداخت خارجی لزوماً برگشت داده نمی‌شود.</li>
 </ul>
-<hr />
-<h3>🥈 گزینه ۲: <strong>Node.js + Postgres</strong> (اگه Node بلدی)</h3>
-<p><strong>چرا خوبه:</strong></p>
-<ul>
-<li>✅ layer caching آموزش فوق‌العاده‌ای داره (<code>package.json</code> vs کد)</li>
-<li>✅ <code>node_modules</code> دردسر جالبی برای حل کردن داره</li>
-<li>✅ پرکاربردترین سناریو در دنیای واقعی</li>
-</ul>
-<p><strong>چی یاد می‌گیری:</strong></p>
-<ul>
-<li>Multi-stage با <code>npm ci</code> vs <code>npm install</code></li>
-<li><code>--mount=type=cache</code> برای npm</li>
-<li>Alpine vs slim vs distroless</li>
-<li>Build argument برای env</li>
-</ul>
-<hr />
-<h3>🥉 گزینه ۳: <strong>Go API + Postgres</strong> (اگه Go دوست داری)</h3>
-<p><strong>چرا خاصه:</strong></p>
-<ul>
-<li>✅ بهترین نمایش multi-stage: از ~۹۰۰MB به ~۱۵MB</li>
-<li>✅ <code>FROM scratch</code> رو عملاً می‌بینی</li>
-<li>✅ باینری استاتیک — یادگیری عمیق</li>
-<li>⚠️ اگه Go بلد نیستی، یه کم کندتر پیش می‌ره</li>
-</ul>
-<hr />
-<h3>گزینه ۴: <strong>پروژه خودت</strong> (اگه داری)</h3>
-<p>اگه یه پروژه واقعی (هر زبونی) داری که می‌خوای داکرایز کنی، بگو چی هست و با هم قدم به قدم داکرایزش می‌کنیم. <strong>بهترین حالت یادگیریه</strong> چون انگیزه واقعی داری.</p>
-<hr />
-<h2>پیشنهاد من: <strong>گزینه ۱ (FastAPI + Postgres + Redis)</strong></h2>
-<p>دلایل:</p>
+<p>چون Transaction دیتابیس به‌صورت خودکار عملیات سرویس‌های خارجی را کنترل نمی‌کند.</p>
+<p>برای چنین سیستم‌هایی ممکن است به الگوهایی مانند <strong>Saga Pattern</strong> یا <strong>Transactional Outbox Pattern</strong> نیاز داشته باشیم.</p>
+<h1><strong>۵. یک مثال مهم برای درک کامل Self-invocation</strong></h1>
+<p>فرض کن این کد را داریم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Service
+public class OrderService {
+
+    @Transactional
+    public void createOrder() {
+
+        orderRepository.save(new Order());
+
+        savePayment();
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void savePayment() {
+
+        paymentRepository.save(new Payment());
+    }
+}
+</code></pre>
+</div>
+<p><strong>سؤال: آیا </strong><code>savePayment()</code><strong> یک Transaction مستقل ایجاد می‌کند؟</strong></p>
+<p>خیر</p>
+<p>چون <code>savePayment()</code> از داخل همان کلاس فراخوانی شده و از Proxy عبور نمی‌کند.</p>
+<p>بنابراین <code>REQUIRES_NEW</code> اعمال نمی‌شود و عملیات پرداخت در Transaction فعلی <code>createOrder()</code> اجرا خواهد شد.</p>
+<p>اگر <code>createOrder()</code> با Rollback مواجه شود، عملیات ذخیره Payment نیز Rollback می‌شود.</p>
+<p>راه‌حل: انتقال <code>savePayment()</code> به یک Bean جداگانه و فراخوانی آن از طریق Spring Proxy.</p>
+<h1><strong>۶. نکات مهم برای مصاحبه</strong></h1>
+<p>این موارد را حتماً به خاطر بسپار:</p>
 <ol>
-<li><strong>کاملاً ایزوله از setup فعلیت</strong> — پورت و اسم جدا</li>
-<li><strong>پوشش همه مفاهیم مرحله ۲ و ۳ و ۴</strong></li>
-<li><strong>کاربردیه</strong> — این پترن تو خیلی از پروژه‌های واقعی تکرار می‌شه</li>
-<li><strong>ساده‌ست ولی سطحی نیست</strong></li>
-<li>اگه پایتون بلد نباشی، کدش آنقدر کم و خواناست که مشکلی نمی‌شه</li>
+<li>Spring معمولاً <code>@Transactional</code> را با AOP Proxy پیاده‌سازی می‌کند.</li>
+<li>Self-invocation باعث می‌شود فراخوانی داخلی از Proxy عبور نکند.</li>
+<li>در حالت پیش‌فرض، Checked Exception باعث Rollback نمی‌شود.</li>
+<li>متدهای Private در Proxy-based AOP قابل Intercept نیستند.</li>
+<li><code>REQUIRES_NEW</code> فقط وقتی کار می‌کند که فراخوانی از مسیر Transaction Interceptor عبور کند.</li>
+<li>عملیات خارجی مانند ارسال ایمیل و پرداخت بانکی با Rollback دیتابیس برنمی‌گردند.</li>
 </ol>
-<hr />
-<h2>اگه موافقی، این مسیر رو با هم می‌ریم:</h2>
-<h3>فاز A: ساخت پروژه پایه (بدون Docker)</h3>
+<h2><strong>سؤال تمرینی مصاحبه</strong></h2>
+<p>کد زیر را بررسی کن:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Service
+public class PaymentService {
+
+    @Transactional
+    public void processPayment() {
+
+        savePayment();
+
+        throw new RuntimeException(&quot;Failed&quot;);
+    }
+
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public void savePayment() {
+
+        paymentRepository.save(new Payment());
+    }
+}
+</code></pre>
+</div>
+<p>به این دو سؤال پاسخ بده:</p>
 <ol>
-<li>یه FastAPI ساده که به Postgres وصل می‌شه</li>
-<li>یه endpoint که از Redis کش می‌کنه</li>
-<li>تست محلی بدون Docker (تا مطمئن شیم کد درسته)</li>
+<li>آیا <code>savePayment()</code> دارای Transaction مستقل است؟</li>
+<li>وقتی <code>RuntimeException</code> اتفاق می‌افتد، اطلاعات Payment در دیتابیس باقی می‌ماند یا Rollback می‌شود؟</li>
 </ol>
-<h3>فاز B: Dockerfile برای اپ (مرحله ۲)</h3>
-<ol>
-<li>نسخه naive → ببینیم چقدر بزرگه</li>
-<li>نسخه بهینه با multi-stage</li>
-<li>اضافه کردن healthcheck، non-root، .dockerignore</li>
-<li>مقایسه حجم و سرعت</li>
-</ol>
-<h3>فاز C: اضافه کردن Postgres و Redis (مرحله ۳ و ۴)</h3>
-<ol>
-<li>اول دستی با <code>docker network</code> و <code>docker run</code></li>
-<li>بعد با Compose</li>
-<li>Volume برای Postgres</li>
-<li>env و secrets درست</li>
-</ol>
-<h3>فاز D: بهینه‌سازی و امنیت</h3>
-<ol>
-<li>اسکن با trivy</li>
-<li>user غیر root</li>
-<li>read-only filesystem</li>
-<li>resource limits</li>
-</ol>
-<hr />
-<h2>تصمیم نهایی با تو</h2>
-<p><strong>سوالات کوتاه:</strong></p>
-<ol>
-<li><strong>کدوم گزینه؟</strong> (۱ / ۲ / ۳ / ۴ / پیشنهاد خودت)</li>
-<li><strong>compose های فعلیت چی هستن؟</strong> (برای اینکه تداخل نداشته باشیم — مثلاً اگه Postgres روی 5432 اجراست، ما از 5433 استفاده می‌کنیم)</li>
-<li><strong>چقدر وقت داری؟</strong> (یه ساعت؟ چند روز؟ — بر اساسشون سرعت رو تنظیم می‌کنم)</li>
-</ol>
-<p>بگو، از همین الان شروع کنیم! 🚀</p>
+<p>این دقیقاً یکی از سؤال‌های مفهومی و پرتکرار مصاحبه‌های Spring است.</p>
 </div>
 <!-- SOURCE: 4.s5.4.md -->
 <h1>File: 4.s5.4.md</h1>
+<h1>Location: pragraming/jee/jsf_prime/interView</h1>
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <p>در JSF، دو مفهوم <strong>Converter</strong> و <strong>Validator</strong> برای کنترل و مدیریت داده‌های ورودی فرم استفاده می‌شوند.</p>
 <p>این دو بسیار مهم هستند، چون داده‌ای که کاربر در HTML وارد می‌کند معمولاً به شکل String به سرور ارسال می‌شود؛ در حالی که در Java ممکن است به <code>Integer</code>، <code>Date</code>، <code>BigDecimal</code> یا Objectهای دیگر نیاز داشته باشیم.</p>
@@ -2296,8 +2820,530 @@ public class UserBean {
 <p>در پروژه‌های واقعی بهتر است Converter و Validator را با Dependency Injection نیز آشنا باشی؛ مثلاً وقتی Validator نیاز دارد از Database بررسی کند که آیا یک Username قبلاً ثبت شده است یا خیر.</p>
 <p>برای چنین سناریویی باید نحوه استفاده از <code>@FacesValidator(managed = true)</code> در نسخه‌های جدید Jakarta Faces و تزریق سرویس با <code>@Inject</code> را یاد بگیری. این موضوع در پروژه‌های Enterprise بسیار کاربردی است.</p>
 </div>
+<!-- SOURCE: 2.s2.2.md -->
+<h1>File: 2.s2.2.md</h1>
+<h1>Location: pragraming/jee/jpa/interView</h1>
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<p>این چهار متد همه روی <code>EntityManager</code> کار می‌کنند و اثر اصلی‌شان روی <strong>Persistence Context</strong> است، نه مستقیماً روی دیتابیس. SQL معمولاً در زمان <strong>flush/commit</strong> اجرا می‌شود.</p>
+<h2>خلاصهٔ مقایسه</h2>
+<table>
+<thead>
+<tr>
+<th>متد</th>
+<th>ورودی معمول</th>
+<th>اثر روی وضعیت</th>
+<th>SQL</th>
+<th>مقدار برگشتی</th>
+<th>کاربرد اصلی</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>persist</code></td>
+<td>New</td>
+<td>New → Managed</td>
+<td>INSERT در flush</td>
+<td><code>void</code></td>
+<td>ثبت Entity جدید</td>
+</tr>
+<tr>
+<td><code>merge</code></td>
+<td>Detached/New/هر حالت</td>
+<td>یک <strong>کپی Managed</strong> برمی‌گرداند</td>
+<td>SELECT/INSERT/UPDATE در flush</td>
+<td>Entity Managed</td>
+<td>برگرداندن Detached به Managed</td>
+</tr>
+<tr>
+<td><code>refresh</code></td>
+<td>Managed</td>
+<td>وضعیت از DB دوباره خوانده می‌شود</td>
+<td>SELECT</td>
+<td><code>void</code></td>
+<td>دور ریختن تغییرات و همگام‌سازی با DB</td>
+</tr>
+<tr>
+<td><code>detach</code></td>
+<td>Managed</td>
+<td>Managed → Detached</td>
+<td>ندارد</td>
+<td><code>void</code></td>
+<td>توقف Track کردن یک Entity</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>1. <code>persist</code></h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">em.persist(entity);
+</code></pre>
+</div>
+<ul>
+<li>Entity جدید (New/Transient) را <strong>Managed</strong> می‌کند.</li>
+<li>INSERT معمولاً در flush یا commit انجام می‌شود؛ نه لزوماً همان لحظه.</li>
+<li>مقدار برگشتی ندارد (<code>void</code>).</li>
+<li>اگر Entity از قبل Managed باشد، معمولاً عملیات نادیده گرفته می‌شود.</li>
+<li>اگر Entity Detached باشد، معمولاً خطا می‌دهد؛ مثل <code>EntityExistsException</code> (ممکن است در persist یا flush).</li>
+<li>اگر Entity در وضعیت Removed باشد، طبق spec می‌تواند دوباره Managed شود، ولی معمولاً توصیه نمی‌شود.</li>
+<li><code>CascadeType.PERSIST</code> به روابط اعمال می‌شود.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">User u = new User();  // New
+em.persist(u);        // u حالا Managed است
+u.setName(&quot;Ali&quot;);     // تغییرات Track می‌شود
+</code></pre>
+</div>
+<p>نکتهٔ مهم: <code>persist</code> خود شیء را Managed می‌کند و همان شیء را تغییر وضعیت می‌دهد.</p>
+<hr />
+<h2>2. <code>merge</code></h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">User managed = em.merge(detachedUser);
+</code></pre>
+</div>
+<ul>
+<li>برای برگرداندن Entity Detached به چرخهٔ Managed استفاده می‌شود.</li>
+<li><strong>خود شیء ورودی را Managed نمی‌کند</strong>؛ یک <strong>کپی Managed</strong> برمی‌گرداند.</li>
+<li>اگر Entity Detached باشد، JPA ممکن است اول آن را از DB بخواند، سپس وضعیت شیء ورودی را روی کپی Managed اعمال کند و در flush UPDATE بزند.</li>
+<li>اگر Entity New باشد، یک نمونهٔ Managed جدید ساخته می‌شود و persist می‌شود.</li>
+<li>اگر Entity از قبل Managed باشد، معمولاً همان نمونه یا نمونهٔ Managed مربوطه برگردانده می‌شود.</li>
+<li>مقدار برگشتی را باید استفاده کنید:</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">User detached = ...;
+User managed = em.merge(detached);
+managed.setName(&quot;New Name&quot;); // این تغییر Track می‌شود
+// detached همچنان Detached است
+</code></pre>
+</div>
+<ul>
+<li><code>CascadeType.MERGE</code> به روابط اعمال می‌شود.</li>
+<li><code>merge</code> برای New هم کار می‌کند، ولی معمولاً برای New از <code>persist</code> استفاده می‌شود.</li>
+</ul>
+<p>نکتهٔ مهم: اگر نتیجهٔ <code>merge</code> را نادیده بگیرید، تغییرات بعدی روی شیء Detached Track نمی‌شوند.</p>
+<hr />
+<h2>3. <code>refresh</code></h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">em.refresh(managedEntity);
+</code></pre>
+</div>
+<ul>
+<li>فقط روی Entity <strong>Managed</strong> معنا دارد.</li>
+<li>وضعیت فعلی Entity را از دیتابیس دوباره می‌خواند و روی همان نمونهٔ Managed می‌نویسد.</li>
+<li>تغییرات ذخیره‌نشدهٔ فعلی را دور می‌ریزد.</li>
+<li>برای دیدن تغییرات خارجی در DB یا بازگرداندن وضعیت به آخرین مقدار DB مفید است.</li>
+<li>مقدار برگشتی ندارد (<code>void</code>).</li>
+<li>در صورت نبود رکورد در DB معمولاً <code>EntityNotFoundException</code> می‌دهد.</li>
+<li>روی Entity Detached معمولاً <code>IllegalArgumentException</code> می‌دهد؛ برای Detached از <code>find</code> یا <code>merge</code> استفاده کنید.</li>
+<li>می‌تواند LockMode بگیرد:</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">em.refresh(entity, LockModeType.OPTIMISTIC);
+</code></pre>
+</div>
+<ul>
+<li><code>CascadeType.REFRESH</code> به روابط اعمال می‌شود.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">User u = em.find(User.class, 1L); // Managed
+u.setName(&quot;Temp&quot;);
+em.refresh(u); // Name دوباره از DB خوانده می‌شود؛ Temp دور ریخته می‌شود
+</code></pre>
+</div>
+<p>تفاوت با <code>find</code>: <code>find</code> اگر Entity در Persistence Context باشد، همان را برمی‌گرداند و ممکن است به DB نزند؛ ولی <code>refresh</code> حتماً وضعیت را از DB بازخوانی می‌کند.</p>
+<hr />
+<h2>4. <code>detach</code></h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">em.detach(entity);
+</code></pre>
+</div>
+<ul>
+<li>Entity Managed را از Persistence Context خارج می‌کند و به <strong>Detached</strong> تبدیل می‌کند.</li>
+<li>هیچ SQL یا عملیات دیتابیسی انجام نمی‌دهد.</li>
+<li>مقدار برگشتی ندارد (<code>void</code>).</li>
+<li>بعد از detach، تغییرات Entity به‌صورت خودکار Track و ذخیره نمی‌شوند.</li>
+<li>اگر قبل از flush detach کنید، تغییرات ذخیره‌نشده از دست می‌روند.</li>
+<li>اگر تغییرات قبلاً flush شده باشند، در DB باقی می‌مانند.</li>
+<li><code>CascadeType.DETACH</code> به روابط اعمال می‌شود.</li>
+<li><code>detach</code> یک Entity را خارج می‌کند؛ <code>clear()</code> همه را Detached می‌کند و <code>close()</code> کل EntityManager را می‌بندد.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">User u = em.find(User.class, 1L); // Managed
+em.detach(u);                     // Detached
+u.setName(&quot;Ali&quot;);                 // ذخیره نمی‌شود
+</code></pre>
+</div>
+<p><code>detach</code> با <code>remove</code> فرق دارد: <code>remove</code> برای حذف علامت‌گذاری می‌کند، اما <code>detach</code> فقط Track شدن را متوقف می‌کند.</p>
+<hr />
+<h2>قاعدهٔ انتخاب سریع</h2>
+<ul>
+<li>Entity جدید داری؟ → <code>persist</code></li>
+<li>Entity Detached داری و می‌خواهی تغییراتش ذخیره شود؟ → <code>merge</code> و <strong>نتیجه‌اش را استفاده کن</strong></li>
+<li>می‌خواهی تغییرات فعلی را دور بریزی و از DB بخوانی؟ → <code>refresh</code></li>
+<li>می‌خواهی Entity دیگر Track نشود / read-only شود؟ → <code>detach</code></li>
+<li>می‌خواهی حذف شود؟ → <code>remove</code></li>
+</ul>
+<p>نکتهٔ کلی: همهٔ این وضعیت‌ها نسبت به یک Persistence Context فعال معنا دارند. بعد از commit یا close شدن EntityManager، Entityهای Managed معمولاً Detached می‌شوند.</p>
+</div>
+<!-- SOURCE: 1.md -->
+<h1>File: 1.md</h1>
+<h1>Location: important</h1>
+<!-- SOURCE: 2.s1.2.md -->
+<h1>File: 2.s1.2.md</h1>
+<p>Great — here’s a deeper Java 8 core review focused on the two areas I mentioned: <strong>advanced Stream collectors</strong> and <strong>CompletableFuture composition patterns</strong>.</p>
+<hr />
+<h2>1. Advanced Stream Collectors</h2>
+<p><code>Collectors</code> is the workhorse of terminal stream operations. Basic <code>toList()</code> is common, but Java 8’s collector API supports grouping, partitioning, mapping, reducing, and post-processing.</p>
+<h3>1.1 <code>toMap</code> — and duplicate-key handling</h3>
+<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
+    .collect(Collectors.toMap(
+        Person::getId,
+        Person::getName
+    ));
+</code></pre>
+<p>If two elements produce the same key, <code>toMap</code> throws <code>IllegalStateException</code>. Provide a merge function:</p>
+<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
+    .collect(Collectors.toMap(
+        Person::getId,
+        Person::getName,
+        (existing, replacement) -&gt; existing // keep first
+    ));
+</code></pre>
+<p>You can also specify the map supplier:</p>
+<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = people.stream()
+    .collect(Collectors.toMap(
+        Person::getId,
+        Person::getName,
+        (a, b) -&gt; a,
+        LinkedHashMap::new
+    ));
+</code></pre>
+<h3>1.2 <code>groupingBy</code> with downstream collectors</h3>
+<p><code>groupingBy</code> becomes powerful when you add a downstream collector.</p>
+<pre><code class="language-java">// Group people by department, then collect names
+Map&lt;String, List&lt;String&gt;&gt; namesByDept = people.stream()
+    .collect(Collectors.groupingBy(
+        Person::getDepartment,
+        Collectors.mapping(Person::getName, Collectors.toList())
+    ));
+</code></pre>
+<pre><code class="language-java">// Count people per department
+Map&lt;String, Long&gt; countByDept = people.stream()
+    .collect(Collectors.groupingBy(
+        Person::getDepartment,
+        Collectors.counting()
+    ));
+</code></pre>
+<pre><code class="language-java">// Average salary per department
+Map&lt;String, Double&gt; avgSalaryByDept = people.stream()
+    .collect(Collectors.groupingBy(
+        Person::getDepartment,
+        Collectors.averagingDouble(Person::getSalary)
+    ));
+</code></pre>
+<pre><code class="language-java">// Sum salaries per department
+Map&lt;String, Integer&gt; totalSalaryByDept = people.stream()
+    .collect(Collectors.groupingBy(
+        Person::getDepartment,
+        Collectors.summingInt(Person::getSalary)
+    ));
+</code></pre>
+<pre><code class="language-java">// Group by department, then by role
+Map&lt;String, Map&lt;String, List&lt;Person&gt;&gt;&gt; byDeptThenRole = people.stream()
+    .collect(Collectors.groupingBy(
+        Person::getDepartment,
+        Collectors.groupingBy(Person::getRole)
+    ));
+</code></pre>
+<h3>1.3 <code>partitioningBy</code></h3>
+<p><code>partitioningBy</code> always returns a <code>Map&lt;Boolean, ...&gt;</code> with both <code>true</code> and <code>false</code> keys.</p>
+<pre><code class="language-java">Map&lt;Boolean, List&lt;Person&gt;&gt; partitioned = people.stream()
+    .collect(Collectors.partitioningBy(p -&gt; p.getSalary() &gt; 100_000));
+
+List&lt;Person&gt; highEarners = partitioned.get(true);
+List&lt;Person&gt; others = partitioned.get(false);
+</code></pre>
+<p>With downstream collector:</p>
+<pre><code class="language-java">Map&lt;Boolean, Long&gt; counts = people.stream()
+    .collect(Collectors.partitioningBy(
+        p -&gt; p.getSalary() &gt; 100_000,
+        Collectors.counting()
+    ));
+</code></pre>
+<h3>1.4 <code>joining</code></h3>
+<pre><code class="language-java">String names = people.stream()
+    .map(Person::getName)
+    .collect(Collectors.joining(&quot;, &quot;, &quot;[&quot;, &quot;]&quot;));
+// [Alice, Bob, Charlie]
+</code></pre>
+<h3>1.5 <code>collectingAndThen</code></h3>
+<p>Use <code>collectingAndThen</code> to post-process the collector result.</p>
+<pre><code class="language-java">List&lt;String&gt; immutableNames = people.stream()
+    .map(Person::getName)
+    .collect(Collectors.collectingAndThen(
+        Collectors.toList(),
+        Collections::unmodifiableList
+    ));
+</code></pre>
+<h3>1.6 <code>summarizingInt</code> / <code>summarizingDouble</code></h3>
+<pre><code class="language-java">IntSummaryStatistics stats = people.stream()
+    .collect(Collectors.summarizingInt(Person::getAge));
+
+System.out.println(stats.getCount());
+System.out.println(stats.getMin());
+System.out.println(stats.getMax());
+System.out.println(stats.getAverage());
+System.out.println(stats.getSum());
+</code></pre>
+<h3>1.7 Custom collector — when built-ins are not enough</h3>
+<p>A <code>Collector&lt;T, A, R&gt;</code> has:</p>
+<ul>
+<li><strong>supplier</strong> — creates the mutable accumulator</li>
+<li><strong>accumulator</strong> — adds one element</li>
+<li><strong>combiner</strong> — merges two accumulators for parallel streams</li>
+<li><strong>finisher</strong> — transforms accumulator into final result</li>
+<li><strong>characteristics</strong> — e.g. <code>CONCURRENT</code>, <code>UNORDERED</code></li>
+</ul>
+<p>Example: collect to an immutable <code>Set</code> without <code>collectingAndThen</code>:</p>
+<pre><code class="language-java">Collector&lt;String, ?, Set&lt;String&gt;&gt; toImmutableSet =
+    Collector.of(
+        HashSet::new,
+        Set::add,
+        (left, right) -&gt; { left.addAll(right); return left; },
+        Collections::unmodifiableSet
+    );
+</code></pre>
+<h3>1.8 Common Stream/Collector pitfalls</h3>
+<ul>
+<li><strong>Streams are single-use</strong>: a stream cannot be reused after a terminal operation.</li>
+<li><strong>Avoid side effects in <code>map</code>/<code>filter</code></strong>; prefer pure functions.</li>
+<li><strong>Parallel streams are not automatically faster</strong>; they help for CPU-bound, splittable, stateless workloads. Avoid for I/O and small collections.</li>
+<li><strong><code>groupingBy</code> does not preserve encounter order by default</strong> unless you use <code>LinkedHashMap::new</code> as the map supplier.</li>
+<li><strong><code>toMap</code> needs a merge function</strong> when duplicate keys are possible.</li>
+<li><strong><code>null</code> values in streams</strong> can cause <code>NullPointerException</code> in collectors like <code>toMap</code>; filter or wrap with <code>Optional</code>.</li>
+</ul>
+<hr />
+<h2>2. CompletableFuture Composition Patterns</h2>
+<p><code>CompletableFuture&lt;T&gt;</code> implements <code>Future&lt;T&gt;</code> and <code>CompletionStage&lt;T&gt;</code>. It supports non-blocking composition of asynchronous tasks.</p>
+<h3>2.1 Creating async tasks</h3>
+<pre><code class="language-java">CompletableFuture&lt;String&gt; supply = CompletableFuture.supplyAsync(() -&gt; &quot;value&quot;);
+CompletableFuture&lt;Void&gt; run = CompletableFuture.runAsync(() -&gt; System.out.println(&quot;task&quot;));
+</code></pre>
+<p>By default, async methods use <code>ForkJoinPool.commonPool()</code>. For blocking I/O, pass a dedicated executor:</p>
+<pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(10);
+
+CompletableFuture&lt;String&gt; future = CompletableFuture.supplyAsync(() -&gt; {
+    // blocking call
+    return callRemoteService();
+}, executor);
+</code></pre>
+<h3>2.2 <code>thenApply</code> vs <code>thenCompose</code></h3>
+<ul>
+<li><strong><code>thenApply</code></strong> transforms the result: <code>T -&gt; U</code></li>
+<li><strong><code>thenCompose</code></strong> flattens a future-returning function: <code>T -&gt; CompletableFuture&lt;U&gt;</code></li>
+</ul>
+<pre><code class="language-java">CompletableFuture&lt;String&gt; nameFuture = CompletableFuture.supplyAsync(() -&gt; &quot;alice&quot;);
+
+CompletableFuture&lt;Integer&gt; lengthFuture = nameFuture
+    .thenApply(String::length); // String -&gt; Integer
+</code></pre>
+<pre><code class="language-java">CompletableFuture&lt;User&gt; userFuture = CompletableFuture.supplyAsync(() -&gt; findUserId(&quot;alice&quot;))
+    .thenCompose(id -&gt; loadUserAsync(id)); // avoids CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;
+</code></pre>
+<p>If you used <code>thenApply</code> with a future-returning function, you would get <code>CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;</code>.</p>
+<h3>2.3 <code>thenCombine</code> — combine two independent futures</h3>
+<pre><code class="language-java">CompletableFuture&lt;String&gt; firstName = CompletableFuture.supplyAsync(() -&gt; &quot;Alice&quot;);
+CompletableFuture&lt;String&gt; lastName = CompletableFuture.supplyAsync(() -&gt; &quot;Smith&quot;);
+
+CompletableFuture&lt;String&gt; fullName = firstName.thenCombine(
+    lastName,
+    (first, last) -&gt; first + &quot; &quot; + last
+);
+</code></pre>
+<h3>2.4 <code>allOf</code> and <code>anyOf</code></h3>
+<p><code>allOf</code> waits for all futures:</p>
+<pre><code class="language-java">CompletableFuture&lt;String&gt; f1 = CompletableFuture.supplyAsync(() -&gt; &quot;A&quot;);
+CompletableFuture&lt;String&gt; f2 = CompletableFuture.supplyAsync(() -&gt; &quot;B&quot;);
+CompletableFuture&lt;String&gt; f3 = CompletableFuture.supplyAsync(() -&gt; &quot;C&quot;);
+
+CompletableFuture&lt;Void&gt; all = CompletableFuture.allOf(f1, f2, f3);
+
+CompletableFuture&lt;List&lt;String&gt;&gt; results = all.thenApply(v -&gt;
+    Stream.of(f1, f2, f3)
+        .map(CompletableFuture::join)
+        .collect(Collectors.toList())
+);
+</code></pre>
+<p><code>anyOf</code> completes when any future completes:</p>
+<pre><code class="language-java">CompletableFuture&lt;Object&gt; any = CompletableFuture.anyOf(f1, f2, f3);
+</code></pre>
+<p>Note: <code>allOf</code> returns <code>CompletableFuture&lt;Void&gt;</code>, so you must join the individual futures to get results.</p>
+<h3>2.5 Exception handling</h3>
+<p>Three common patterns:</p>
+<pre><code class="language-java">// 1. exceptionally: recover with a fallback value
+CompletableFuture&lt;String&gt; recovered = future.exceptionally(ex -&gt; &quot;fallback&quot;);
+
+// 2. handle: transform result or exception
+CompletableFuture&lt;String&gt; handled = future.handle((result, ex) -&gt; {
+    if (ex != null) return &quot;error: &quot; + ex.getMessage();
+    return result;
+});
+
+// 3. whenComplete: observe result/exception without changing it
+CompletableFuture&lt;String&gt; observed = future.whenComplete((result, ex) -&gt; {
+    if (ex != null) log.error(&quot;failed&quot;, ex);
+    else log.info(&quot;result={}&quot;, result);
+});
+</code></pre>
+<p><code>handle</code> can change the result type; <code>whenComplete</code> preserves the original result or exception.</p>
+<h3>2.6 Async variants and thread execution</h3>
+<p>Methods ending in <code>Async</code> run the continuation on a thread pool:</p>
+<pre><code class="language-java">future.thenApplyAsync(fn);          // common pool
+future.thenApplyAsync(fn, executor); // custom executor
+</code></pre>
+<p>Without <code>Async</code>, the continuation may run on the thread that completed the previous stage, or the calling thread. For predictable behavior, use the <code>Async</code> variants with an explicit executor.</p>
+<h3>2.7 Practical composition pipeline</h3>
+<pre><code class="language-java">ExecutorService executor = Executors.newFixedThreadPool(8);
+
+CompletableFuture&lt;OrderSummary&gt; pipeline =
+    CompletableFuture.supplyAsync(() -&gt; loadOrder(orderId), executor)
+        .thenCompose(order -&gt; CompletableFuture.supplyAsync(
+            () -&gt; loadCustomer(order.getCustomerId()), executor))
+        .thenCombine(
+            CompletableFuture.supplyAsync(() -&gt; loadInventory(orderId), executor),
+            (customer, inventory) -&gt; new OrderSummary(customer, inventory)
+        )
+        .exceptionally(ex -&gt; {
+            log.error(&quot;order pipeline failed&quot;, ex);
+            return OrderSummary.empty();
+        })
+        .whenComplete((summary, ex) -&gt; executor.shutdown());
+</code></pre>
+<h3>2.8 Common <code>CompletableFuture</code> pitfalls</h3>
+<ul>
+<li><strong>Blocking on <code>join()</code>/<code>get()</code> defeats async composition</strong>; compose instead.</li>
+<li><strong>Do not use the common pool for blocking I/O</strong>; pass a dedicated executor.</li>
+<li><strong><code>thenApply</code> vs <code>thenCompose</code></strong>: use <code>thenCompose</code> when the function returns a <code>CompletableFuture</code>.</li>
+<li><strong><code>allOf</code> does not propagate individual results</strong>; join each future.</li>
+<li><strong>Exception handling is per-stage</strong>; an exception skips subsequent non-exception-handling stages until <code>exceptionally</code>/<code>handle</code>.</li>
+<li><strong>Java 8 lacks <code>orTimeout</code> and <code>completeOnTimeout</code></strong> — those arrived in Java 9.</li>
+</ul>
+<hr />
+<h3>Quick review checklist</h3>
+<ul>
+<li>Can you write <code>groupingBy</code> with a downstream <code>mapping</code>/<code>counting</code>/<code>averaging</code> collector?</li>
+<li>Can you explain <code>thenApply</code> vs <code>thenCompose</code> vs <code>thenCombine</code>?</li>
+<li>Can you recover from a failed future with <code>exceptionally</code> and <code>handle</code>?</li>
+<li>Do you know when to pass a custom <code>Executor</code> to <code>supplyAsync</code>?</li>
+<li>Can you collect parallel stream results with <code>allOf</code> and <code>join</code>?</li>
+</ul>
+<p>If you want, I can turn this into a set of practice questions or a compact cheat sheet.</p>
+<!-- SOURCE: 2.p.1.s4.3.md -->
+<h1>File: 2.p.1.s4.3.md</h1>
+<h1>Location: devOps/base/docker</h1>
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<h1>انتخاب پروژه برای تمرین عملی 🎯</h1>
+<p>عالی! قبل از انتخاب، یه سوال مهم:</p>
+<p><strong>compose های فعلیت چی هستن؟</strong> (مثلاً: WordPress + MySQL؟ Nextcloud؟ یه API؟) اگه بگی، پروژه‌ای انتخاب می‌کنیم که <strong>تداخل نداشته باشه</strong> و حتی بتونه <strong>مکمل</strong> باشه.</p>
+<hr />
+<h2>۴ گزینه پیشنهادی — با مزایا و معایب</h2>
+<h3>🥇 گزینه ۱: <strong>FastAPI + Postgres + Redis</strong> (پیشنهاد من)</h3>
+<p><strong>چرا بهترینه:</strong></p>
+<ul>
+<li>✅ پایتون ساده و خوانا — تمرکزت روی Docker می‌مونه نه زبان</li>
+<li>✅ همه مفاهیم مهم رو پوشش می‌ده: web + db + cache</li>
+<li>✅ <code>HEALTHCHECK</code>, <code>depends_on</code>, volume, network — همه یه جا</li>
+<li>✅ multi-stage build معنی‌داره (build deps vs runtime)</li>
+<li>✅ آماده برای مرحله ۴ (Compose) هستش</li>
+<li>✅ کاربردی در دنیای واقعی</li>
+</ul>
+<p><strong>چی یاد می‌گیری:</strong></p>
+<ul>
+<li>Dockerfile بهینه پایتون (با <code>uv</code> یا <code>pip</code>)</li>
+<li>مدیریت secret و env</li>
+<li>اتصال به Postgres با volume</li>
+<li>کش با Redis</li>
+<li>اجرا با <code>uvicorn</code> غیر root</li>
+<li>Healthcheck برای DB</li>
+</ul>
+<hr />
+<h3>🥈 گزینه ۲: <strong>Node.js + Postgres</strong> (اگه Node بلدی)</h3>
+<p><strong>چرا خوبه:</strong></p>
+<ul>
+<li>✅ layer caching آموزش فوق‌العاده‌ای داره (<code>package.json</code> vs کد)</li>
+<li>✅ <code>node_modules</code> دردسر جالبی برای حل کردن داره</li>
+<li>✅ پرکاربردترین سناریو در دنیای واقعی</li>
+</ul>
+<p><strong>چی یاد می‌گیری:</strong></p>
+<ul>
+<li>Multi-stage با <code>npm ci</code> vs <code>npm install</code></li>
+<li><code>--mount=type=cache</code> برای npm</li>
+<li>Alpine vs slim vs distroless</li>
+<li>Build argument برای env</li>
+</ul>
+<hr />
+<h3>🥉 گزینه ۳: <strong>Go API + Postgres</strong> (اگه Go دوست داری)</h3>
+<p><strong>چرا خاصه:</strong></p>
+<ul>
+<li>✅ بهترین نمایش multi-stage: از ~۹۰۰MB به ~۱۵MB</li>
+<li>✅ <code>FROM scratch</code> رو عملاً می‌بینی</li>
+<li>✅ باینری استاتیک — یادگیری عمیق</li>
+<li>⚠️ اگه Go بلد نیستی، یه کم کندتر پیش می‌ره</li>
+</ul>
+<hr />
+<h3>گزینه ۴: <strong>پروژه خودت</strong> (اگه داری)</h3>
+<p>اگه یه پروژه واقعی (هر زبونی) داری که می‌خوای داکرایز کنی، بگو چی هست و با هم قدم به قدم داکرایزش می‌کنیم. <strong>بهترین حالت یادگیریه</strong> چون انگیزه واقعی داری.</p>
+<hr />
+<h2>پیشنهاد من: <strong>گزینه ۱ (FastAPI + Postgres + Redis)</strong></h2>
+<p>دلایل:</p>
+<ol>
+<li><strong>کاملاً ایزوله از setup فعلیت</strong> — پورت و اسم جدا</li>
+<li><strong>پوشش همه مفاهیم مرحله ۲ و ۳ و ۴</strong></li>
+<li><strong>کاربردیه</strong> — این پترن تو خیلی از پروژه‌های واقعی تکرار می‌شه</li>
+<li><strong>ساده‌ست ولی سطحی نیست</strong></li>
+<li>اگه پایتون بلد نباشی، کدش آنقدر کم و خواناست که مشکلی نمی‌شه</li>
+</ol>
+<hr />
+<h2>اگه موافقی، این مسیر رو با هم می‌ریم:</h2>
+<h3>فاز A: ساخت پروژه پایه (بدون Docker)</h3>
+<ol>
+<li>یه FastAPI ساده که به Postgres وصل می‌شه</li>
+<li>یه endpoint که از Redis کش می‌کنه</li>
+<li>تست محلی بدون Docker (تا مطمئن شیم کد درسته)</li>
+</ol>
+<h3>فاز B: Dockerfile برای اپ (مرحله ۲)</h3>
+<ol>
+<li>نسخه naive → ببینیم چقدر بزرگه</li>
+<li>نسخه بهینه با multi-stage</li>
+<li>اضافه کردن healthcheck، non-root، .dockerignore</li>
+<li>مقایسه حجم و سرعت</li>
+</ol>
+<h3>فاز C: اضافه کردن Postgres و Redis (مرحله ۳ و ۴)</h3>
+<ol>
+<li>اول دستی با <code>docker network</code> و <code>docker run</code></li>
+<li>بعد با Compose</li>
+<li>Volume برای Postgres</li>
+<li>env و secrets درست</li>
+</ol>
+<h3>فاز D: بهینه‌سازی و امنیت</h3>
+<ol>
+<li>اسکن با trivy</li>
+<li>user غیر root</li>
+<li>read-only filesystem</li>
+<li>resource limits</li>
+</ol>
+<hr />
+<h2>تصمیم نهایی با تو</h2>
+<p><strong>سوالات کوتاه:</strong></p>
+<ol>
+<li><strong>کدوم گزینه؟</strong> (۱ / ۲ / ۳ / ۴ / پیشنهاد خودت)</li>
+<li><strong>compose های فعلیت چی هستن؟</strong> (برای اینکه تداخل نداشته باشیم — مثلاً اگه Postgres روی 5432 اجراست، ما از 5433 استفاده می‌کنیم)</li>
+<li><strong>چقدر وقت داری؟</strong> (یه ساعت؟ چند روز؟ — بر اساسشون سرعت رو تنظیم می‌کنم)</li>
+</ol>
+<p>بگو، از همین الان شروع کنیم! 🚀</p>
+</div>
 <!-- SOURCE: 3.md -->
 <h1>File: 3.md</h1>
+<h1>Location: split</h1>
 <h2>STEP 3 — Functional Interfaces</h2>
 <h3>3.1 Definition</h3>
 <p>An interface with <strong>exactly one abstract method</strong> (SAM). Default/static methods don't count.</p>
@@ -2383,1042 +3429,6 @@ Predicate&lt;String&gt; notEmpty = String::isEmpty.negate();      // or Predicat
 Predicate&lt;String&gt; longAndNotEmpty = notEmpty.and(s -&gt; s.length() &gt; 5);
 </code></pre>
 <hr />
-<!-- SOURCE: 2.s7.2.md -->
-<h1>File: 2.s7.2.md</h1>
-<p>Great! Windows, JS 7/10 — that’s a solid starting point. We can move at a good pace.</p>
-<h2>Review of your code</h2>
-<p>You did a lot right:</p>
-<ul>
-<li>Created two components: <code>Greeting</code> and <code>UserCard</code>.</li>
-<li>Used props correctly in the function parameters.</li>
-<li>Rendered multiple <code>Greeting</code> components.</li>
-<li>Used JSX expressions like <code>{name}</code>.</li>
-</ul>
-<p>Now let’s fix a few things.</p>
-<h3>Issues</h3>
-<ol>
-<li>
-<p><strong>Age is passed as a string, not a number.</strong><br />
-You wrote <code>age=&quot;35&quot;</code>. That sends the string <code>&quot;35&quot;</code>. For numbers, use curly braces: <code>age={35}</code>.</p>
-</li>
-<li>
-<p><strong>You only used <code>UserCard</code> once.</strong><br />
-The exercise asked for at least two. That helps you see how reusable components are.</p>
-</li>
-<li>
-<p><strong>You skipped the bonus.</strong><br />
-The bonus was: if <code>age &gt;= 18</code>, show <code>Adult</code>; otherwise <code>Minor</code>. Let’s add that.</p>
-</li>
-<li>
-<p><strong>No <code>key</code> prop needed yet</strong> because we’re not mapping over an array. That’s fine.</p>
-</li>
-</ol>
-<h3>Corrected <code>App.jsx</code></h3>
-<pre><code class="language-jsx">function Greeting({ name }) {
-  return &lt;h1&gt;Hello, {name}!&lt;/h1&gt;;
-}
-
-function UserCard({ name, role, age }) {
-  return (
-    &lt;div&gt;
-      &lt;h2&gt;{name}&lt;/h2&gt;
-      &lt;p&gt;Role: {role}&lt;/p&gt;
-      &lt;p&gt;Age: {age}&lt;/p&gt;
-      &lt;p&gt;Status: {age &gt;= 18 ? &quot;Adult&quot; : &quot;Minor&quot;}&lt;/p&gt;
-    &lt;/div&gt;
-  );
-}
-
-function App() {
-  return (
-    &lt;div&gt;
-      &lt;Greeting name=&quot;Alex&quot; /&gt;
-      &lt;Greeting name=&quot;Sam&quot; /&gt;
-      &lt;Greeting name=&quot;Taylor&quot; /&gt;
-
-      &lt;UserCard name=&quot;Ali&quot; role=&quot;manager&quot; age={35} /&gt;
-      &lt;UserCard name=&quot;Sara&quot; role=&quot;designer&quot; age={17} /&gt;
-    &lt;/div&gt;
-  );
-}
-
-export default App;
-</code></pre>
-<h3>What to notice</h3>
-<ul>
-<li><code>age={35}</code> passes a number.</li>
-<li><code>{age &gt;= 18 ? &quot;Adult&quot; : &quot;Minor&quot;}</code> is a ternary expression inside JSX. It’s a common way to do conditional rendering.</li>
-<li>Props are read-only. You never do <code>age = 20</code> inside <code>UserCard</code>.</li>
-</ul>
-<p>If that makes sense, we move on.</p>
-<hr />
-<h1>Lesson 2: State and events with <code>useState</code></h1>
-<h2>1. Why state?</h2>
-<p>So far, our components only display data passed from outside (props).<br />
-But real apps need to <strong>change</strong> over time: a counter, a form, a toggle, a list.</p>
-<p>In React, data that can change inside a component is called <strong>state</strong>.</p>
-<p>When state changes, React re-renders the component automatically.</p>
-<h2>2. The <code>useState</code> hook</h2>
-<p>We import it from React:</p>
-<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
-</code></pre>
-<p>Then inside a component:</p>
-<pre><code class="language-jsx">const [count, setCount] = useState(0);
-</code></pre>
-<ul>
-<li><code>count</code> is the current value.</li>
-<li><code>setCount</code> is the function you call to update it.</li>
-<li><code>0</code> is the initial value.</li>
-</ul>
-<p><strong>Never</strong> do <code>count = count + 1</code>. Always use the setter: <code>setCount(count + 1)</code>.</p>
-<h2>3. Example: a simple counter</h2>
-<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
-
-function Counter() {
-  const [count, setCount] = useState(0);
-
-  return (
-    &lt;div&gt;
-      &lt;h2&gt;Count: {count}&lt;/h2&gt;
-      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;+1&lt;/button&gt;
-      &lt;button onClick={() =&gt; setCount(count - 1)}&gt;-1&lt;/button&gt;
-      &lt;button onClick={() =&gt; setCount(0)}&gt;Reset&lt;/button&gt;
-    &lt;/div&gt;
-  );
-}
-
-export default Counter;
-</code></pre>
-<p>Use it in <code>App.jsx</code>:</p>
-<pre><code class="language-jsx">import Counter from &quot;./Counter&quot;;
-
-function App() {
-  return (
-    &lt;div&gt;
-      &lt;Counter /&gt;
-    &lt;/div&gt;
-  );
-}
-
-export default App;
-</code></pre>
-<h3>Key points</h3>
-<ul>
-<li><code>onClick</code> is a React event prop. It expects a function.</li>
-<li>We use an arrow function: <code>() =&gt; setCount(count + 1)</code>.<br />
-If we wrote <code>onClick={setCount(count + 1)}</code>, it would run immediately — wrong.</li>
-<li>Each <code>Counter</code> component has its own independent state.</li>
-</ul>
-<h2>4. Another example: toggle visibility</h2>
-<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
-
-function Toggle() {
-  const [isVisible, setIsVisible] = useState(true);
-
-  return (
-    &lt;div&gt;
-      &lt;button onClick={() =&gt; setIsVisible(!isVisible)}&gt;
-        {isVisible ? &quot;Hide&quot; : &quot;Show&quot;}
-      &lt;/button&gt;
-      {isVisible &amp;&amp; &lt;p&gt;Now you see me!&lt;/p&gt;}
-    &lt;/div&gt;
-  );
-}
-</code></pre>
-<ul>
-<li><code>!isVisible</code> flips true/false.</li>
-<li><code>{isVisible &amp;&amp; &lt;p&gt;...&lt;/p&gt;}</code> shows the paragraph only when <code>isVisible</code> is true.</li>
-</ul>
-<hr />
-<h2>Your exercise for Lesson 2</h2>
-<ol>
-<li>Create a new file <code>src/Counter.jsx</code> and paste the <code>Counter</code> component.</li>
-<li>Import and use it in <code>App.jsx</code>.</li>
-<li>Add a fourth button: <code>+5</code>.</li>
-<li>Create another component <code>src/Toggle.jsx</code> with the toggle example.</li>
-<li>Add <code>Toggle</code> to <code>App.jsx</code> below <code>Counter</code>.</li>
-<li>Bonus: Make a <code>Greeting</code> component that asks for your name in an <code>&lt;input&gt;</code>.<br />
-When you type, it shows <code>Hello, [name]!</code> below.<br />
-Hint: use <code>useState</code> for the input value and <code>onChange</code>.</li>
-</ol>
-<p>Example for the bonus:</p>
-<pre><code class="language-jsx">import { useState } from &quot;react&quot;;
-
-function NameInput() {
-  const [name, setName] = useState(&quot;&quot;);
-
-  return (
-    &lt;div&gt;
-      &lt;input
-        value={name}
-        onChange={(e) =&gt; setName(e.target.value)}
-        placeholder=&quot;Type your name&quot;
-      /&gt;
-      &lt;p&gt;Hello, {name}!&lt;/p&gt;
-    &lt;/div&gt;
-  );
-}
-</code></pre>
-<p>Try it yourself first. When you’re done, send me your <code>App.jsx</code>, <code>Counter.jsx</code>, <code>Toggle.jsx</code>, and the bonus code if you attempted it. If you get any errors, paste them exactly.</p>
-<p>Then we’ll go to Lesson 3: <strong>lists, keys, and rendering multiple items</strong>.</p>
-<!-- SOURCE: lesson-02-namespaces-and-contexts.md -->
-<h1>File: lesson-02-namespaces-and-contexts.md</h1>
-<hr />
-<h2>title: Lesson 2 - Namespaces and Contexts
-module: 01 Fundamentals
-lesson: 2
-status: Complete
-tags: [kubernetes, fundamentals, namespaces, contexts, resourcequotas, limitrange, kubeconfig, multi-tenancy]</h2>
-<h1>Lesson 23 - Namespaces and Contexts</h1>
-<h2>Table of Contents</h2>
-<ul>
-<li><a href="#learning-objectives">Learning Objectives</a></li>
-<li><a href="#prerequisites">Prerequisites</a></li>
-<li><a href="#real-world-motivation">Real-world Motivation</a></li>
-<li><a href="#core-concepts">Core Concepts</a></li>
-<li><a href="#architecture">Architecture</a></li>
-<li><a href="#ascii-diagrams">ASCII Diagrams</a></li>
-<li><a href="#standalone-diagrams">Standalone Diagrams</a></li>
-<li><a href="#hands-on">Hands-on</a></li>
-<li><a href="#commands">Commands</a></li>
-<li><a href="#yaml-explanation">YAML Explanation</a></li>
-<li><a href="#production-notes">Production Notes</a></li>
-<li><a href="#best-practices">Best Practices</a></li>
-<li><a href="#common-mistakes">Common Mistakes</a></li>
-<li><a href="#troubleshooting">Troubleshooting</a></li>
-<li><a href="#interview-questions">Interview Questions</a></li>
-<li><a href="#scenario-questions">Scenario Questions</a></li>
-<li><a href="#quiz">Quiz</a></li>
-<li><a href="#revision">Revision</a></li>
-<li><a href="#cheat-sheet">Cheat Sheet</a></li>
-<li><a href="#references">References</a></li>
-<li><a href="#related-lessons">Related Lessons</a></li>
-<li><a href="#coming-next">Coming Next</a></li>
-</ul>
-<hr />
-<h2>Learning Objectives</h2>
-<p>By the end of this lesson you will be able to:</p>
-<ul>
-<li>Explain what a Namespace is and how it provides logical isolation.</li>
-<li>Use ResourceQuotas to prevent teams from consuming all cluster resources.</li>
-<li>Describe what a Context is and how to use kubeconfig to switch between Namespaces effortlessly.</li>
-<li>Explain how the API Server's Admission Controller enforces quotas.</li>
-</ul>
-<h2>Prerequisites</h2>
-<ul>
-<li>Completion of Lessons 1 through 22.</li>
-<li>A running kind cluster.</li>
-<li>kubectl installed and configured.</li>
-</ul>
-<h2>Real-world Motivation</h2>
-<h3>The Noisy Neighbor &amp; The Messy Desk</h3>
-<p>Imagine a cluster with 100 microservices, all deployed to the default namespace.</p>
-<ul>
-<li>When you run <code>kubectl get pods</code>, you see a massive list of 100 pods. You can't tell which belongs to the frontend team and which belongs to the billing team.</li>
-<li>The data-science team deploys a massive machine learning job that accidentally consumes 100% of the cluster's CPU. The frontend team's web servers crash because there are no resources left.</li>
-</ul>
-<h3>Why This Exists</h3>
-<p>Kubernetes needed a way to support multi-tenancy within a single cluster. Namespaces allow you to group resources logically. ResourceQuotas ensure that one team cannot starve another team of resources. Contexts allow engineers to switch their focus to a specific namespace so they don't accidentally run a command in the wrong environment.</p>
-<h3>Real Company Examples</h3>
-<p><strong>SaaS Companies:</strong> Many SaaS companies provide a dedicated Namespace to each of their enterprise customers. Customer A gets namespace <code>tenant-a</code>, Customer B gets <code>tenant-b</code>. They apply a ResourceQuota so Customer A can only use 10 CPUs. They apply strict RBAC so Customer A's users can't even view <code>tenant-b</code>. This allows them to run 100 customers on one large cluster cheaply, instead of buying 100 small clusters.</p>
-<h2>Core Concepts</h2>
-<h3>Explain Like I'm 12</h3>
-<p>Imagine a big office building. The building is the Cluster. A Namespace is a floor in the building. The frontend team gets the 1st floor, the backend team gets the 2nd floor. They can't see each other's desks (Pods). A ResourceQuota is the building manager telling each floor, &quot;You are only allowed to use 100 amps of electricity. If you try to plug in too many computers, your circuit breaker trips.&quot; A Context is your keycard. It is programmed to take the elevator straight to your floor automatically, so you don't have to press the button every morning.</p>
-<h3>Explain Like I'm a Junior Engineer</h3>
-<p>A Namespace is a way to group resources in Kubernetes. You can have a Pod named <code>api-server</code> in the <code>dev</code> namespace, and another Pod named <code>api-server</code> in the <code>prod</code> namespace, and they won't conflict.</p>
-<p>A ResourceQuota is a policy applied to a Namespace that limits the total amount of CPU or RAM.</p>
-<p>A Context is a setting in your kubeconfig file that changes your default namespace, so you don't have to type <code>-n dev</code> on every single command.</p>
-<h3>Explain Technically</h3>
-<ul>
-<li><strong>Namespace:</strong> A core Kubernetes object. When you run <code>kubectl get pods</code>, the API Server filters by the namespace in your current context.</li>
-<li><strong>ResourceQuota:</strong> Enforced by the ResourceQuota admission controller. When a Pod is created, the API Server intercepts it and checks if adding its requests would exceed the namespace's quota. If so, the API Server rejects the request with a 403 Forbidden.</li>
-<li><strong>Context:</strong> A tuple of (Cluster, User, Namespace) stored in the kubeconfig file. <code>kubectl config use-context &lt;name&gt;</code> changes the current tuple.</li>
-</ul>
-<h3>How Kubernetes Implements It Internally</h3>
-<p>Namespaces are just a string in the <code>metadata.namespace</code> field. The ResourceQuotaController runs in the background, continuously checking resource usage against quotas, but the hard enforcement happens synchronously at the API Server's admission phase during object creation.</p>
-<h3>Why Kubernetes Was Designed That Way</h3>
-<p>Kubernetes was designed to support multi-tenancy. Namespaces allow multiple teams or environments to share a single cluster. ResourceQuotas ensure fair resource allocation. Contexts make it easy for engineers to work in the correct namespace without accidental cross-namespace operations.</p>
-<h2>Architecture</h2>
-<pre><code>[ Cluster ]
-   |
-   +---&gt; [ Namespace: team-a ] (Quota: 2 CPU)
-   |       +-&gt; [ Pod 1 (Req: 1 CPU) ]
-   |       +-&gt; [ Pod 2 (Req: 1 CPU) ]
-   |       +-&gt; [ Pod 3 (Req: 1 CPU) ] ---&gt; API Server: &quot;Forbidden! Quota Exceeded!&quot;
-   |
-   +---&gt; [ Namespace: team-b ] (Quota: 5 CPU)
-           +-&gt; [ Pod 1 (Req: 2 CPU) ]
-</code></pre>
-<h3>Terminology</h3>
-<table>
-<thead>
-<tr>
-<th>Term</th>
-<th>Definition</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Namespace</td>
-<td>A logical cluster partition used to group and isolate resources.</td>
-</tr>
-<tr>
-<td>ResourceQuota</td>
-<td>An object that limits the total resource consumption in a namespace.</td>
-</tr>
-<tr>
-<td>LimitRange</td>
-<td>An object that sets min/max/default resource limits for individual pods.</td>
-</tr>
-<tr>
-<td>Context</td>
-<td>A kubeconfig entry linking a user to a cluster and namespace.</td>
-</tr>
-</tbody>
-</table>
-<h3>How It Works Internally</h3>
-<ol>
-<li>You create a Namespace named <code>team-alpha</code>.</li>
-<li>You create a ResourceQuota in <code>team-alpha</code> limiting CPU to 1 core.</li>
-<li>You run <code>kubectl create namespace team-alpha</code> and <code>kubectl apply -f quota.yaml</code>.</li>
-<li>You create a Pod in <code>team-alpha</code> requesting 500m CPU.</li>
-<li>The API Server's Admission Controller checks the quota: 500m (existing) + 500m (new) = 1000m (1 core). This is exactly the limit. The Pod is allowed.</li>
-<li>You create a second Pod requesting 1 CPU.</li>
-<li>The Admission Controller checks: 500m (existing) + 1000m (new) = 1500m. This exceeds the 1000m limit.</li>
-<li>The API Server instantly returns 403 Forbidden: exceeded quota. The Pod is never saved to etcd.</li>
-</ol>
-<h3>Step-by-Step Workflow</h3>
-<ol>
-<li>Admin creates a Namespace.</li>
-<li>Admin creates a ResourceQuota for that Namespace.</li>
-<li>Admin creates a Context pointing to that Namespace.</li>
-<li>Developer switches to the Context.</li>
-<li>Developer deploys Pods. If they exceed the quota, the API Server rejects them.</li>
-</ol>
-<h3>Lifecycle</h3>
-<table>
-<thead>
-<tr>
-<th>State</th>
-<th>Description</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Creation</td>
-<td>Namespace is created. It exists forever until explicitly deleted.</td>
-</tr>
-<tr>
-<td>Deletion</td>
-<td>Deleting a namespace deletes all resources inside it. This is extremely dangerous.</td>
-</tr>
-<tr>
-<td>Quota Enforcement</td>
-<td>Active continuously. If a quota is lowered below current usage, existing pods are not killed, but no new pods can be created.</td>
-</tr>
-</tbody>
-</table>
-<h3>Resource Namespacing</h3>
-<table>
-<thead>
-<tr>
-<th>Resource Type</th>
-<th>Namespaced?</th>
-<th>Example</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Pods</td>
-<td>Yes</td>
-<td><code>kubectl get pods -n default</code></td>
-</tr>
-<tr>
-<td>Services</td>
-<td>Yes</td>
-<td><code>kubectl get svc -n kube-system</code></td>
-</tr>
-<tr>
-<td>Deployments</td>
-<td>Yes</td>
-<td><code>kubectl get deploy -n prod</code></td>
-</tr>
-<tr>
-<td>Nodes</td>
-<td>No</td>
-<td><code>kubectl get nodes</code> (Cluster-scoped)</td>
-</tr>
-<tr>
-<td>PersistentVolumes</td>
-<td>No</td>
-<td><code>kubectl get pv</code> (Cluster-scoped)</td>
-</tr>
-<tr>
-<td>StorageClasses</td>
-<td>No</td>
-<td><code>kubectl get sc</code> (Cluster-scoped)</td>
-</tr>
-</tbody>
-</table>
-<h3>Common Myths</h3>
-<table>
-<thead>
-<tr>
-<th>Myth</th>
-<th>Fact</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>&quot;Namespaces provide network isolation.&quot;</td>
-<td>False. Namespaces are a logical grouping, not a network boundary. By default, Pod A in Namespace X can ping Pod B in Namespace Y. You need a NetworkPolicy to create a network boundary.</td>
-</tr>
-<tr>
-<td>&quot;ResourceQuotas limit how much CPU a Pod can use.&quot;</td>
-<td>False. Quotas limit the sum of requests in a namespace. To limit an individual Pod's CPU usage, you use <code>resources.limits</code>.</td>
-</tr>
-</tbody>
-</table>
-<h2>ASCII Diagrams</h2>
-<p>Mental Model: A Namespace is a room in a house. A ResourceQuota is the circuit breaker for that room. A Context is your habit of always walking into the living room first when you get home.</p>
-<pre><code>[ kubectl config use-context alpha-context ]
-      |
-      v (Sets default namespace to team-alpha)
-[ kubectl get pods ] -&gt; (Queries API Server for team-alpha pods only)
-</code></pre>
-<h2>Hands-on</h2>
-<h3>Objective</h3>
-<p>Create a Namespace, lock it down with a ResourceQuota, set up a Context, and then try to exceed the quota.</p>
-<h3>Step 1: Create a Namespace and Context</h3>
-<pre><code class="language-bash">kubectl create namespace team-alpha
-
-kubectl config set-context alpha-context --namespace=team-alpha --cluster=kind-$(kind get clusters) --user=kind-$(kind get clusters)
-kubectl config use-context alpha-context
-</code></pre>
-<p>Verify it worked:</p>
-<pre><code class="language-bash">kubectl config current-context
-kubectl get pods
-</code></pre>
-<p>(It should say <code>alpha-context</code> and <code>No resources found in team-alpha namespace.</code>)</p>
-<h3>Step 2: Apply a ResourceQuota</h3>
-<p>Create <code>quota.yaml</code>:</p>
-<pre><code class="language-yaml">apiVersion: v1
-kind: ResourceQuota
-metadata:
-  name: compute-quota
-  namespace: team-alpha
-spec:
-  hard:
-    requests.cpu: &quot;1&quot;
-    requests.memory: 1Gi
-    limits.cpu: &quot;2&quot;
-    limits.memory: 2Gi
-</code></pre>
-<p><strong>Field Explanation:</strong></p>
-<ul>
-<li><code>hard</code>: The hard limits for the namespace.</li>
-<li><code>requests.cpu</code>: The sum of all Pod CPU requests in this namespace cannot exceed 1 core.</li>
-</ul>
-<p>Apply it:</p>
-<pre><code class="language-bash">kubectl apply -f quota.yaml
-</code></pre>
-<h3>Step 3: Test the Quota (The Good)</h3>
-<p>Deploy a Pod that requests 500m (half a CPU):</p>
-<pre><code class="language-bash">kubectl run good-pod --image=nginx:alpine --requests=&quot;cpu=500m,memory=256Mi&quot; --limits=&quot;cpu=1,memory=512Mi&quot;
-</code></pre>
-<p>Verify it's running:</p>
-<pre><code class="language-bash">kubectl get pods
-</code></pre>
-<h3>Step 4: Break Things on Purpose</h3>
-<p>Try to deploy a second Pod that requests 1 full CPU:</p>
-<pre><code class="language-bash">kubectl run bad-pod --image=nginx:alpine --requests=&quot;cpu=1,memory=256Mi&quot; --limits=&quot;cpu=1,memory=512Mi&quot;
-</code></pre>
-<p><strong>Your Task:</strong></p>
-<ul>
-<li>What happened when you tried to run the <code>bad-pod</code> command? Did it give you an error in the terminal immediately, or did it hang?</li>
-<li>Run <code>kubectl get pods</code>. Does <code>bad-pod</code> exist in the namespace?</li>
-<li>Based on the theory of Admission Controllers, at what exact point did Kubernetes reject this Pod, and why?</li>
-</ul>
-<p>(Answer: 1. It gave an error immediately: <code>Error from server (Forbidden): pods &quot;bad-pod&quot; is forbidden: exceeded quota</code>. 2. No, it does not exist. 3. It was rejected at the API Server's Admission Control phase. The request was never saved to etcd, so the Scheduler and Kubelet never saw it).</p>
-<h3>Step 5: Cleanup</h3>
-<pre><code class="language-bash">kubectl config use-context kind-$(kind get clusters)
-kubectl delete namespace team-alpha
-kubectl config delete-context alpha-context
-</code></pre>
-<h2>Commands</h2>
-<pre><code class="language-bash"># Creates a namespace
-kubectl create namespace &lt;name&gt;
-
-# Creates a context
-kubectl config set-context &lt;name&gt; --namespace=&lt;ns&gt; --cluster=&lt;cluster&gt; --user=&lt;user&gt;
-
-# Switches active context
-kubectl config use-context &lt;name&gt;
-
-# Shows current context
-kubectl config current-context
-
-# Shows resource usage vs limits for a namespace
-kubectl describe quota -n &lt;ns&gt;
-
-# Lists all namespaces
-kubectl get ns
-
-# Lists all contexts
-kubectl config get-contexts
-</code></pre>
-<h2>YAML Explanation</h2>
-<pre><code class="language-yaml">apiVersion: v1
-kind: ResourceQuota
-metadata:
-  name: compute-quota
-  namespace: team-alpha
-spec:
-  hard:
-    requests.cpu: &quot;1&quot;
-    requests.memory: 1Gi
-    limits.cpu: &quot;2&quot;
-    limits.memory: 2Gi
-</code></pre>
-<h3>Field-by-Field Explanation</h3>
-<ul>
-<li><code>metadata.namespace</code>: The namespace this quota applies to.</li>
-<li><code>spec.hard</code>: The hard limits for the namespace.</li>
-<li><code>requests.cpu</code>: Maximum total CPU requests across all Pods.</li>
-<li><code>requests.memory</code>: Maximum total memory requests across all Pods.</li>
-<li><code>limits.cpu</code>: Maximum total CPU limits across all Pods.</li>
-<li><code>limits.memory</code>: Maximum total memory limits across all Pods.</li>
-</ul>
-<h2>Production Notes</h2>
-<ul>
-<li><strong>Never use <code>default</code>:</strong> Always create specific namespaces for applications and teams.</li>
-<li><strong>Always use ResourceQuotas:</strong> In a multi-tenant cluster, never leave a namespace without a quota. One runaway pod can crash the cluster.</li>
-<li><strong>Use LimitRanges:</strong> If a namespace has a ResourceQuota, Pods must specify CPU/Memory requests. A LimitRange can automatically inject default requests so developers don't have to specify them on every single Pod.</li>
-<li><strong>Protect the Namespace:</strong> Use RBAC to prevent developers from deleting namespaces.</li>
-</ul>
-<h3>When to Use / When NOT to Use</h3>
-<p><strong>Use Namespaces when:</strong></p>
-<ul>
-<li>To separate environments (Dev, Staging, Prod) in the same cluster.</li>
-<li>To separate teams (Frontend, Backend, Data).</li>
-<li>To apply different ResourceQuotas and RBAC policies to different groups.</li>
-</ul>
-<p><strong>Avoid Namespaces when:</strong></p>
-<ul>
-<li>Do not use Namespaces to separate different customers if they require strict physical isolation. Use separate clusters.</li>
-<li>Do not use Namespaces for applications that need to talk to each other with zero network policy friction (though NetworkPolicies can allow cross-namespace traffic, it adds complexity).</li>
-</ul>
-<h3>Performance and Security Considerations</h3>
-<p><strong>Performance:</strong> Namespaces have negligible performance impact. They are just string prefixes in etcd. However, having 5,000+ namespaces can slightly slow down API Server list operations if not filtered properly.</p>
-<p><strong>Security:</strong> Namespaces are the primary boundary for RBAC. You can restrict a user to only see resources in their namespace. However, they are not a network security boundary by default.</p>
-<h2>Best Practices</h2>
-<ul>
-<li>Always create specific namespaces.</li>
-<li>Always use ResourceQuotas.</li>
-<li>Use LimitRanges for default requests.</li>
-<li>Protect namespaces with RBAC.</li>
-<li>Use Contexts to switch namespaces.</li>
-<li>Never delete production namespaces.</li>
-</ul>
-<h2>Common Mistakes</h2>
-<table>
-<thead>
-<tr>
-<th>Mistake</th>
-<th>Why It Happens</th>
-<th>How to Avoid It</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>kubectl delete namespace prod</code></td>
-<td>Accidental deletion</td>
-<td>Always double-check your context before destructive commands</td>
-</tr>
-<tr>
-<td>Forgetting <code>-n</code></td>
-<td>Not in correct context</td>
-<td>Use Contexts to set default namespace</td>
-</tr>
-<tr>
-<td>Assuming network isolation</td>
-<td>Namespaces don't isolate network</td>
-<td>Use Network Policies for network isolation</td>
-</tr>
-<tr>
-<td>Not using ResourceQuotas</td>
-<td>One team starves others</td>
-<td>Always apply ResourceQuotas in multi-tenant clusters</td>
-</tr>
-</tbody>
-</table>
-<h2>Troubleshooting</h2>
-<p><strong>Symptom: <code>Error from server (Forbidden): exceeded quota</code></strong></p>
-<p>Cause: Pod requests exceed namespace quota.</p>
-<pre><code class="language-bash">kubectl describe quota -n &lt;namespace&gt;
-</code></pre>
-<p>Fix: Either increase the namespace quota, or lower the requests on your new Deployment.</p>
-<p><strong>Symptom: Pod not showing up in <code>kubectl get pods</code></strong></p>
-<p>Cause: Wrong context or namespace.</p>
-<pre><code class="language-bash">kubectl config current-context
-kubectl get pods -n &lt;namespace&gt;
-</code></pre>
-<p>Fix: Switch to the correct context with <code>kubectl config use-context &lt;name&gt;</code>.</p>
-<p><strong>Symptom: Namespace deletion hangs</strong></p>
-<p>Cause: Resources still exist in the namespace.</p>
-<pre><code class="language-bash">kubectl get all -n &lt;namespace&gt;
-</code></pre>
-<p>Fix: Delete all resources in the namespace first, then delete the namespace.</p>
-<h2>Interview Questions</h2>
-<p><strong>Q: What is a Kubernetes Namespace?</strong></p>
-<p>A: A logical partition within a Kubernetes cluster used to group and isolate resources. It allows multiple teams or environments to share a single cluster without interfering with each other.</p>
-<p><strong>Q: Name three Kubernetes resources that are NOT namespaced.</strong></p>
-<p>A: Nodes, PersistentVolumes, and StorageClasses. These are cluster-scoped.</p>
-<p><strong>Q: At what phase does Kubernetes enforce ResourceQuotas?</strong></p>
-<p>A: At the API Server's Admission Control phase. The request is rejected before it is saved to etcd, ensuring the cluster state never exceeds the quota.</p>
-<p><strong>Q: What happens if you create a Pod in a namespace with a ResourceQuota, but you don't specify <code>resources.requests</code>?</strong></p>
-<p>A: The API Server rejects it. If a quota is active, all pods in that namespace must explicitly specify requests so the quota controller can calculate the total usage.</p>
-<p><strong>Q: You want to give a developer access to a cluster, but you only want them to see the dev namespace. How do you achieve this?</strong></p>
-<p>A: I would use a combination of Namespaces, Contexts, and RBAC. I would create a dev namespace. I would create a Role scoped to the dev namespace allowing them to get, list, create resources. I would create a RoleBinding attaching that Role to the developer's user account. Finally, I would provide them a kubeconfig with a Context defaulting to the dev namespace.</p>
-<p><strong>Q: Namespaces provide network isolation by default. True or False?</strong></p>
-<p>A: False. Use Network Policies for network isolation.</p>
-<p><strong>Q: Deleting a namespace deletes all resources inside it. True or False?</strong></p>
-<p>A: True.</p>
-<h2>Scenario Questions</h2>
-<p><strong>Scenario 1:</strong> You need to separate Dev, Staging, and Prod environments in the same cluster. How do you structure this?</p>
-<p>A: I would create three namespaces: <code>dev</code>, <code>staging</code>, and <code>prod</code>. I would apply ResourceQuotas to each namespace. I would create Contexts for each namespace. I would use RBAC to restrict access (developers can only access <code>dev</code>, SREs can access all).</p>
-<p><strong>Scenario 2:</strong> A developer says their Pod is being rejected with &quot;exceeded quota&quot;. How do you diagnose?</p>
-<p>A: I would run <code>kubectl describe quota -n &lt;namespace&gt;</code> to see the Used vs Hard columns. I would check if the Used CPU is equal to the Hard limit. I would then check the Pod's resource requests.</p>
-<p><strong>Scenario 3 (Mini Project - The LimitRange):</strong></p>
-<p>Create a namespace named <code>limits-test</code>. Create a LimitRange object that sets a default CPU request of 100m and a default CPU limit of 500m for any Pod that doesn't specify resources. Deploy an Nginx Pod without specifying any resources. Run <code>kubectl describe pod &lt;name&gt;</code> and verify that Kubernetes automatically injected the default CPU request and limit.</p>
-<h2>Quiz</h2>
-<ol>
-<li>
-<p>What is a Namespace?</p>
-<ul>
-<li>A. A physical cluster</li>
-<li>B. A logical partition within a cluster</li>
-<li>C. A type of Pod</li>
-<li>D. A network policy</li>
-</ul>
-</li>
-<li>
-<p>What does a ResourceQuota limit?</p>
-<ul>
-<li>A. Individual Pod CPU usage</li>
-<li>B. Total resource consumption in a namespace</li>
-<li>C. Network traffic</li>
-<li>D. Storage usage</li>
-</ul>
-</li>
-<li>
-<p>What is a Context?</p>
-<ul>
-<li>A. A Pod configuration</li>
-<li>B. A kubeconfig entry linking user, cluster, and namespace</li>
-<li>C. A NetworkPolicy</li>
-<li>D. A Service</li>
-</ul>
-</li>
-<li>
-<p>When are ResourceQuotas enforced?</p>
-<ul>
-<li>A. At the Scheduler</li>
-<li>B. At the API Server's Admission Control phase</li>
-<li>C. At the Kubelet</li>
-<li>D. At the Controller Manager</li>
-</ul>
-</li>
-<li>
-<p>Which resource is NOT namespaced?</p>
-<ul>
-<li>A. Pods</li>
-<li>B. Services</li>
-<li>C. Nodes</li>
-<li>D. Deployments</li>
-</ul>
-</li>
-</ol>
-<p>Answers: 1-B, 2-B, 3-B, 4-B, 5-C.</p>
-<h2>Revision</h2>
-<p>One-minute revision:</p>
-<ul>
-<li>Namespace = Logical group.</li>
-<li>Context = Default namespace switch.</li>
-<li>ResourceQuota = Total resource limit.</li>
-<li>Exceeded Quota = 403 Forbidden at Admission.</li>
-</ul>
-<p>Memory trick:</p>
-<ul>
-<li><strong>Namespace:</strong> A floor in an office building.</li>
-<li><strong>ResourceQuota:</strong> The circuit breaker for that floor. Plug in too many heaters, and the breaker trips before the house burns down.</li>
-<li><strong>Context:</strong> Your keycard. It automatically takes the elevator to your floor.</li>
-</ul>
-<p>Key facts:</p>
-<ul>
-<li>Namespace = Logical isolation.</li>
-<li>ResourceQuota = Total limits.</li>
-<li>Context = Namespace switch.</li>
-<li>Admission Controller = Enforcement.</li>
-<li>403 Forbidden = Quota exceeded.</li>
-</ul>
-<h2>Cheat Sheet</h2>
-<table>
-<thead>
-<tr>
-<th>Command</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>kubectl create namespace &lt;name&gt;</code></td>
-<td>Creates a namespace</td>
-</tr>
-<tr>
-<td><code>kubectl config set-context &lt;name&gt; --namespace=&lt;ns&gt; ...</code></td>
-<td>Creates a context</td>
-</tr>
-<tr>
-<td><code>kubectl config use-context &lt;name&gt;</code></td>
-<td>Switches active context</td>
-</tr>
-<tr>
-<td><code>kubectl describe quota -n &lt;ns&gt;</code></td>
-<td>Shows resource usage vs limits for a namespace</td>
-</tr>
-<tr>
-<td><code>kubectl get ns</code></td>
-<td>Lists all namespaces</td>
-</tr>
-</tbody>
-</table>
-<h2>References</h2>
-<ul>
-<li><a href="https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/">Kubernetes Documentation: Namespaces</a></li>
-<li><a href="https://kubernetes.io/docs/concepts/policy/resource-quotas/">Kubernetes Documentation: Resource Quotas</a></li>
-<li><a href="https://kubernetes.io/docs/concepts/policy/limit-range/">Kubernetes Documentation: LimitRange</a></li>
-<li><a href="https://kubernetes.io/docs/tasks/access-application-cluster/configure-access-multiple-clusters/">Kubernetes Documentation: Configure Access to Multiple Clusters</a></li>
-</ul>
-<h2>Standalone Diagrams</h2>
-<p>For a larger, reusable view of the concepts above, see these ASCII diagrams:</p>
-<ul>
-<li><a href="../../diagrams/01-fundamentals-container-anatomy.txt"><code>01-fundamentals-container-anatomy.txt</code></a>  — 01 Fundamentals Container Anatomy</li>
-</ul>
-<h2>Related Lessons</h2>
-<ul>
-<li><a href="lesson-01-anatomy-of-a-container.md">Lesson 1 - The Anatomy of a Container</a> - containers, namespaces, and cgroups.</li>
-<li><a href="../07-security/lesson-22-rbac-and-service-accounts.md">Lesson 11 - RBAC and Service Accounts</a> - API Server security.</li>
-<li><a href="../04-networking/lesson-16-network-policies.md">Lesson 13 - Network Policies</a> - network isolation.</li>
-</ul>
-<h2>Coming Next</h2>
-<p>Now that you understand Namespaces and Contexts, the next lesson covers core Kubernetes concepts and vocabulary.</p>
-<!-- SOURCE: 1.r1.md -->
-<h1>File: 1.r1.md</h1>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>در Spring Boot، مفهوم <strong>Auto-Configuration</strong> یعنی Spring Boot با بررسی وابستگی‌های پروژه، کلاس‌های موجود در Classpath، تنظیمات و Beanهای تعریف‌شده توسط برنامه‌نویس، بسیاری از تنظیمات موردنیاز برنامه را به‌صورت خودکار انجام می‌دهد.</p>
-<p>به زبان ساده، به‌جای اینکه خودمان تمام Beanها و تنظیمات را دستی تعریف کنیم، Spring Boot تشخیص می‌دهد چه چیزهایی لازم داریم و آن‌ها را پیکربندی می‌کند.</p>
-<h1><strong>۱. Auto-Configuration چگونه فعال می‌شود؟</strong></h1>
-<p>وقتی یک پروژه Spring Boot می‌سازیم، معمولاً کلاس اصلی به این شکل است:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootApplication
-public class MyApplication {
-
-    public static void main(String[] args) {
-        SpringApplication.run(
-            MyApplication.class, args
-        );
-    }
-}
-</code></pre>
-</div>
-<p>نکته مهم این است که Annotation زیر:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootApplication
-</code></pre>
-</div>
-<p>در واقع ترکیبی از سه Annotation است:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@SpringBootConfiguration
-@EnableAutoConfiguration
-@ComponentScan
-</code></pre>
-</div>
-<p>هرکدام وظیفه مشخصی دارند:</p>
-<table>
-<thead>
-<tr>
-<th>Annotation</th>
-<th>وظیفه</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>@SpringBootConfiguration</code></td>
-<td>مشخص‌کردن کلاس اصلی Configuration</td>
-</tr>
-<tr>
-<td><code>@EnableAutoConfiguration</code></td>
-<td>فعال‌کردن Auto-Configuration</td>
-</tr>
-<tr>
-<td><code>@ComponentScan</code></td>
-<td>اسکن و شناسایی Componentها</td>
-</tr>
-</tbody>
-</table>
-<p>بنابراین موتور اصلی Auto-Configuration، Annotation زیر است:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@EnableAutoConfiguration
-</code></pre>
-</div>
-<h1><strong>۲. مکانیزم Auto-Configuration چگونه کار می‌کند؟</strong></h1>
-<p>فرض کن در پروژه این Dependency را اضافه کرده‌ای:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-data-jpa&lt;/artifactId&gt;
-&lt;/dependency&gt;
-</code></pre>
-</div>
-<p>با اضافه‌شدن این Dependency، کتابخانه‌های مرتبط با JPA و Hibernate وارد Classpath می‌شوند.</p>
-<p>Spring Boot متوجه می‌شود که قابلیت JPA در دسترس است.</p>
-<p>سپس بررسی می‌کند:</p>
-<ol>
-<li>آیا کلاس‌های موردنیاز JPA در Classpath وجود دارند؟</li>
-<li>آیا Beanهای موردنیاز قبلاً توسط برنامه‌نویس تعریف شده‌اند؟</li>
-<li>آیا تنظیمات مربوط به JPA در Configuration موجود است؟</li>
-<li>آیا شرایط لازم برای فعال‌شدن Configuration برقرار است؟</li>
-</ol>
-<p>اگر شرایط برقرار باشند، Beanهای موردنیاز را ایجاد می‌کند.</p>
-<p>برای مثال:</p>
-<ul>
-<li><code>DataSource</code></li>
-<li><code>EntityManagerFactory</code></li>
-<li><code>JpaTransactionManager</code></li>
-</ul>
-<p>البته ایجاد هرکدام به شرایط و تنظیمات پروژه وابسته است.</p>
-<p><strong>اضافه‌شدن Dependency به پروژه</strong></p>
-<p><strong>بررسی Classpath</strong></p>
-<p><strong>بررسی Conditional Annotations</strong></p>
-<p><strong>بررسی Beanهای موجود</strong></p>
-<p><strong>ایجاد Beanهای موردنیاز</strong></p>
-<h1><strong>۳. نقش Conditional Annotations چیست؟</strong></h1>
-<p>این بخش مهم‌ترین قسمت Auto-Configuration است.</p>
-<p>Spring Boot از Annotationهای شرطی استفاده می‌کند تا تصمیم بگیرد یک Configuration باید فعال شود یا خیر.</p>
-<p>مهم‌ترین آن‌ها:</p>
-<table>
-<thead>
-<tr>
-<th>Annotation</th>
-<th>کاربرد</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>@ConditionalOnClass</code></td>
-<td>اگر کلاس مشخصی در Classpath وجود داشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnMissingBean</code></td>
-<td>اگر Bean مشخصی وجود نداشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnBean</code></td>
-<td>اگر Bean مشخصی وجود داشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnProperty</code></td>
-<td>اگر یک Property مقدار مشخصی داشت</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnWebApplication</code></td>
-<td>اگر برنامه یک Web Application بود</td>
-</tr>
-<tr>
-<td><code>@ConditionalOnResource</code></td>
-<td>اگر Resource مشخصی وجود داشت</td>
-</tr>
-</tbody>
-</table>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-@ConditionalOnClass(DataSource.class)
-public class MyDatabaseConfiguration {
-
-    @Bean
-    @ConditionalOnMissingBean
-    public MyDatabaseService myDatabaseService() {
-        return new MyDatabaseService();
-    }
-}
-</code></pre>
-</div>
-<p>این Configuration دو شرط دارد:</p>
-<ul>
-<li>کلاس <code>DataSource</code> باید در Classpath موجود باشد.</li>
-<li>نباید قبلاً Beanای از نوع <code>MyDatabaseService</code> تعریف شده باشد.</li>
-</ul>
-<p>اگر هر دو شرط برقرار باشند، Spring Bean را ایجاد می‌کند.</p>
-<h1><strong>۴. آیا می‌توانیم Auto-Configuration را Override کنیم؟</strong></h1>
-<p>بله؛ این یکی از مهم‌ترین ویژگی‌های Spring Boot است.</p>
-<p>فرض کن Spring Boot قرار است یک Bean از نوع <code>DataSource</code> ایجاد کند.</p>
-<p>اما ما می‌خواهیم DataSource خودمان را تعریف کنیم.</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-public class DatabaseConfig {
-
-    @Bean
-    public DataSource dataSource() {
-
-        return DataSourceBuilder.create()
-            .url(&quot;jdbc:postgresql://localhost:5432/mydb&quot;)
-            .username(&quot;admin&quot;)
-            .password(&quot;123456&quot;)
-            .driverClassName(
-                &quot;org.postgresql.Driver&quot;
-            )
-            .build();
-    }
-}
-</code></pre>
-</div>
-<p>چون Bean از نوع <code>DataSource</code> را خودمان تعریف کرده‌ایم، Auto-Configuration مربوط به DataSource معمولاً به دلیل شرط <code>@ConditionalOnMissingBean</code> از ایجاد Bean جایگزین خودداری می‌کند.</p>
-<p><strong>اصل مهم:</strong></p>
-<p>Spring Boot به‌صورت پیش‌فرض تنظیمات لازم را فراهم می‌کند، اما اجازه می‌دهد آن‌ها را با تنظیمات خودمان جایگزین کنیم.</p>
-<h1><strong>۵. مثال عملی: Auto-Configuration در Spring MVC</strong></h1>
-<p>فرض کن این Dependency را اضافه می‌کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>&lt;dependency&gt;
-    &lt;groupId&gt;org.springframework.boot&lt;/groupId&gt;
-    &lt;artifactId&gt;spring-boot-starter-web&lt;/artifactId&gt;
-&lt;/dependency&gt;
-</code></pre>
-</div>
-<p>Spring Boot با توجه به Dependencyهای موجود می‌تواند تنظیمات متداول Web Application را فراهم کند؛ از جمله:</p>
-<ul>
-<li>پیکربندی Spring MVC</li>
-<li>ثبت Handler Mappingها</li>
-<li>ثبت Handler Adapterها</li>
-<li>پیکربندی Message Converterها</li>
-<li>راه‌اندازی Embedded Tomcat در حالت پیش‌فرض</li>
-</ul>
-<p>در نتیجه لازم نیست برای راه‌اندازی یک REST API ساده، همه این موارد را دستی تعریف کنیم.</p>
-<p>مثلاً:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@RestController
-@RequestMapping(&quot;/users&quot;)
-public class UserController {
-
-    @GetMapping
-    public String getUsers() {
-        return &quot;List of users&quot;;
-    }
-}
-</code></pre>
-</div>
-<p>با همین کد می‌توانیم یک Endpoint داشته باشیم.</p>
-<h1><strong>۶. فایل‌های Auto-Configuration کجا هستند؟</strong></h1>
-<p>این سؤال برای مصاحبه بسیار مهم است.</p>
-<p>در نسخه‌های جدید Spring Boot، کلاس‌های Auto-Configuration معمولاً از طریق فایل زیر معرفی می‌شوند:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>META-INF/spring/
-    org.springframework.boot.autoconfigure.AutoConfiguration.imports
-</code></pre>
-</div>
-<p>این فایل نام کلاس‌های Auto-Configuration را در اختیار Spring Boot قرار می‌دهد.</p>
-<p>برای مثال ممکن است نام کلاس‌هایی مانند این را در آن ببینی:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration
-</code></pre>
-</div>
-<p>در نسخه‌های قدیمی‌تر Spring Boot، از فایل زیر استفاده می‌شد:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>META-INF/spring.factories
-</code></pre>
-</div>
-<p>بنابراین نباید سازوکار نسخه‌های قدیمی و جدید را با هم اشتباه بگیریم.</p>
-<h1><strong>۷. چگونه بفهمیم Spring Boot چه Auto-Configurationهایی را فعال کرده است؟</strong></h1>
-<p>برای بررسی تصمیمات Spring Boot می‌توانیم از گزینه زیر استفاده کنیم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>debug=true
-</code></pre>
-</div>
-<p>با اجرای برنامه، گزارشی به نام <strong>Condition Evaluation Report</strong> در خروجی نمایش داده می‌شود.</p>
-<p>این گزارش نشان می‌دهد:</p>
-<ul>
-<li>کدام Auto-Configuration فعال شده است.</li>
-<li>کدام Configuration فعال نشده است.</li>
-<li>کدام شرط باعث فعال یا غیرفعال‌شدن آن شده است.</li>
-</ul>
-<p>این ابزار هنگام Debug کردن مشکلات Auto-Configuration بسیار مفید است.</p>
-<h1><strong>۸. جمع‌بندی مهم برای مصاحبه</strong></h1>
-<table>
-<thead>
-<tr>
-<th>سؤال</th>
-<th>پاسخ کوتاه</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Auto-Configuration چیست؟</td>
-<td>تنظیم خودکار Beanها براساس شرایط برنامه</td>
-</tr>
-<tr>
-<td>چگونه فعال می‌شود؟</td>
-<td>با <code>@EnableAutoConfiguration</code></td>
-</tr>
-<tr>
-<td><code>@SpringBootApplication</code> چه می‌کند؟</td>
-<td>ترکیب سه Annotation اصلی</td>
-</tr>
-<tr>
-<td>شرط فعال‌شدن Configuration چیست؟</td>
-<td>Conditional Annotations</td>
-</tr>
-<tr>
-<td>آیا می‌توانیم تنظیمات را Override کنیم؟</td>
-<td>بله، با تعریف Bean یا Configuration خودمان</td>
-</tr>
-<tr>
-<td>کلاس‌های Auto-Configuration چگونه پیدا می‌شوند؟</td>
-<td>از طریق فایل <code>AutoConfiguration.imports</code> در نسخه‌های جدید</td>
-</tr>
-</tbody>
-</table>
-<p>نکته طلایی مصاحبه</p>
-<p>Auto-Configuration به معنی ساختن تصادفی Beanها نیست؛ بلکه مجموعه‌ای از Configurationهای از پیش نوشته‌شده است که با استفاده از Conditional Annotations و بررسی محیط برنامه، تصمیم می‌گیرند چه Beanهایی باید ساخته شوند.</p>
-<h1><strong>۹. سؤال تمرینی مصاحبه</strong></h1>
-<p>فرض کن این دو Bean را داریم:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@Configuration
-public class AppConfig {
-
-    @Bean
-    public MyService myService() {
-        return new MyService();
-    }
-}
-</code></pre>
-</div>
-<p>و در یک Auto-Configuration دیگر:</p>
-<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<pre><code>@AutoConfiguration
-public class MyAutoConfiguration {
-
-    @Bean
-    @ConditionalOnMissingBean(MyService.class)
-    public MyService defaultMyService() {
-        return new MyService();
-    }
-}
-</code></pre>
-</div>
-<p><strong>سؤال:</strong> وقتی برنامه اجرا می‌شود، چند Bean از نوع <code>MyService</code> ساخته خواهد شد؟ چرا؟</p>
-<p>پاسخ این سؤال به تو کمک می‌کند مفهوم <code>@ConditionalOnMissingBean</code> و نحوه Override کردن Auto-Configuration را واقعاً درک کنی.</p>
-</div>
 
 </div>
 
