@@ -61,7 +61,9 @@ public class MarkdownMergerStepSeq {
 
     private static ArrayList<String> getStep0(int x, int y) throws IOException {
         ArrayList<String> step0 = getStep0(x, y,"step.properties");
-
+        if(x> 28) {
+             step0.addAll( getStep10000(x - 28  , y - 28 , "step.properties"));
+        }
         if(x >16){
             step0.addAll(getStep0(x -16, y -16,"step1.properties"));
         }
@@ -107,6 +109,22 @@ public class MarkdownMergerStepSeq {
         for (var i = x; i <= y; i++) {
             step0.add(props.getProperty(SequenceIndex.valueAt(i) + ""));
         }
+
+        return step0;
+    }
+    private static ArrayList<String> getStep10000(int x, int y,String step) throws IOException {
+        Properties props = new Properties();
+        try (var reader = new InputStreamReader(
+                new FileInputStream(step),
+                StandardCharsets.UTF_8)) {
+            props.load(reader);
+        }
+
+        ArrayList<String> step0 = new ArrayList<>();
+        for (var i = x; i <= y; i++) {
+            step0.add(props.getProperty(SequenceIndex.valueAt(i)+10000 + ""));
+        }
+
         return step0;
     }
 
