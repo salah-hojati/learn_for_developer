@@ -76,7 +76,9 @@ public class MarkdownMergerStepSeq {
         if(x >20){
             step0.addAll(getStep0(x -20, y -20,"step4.properties"));
         }
-
+        if(x> 30) {
+            step0.addAll( getStep10000(x - 30  , y - 30 , "step4.properties"));
+        }
         if(x >21){
             step0.addAll(getStep0(x -21, y -21,"step5.properties"));
 
