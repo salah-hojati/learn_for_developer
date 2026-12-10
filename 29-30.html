@@ -4728,6 +4728,100 @@ prod
 </tbody>
 </table>
 </div>
+<h1><strong>The Main Difference Between </strong><code>FetchType.LAZY</code><strong> and </strong><code>FetchType.EAGER</code></h1>
+<p>The main difference between <code>FetchType.LAZY</code> and <code>FetchType.EAGER</code> is <strong>when related data is loaded</strong>. This choice is a static decision at the mapping level that affects the performance and behavior of the application whenever an entity is fetched.</p>
+<h3><strong>📌 Fundamental Difference in Definition</strong></h3>
+<p>- <code>FetchType.EAGER</code><strong> (Immediate Loading):</strong> It is a <strong>requirement</strong> for the persistence provider to fetch related data <strong>at the same time as the parent entity</strong>. JPA typically performs this using a <code>JOIN</code>.</p>
+<p>- <code>FetchType.LAZY</code><strong> (Lazy Loading):</strong> It is a <strong>hint</strong> to the persistence provider to fetch related data <strong>only when it is first accessed</strong>. Implementations such as Hibernate typically create a <strong>Proxy</strong> for the relationship, and the actual SQL query is executed when a method is called on that Proxy.</p>
+<blockquote>
+<p><strong>Note:</strong> Since <code>LAZY</code> is only a &quot;hint&quot;, the implementation is allowed to ignore it under certain circumstances and fetch the data eagerly.</p>
+</blockquote>
+<h3><strong>⚙️ Default Values in JPA</strong></h3>
+<p>If you do not explicitly specify the fetch type, JPA determines the default based on the relationship type:</p>
+<table>
+<thead>
+<tr>
+<th><strong>Relationship Type</strong></th>
+<th><strong>Default FetchType</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@OneToOne</code></td>
+<td><strong>EAGER</strong></td>
+</tr>
+<tr>
+<td><code>@ManyToOne</code></td>
+<td><strong>EAGER</strong></td>
+</tr>
+<tr>
+<td><code>@OneToMany</code></td>
+<td><strong>LAZY</strong></td>
+</tr>
+<tr>
+<td><code>@ManyToMany</code></td>
+<td><strong>LAZY</strong></td>
+</tr>
+</tbody>
+</table>
+<p>These defaults are a common source of performance problems because &quot;to-one&quot; relationships are EAGER by default and may cause a large amount of unnecessary data to be loaded.</p>
+<h3><strong>⚖️ Consequences and Disadvantages of Each Approach</strong></h3>
+<h4><strong>Consequences of </strong><code>FetchType.EAGER</code></h4>
+<ul>
+<li><strong>Unnecessary Data Loading:</strong> Even if you do not need the relationship, its data is always loaded. This wastes memory and bandwidth.</li>
+<li><strong>N+1 Query Problem:</strong> This is one of the most important disadvantages of EAGER fetching. When a query returns a <code>List</code> of parent entities and each parent has an EAGER relationship, JPA may execute a separate query to fetch the relationship for each parent. For N parent entities, this can result in N+1 queries.</li>
+<li><strong>Reduced Flexibility:</strong> You cannot easily decide at query execution time that a particular relationship should not be fetched eagerly. EAGER fetching is defined at the mapping level.</li>
+</ul>
+<h4><strong>Consequences of </strong><code>FetchType.LAZY</code></h4>
+<ul>
+<li><code>LazyInitializationException</code><strong>:</strong> If you try to access a LAZY relationship <strong>outside an active transaction</strong> (or after the <code>EntityManager</code> has been closed), JPA may be unable to execute the required query, resulting in this exception.</li>
+<li><strong>Potential N+1 Problem When Used Incorrectly:</strong> If you iterate over a collection of parent entities and access the LAZY relationship of each one inside a loop, a separate query may be executed for each parent. This can cause the N+1 problem again. LAZY does not automatically &quot;solve&quot; N+1; it simply postpones loading until the relationship is accessed.</li>
+<li><strong>Requires Careful Transaction Management:</strong> To use LAZY loading correctly, you must ensure that lazy relationships are accessed within an active transaction or managed using patterns such as <strong>Open Session in View (OSIV)</strong>, which should be used with caution.</li>
+</ul>
+<h3><strong>🏆 Best Practices</strong></h3>
+<p>1. <strong>Golden Rule: Use </strong><code>LAZY</code><strong> Almost Always.</strong></p>
+<p>This is especially important for all collection relationships (<code>@OneToMany</code>, <code>@ManyToMany</code>). It maximizes flexibility and prevents unnecessary data loading.</p>
+<p>2. <strong>Use </strong><code>EAGER</code><strong> Only in Rare and Specific Cases.</strong></p>
+<p>Use it only when you are <strong>certain</strong> that every time you load the parent entity, you will also need its related data, and the related data is small and limited (for example, a <code>@ManyToOne</code> relationship with a small table such as <code>Category</code>). Even in this case, consider alternatives such as <code>@EntityGraph</code>.</p>
+<p>3. <strong>Specify the Required Fetching Strategy at the Query Level.</strong></p>
+<p>Instead of relying on EAGER fetching, use <code>JOIN FETCH</code> in JPQL or <code>@EntityGraph</code> to explicitly and efficiently fetch relationships <strong>in the queries where they are actually needed</strong>. This helps prevent the N+1 problem and gives you full control over fetching behavior.</p>
+<h3><strong>💎 Summary</strong></h3>
+<table>
+<thead>
+<tr>
+<th><strong>Feature</strong></th>
+<th><code>FetchType.LAZY</code></th>
+<th><code>FetchType.EAGER</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Loading Time</strong></td>
+<td>On first access (on-demand)</td>
+<td>Immediately with the parent entity</td>
+</tr>
+<tr>
+<td><strong>Initial Performance</strong></td>
+<td>Faster (less data is fetched)</td>
+<td>Slower (may fetch unnecessary data)</td>
+</tr>
+<tr>
+<td><strong>Main Problem</strong></td>
+<td><code>LazyInitializationException</code></td>
+<td>N+1 query problem and unnecessary data loading</td>
+</tr>
+<tr>
+<td><strong>Flexibility</strong></td>
+<td>High (can be fetched eagerly when needed using <code>JOIN FETCH</code>)</td>
+<td>Low (defined at the mapping level)</td>
+</tr>
+<tr>
+<td><strong>Recommendation</strong></td>
+<td><strong>Default and recommended choice for most relationships</strong></td>
+<td>Rarely recommended; use only with a strong justification</td>
+</tr>
+</tbody>
+</table>
 <!-- SOURCE: 2.s1.5.md -->
 <h1>File: 2.s1.5.md</h1>
 <h1>Location: pragraming\javaCore\collection</h1>
@@ -6203,11 +6297,15 @@ public class MyAutoConfiguration {
 <p><code>@FunctionalInterface</code> only enforces at compile time that exactly one abstract method exists. Default and static methods don't count. It generates <strong>no runtime behavior</strong>.</p>
 <h3>Erasure vs instantiated method type</h3>
 <p>This is the subtle part. At the bytecode level:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">@FunctionalInterface interface F&lt;T&gt; { T apply(T t); }
 </code></pre>
+</div>
 <p>compiles to a method <code>Object apply(Object)</code> (erasure). When you write:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">F&lt;String&gt; f = s -&gt; s.toUpperCase();
 </code></pre>
+</div>
 <p>the <strong>instantiated method type</strong> is <code>(String)String</code>. <code>LambdaMetafactory</code> receives both types and <strong>inserts adaptation</strong> — casts, boxing, unboxing — inside the generated class. This is why lambdas can be assigned to generic functional interfaces without you writing casts.</p>
 <h3>Adaptation rules (compile time, verified at link time)</h3>
 <ul>
@@ -6220,20 +6318,26 @@ public class MyAutoConfiguration {
 <h3>Why primitive specializations exist</h3>
 <p><code>Function&lt;Integer,Integer&gt;</code> for arithmetic triggers boxing on every element. <code>IntUnaryOperator</code> avoids that. Streams mirror this with <code>mapToInt</code>/<code>mapToDouble</code> and <code>IntStream</code>/<code>DoubleStream</code>. <strong>In hot loops, always prefer the primitive specialization</strong> — the JIT can eliminate some boxing, but not all (especially when the values escape).</p>
 <h3>Composing functional interfaces — semantics</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">Function&lt;Integer,Integer&gt; f = x -&gt; x + 1;
 Function&lt;Integer,Integer&gt; g = x -&gt; x * 2;
 f.andThen(g).apply(3);  // g(f(3))  = 8
 g.compose(f).apply(3);  // g(f(3))  = 8  (equivalent here)
 </code></pre>
+</div>
 <p>For <code>Predicate</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">p.and(q)   // short-circuits: if p is false, q is not evaluated
 p.or(q)    // short-circuits: if p is true, q is not evaluated
 p.negate() // logical not
 </code></pre>
+</div>
 <p>Short-circuiting semantics matter when the right-hand predicate has side effects or is expensive.</p>
 <h3>Serializable lambdas</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">Runnable r = (Runnable &amp; Serializable) () -&gt; {};
 </code></pre>
+</div>
 <p>This creates an <strong>intersection type</strong>, changes the bootstrap to <code>altMetafactory</code>, and generates a <code>writeReplace</code> that uses <code>$deserializeLambda$</code>. Works, but <strong>slower to link and larger bytecode</strong> — don't do it by default.</p>
 <hr />
 <h2>Step 4 — Method References: <code>MethodHandle</code> kinds (deep)</h2>
@@ -6271,18 +6375,21 @@ p.negate() // logical not
 </tbody>
 </table>
 <h3>Bound vs unbound — the classic confusion</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">Function&lt;String,String&gt; a = s -&gt; s.toUpperCase();  // unbound: receiver is the arg
 Supplier&lt;String&gt;       b = &quot;hello&quot;::toUpperCase;   // bound:   receiver is captured
 </code></pre>
+</div>
 <p><code>b.get()</code> always returns <code>&quot;HELLO&quot;</code> because the receiver is baked into the handle.</p>
 <h3>Arity rules</h3>
 <ul>
 <li>A method ref has the <strong>same effective arity</strong> as the target functional interface.</li>
-<li><code>String::substring</code> cannot be a <code>BiFunction&lt;String,Integer,String&gt;</code> <strong>directly</strong>, because <code>substring</code> has an overload ambiguity (<code>substring(int)</code> vs <code>substring(int,int)</code>). You must disambiguate:
+<li><code>String::substring</code> cannot be a <code>BiFunction&lt;String,Integer,String&gt;</code> <strong>directly</strong>, because <code>substring</code> has an overload ambiguity (<code>substring(int)</code> vs <code>substring(int,int)</code>). You must disambiguate:</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">BiFunction&lt;String,Integer,String&gt; f = (s, i) -&gt; s.substring(i);
 </code></pre>
-</li>
-</ul>
+</div>
 <h3>Array constructor references</h3>
 <p><code>String[]::new</code> is not a real constructor handle — the compiler emits a <strong>synthetic static method</strong> that does <code>newarray</code> + returns the array, and the method ref targets that. Same mechanism as <code>new String[n]</code> in a lambda.</p>
 <h3>Production guidance</h3>
@@ -6303,12 +6410,14 @@ Supplier&lt;String&gt;       b = &quot;hello&quot;::toUpperCase;   // bound:   r
 <li><strong>Most specific interface</strong> wins (an interface that extends the other).</li>
 <li>Otherwise, the class must override and use <code>InterfaceName.super.method()</code> to pick one.</li>
 </ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">interface A { default String hi() { return &quot;A&quot;; } }
 interface B { default String hi() { return &quot;B&quot;; } }
 class C implements A, B {
-    @Override public String hi() { return A.super.hi() + B.super.hi(); }
+ @Override public String hi() { return A.super.hi() + B.super.hi(); }
 }
 </code></pre>
+</div>
 <h3>Object methods cannot be default</h3>
 <p>You <strong>cannot</strong> declare <code>default boolean equals(Object o)</code> or <code>default int hashCode()</code> or <code>default String toString()</code>. The compiler rejects it: <code>Object</code> methods are already provided by every class and JLS forbids interface defaults for them. This is why &quot;default <code>equals</code> for value objects&quot; wasn't possible — leading to <code>record</code> in Java 16.</p>
 <h3>Binary compatibility guarantee</h3>
@@ -6318,33 +6427,36 @@ class C implements A, B {
 <hr />
 <h2>Step 6 — Stream Internals (deep)</h2>
 <h3>The pipeline is a linked list of stages</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">list.stream().filter(p).map(f).collect(toList());
 </code></pre>
+</div>
 <p>constructs:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>Head (source Spliterator)
    └─ StatelessOp (filter)
-        └─ StatelessOp (map)
-             └─ TerminalOp (collect)
+  └─ StatelessOp (map)
+ └─ TerminalOp (collect)
 </code></pre>
+</div>
 <ul>
 <li><code>list.stream()</code> creates a <code>Head</code> stage; <code>spliterator()</code> is stored.</li>
 <li>Each intermediate op wraps the previous stage — <strong>no data flows yet</strong>.</li>
-<li>The terminal op calls <code>evaluate</code>, which either:
-<ul>
+<li>The terminal op calls <code>evaluate</code>, which either:</li>
 <li><strong>Sequential</strong>: builds a <strong>Sink chain</strong> and pushes elements through it.</li>
 <li><strong>Parallel</strong>: wraps the head spliterator in a <code>ForkJoinTask</code>, recursively <code>trySplit</code>s it, and each leaf pushes through its own Sink.</li>
 </ul>
-</li>
-</ul>
 <h3>Sink: the push model</h3>
 <p><code>Sink&lt;T&gt;</code> is the internal interface:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">interface Sink&lt;T&gt; extends Consumer&lt;T&gt; {
-    default void begin(long size) {}
-    default void end() {}
-    default boolean cancellationRequested() { return false; }
-    default void accept(int value) { ... }   // primitive variants
+ default void begin(long size) {}
+ default void end() {}
+ default boolean cancellationRequested() { return false; }
+ default void accept(int value) { ... }   // primitive variants
 }
 </code></pre>
+</div>
 <p>Each op's <code>opWrapSink(downstream)</code> returns a new Sink that, when its <code>accept</code> is called, applies its own logic and optionally forwards to <code>downstream.accept</code>.</p>
 <p><strong>This is why streams are lazy and single-pass:</strong> the Sink chain is built once per terminal evaluation and consumed once. The <code>linkedOrConsumed</code> flag throws <code>IllegalStateException</code> on reuse.</p>
 <h3>Spliterator characteristics</h3>
@@ -6361,9 +6473,11 @@ class C implements A, B {
 </ul>
 <p><strong>Streams use these flags to skip work</strong>: <code>distinct()</code> on a <code>DISTINCT</code> source is a no-op; <code>sorted()</code> on a <code>SORTED</code> source is a no-op; <code>count()</code> on a <code>SIZED</code> stream without size-changing ops short-circuits.</p>
 <h3>Infinite streams and short-circuiting</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">Stream.iterate(1, n -&gt; n + 1).limit(5)   // OK — limit makes it finite
 Stream.iterate(1, n -&gt; n + 1).sorted()   // HANGS — sorted needs everything
 </code></pre>
+</div>
 <p>Short-circuit terminals (<code>findFirst</code>, <code>anyMatch</code>, <code>limit</code>) propagate a <code>cancellationRequested</code> signal <strong>up the Sink chain</strong>, stopping the source spliterator from producing more elements.</p>
 <h3>Sequential vs parallel — same object, different flag</h3>
 <p><code>stream()</code> and <code>parallelStream()</code> produce the <strong>same pipeline</strong>; only <code>isParallel()</code> differs. <code>parallel()</code> / <code>sequential()</code> on an existing stream <strong>mutate that flag on the current pipeline</strong>. Calling both is legal but confusing — the last call wins.</p>
@@ -6441,6 +6555,7 @@ Stream.iterate(1, n -&gt; n + 1).sorted()   // HANGS — sorted needs everything
 <li><code>forEachOrdered</code> — forces ordered delivery even in parallel; <strong>serializes the downstream</strong>, killing most parallelism benefit if the downstream is the bottleneck.</li>
 </ul>
 <h3><code>reduce</code> overloads</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">// 1-arg: Optional&lt;T&gt; — no identity, so empty stream returns empty Optional
 Optional&lt;Integer&gt; sum1 = s.reduce(Integer::sum);
 
@@ -6450,6 +6565,7 @@ Integer sum2 = s.reduce(0, Integer::sum);
 // 3-arg: T identity, T-&gt;T accumulator, T-&gt;T combiner (parallel)
 Integer sum3 = s.reduce(0, Integer::sum, Integer::sum);
 </code></pre>
+</div>
 <p><strong>Contract</strong> for the 3-arg form:</p>
 <ul>
 <li><code>identity</code> must be an identity for the accumulator: <code>accumulator.apply(identity, x) == x</code>.</li>
@@ -6466,14 +6582,16 @@ Integer sum3 = s.reduce(0, Integer::sum, Integer::sum);
 <hr />
 <h2>Step 9 — Collectors: contract and internals (deep)</h2>
 <h3>The <code>Collector</code> interface</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">interface Collector&lt;T, A, R&gt; {
-    Supplier&lt;A&gt;                  supplier();
-    BiConsumer&lt;A, T&gt;             accumulator();
-    BinaryOperator&lt;A&gt;            combiner();
-    Function&lt;A, R&gt;               finisher();
-    Set&lt;Characteristics&gt;         characteristics();
+ Supplier&lt;A&gt;                  supplier();
+ BiConsumer&lt;A, T&gt;             accumulator();
+ BinaryOperator&lt;A&gt;            combiner();
+ Function&lt;A, R&gt;               finisher();
+ Set&lt;Characteristics&gt;         characteristics();
 }
 </code></pre>
+</div>
 <ul>
 <li><strong>A</strong> is the mutable accumulator type.</li>
 <li><strong>R</strong> is the result type.</li>
@@ -6506,10 +6624,14 @@ Integer sum3 = s.reduce(0, Integer::sum, Integer::sum);
 <h3><code>toMap</code> internals</h3>
 <ul>
 <li>Uses <code>HashMap</code> (or the supplier you give).</li>
-<li><strong>Throws NPE if any value is null.</strong> This is the #1 <code>toMap</code> surprise:
+<li><strong>Throws NPE if any value is null.</strong> This is the #1 <code>toMap</code> surprise:</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">list.stream().collect(Collectors.toMap(k, v -&gt; null));  // NullPointerException
 </code></pre>
-If nulls are possible, filter them, or use <code>forEach</code> + <code>map.put</code>.</li>
+</div>
+<p>If nulls are possible, filter them, or use <code>forEach</code> + <code>map.put</code>.</p>
+<ul>
 <li>Duplicate key → <code>IllegalStateException</code> <strong>unless you provide a merge function</strong>. The merge function receives <code>(oldValue, newValue)</code>.</li>
 </ul>
 <h3><code>groupingBy</code> internals</h3>
@@ -6529,19 +6651,23 @@ If nulls are possible, filter them, or use <code>forEach</code> + <code>map.put<
 <p>Use a specialized collector — the generic <code>reduce</code> version allocates <code>Optional</code> for empty streams and boxes.</p>
 <h3><code>collectingAndThen</code></h3>
 <p>Post-processes the collector's result. Idiomatic for immutability:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">collect(Collectors.collectingAndThen(Collectors.toList(), Collections::unmodifiableList));
 </code></pre>
+</div>
 <p>(Java 10's <code>Collectors.toUnmodifiableList</code> does this in one shot — not available in 8.)</p>
 <h3>Custom <code>Collector</code> — production example</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public static &lt;T&gt; Collector&lt;T, ?, List&lt;T&gt;&gt; toImmutableList() {
-    return Collector.of(
-        ArrayList::new,
-        List::add,
-        (l, r) -&gt; { l.addAll(r); return l; },
-        Collections::unmodifiableList
-    );
+ return Collector.of(
+  ArrayList::new,
+  List::add,
+  (l, r) -&gt; { l.addAll(r); return l; },
+  Collections::unmodifiableList
+ );
 }
 </code></pre>
+</div>
 <p>Note the <strong>combiner mutates <code>l</code> and returns it</strong> — do not allocate a new list per combine, that's O(n²).</p>
 <hr />
 <h2>Step 10 — <code>Optional</code> (deep)</h2>
@@ -6554,23 +6680,29 @@ If nulls are possible, filter them, or use <code>forEach</code> + <code>map.put<
 <h3>Why <code>Optional.of(null)</code> throws</h3>
 <p><code>Optional.of</code> calls <code>Objects.requireNonNull</code> — that's the whole point of <code>Optional</code> (make null explicit). If you might pass null, use <code>ofNullable</code>.</p>
 <h3><code>orElse</code> vs <code>orElseGet</code> — measured</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">// orElse: argument is ALWAYS evaluated
 opt.orElse(expensiveDefault());     // calls expensiveDefault even when opt is present
 
 // orElseGet: supplier is only invoked when empty
 opt.orElseGet(() -&gt; expensiveDefault());
 </code></pre>
+</div>
 <p>The first is a <strong>real, common, silent performance bug</strong>. In code reviews, always flag <code>orElse</code> where the default is non-trivial.</p>
 <h3>Composition</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">opt.map(String::trim)          // Optional&lt;String&gt;, empty if opt empty
    .filter(s -&gt; !s.isEmpty())  // Optional&lt;String&gt;
    .flatMap(this::parse)       // Optional&lt;U&gt;; flatMap to avoid Optional&lt;Optional&lt;U&gt;&gt;
    .orElseThrow(() -&gt; new IllegalArgumentException(&quot;bad input&quot;));
 </code></pre>
+</div>
 <h3>Primitive variants</h3>
 <p><code>OptionalInt</code>, <code>OptionalLong</code>, <code>OptionalDouble</code> exist to avoid boxing in numeric pipelines:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">IntStream.range(0, 10).filter(i -&gt; i % 2 == 0).findFirst();  // OptionalInt
 </code></pre>
+</div>
 <p><code>OptionalInt.getAsInt()</code> instead of <code>get()</code>.</p>
 <h3>Anti-patterns (must know)</h3>
 <table>
@@ -6608,20 +6740,24 @@ opt.orElseGet(() -&gt; expensiveDefault());
 </tbody>
 </table>
 <h3>Interaction with Streams</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">// Pre-Java 9 idiom
 Stream&lt;Optional&lt;User&gt;&gt; users = ...;
 List&lt;User&gt; present = users.filter(Optional::isPresent)
-                          .map(Optional::get)
-                          .collect(Collectors.toList());
+  .map(Optional::get)
+  .collect(Collectors.toList());
 
 // Java 9+ has Optional.stream() for a cleaner flatMap; not in 8.
 </code></pre>
+</div>
 <hr />
 <h2>Step 11 — <code>java.time</code> (deep)</h2>
 <h3>Immutability is the entire design</h3>
 <p>Every <code>plus*</code>, <code>minus*</code>, <code>with*</code>, <code>truncatedTo</code>, <code>atZone</code> returns a <strong>new instance</strong>. This is why it's thread-safe. If you see code that does:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">date.plusDays(1);       // BUG: result discarded
 </code></pre>
+</div>
 <p>the compiler won't warn you — the value is silently lost. <strong>Always assign.</strong></p>
 <h3>Internal representation (source-level)</h3>
 <table>
@@ -6669,12 +6805,16 @@ List&lt;User&gt; present = users.filter(Optional::isPresent)
 <p><strong>Critical distinction</strong>: <code>Duration</code> represents a fixed amount of elapsed time; <code>Period</code> represents calendar-relative amounts. <code>Duration.ofDays(30) != Period.ofMonths(1)</code> — one is 720 hours, the other depends on which month.</p>
 <h3>Zone rules and DST</h3>
 <p><code>ZoneRules</code> handles DST. Two traps:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">LocalDateTime dstGap = LocalDateTime.of(2024, 3, 10, 2, 30);  // 2:30 doesn't exist in US/Eastern
 ZonedDateTime zdt = dstGap.atZone(ZoneId.of(&quot;America/New_York&quot;));
 // zdt is adjusted forward to 03:30 — NOT an exception
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">ZonedDateTime overlap = ... // 1:30 AM on Nov 3, 2024 is ambiguous (2:30 in US/Eastern)
 </code></pre>
+</div>
 <p>If you care about correctness, use <code>ZoneId.of(...).getRules().getTransition(...)</code> or parse with <code>ZonedDateTime.parse(..., formatter)</code> which handles the gap/overlap policy.</p>
 <h3><code>DateTimeFormatter</code> is thread-safe</h3>
 <p>Unlike <code>SimpleDateFormat</code>, which is <strong>not</strong> thread-safe, <code>DateTimeFormatter</code> is immutable and safe to share. This alone is worth migrating for.</p>
@@ -6684,18 +6824,22 @@ ZonedDateTime zdt = dstGap.atZone(ZoneId.of(&quot;America/New_York&quot;));
 <li>Lenient vs strict: default is lenient. <code>DateTimeFormatter.ISO_LOCAL_DATE</code> is strict.</li>
 </ul>
 <h3>Temporal adjusters &amp; queries</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">LocalDate.now().with(TemporalAdjusters.lastDayOfMonth());
 LocalDate.now().with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
 
 // Custom query
 LocalDate.now().query(temporal -&gt; temporal.get(ChronoField.DAY_OF_WEEK) == 1);
 </code></pre>
+</div>
 <h3>Legacy bridge</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">Instant i = legacyDate.toInstant();
 Date d = Date.from(i);
 
 // Do NOT bridge via getYear/getMonth — those are timezone-dependent and broken.
 </code></pre>
+</div>
 <hr />
 <h2>Step 12 — <code>CompletableFuture</code> (deep)</h2>
 <h3>Internal state machine</h3>
@@ -6718,21 +6862,27 @@ Date d = Date.from(i);
 </ul>
 <p><strong>Production trap</strong>: <code>thenApply</code> on a CF that's completed by a blocking task runs your continuation on <strong>that blocking thread's stack</strong>. If the blocking thread is from a small pool, you can starve it.</p>
 <h3><code>thenCompose</code> — must flatten</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">// WRONG: gives CompletableFuture&lt;CompletableFuture&lt;U&gt;&gt;
 cf.thenApply(id -&gt; loadUserAsync(id));
 
 // RIGHT: flattens
 cf.thenCompose(id -&gt; loadUserAsync(id));
 </code></pre>
+</div>
 <p><code>thenCompose</code>'s function must return a <code>CompletableFuture</code>. The implementation registers a dependent that completes the outer CF when the inner CF completes — no allocation of <code>CF&lt;CF&lt;U&gt;&gt;</code>.</p>
 <h3><code>thenCombine</code> — two independent futures</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">a.thenCombine(b, (x, y) -&gt; x + y)
 </code></pre>
+</div>
 <p>Completes when both complete. If either is already complete, the combine runs immediately on the caller.</p>
 <h3><code>allOf</code> / <code>anyOf</code> — mass combinators</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">CF&lt;Void&gt; all = CF.allOf(f1, f2, f3);
 CF&lt;Object&gt; any = CF.anyOf(f1, f2, f3);
 </code></pre>
+</div>
 <ul>
 <li><code>allOf</code> returns <code>Void</code>. <strong>You must <code>join()</code> each future</strong> to get results.</li>
 <li><code>anyOf</code> returns <code>Object</code>; cast to expected type.</li>
@@ -6778,19 +6928,23 @@ CF&lt;Object&gt; any = CF.anyOf(f1, f2, f3);
 </ul>
 <p>Mention them only as &quot;this didn't exist in 8.&quot;</p>
 <h3>Deadlock trap</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">ExecutorService pool = Executors.newFixedThreadPool(1);
 CF&lt;String&gt; a = CF.supplyAsync(() -&gt; &quot;a&quot;, pool);
 CF&lt;String&gt; b = a.thenCompose(x -&gt; CF.supplyAsync(() -&gt; x + &quot;b&quot;, pool)); // deadlock
 b.join(); // pool has 1 thread; inner supplyAsync waits for slot
 </code></pre>
+</div>
 <p>Fix: use different executors, or size the pool to accommodate chained tasks.</p>
 <hr />
 <h2>Step 13 — New <code>Map</code> API (deep)</h2>
 <p>All of these are <strong>default methods</strong>, added to <code>Map</code> in Java 8. <code>HashMap</code> inherits them; <code>ConcurrentHashMap</code> overrides them with atomic implementations. <strong>When you need thread-safety, use <code>ConcurrentHashMap</code></strong> — the default methods on <code>HashMap</code> are not atomic.</p>
 <h3>Semantics you must know</h3>
 <p><code>computeIfAbsent</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">map.computeIfAbsent(k, k -&gt; makeValue());
 </code></pre>
+</div>
 <ul>
 <li>If key absent → calls <code>makeValue</code>, puts result, returns it.</li>
 <li>If <strong><code>makeValue</code> returns null</strong> → no entry inserted; returns null. (Useful but easy to overlook.)</li>
@@ -6798,8 +6952,10 @@ b.join(); // pool has 1 thread; inner supplyAsync waits for slot
 <li><strong>Never call the same <code>computeIfAbsent</code> recursively on the same key</strong> — <code>HashMap</code> will throw <code>ConcurrentModificationException</code> or infinite-loop.</li>
 </ul>
 <p><code>merge</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">map.merge(k, 1, Integer::sum);
 </code></pre>
+</div>
 <ul>
 <li>If key absent → inserts value (<code>1</code>).</li>
 <li>If key present → replaces with <code>remapping(oldValue, newValue)</code>.</li>
@@ -6807,17 +6963,22 @@ b.join(); // pool has 1 thread; inner supplyAsync waits for slot
 <li>If <strong>remapping returns null</strong> → removes the key.</li>
 </ul>
 <p>This makes <code>merge</code> the idiomatic <strong>word-count</strong> primitive and also a <strong>remove-if-null</strong> primitive:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">map.merge(k, v, (a, b) -&gt; null);   // removes k regardless of whether it was present
 </code></pre>
+</div>
 <p><code>computeIfPresent</code>: only runs when key present and value non-null. If your mapping returns null → removes the key.</p>
 <p><code>compute</code>: runs the function regardless, but the function receives <code>(k, oldValue)</code> where <code>oldValue</code> is null if absent. Returning null removes the entry.</p>
 <h3><code>getOrDefault</code> — the trap</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">map.getOrDefault(k, emptyList()).add(x);  // NO-OP if k is absent
 </code></pre>
+</div>
 <p>The default is <strong>evaluated and returned but not inserted</strong>. If you want to mutate the default, use <code>computeIfAbsent</code>.</p>
 <hr />
 <h2>Step 14 — Other Java 8 Features (deep)</h2>
 <h3>Repeating annotations</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">@Repeatable(Schedules.class)
 @interface Schedule { int day(); }
 @interface Schedules { Schedule[] value(); }
@@ -6825,57 +6986,71 @@ b.join(); // pool has 1 thread; inner supplyAsync waits for slot
 @Schedule(day = 1) @Schedule(day = 15)
 class C {}
 </code></pre>
+</div>
 <p>Reflection:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">C.class.getAnnotationsByType(Schedule.class);   // both
 C.class.getAnnotation(Schedules.class);         // container
 </code></pre>
+</div>
 <h3>Type annotations (JSR 308)</h3>
 <p><code>@Target(ElementType.TYPE_USE)</code> lets annotations appear on any <strong>use</strong> of a type:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">List&lt;@NonNull String&gt; names;
 @NonNull String @NonNull [] arr;
 </code></pre>
+</div>
 <p>Used by the Checker Framework, NullAway, etc. <strong>Java 8 itself doesn't enforce these</strong> — they need a static analyzer.</p>
 <h3><code>-parameters</code></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">Method m = ...;
 m.getParameters()[0].getName();  // real name only if compiled with -parameters
 </code></pre>
+</div>
 <p>Without <code>-parameters</code>, returns <code>arg0</code>. This matters for reflection-based frameworks (Jackson, Spring). <strong>Always compile with <code>-parameters</code> in production.</strong></p>
 <h3>Base64</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">Base64.getEncoder();            // standard (+, /)
 Base64.getUrlEncoder();         // URL-safe (-, _)
 Base64.getMimeEncoder();        // MIME with line breaks
 Base64.getEncoder().withoutPadding();
 </code></pre>
+</div>
 <p>Prefer <code>getUrlEncoder()</code> for anything in URLs or JWT.</p>
 <h3><code>Comparator</code> enhancements</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">Comparator.comparing(Person::getAge)
-          .thenComparing(Person::getName)
-          .thenComparing(Comparator.nullsLast(Comparator.naturalOrder()));
+ .thenComparing(Person::getName)
+ .thenComparing(Comparator.nullsLast(Comparator.naturalOrder()));
 </code></pre>
+</div>
 <p>Note the <strong><code>comparing</code> needs a type witness</strong> when using method refs on generics — a common compile-time annoyance:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">Comparator.comparing((Person p) -&gt; p.getAge());  // sometimes needed
 </code></pre>
+</div>
 <h3><code>String.join</code> / <code>chars</code></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">String.join(&quot;,&quot;, list);
 &quot;abc&quot;.chars();          // IntStream of UTF-16 code units — NOT Unicode code points
 &quot;abc&quot;.codePoints();     // IntStream of code points — use for correct Unicode
 </code></pre>
+</div>
 <h3><code>Objects</code></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">Objects.requireNonNull(x, &quot;x must be non-null&quot;);
 Objects.isNull(x);      // NOT the same as &quot;Optional.isEmpty&quot; — do not use in predicates (Java 9 added Objects.requireNonNullElse)
 </code></pre>
+</div>
 <h3>Nashorn</h3>
 <p>JSR-223 script engine. <strong>Deprecated in Java 11, removed in Java 15.</strong> Treat any use as legacy — migrate to GraalJS.</p>
 <hr />
 <h2>Step 15 — Parallel Streams (deep)</h2>
 <h3>How splitting actually works</h3>
 <ul>
-<li><code>Spliterator.trySplit()</code> recursively splits the source until either:
-<ul>
+<li><code>Spliterator.trySplit()</code> recursively splits the source until either:</li>
 <li><code>estimateSize()</code> is small (heuristic), or</li>
 <li><code>trySplit</code> returns null.</li>
-</ul>
-</li>
 <li>For <code>ArrayList</code> / arrays: midpoint split — perfect.</li>
 <li>For <code>LinkedList</code>: split at midpoint requires <strong>O(n) traversal</strong> — parallel <code>LinkedList</code> stream is usually <strong>slower</strong> than sequential.</li>
 <li>For <code>HashSet</code>: split by buckets — decent.</li>
@@ -6933,9 +7108,11 @@ Objects.isNull(x);      // NOT the same as &quot;Optional.isEmpty&quot; — do n
 <h3><code>parallel()</code> on an already-parallel stream</h3>
 <p>It's a <strong>no-op</strong> — the flag is already set. Calling <code>sequential()</code> after <code>parallel()</code> resets it. The <strong>last call wins</strong>; stream code that mixes them is a bug source.</p>
 <h3>Custom ForkJoinPool trick (Java 8, unofficial)</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">ForkJoinPool pool = new ForkJoinPool(16);
 pool.submit(() -&gt; list.parallelStream().map(...).collect(...)).join();
 </code></pre>
+</div>
 <p>Works but is not officially supported until Java 10's <code>submit(Callable)</code> guarantees. <strong>Prefer doing your own parallelism</strong> with an explicit executor and <code>CompletableFuture</code> for production code.</p>
 <hr />
 <h2>Step 16 — Consolidated Pitfalls</h2>
@@ -7088,13 +7265,2899 @@ pool.submit(() -&gt; list.parallelStream().map(...).collect(...)).join();
 <li>[ ] <code>Comparator.comparing</code> composition.</li>
 </ul>
 <hr />
-<p>If you want, I can now turn this into:</p>
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<h1><strong>هسته جاوا ۸ — بررسی عمیق، گام‌به‌گام (Java 8 Core — Deep Dive)</strong></h1>
+<p>در این مطلب، از همان نقطه‌ای که متوقف شده بودیم (اواسط مرحله ۳) ادامه می‌دهیم و تمام مباحث را به‌صورت عمیق بررسی می‌کنیم.</p>
+<p>منظور از بررسی عمیق در اینجا، <strong>مکانیزم‌های JVM، رفتار در سطح کد منبع و تله‌های رایج در محیط Production</strong> است، نه صرفاً روش استفاده از قابلیت‌ها.</p>
+<h2><strong>مرحله ۱ — انگیزه‌های طراحی (مرور و بررسی عمیق)</strong></h2>
+<p>دو عامل اصلی در شکل‌گیری Java 8 نقش داشتند:</p>
+<ol>
+<li><strong>ایجاد اشیای تابعی (Function Objects) با هزینه کم و بدون افزایش تعداد فایل‌های کلاس:</strong> قبل از Java 8، هر کلاس Anonymous یک فایل <code>.class</code> جداگانه تولید می‌کرد، به‌صورت مستقل بارگذاری می‌شد و باعث افزایش حجم Method Area می‌شد. Java 8 این روش را با استفاده از <code>invokedynamic</code> و تولید کلاس در زمان اجرا جایگزین کرد.</li>
+<li><strong>پردازش موازی داده‌ها در Collectionها بدون نیاز به مدیریت دستی Threadها:</strong> Streamها مسئولیت تقسیم‌بندی داده‌ها، ادغام نتایج و Work-Stealing را به <code>Spliterator</code> و <code>ForkJoinPool</code> منتقل می‌کنند تا توسعه‌دهنده بتواند به‌صورت Declarative برنامه‌نویسی کند.</li>
+</ol>
+<p>تمام مراحل بعدی در واقع پیامدهای همین دو هدف هستند.</p>
+<h2><strong>مرحله ۲ — Lambdaها: استفاده از </strong><code>invokedynamic</code><strong> به‌جای کلاس‌های Anonymous</strong></h2>
+<h3><strong>زمان کامپایل (Compile Time)</strong></h3>
 <ul>
-<li><strong>Flashcards</strong> (Q on front, deep A on back), grouped by step</li>
-<li>A <strong>coding quiz</strong> with 30 problems covering every step (with expected output)</li>
-<li><strong>Interview-style mock questions</strong> with grading rubrics</li>
+<li>بدنه Lambda به یک متد خصوصی و مصنوعی (Private Synthetic Method) منتقل می‌شود که نامی مانند <code>lambda$main$0</code> دارد.</li>
+<li>خود عبارت Lambda به یک دستور <code>invokedynamic</code> تبدیل می‌شود که متد Bootstrap آن <code>LambdaMetafactory.metafactory</code> است.</li>
+<li>آرگومان‌های ارسال‌شده به Bootstrap شامل موارد زیر هستند:
+<ul>
+<li>نوع متد رابط تابعی (Functional Interface Method Type)</li>
+<li>نوع متد پیاده‌سازی (Implementation Method Type) که همان متد <code>lambda$...</code> است.</li>
+<li>نوع متد نمونه‌سازی‌شده (Instantiated Method Type) پس از اعمال Generics، مثلاً <code>(String)boolean</code></li>
+<li>آرگومان‌های Captured یا مقادیری که Lambda از محیط اطراف خود دریافت می‌کند.</li>
 </ul>
-<p>Just tell me which format and I'll produce it.</p>
+</li>
+</ul>
+<h3><strong>زمان اجرا (Runtime)</strong></h3>
+<ul>
+<li>در اولین اجرا، JVM متد Bootstrap را فراخوانی می‌کند.</li>
+<li><code>LambdaMetafactory</code> با استفاده از ASM یک کلاس را در حافظه تولید می‌کند که Functional Interface را پیاده‌سازی کرده و متد آن از طریق یک <code>MethodHandle</code> به متد <code>lambda$...</code> متصل می‌شود.</li>
+<li>متد Bootstrap یک <code>CallSite</code> برمی‌گرداند که به نمونه‌ای از کلاس تولیدشده متصل است (یا برای Lambdaهایی که متغیرهای محیط اطراف را Capture می‌کنند، یک Factory از نوع <code>MethodHandle</code> برمی‌گرداند).</li>
+<li>فراخوانی‌های بعدی مستقیماً از طریق <code>CallSite</code> انجام می‌شوند؛ بنابراین <strong>Bootstrap برای هر Call Site فقط یک بار اجرا می‌شود.</strong></li>
+<li>هیچ فایل <code>.class</code> روی دیسک نوشته نمی‌شود و نام کلاس تولیدشده نیز چیزی نیست که بتوانید مستقیماً در کد Java به آن ارجاع دهید.</li>
+</ul>
+<h3><strong>پیامدهایی که باید بدانید</strong></h3>
+<table>
+<thead>
+<tr>
+<th>وضعیت</th>
+<th>رفتار</th>
+<th>پیامد در Production</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lambda بدون Capture، مانند <code>String::isEmpty</code></td>
+<td>معمولاً نمونه تولیدشده Cache می‌شود و در هر ارزیابی همان شیء برگردانده می‌شود.</td>
+<td>مقایسه هویت شیء معمولاً کم‌هزینه است و Allocation کمی دارد.</td>
+</tr>
+<tr>
+<td>Lambda دارای Capture، مانند Capture کردن <code>this</code> یا متغیرهای محلی effectively final</td>
+<td>معمولاً در هر بار ارزیابی یک نمونه جدید ساخته می‌شود.</td>
+<td>در حلقه‌های پرتکرار، این موضوع در پروفایل Allocation حافظه قابل مشاهده است.</td>
+</tr>
+<tr>
+<td>اولین فراخوانی</td>
+<td>Bootstrap و تولید کلاس انجام می‌شود.</td>
+<td>می‌تواند در تأخیر راه‌اندازی اولیه (Cold Start) تأثیر داشته باشد؛ به‌خصوص در Serverless و پردازش‌های کوتاه‌عمر.</td>
+</tr>
+<tr>
+<td>اشکال‌زدایی (Debugging)</td>
+<td>Stack Traceها متدهای مصنوعی مانند <code>lambda$...</code> را نشان می‌دهند، نه نام‌های قابل فهم برای برنامه‌نویس.</td>
+<td>می‌توانید از <code>-XX:+ShowHiddenFrames</code> در Java 11 به بعد استفاده کنید یا به Source Mapping تکیه کنید.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>اهمیت این موضوع در Code Review</strong></h3>
+<ul>
+<li>
+<p>سؤال «آیا این Lambda حافظه Allocate می‌کند؟» یکی از رایج‌ترین سؤالات تکمیلی در مصاحبه است.</p>
+<p>پاسخ: <strong>Lambdaهای بدون Capture احتمالاً Cache می‌شوند، اما در مورد Lambdaهای دارای Capture نباید فرض کنید که Allocation انجام نمی‌شود.</strong></p>
+</li>
+<li>
+<p>Lambdaهایی که Functional Interface آن‌ها <code>Serializable</code> است، قابل استفاده هستند؛ اما باعث می‌شوند <code>LambdaMetafactory</code> از مسیر <code>altMetafactory</code> استفاده کند و متد <code>$deserializeLambda$</code> تولید شود. این کار لینک‌شدن را کندتر و بهینه‌سازی را دشوارتر می‌کند.</p>
+<p>مگر اینکه واقعاً به Serialization نیاز داشته باشید، از این قابلیت استفاده نکنید.</p>
+</li>
+</ul>
+<h2><strong>مرحله ۳ — Functional Interfaceها: قرارداد SAM</strong></h2>
+<h3><strong>SAM یک Target Type است، نه یک Decorator</strong></h3>
+<p>Annotation مربوط به <code>@FunctionalInterface</code> فقط در زمان کامپایل بررسی می‌کند که دقیقاً یک متد Abstract وجود داشته باشد.</p>
+<p>متدهای <code>default</code> و <code>static</code> در شمارش متدهای Abstract محاسبه نمی‌شوند.</p>
+<p>این Annotation هیچ رفتار جدیدی در زمان اجرا ایجاد نمی‌کند.</p>
+<h3><strong>تفاوت Type Erasure و Instantiated Method Type</strong></h3>
+<p>این قسمت نکته ظریفی دارد.</p>
+<p>در سطح Bytecode:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@FunctionalInterface
+interface F&lt;T&gt; {
+ T apply(T t);
+}
+</code></pre>
+</div>
+<p>به متدی با امضای زیر تبدیل می‌شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Object apply(Object);
+</code></pre>
+</div>
+<p>زیرا Generic Typeها در زمان کامپایل Erase می‌شوند.</p>
+<p>حالا اگر بنویسید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>F&lt;String&gt; f = s -&gt; s.toUpperCase();
+</code></pre>
+</div>
+<p>نوع واقعی متد نمونه‌سازی‌شده (Instantiated Method Type) برابر است با:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>(String)String
+</code></pre>
+</div>
+<p><code>LambdaMetafactory</code> هر دو نوع را دریافت می‌کند و عملیات تطبیق (Adaptation) را انجام می‌دهد؛ از جمله:</p>
+<ul>
+<li>Type Casting</li>
+<li>Boxing</li>
+<li>Unboxing</li>
+</ul>
+<p>این همان دلیلی است که می‌توانید Lambdaها را بدون نوشتن Cast به Functional Interfaceهای Generic اختصاص دهید.</p>
+<h3><strong>قوانین تطبیق نوع (Adaptation Rules)</strong></h3>
+<p>این تطبیق‌ها در زمان کامپایل بررسی می‌شوند و هنگام Link شدن نیز باید معتبر باشند:</p>
+<ul>
+<li>تبدیل Reference Type به نوع مرجع گسترده‌تر (Widening Reference Conversion) مجاز است.</li>
+<li>Primitive Widening مجاز است.</li>
+<li>Boxing و Unboxing مجاز هستند، اما در مسیرهایی که از Wrapperها استفاده می‌کنند ممکن است Allocation انجام شود.</li>
+<li>Covariant Return مجاز است.</li>
+<li><strong>سایر تبدیل‌ها مجاز نیستند.</strong> هیچ امکان دیگری برای محدودتر کردن Exceptionها فراتر از چیزی که Target Interface تعریف کرده وجود ندارد.</li>
+</ul>
+<h3><strong>چرا Primitive Specializationها وجود دارند؟</strong></h3>
+<p>استفاده از:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Function&lt;Integer, Integer&gt;
+</code></pre>
+</div>
+<p>برای انجام عملیات ریاضی باعث Boxing در هر عنصر می‌شود.</p>
+<p>اما:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>IntUnaryOperator
+</code></pre>
+</div>
+<p>از Boxing جلوگیری می‌کند.</p>
+<p>Streamها نیز همین ساختار را دارند:</p>
+<ul>
+<li><code>mapToInt</code></li>
+<li><code>mapToDouble</code></li>
+<li><code>IntStream</code></li>
+<li><code>DoubleStream</code></li>
+</ul>
+<p><strong>در حلقه‌های پرتکرار (Hot Loops)، همیشه Primitive Specialization را ترجیح دهید.</strong></p>
+<p>JIT Compiler می‌تواند برخی عملیات Boxing را حذف کند، اما همه آن‌ها را حذف نمی‌کند؛ به‌خصوص زمانی که مقادیر از محدوده اجرای فعلی خارج شوند (Escape کنند).</p>
+<h3><strong>ترکیب Functional Interfaceها (Composition)</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Function&lt;Integer,Integer&gt; f = x -&gt; x + 1;
+Function&lt;Integer,Integer&gt; g = x -&gt; x * 2;
+
+f.andThen(g).apply(3);  // g(f(3)) = 8
+g.compose(f).apply(3);  // g(f(3)) = 8
+</code></pre>
+</div>
+<p>در مثال بالا نتیجه هر دو یکسان است.</p>
+<p>برای <code>Predicate</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>p.and(q)   // اگر p برابر false باشد، q اجرا نمی‌شود.
+p.or(q)    // اگر p برابر true باشد، q اجرا نمی‌شود.
+p.negate() // نقیض منطقی Predicate
+</code></pre>
+</div>
+<p>رفتار Short-Circuiting اهمیت زیادی دارد؛ به‌خصوص زمانی که Predicate سمت راست عملیات پرهزینه انجام می‌دهد یا دارای Side Effect است.</p>
+<h3><strong>Lambdaهای Serializable</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Runnable r = (Runnable &amp; Serializable) () -&gt; {};
+</code></pre>
+</div>
+<p>این کد یک <strong>Intersection Type</strong> ایجاد می‌کند.</p>
+<p>در نتیجه:</p>
+<ul>
+<li>مسیر Bootstrap به <code>altMetafactory</code> تغییر می‌کند.</li>
+<li>یک متد <code>writeReplace</code> تولید می‌شود.</li>
+<li>متد <code>$deserializeLambda$</code> برای Deserialization ایجاد می‌شود.</li>
+</ul>
+<p>این قابلیت کار می‌کند، اما باعث کندتر شدن Link و افزایش حجم Bytecode می‌شود.</p>
+<p>بنابراین بدون نیاز واقعی از آن استفاده نکنید.</p>
+<h2><strong>مرحله ۴ — Method Referenceها: انواع MethodHandle</strong></h2>
+<p>Method Referenceها نیز مانند Lambdaها از همان مکانیزم <code>invokedynamic</code> استفاده می‌کنند؛ با این تفاوت که Method Handle مربوط به Bootstrap مستقیماً به یک <code>MethodHandle</code> اشاره می‌کند و معمولاً نیازی به Wrapper از نوع <code>lambda$...</code> نیست.</p>
+<h3><strong>چهار نوع Method Reference و ارتباط آن‌ها با MethodHandle</strong></h3>
+<table>
+<thead>
+<tr>
+<th>سینتکس Java</th>
+<th>نوع MethodHandle</th>
+<th>نحوه دریافت Receiver</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Integer::parseInt</code></td>
+<td><code>REF_invokeStatic</code></td>
+<td>فراخوانی مستقیم</td>
+</tr>
+<tr>
+<td><code>System.out::println</code> (Receiver متصل)</td>
+<td><code>REF_invokeVirtual</code> روی Receiver متصل</td>
+<td>Receiver داخل Handle ذخیره شده است.</td>
+</tr>
+<tr>
+<td><code>String::toUpperCase</code> (Receiver غیرمتصل)</td>
+<td><code>REF_invokeVirtual</code> با آرگومان ابتدایی</td>
+<td>اولین آرگومان به‌عنوان Receiver استفاده می‌شود.</td>
+</tr>
+<tr>
+<td><code>ArrayList::new</code></td>
+<td><code>REF_newInvokeSpecial</code></td>
+<td>Constructor</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>تفاوت Bound و Unbound؛ یکی از اشتباهات رایج</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Function&lt;String,String&gt; a = s -&gt; s.toUpperCase();  // Unbound: گیرنده همان آرگومان است.
+
+Supplier&lt;String&gt; b = &quot;hello&quot;::toUpperCase;        // Bound: گیرنده از قبل مشخص شده است.
+</code></pre>
+</div>
+<p>در حالت دوم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>b.get()
+</code></pre>
+</div>
+<p>همیشه مقدار زیر را برمی‌گرداند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>HELLO
+</code></pre>
+</div>
+<p>زیرا Receiver از قبل داخل Handle قرار گرفته است.</p>
+<h3><strong>قوانین تعداد آرگومان‌ها (Arity Rules)</strong></h3>
+<ul>
+<li>تعداد آرگومان‌های مؤثر Method Reference باید با تعداد آرگومان‌های Functional Interface مقصد مطابقت داشته باشد.</li>
+<li>نمی‌توان مستقیماً از <code>String::substring</code> برای <code>BiFunction&lt;String,Integer,String&gt;</code> استفاده کرد؛ زیرا متد <code>substring</code> دارای Overloadهای مختلف است:</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>substring(int)
+substring(int, int)
+</code></pre>
+</div>
+<p>بنابراین باید ابهام را برطرف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>BiFunction&lt;String,Integer,String&gt; f =
+ (s, i) -&gt; s.substring(i);
+</code></pre>
+</div>
+<h3><strong>Array Constructor Referenceها</strong></h3>
+<p>عبارت زیر:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>String[]::new
+</code></pre>
+</div>
+<p>در واقع یک Constructor واقعی نیست.</p>
+<p>کامپایلر یک متد Static مصنوعی تولید می‌کند که عملیات <code>newarray</code> را انجام می‌دهد و آرایه را برمی‌گرداند.</p>
+<p>Method Reference به همین متد اشاره می‌کند.</p>
+<p>این مکانیزم مشابه زمانی است که داخل Lambda بنویسید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>n -&gt; new String[n]
+</code></pre>
+</div>
+<h3><strong>توصیه برای Production</strong></h3>
+<ul>
+<li>زمانی که Lambda دقیقاً یک متد را بدون منطق اضافی فراخوانی می‌کند، Method Reference را ترجیح دهید.</li>
+<li>اگر نیاز دارید Receiver را نام‌گذاری کنید یا ترتیب آرگومان‌ها را تغییر دهید، از Lambda استفاده کنید.</li>
+</ul>
+<p>Method Referenceها ممکن است به دلیل ابهام در Overloadها کامپایل نشوند یا متدی غیر از چیزی که انتظار دارید انتخاب شود.</p>
+<h2><strong>مرحله ۵ — متدهای Default و Static در Interfaceها</strong></h2>
+<h3><strong>واقعیت در سطح Bytecode</strong></h3>
+<ul>
+<li>
+<p><strong>Default Methodها:</strong> به‌صورت متدهای Instance غیر Abstract در Interface کامپایل می‌شوند. کلاس‌هایی که Interface را پیاده‌سازی می‌کنند، این متدها را به ارث می‌برند.</p>
+<p>اگر کلاس متد را Override کند، رفتار معمول Override اعمال می‌شود.</p>
+<p>اگر دو Interface متدی با Signature یکسان و Default ارائه دهند، کامپایلر اجازه کامپایل کلاس را نمی‌دهد؛ مگر اینکه تعارض را برطرف کنید.</p>
+</li>
+<li>
+<p><strong>Static Methodها:</strong> به دستور <code>invokestatic</code> در Interface تبدیل می‌شوند.</p>
+<p>این متدها توسط کلاس‌های پیاده‌سازی‌کننده به ارث برده نمی‌شوند و باید از طریق نام Interface فراخوانی شوند:</p>
+</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>InterfaceName.staticMethod();
+</code></pre>
+</div>
+<h3><strong>قوانین حل تعارض Diamond (طبق JLS 9.4.1)</strong></h3>
+<p>سه قانون اصلی وجود دارد:</p>
+<ol>
+<li><strong>متد کلاس بر Default Method مربوط به Interface اولویت دارد.</strong></li>
+<li><strong>Interface مشخص‌تر (Most Specific Interface) برنده است.</strong> یعنی Interfaceای که Interface دیگر را Extend کرده باشد.</li>
+<li>اگر هیچ‌کدام از دو قانون بالا تعیین‌کننده نباشند، کلاس باید متد را Override کند و با استفاده از <code>InterfaceName.super.method()</code> مشخص کند که کدام پیاده‌سازی انتخاب شود.</li>
+</ol>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>interface A {
+ default String hi() {
+  return &quot;A&quot;;
+ }
+}
+
+interface B {
+ default String hi() {
+  return &quot;B&quot;;
+ }
+}
+
+class C implements A, B {
+ @Override
+ public String hi() {
+  return A.super.hi() + B.super.hi();
+ }
+}
+</code></pre>
+</div>
+<h3><strong>چرا متدهای Object نمی‌توانند Default باشند؟</strong></h3>
+<p>شما نمی‌توانید متدهایی مانند موارد زیر را به‌صورت Default در Interface تعریف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>default boolean equals(Object o)
+default int hashCode()
+default String toString()
+</code></pre>
+</div>
+<p>کامپایلر این کار را رد می‌کند.</p>
+<p>دلیل این است که تمام کلاس‌ها این متدها را از <code>Object</code> دریافت می‌کنند و JLS تعریف Default Method برای این متدها را ممنوع کرده است.</p>
+<p>به همین دلیل امکان تعریف <code>equals</code> پیش‌فرض برای Value Objectها وجود نداشت؛ مشکلی که بعدها با معرفی <code>record</code> در Java 16 تا حد زیادی برطرف شد.</p>
+<h3><strong>تضمین Binary Compatibility</strong></h3>
+<p>اضافه کردن یک Default Method به Interface با پیاده‌سازی‌های قدیمی آن از نظر Binary Compatibility سازگار است.</p>
+<p>به همین دلیل API مربوط به <code>Collection</code> توانست متدهای زیر را در Java 8 اضافه کند، بدون اینکه پیاده‌سازی‌های قدیمی را خراب کند:</p>
+<ul>
+<li><code>forEach</code></li>
+<li><code>stream</code></li>
+<li><code>removeIf</code></li>
+</ul>
+<p>اما اضافه کردن یک متد Abstract جدید سازگار نیست؛ زیرا تمام کلاس‌های پیاده‌سازی‌کننده باید آن را پیاده‌سازی کنند.</p>
+<h3><strong>ارتباط با Functional Interfaceها</strong></h3>
+<p>یک Functional Interface می‌تواند تعداد زیادی متد Default و Static داشته باشد.</p>
+<p>تعداد SAM فقط متدهای Abstract را در نظر می‌گیرد.</p>
+<p>اما اگر یک Default Method با Signature یکی از متدهای موجود در کلاس پیاده‌سازی‌کننده یکسان باشد، متد کلاس اولویت دارد.</p>
+<p>در نتیجه ممکن است Default Method هرگز اجرا نشود.</p>
+<p>این یکی از تله‌های مربوط به Default Methodها است.</p>
+<h2><strong>مرحله ۶ — ساختار داخلی Streamها</strong></h2>
+<h3><strong>Pipeline به شکل یک لیست پیوندی از Stageها ساخته می‌شود</strong></h3>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>list.stream()
+ .filter(p)
+ .map(f)
+ .collect(toList());
+</code></pre>
+</div>
+<p>ساختار داخلی آن به شکل زیر است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Head (source Spliterator)
+   └─ StatelessOp (filter)
+  └─ StatelessOp (map)
+ └─ TerminalOp (collect)
+</code></pre>
+</div>
+<p>توضیحات:</p>
+<ul>
+<li>فراخوانی <code>list.stream()</code> یک Stage از نوع <code>Head</code> ایجاد می‌کند و <code>spliterator()</code> در آن ذخیره می‌شود.</li>
+<li>هر عملیات Intermediate، Stage قبلی را Wrap می‌کند.</li>
+<li><strong>در این مرحله هنوز هیچ داده‌ای پردازش نمی‌شود.</strong></li>
+<li>عملیات Terminal متد <code>evaluate</code> را فراخوانی می‌کند که دو حالت دارد:</li>
+</ul>
+<p><strong>حالت Sequential:</strong></p>
+<p>یک زنجیره از <code>Sink</code>ها ساخته می‌شود و عناصر از طریق آن به‌صورت Push پردازش می‌شوند.</p>
+<p><strong>حالت Parallel:</strong></p>
+<p>Spliterator اصلی داخل یک <code>ForkJoinTask</code> قرار می‌گیرد. این Task به‌صورت بازگشتی با استفاده از <code>trySplit()</code> تقسیم می‌شود و هر بخش نهایی (Leaf) عناصر را از طریق Sink مخصوص خود پردازش می‌کند.</p>
+<h3><strong>Sink: مدل Push</strong></h3>
+<p><code>Sink</code> یک Interface داخلی است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>interface Sink&lt;T&gt; extends Consumer&lt;T&gt; {
+
+ default void begin(long size) {}
+
+ default void end() {}
+
+ default boolean cancellationRequested() {
+  return false;
+ }
+
+ default void accept(int value) {
+  ...
+ }
+}
+</code></pre>
+</div>
+<p>هر عملیات Stream متد <code>opWrapSink(downstream)</code> را پیاده‌سازی می‌کند.</p>
+<p>این متد یک Sink جدید برمی‌گرداند که هنگام فراخوانی <code>accept</code>، منطق مربوط به همان عملیات را اجرا می‌کند و در صورت نیاز، عنصر را به Sink بعدی منتقل می‌کند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>downstream.accept(element);
+</code></pre>
+</div>
+<p><strong>به همین دلیل Streamها Lazy و Single-Pass هستند:</strong></p>
+<ul>
+<li>زنجیره Sinkها برای هر اجرای Terminal Operation ساخته می‌شود.</li>
+<li>این زنجیره فقط یک بار مصرف می‌شود.</li>
+<li>متغیر <code>linkedOrConsumed</code> در صورت استفاده مجدد از Stream باعث پرتاب <code>IllegalStateException</code> می‌شود.</li>
+</ul>
+<h3><strong>ویژگی‌های Spliterator</strong></h3>
+<p>یک <code>Spliterator</code> ویژگی‌های زیر را اعلام می‌کند:</p>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th>مفهوم</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ORDERED</code></td>
+<td>ترتیب عناصر اهمیت دارد؛ مانند Arrayها و Listها</td>
+</tr>
+<tr>
+<td><code>DISTINCT</code></td>
+<td>عناصر تکراری وجود ندارند؛ مانند Set</td>
+</tr>
+<tr>
+<td><code>SORTED</code></td>
+<td>عناصر بر اساس یک Comparator مرتب شده‌اند؛ مانند TreeSet یا Stream مرتب‌شده</td>
+</tr>
+<tr>
+<td><code>SIZED</code></td>
+<td>اندازه دقیق مجموعه مشخص است؛ مانند Array و ArrayList</td>
+</tr>
+<tr>
+<td><code>SUBSIZED</code></td>
+<td>تمام Spliteratorهای فرزند نیز SIZED هستند؛ برای تقسیم‌بندی موازی مناسب اهمیت دارد.</td>
+</tr>
+<tr>
+<td><code>NONNULL</code></td>
+<td>هیچ عنصر null وجود ندارد.</td>
+</tr>
+<tr>
+<td><code>CONCURRENT</code></td>
+<td>منبع داده قابلیت تغییر هم‌زمان را دارد؛ این ویژگی نسبتاً نادر است.</td>
+</tr>
+<tr>
+<td><code>IMMUTABLE</code></td>
+<td>منبع داده قابل تغییر نیست.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Streamها از این Flagها برای حذف عملیات غیرضروری استفاده می‌کنند:</strong></p>
+<ul>
+<li>اگر منبع دارای <code>DISTINCT</code> باشد، عملیات <code>distinct()</code> می‌تواند No-op باشد.</li>
+<li>اگر منبع دارای <code>SORTED</code> باشد، عملیات <code>sorted()</code> می‌تواند No-op باشد.</li>
+<li>اگر Stream دارای <code>SIZED</code> باشد و عملیات تغییر‌دهنده تعداد عناصر نداشته باشد، <code>count()</code> می‌تواند بدون پیمایش تمام عناصر، مستقیماً اندازه را بخواند.</li>
+</ul>
+<h3><strong>Streamهای بی‌نهایت و Short-Circuiting</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Stream.iterate(1, n -&gt; n + 1).limit(5);
+</code></pre>
+</div>
+<p>این مثال درست است؛ زیرا <code>limit</code> تعداد عناصر را محدود می‌کند.</p>
+<p>اما:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Stream.iterate(1, n -&gt; n + 1).sorted();
+</code></pre>
+</div>
+<p>این عملیات متوقف نمی‌شود؛ زیرا <code>sorted()</code> برای مرتب‌سازی به تمام عناصر نیاز دارد.</p>
+<h3><strong>Short-Circuiting چگونه کار می‌کند؟</strong></h3>
+<p>Terminal Operationهایی مانند:</p>
+<ul>
+<li><code>findFirst</code></li>
+<li><code>anyMatch</code></li>
+<li><code>limit</code></li>
+</ul>
+<p>سیگنال <code>cancellationRequested</code> را در زنجیره Sink منتشر می‌کنند.</p>
+<p>این سیگنال باعث می‌شود Spliterator تولید عناصر جدید را متوقف کند.</p>
+<h3><strong>تفاوت Sequential و Parallel</strong></h3>
+<p><code>stream()</code> و <code>parallelStream()</code> یک Pipeline با ساختار مشابه ایجاد می‌کنند؛ تنها تفاوت این است که وضعیت <code>isParallel()</code> متفاوت است.</p>
+<p>متدهای زیر روی Stream موجود، Flag مربوط به Parallel بودن Pipeline را تغییر می‌دهند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>parallel()
+sequential()
+</code></pre>
+</div>
+<p>فراخوانی هر دو مجاز است، اما ممکن است کد را گیج‌کننده کند.</p>
+<p><strong>آخرین فراخوانی تعیین‌کننده است.</strong></p>
+<h2><strong>مرحله ۷ — عملیات Intermediate: Stateful در مقابل Stateless</strong></h2>
+<table>
+<thead>
+<tr>
+<th>عملیات</th>
+<th>Stateful است؟</th>
+<th>توضیحات</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>filter</code></td>
+<td>خیر (Stateless)</td>
+<td>یک Sink Wrapper است؛ در Parallel از <code>cancellationRequested</code> پشتیبانی می‌کند.</td>
+</tr>
+<tr>
+<td><code>map</code></td>
+<td>خیر</td>
+<td>یک Sink Wrapper است.</td>
+</tr>
+<tr>
+<td><code>flatMap</code></td>
+<td>تا حدی Stateful</td>
+<td>Iterator مربوط به Stream داخلی را نگهداری می‌کند و به‌خوبی از Short-Circuiting در پایین‌دست پشتیبانی نمی‌کند.</td>
+</tr>
+<tr>
+<td><code>mapToInt</code> و موارد مشابه</td>
+<td>خیر</td>
+<td>از Primitive Sink استفاده می‌کند و از Boxing جلوگیری می‌کند.</td>
+</tr>
+<tr>
+<td><code>peek</code></td>
+<td>خیر</td>
+<td>عمدتاً برای Debug است؛ ترتیب اجرا در Parallel مشخص نیست.</td>
+</tr>
+<tr>
+<td><code>distinct</code></td>
+<td>بله</td>
+<td>از <code>HashSet</code> یا در صورت وجود ORDERED از <code>LinkedHashSet</code> استفاده می‌کند؛ حافظه مصرفی متناسب با تعداد عناصر متمایز است: O(distinct).</td>
+</tr>
+<tr>
+<td><code>sorted</code></td>
+<td>بله</td>
+<td>تمام عناصر را در یک Array ذخیره می‌کند؛ مصرف حافظه O(n) است. در حالت Parallel از Parallel Sort استفاده می‌کند.</td>
+</tr>
+<tr>
+<td><code>limit</code></td>
+<td>بله</td>
+<td>یک Counter نگهداری می‌کند؛ در Parallel به هماهنگی بین بخش‌ها نیاز دارد.</td>
+</tr>
+<tr>
+<td><code>skip</code></td>
+<td>بله</td>
+<td>یک Counter نگهداری می‌کند؛ در Parallel از <code>SliceSpliterator</code> استفاده می‌کند.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>نکته مهم درباره flatMap</strong></h3>
+<p><code>flatMap</code> عملیات Flatten کردن را انجام می‌دهد، اما <strong>پشتیبانی آن از Short-Circuiting کامل و ایده‌آل نیست.</strong></p>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>stream.flatMap(...)
+   .limit(10);
+</code></pre>
+</div>
+<p>این کد بعد از تولید ۱۰ خروجی متوقف می‌شود، اما ممکن است <code>flatMap</code> پیش از آن تعداد زیادی از عناصر Stream داخلی را تولید کرده باشد.</p>
+<p>به همین دلیل شبیه‌سازی ساده رفتار <code>takeWhile</code> در Java 9 با استفاده از <code>flatMap</code> چندان مناسب نیست.</p>
+<h3><strong>sorted در Parallel</strong></h3>
+<p>عملیات Parallel <code>sorted</code> به‌صورت Streaming عمل نمی‌کند.</p>
+<p>ابتدا:</p>
+<ol>
+<li>تمام عناصر را در ساختار درختی <code>Node</code> جمع‌آوری می‌کند.</li>
+<li>عملیات مرتب‌سازی موازی را انجام می‌دهد.</li>
+<li>سپس عناصر مرتب‌شده را به Sink بعدی منتقل می‌کند.</li>
+</ol>
+<p>بنابراین اگر منبع داده بی‌نهایت باشد، اجرای <code>sorted()</code> باعث مصرف بی‌نهایت حافظه و در نهایت احتمالاً <code>OutOfMemoryError</code> می‌شود.</p>
+<h3><strong>distinct در Parallel</strong></h3>
+<p>اگر منبع دارای ویژگی <code>DISTINCT</code> باشد، عملیات <code>distinct</code> می‌تواند No-op باشد.</p>
+<p>اما اگر منبع Parallel دارای عناصر تکراری باشد، پیاده‌سازی از Set برای حذف تکراری‌ها در فرآیند ادغام نتایج استفاده می‌کند.</p>
+<p>اگر ویژگی <code>ORDERED</code> وجود داشته باشد، ترتیب عناصر در نتیجه نهایی نیز حفظ می‌شود.</p>
+<h3><strong>peek در Parallel</strong></h3>
+<p>متد <code>peek</code> مصرف‌کننده را روی هر Threadای که در حال پردازش عنصر است اجرا می‌کند.</p>
+<p><strong>ترتیب اجرا تضمین‌شده نیست و ممکن است عملیات‌ها به‌صورت نامنظم با یکدیگر Interleave شوند.</strong></p>
+<p>هرگز از <code>peek</code> برای تغییر وضعیت مشترک (State Mutation) استفاده نکنید.</p>
+<p>اما ابزار مناسبی برای مشاهده تعداد Threadهایی است که Stream را پردازش می‌کنند.</p>
+<h2><strong>مرحله ۸ — عملیات Terminal</strong></h2>
+<h3><strong>تفاوت forEach و forEachOrdered</strong></h3>
+<ul>
+<li><code>forEach</code>: هیچ تضمینی برای حفظ ترتیب ندارد؛ به‌خصوص در حالت Parallel. ممکن است روی چند Thread اجرا شود.</li>
+<li><code>forEachOrdered</code>: حتی در حالت Parallel ترتیب عناصر را حفظ می‌کند؛ اما تحویل عناصر به عملیات بعدی را به‌شکل مرتب و هماهنگ انجام می‌دهد.</li>
+</ul>
+<p>این موضوع ممکن است بخش زیادی از مزیت Parallelism را از بین ببرد، به‌خصوص اگر عملیات Downstream گلوگاه عملکرد باشد.</p>
+<h3><strong>حالت‌های مختلف reduce</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>// حالت اول: بدون Identity
+// نتیجه برای Stream خالی، Optional.empty() است.
+Optional&lt;Integer&gt; sum1 = s.reduce(Integer::sum);
+
+// حالت دوم: همراه با Identity
+// نتیجه برای Stream خالی برابر Identity است.
+Integer sum2 = s.reduce(0, Integer::sum);
+
+// حالت سوم: همراه با Identity، Accumulator و Combiner
+Integer sum3 = s.reduce(0, Integer::sum, Integer::sum);
+</code></pre>
+</div>
+<h3><strong>قرارداد reduce سه‌آرگومانی</strong></h3>
+<p>برای حالت سوم باید قوانین زیر رعایت شوند:</p>
+<p>- <code>identity</code> باید Identity مربوط به Accumulator باشد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>accumulator.apply(identity, x) == x
+</code></pre>
+</div>
+<p>- <code>accumulator</code> باید Associative باشد:</p>
+<p>\[ (a \oplus b) \oplus c = a \oplus (b \oplus c) \]</p>
+<p>- <code>combiner</code> باید بتواند نتایج جزئی را به‌درستی با یکدیگر ترکیب کند.</p>
+<p>نقض این قوانین در حالت Parallel باعث تولید نتایج غیرقطعی (Non-deterministic) می‌شود.</p>
+<p>نکته خطرناک این است که ممکن است این باگ در حالت Sequential اصلاً مشاهده نشود.</p>
+<h3><strong>collect — کاهش همراه با تغییر وضعیت (Mutable Reduction)</strong></h3>
+<p>متد <code>collect</code> یک <code>Collector</code> یا سه تابع دریافت می‌کند.</p>
+<p>این عملیات با <code>reduce</code> یکسان نیست:</p>
+<ul>
+<li><code>collect</code> برای تغییر یک Accumulator استفاده می‌شود.</li>
+<li><code>reduce</code> برای کاهش غیرقابل‌تغییر (Non-mutating Reduction) طراحی شده است.</li>
+</ul>
+<p>زمانی که می‌خواهید عناصر را در یک Container قابل تغییر مانند موارد زیر جمع‌آوری کنید، از <code>collect</code> استفاده کنید:</p>
+<ul>
+<li><code>List</code></li>
+<li><code>Map</code></li>
+<li><code>StringBuilder</code></li>
+</ul>
+<h3><strong>Terminal Operationهای دارای Short-Circuit</strong></h3>
+<p>متدهای زیر از Short-Circuiting پشتیبانی می‌کنند:</p>
+<ul>
+<li><code>anyMatch</code></li>
+<li><code>allMatch</code></li>
+<li><code>noneMatch</code></li>
+<li><code>findFirst</code></li>
+<li><code>findAny</code></li>
+</ul>
+<p>این متدها مقدار <code>cancellationRequested</code> مربوط به Sink را فعال می‌کنند و باعث توقف تولید عناصر جدید توسط منبع می‌شوند.</p>
+<p><strong>تفاوت findAny در Parallel:</strong></p>
+<p>در حالت Parallel، <code>findAny</code> اولین عنصری را برمی‌گرداند که پردازش آن تکمیل شده است؛ نه لزوماً اولین عنصر از نظر ترتیب اصلی.</p>
+<p>به همین دلیل معمولاً سریع‌تر است.</p>
+<h3><strong>count()</strong></h3>
+<p>اگر Stream دارای ویژگی <code>SIZED</code> باشد و فقط عملیات Intermediate بدون تغییر تعداد عناصر روی آن اجرا شده باشند، <code>count()</code> می‌تواند در زمان O(1) اجرا شود.</p>
+<p>اما عملیات <code>filter</code> ویژگی <code>SIZED</code> را از بین می‌برد.</p>
+<p>بنابراین:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>stream.filter(...)
+   .count();
+</code></pre>
+</div>
+<p>نیازمند پیمایش عناصر و در نتیجه O(n) است.</p>
+<p>این موضوع برای افرادی که بعد از <code>distinct()</code> از <code>count()</code> استفاده می‌کنند نیز می‌تواند غیرمنتظره باشد.</p>
+<h2><strong>مرحله ۹ — Collectorها: قرارداد و ساختار داخلی</strong></h2>
+<h3><strong>Interface مربوط به Collector</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>interface Collector&lt;T, A, R&gt; {
+
+ Supplier&lt;A&gt; supplier();
+
+ BiConsumer&lt;A, T&gt; accumulator();
+
+ BinaryOperator&lt;A&gt; combiner();
+
+ Function&lt;A, R&gt; finisher();
+
+ Set&lt;Characteristics&gt; characteristics();
+}
+</code></pre>
+</div>
+<p>توضیحات:</p>
+<ul>
+<li><code>A</code> نوع Accumulator قابل تغییر است.</li>
+<li><code>R</code> نوع نتیجه نهایی است.</li>
+<li>در حالت Parallel، هر Thread با استفاده از <code>supplier</code> یک Accumulator مستقل از نوع <code>A</code> ایجاد می‌کند.</li>
+<li>هر Thread عناصر را به‌صورت محلی پردازش می‌کند.</li>
+<li>در پایان، <code>combiner</code> نتایج جزئی را با یکدیگر ادغام می‌کند.</li>
+</ul>
+<h3><strong>ویژگی‌های Collector</strong></h3>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>مفهوم</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONCURRENT</code></td>
+<td>Accumulator قابلیت استفاده هم‌زمان و Thread-Safe دارد؛ در شرایط مناسب Combiner قابل حذف است و Threadها می‌توانند در یک Accumulator مشترک بنویسند.</td>
+</tr>
+<tr>
+<td><code>UNORDERED</code></td>
+<td>ترتیب عناصر اهمیتی ندارد و امکان برخی بهینه‌سازی‌ها فراهم می‌شود.</td>
+</tr>
+<tr>
+<td><code>IDENTITY_FINISH</code></td>
+<td>تابع Finisher در واقع <code>a -&gt; a</code> است؛ تبدیل نتیجه نیاز به عملیات اضافی ندارد و می‌توان از Fast Path استفاده کرد.</td>
+</tr>
+</tbody>
+</table>
+<p>در Java 8، Collectorهای زیر دارای ویژگی <code>IDENTITY_FINISH</code> نیستند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>toList()
+toSet()
+toMap()
+</code></pre>
+</div>
+<p>زیرا در پیاده‌سازی مورد اشاره، عملیات کپی دفاعی (Defensive Copy) انجام می‌شود.</p>
+<p>این موضوع سربار کوچکی اما واقعی ایجاد می‌کند.</p>
+<h3><strong>ساختار داخلی toMap</strong></h3>
+<ul>
+<li>از <code>HashMap</code> استفاده می‌کند؛ مگر اینکه Supplier دیگری ارائه کنید.</li>
+<li>اگر مقدار یکی از عناصر null باشد، <code>NullPointerException</code> پرتاب می‌شود.</li>
+</ul>
+<p>این یکی از رایج‌ترین نکات غافلگیرکننده در <code>toMap</code> است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>list.stream()
+ .collect(Collectors.toMap(k, v -&gt; null));
+</code></pre>
+</div>
+<p>این کد باعث <code>NullPointerException</code> می‌شود.</p>
+<p>اگر احتمال وجود null وجود دارد، می‌توانید:</p>
+<ul>
+<li>عناصر null را با <code>filter</code> حذف کنید.</li>
+<li>از <code>forEach</code> همراه با <code>map.put</code> استفاده کنید.</li>
+</ul>
+<p><strong>کلید تکراری:</strong></p>
+<p>اگر دو عنصر دارای Key یکسان باشند، در صورت نداشتن Merge Function، استثنای زیر پرتاب می‌شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>IllegalStateException
+</code></pre>
+</div>
+<p>Merge Function دو مقدار زیر را دریافت می‌کند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>(oldValue, newValue)
+</code></pre>
+</div>
+<h3><strong>ساختار داخلی groupingBy</strong></h3>
+<ul>
+<li>تابع Classifier مشخص می‌کند هر عنصر متعلق به کدام Key است.</li>
+<li>Downstream Collector مشخص می‌کند مقدار مربوط به هر Key چگونه جمع‌آوری شود.</li>
+</ul>
+<p><strong>کلیدهای null:</strong></p>
+<p>در <code>groupingBy</code>، کلید null باعث <code>NullPointerException</code> می‌شود.</p>
+<p>اگرچه <code>HashMap</code> به‌تنهایی اجازه کلید null را می‌دهد، اما خود پیاده‌سازی <code>groupingBy</code> از <code>Objects.requireNonNull</code> استفاده می‌کند و null را رد می‌کند.</p>
+<p>در هر صورت:</p>
+<p><strong>از کلیدهای null اجتناب کنید.</strong></p>
+<p>Map پیش‌فرض <code>HashMap</code> است؛ بنابراین ترتیب عناصر تضمین نمی‌شود.</p>
+<p>اگر می‌خواهید ترتیب حفظ شود، از Overload سه‌آرگومانی و <code>LinkedHashMap::new</code> استفاده کنید.</p>
+<h3><strong>partitioningBy</strong></h3>
+<p>این Collector همیشه دقیقاً دو Entry برمی‌گرداند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>false
+true
+</code></pre>
+</div>
+<p>Predicate باید:</p>
+<ul>
+<li>null نباشد.</li>
+<li>هنگام اجرا Exception پرتاب نکند.</li>
+</ul>
+<p>این Collector نسبت به <code>groupingBy</code> با یک Classifier بولی، بهینه‌تر است؛ زیرا برای همین کاربرد خاص طراحی شده است.</p>
+<h3><strong>summarizingInt و averagingInt و summingInt</strong></h3>
+<p>از Collectorهای تخصصی استفاده کنید.</p>
+<p>پیاده‌سازی معادل با <code>reduce</code> عمومی ممکن است برای Stream خالی Optional ایجاد کند و باعث Boxing شود.</p>
+<h3><strong>collectingAndThen</strong></h3>
+<p>این Collector نتیجه یک Collector دیگر را پس از جمع‌آوری پردازش می‌کند.</p>
+<p>یک کاربرد رایج آن ایجاد Collection غیرقابل‌تغییر است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>collect(
+ Collectors.collectingAndThen(
+  Collectors.toList(),
+  Collections::unmodifiableList
+ )
+);
+</code></pre>
+</div>
+<p>در Java 10 متد زیر معرفی شد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Collectors.toUnmodifiableList()
+</code></pre>
+</div>
+<p>که همین کار را ساده‌تر انجام می‌دهد؛ اما در Java 8 وجود ندارد.</p>
+<h3><strong>Collector سفارشی — مثال Production</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>public static &lt;T&gt; Collector&lt;T, ?, List&lt;T&gt;&gt; toImmutableList() {
+
+ return Collector.of(
+  ArrayList::new,
+  List::add,
+
+  (l, r) -&gt; {
+   l.addAll(r);
+   return l;
+  },
+
+  Collections::unmodifiableList
+ );
+}
+</code></pre>
+</div>
+<p>به این نکته توجه کنید:</p>
+<p><strong>Combiner، لیست </strong><code>l</code><strong> را تغییر می‌دهد و همان را برمی‌گرداند.</strong></p>
+<p>برای هر بار Combine کردن، یک لیست جدید ایجاد نکنید؛ زیرا می‌تواند پیچیدگی زمانی را به O(n²) افزایش دهد.</p>
+<h2><strong>مرحله ۱۰ — Optional</strong></h2>
+<h3><strong>Optional یک Value-Based Class است</strong></h3>
+<ul>
+<li>دو نمونه <code>Optional</code> با محتوای برابر، از نظر <code>equals</code> برابر هستند؛ اما لزوماً از نظر هویت شیء یکسان نیستند.</li>
+<li>هرگز از <code>==</code> برای مقایسه آن‌ها استفاده نکنید.</li>
+<li>هرگز روی آن‌ها Synchronize نکنید.</li>
+<li>از آن‌ها به‌عنوان کلید <code>HashMap</code> در شرایطی که به هویت شیء وابسته هستید استفاده نکنید.</li>
+</ul>
+<p>در نسخه‌های آینده Java ممکن است Value-Based Classها با استفاده از Project Valhalla به ساختارهای Inline تبدیل شوند.</p>
+<p>اتکا به هویت شیء در چنین شرایطی می‌تواند باعث خرابی کد شود.</p>
+<h3><strong>چرا Optional.of(null) خطا می‌دهد؟</strong></h3>
+<p>متد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Optional.of(null)
+</code></pre>
+</div>
+<p>در داخل از:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Objects.requireNonNull
+</code></pre>
+</div>
+<p>استفاده می‌کند.</p>
+<p>این دقیقاً هدف Optional است: مشخص کردن و مدیریت صریح مقادیر null.</p>
+<p>اگر احتمال null وجود دارد، از <code>ofNullable</code> استفاده کنید.</p>
+<h3><strong>تفاوت orElse و orElseGet</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>// orElse: آرگومان همیشه ارزیابی می‌شود.
+opt.orElse(expensiveDefault());
+
+// orElseGet: Supplier فقط در صورت خالی بودن Optional اجرا می‌شود.
+opt.orElseGet(() -&gt; expensiveDefault());
+</code></pre>
+</div>
+<p>در حالت اول، حتی اگر Optional دارای مقدار باشد، متد <code>expensiveDefault()</code> اجرا می‌شود.</p>
+<p>این یک باگ عملکردی رایج و در عین حال پنهان است.</p>
+<p>در Code Review، اگر <code>orElse</code> دارای آرگومان پیش‌فرض پرهزینه باشد، باید به آن توجه کنید.</p>
+<h3><strong>ترکیب عملیات Optional</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>opt.map(String::trim)
+
+   .filter(s -&gt; !s.isEmpty())
+
+   .flatMap(this::parse)
+
+   .orElseThrow(
+ () -&gt; new IllegalArgumentException(&quot;bad input&quot;)
+   );
+</code></pre>
+</div>
+<p>توضیحات:</p>
+<ul>
+<li><code>map</code>: اگر Optional خالی باشد، نتیجه خالی است؛ در غیر این صورت مقدار را تبدیل می‌کند.</li>
+<li><code>filter</code>: مقدار را بر اساس شرط بررسی می‌کند.</li>
+<li><code>flatMap</code>: از ایجاد <code>Optional&lt;Optional&lt;U&gt;&gt;</code> جلوگیری می‌کند.</li>
+<li><code>orElseThrow</code>: اگر مقدار وجود نداشته باشد، Exception پرتاب می‌کند.</li>
+</ul>
+<h3><strong>نسخه‌های Primitive Optional</strong></h3>
+<p>سه نوع زیر برای جلوگیری از Boxing در پردازش‌های عددی وجود دارند:</p>
+<ul>
+<li><code>OptionalInt</code></li>
+<li><code>OptionalLong</code></li>
+<li><code>OptionalDouble</code></li>
+</ul>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>IntStream.range(0, 10)
+   .filter(i -&gt; i % 2 == 0)
+   .findFirst();
+</code></pre>
+</div>
+<p>نتیجه از نوع <code>OptionalInt</code> است.</p>
+<p>به‌جای <code>get()</code> باید از متد زیر استفاده کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>getAsInt()
+</code></pre>
+</div>
+<h3><strong>Anti-Patternهایی که باید بشناسید</strong></h3>
+<table>
+<thead>
+<tr>
+<th>Anti-Pattern</th>
+<th>دلیل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>استفاده از Optional به‌عنوان Field</td>
+<td>Serializable نیست، حافظه بیشتری مصرف می‌کند و با مفهوم Value Semantics سازگار نیست.</td>
+</tr>
+<tr>
+<td>استفاده از Optional به‌عنوان پارامتر متد</td>
+<td>بهتر است از Overloading یا قراردادهای <code>@NonNull</code> استفاده کنید؛ زیرا Caller همچنان باید مقدار را داخل Optional قرار دهد.</td>
+</tr>
+<tr>
+<td><code>Optional&lt;List&lt;T&gt;&gt;</code></td>
+<td>بهتر است مستقیماً یک Collection خالی برگردانید.</td>
+</tr>
+<tr>
+<td>استفاده از <code>optional.get()</code> بدون بررسی</td>
+<td>باعث <code>NoSuchElementException</code> می‌شود.</td>
+</tr>
+<tr>
+<td>استفاده از Optional در DTO یا JSON</td>
+<td>ممکن است به ساختاری مانند <code>{&quot;present&quot;:true}</code> تبدیل شود که گیج‌کننده است.</td>
+</tr>
+<tr>
+<td><code>Optional&lt;Optional&lt;X&gt;&gt;</code></td>
+<td>از <code>flatMap</code> استفاده کنید.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>ارتباط Optional با Stream</strong></h3>
+<p>روش متداول در Java قبل از نسخه 9:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Stream&lt;Optional&lt;User&gt;&gt; users = ...;
+
+List&lt;User&gt; present =
+ users.filter(Optional::isPresent)
+   .map(Optional::get)
+   .collect(Collectors.toList());
+</code></pre>
+</div>
+<p>در Java 9 به بعد، متد <code>Optional.stream()</code> معرفی شد که استفاده از <code>flatMap</code> را ساده‌تر می‌کند.</p>
+<p>این متد در Java 8 وجود ندارد.</p>
+<h2><strong>مرحله ۱۱ — java.time</strong></h2>
+<h3><strong>تغییرناپذیری (Immutability) اساس طراحی این API است</strong></h3>
+<p>تمام متدهای زیر یک نمونه جدید برمی‌گردانند:</p>
+<ul>
+<li><code>plus*</code></li>
+<li><code>minus*</code></li>
+<li><code>with*</code></li>
+<li><code>truncatedTo</code></li>
+<li><code>atZone</code></li>
+</ul>
+<p>به همین دلیل این کلاس‌ها Thread-Safe هستند.</p>
+<p>اگر کد زیر را مشاهده کردید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>date.plusDays(1);
+</code></pre>
+</div>
+<p>یک باگ وجود دارد؛ زیرا نتیجه متد ذخیره نشده است.</p>
+<p>کامپایلر نیز در این مورد هشداری صادر نمی‌کند.</p>
+<p><strong>همیشه نتیجه را در یک متغیر ذخیره کنید.</strong></p>
+<h3><strong>ساختار داخلی در سطح Source Code</strong></h3>
+<table>
+<thead>
+<tr>
+<th>نوع</th>
+<th>فیلدها</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LocalDate</code></td>
+<td><code>int year</code>، <code>short month</code>، <code>short day</code> (نحوه ذخیره‌سازی واقعی جزئیات پیاده‌سازی است).</td>
+</tr>
+<tr>
+<td><code>LocalTime</code></td>
+<td><code>byte hour</code>، <code>byte minute</code>، <code>byte second</code>، <code>int nano</code></td>
+</tr>
+<tr>
+<td><code>LocalDateTime</code></td>
+<td>ترکیبی از <code>LocalDate</code> و <code>LocalTime</code></td>
+</tr>
+<tr>
+<td><code>Instant</code></td>
+<td><code>long seconds</code> و <code>int nanos</code></td>
+</tr>
+<tr>
+<td><code>ZonedDateTime</code></td>
+<td><code>LocalDateTime dateTime</code>، <code>ZoneOffset offset</code> و <code>ZoneId zone</code></td>
+</tr>
+<tr>
+<td><code>OffsetDateTime</code></td>
+<td><code>LocalDateTime dateTime</code> و <code>ZoneOffset offset</code></td>
+</tr>
+<tr>
+<td><code>Duration</code></td>
+<td><code>long seconds</code> و <code>int nanos</code>؛ فقط برای زمان و مدت سپری‌شده</td>
+</tr>
+<tr>
+<td><code>Period</code></td>
+<td><code>int years</code>، <code>int months</code> و <code>int days</code>؛ برای مقادیر تقویمی</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>تفاوت حیاتی Duration و Period</strong></h3>
+<p><code>Duration</code> نشان‌دهنده یک مقدار ثابت از زمان سپری‌شده است.</p>
+<p>اما <code>Period</code> نشان‌دهنده یک بازه تقویمی است.</p>
+<p>بنابراین:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Duration.ofDays(30)
+</code></pre>
+</div>
+<p>با:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Period.ofMonths(1)
+</code></pre>
+</div>
+<p>برابر نیست.</p>
+<p>اولی دقیقاً ۷۲۰ ساعت است؛ اما دومی به ماه موردنظر بستگی دارد.</p>
+<h3><strong>قوانین منطقه زمانی و DST</strong></h3>
+<p>کلاس <code>ZoneRules</code> مسئول مدیریت تغییرات DST است.</p>
+<p>دو نکته مهم وجود دارد:</p>
+<p><strong>تله اول: DST Gap</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>LocalDateTime dstGap =
+ LocalDateTime.of(2024, 3, 10, 2, 30);
+
+ZonedDateTime zdt =
+ dstGap.atZone(ZoneId.of(&quot;America/New_York&quot;));
+</code></pre>
+</div>
+<p>ساعت ۲:۳۰ در تاریخ موردنظر در منطقه زمانی آمریکا وجود ندارد.</p>
+<p>اما چه اتفاقی می‌افتد؟</p>
+<p>مقدار به ساعت ۳:۳۰ منتقل می‌شود.</p>
+<p><strong>Exception پرتاب نمی‌شود.</strong></p>
+<p><strong>تله دوم: DST Overlap</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>ZonedDateTime overlap = ...;
+</code></pre>
+</div>
+<p>در یک بازه زمانی هنگام پایان DST، یک ساعت مشخص ممکن است دو بار اتفاق بیفتد.</p>
+<p>برای مثال، ساعت ۱:۳۰ صبح در تاریخ ۳ نوامبر ۲۰۲۴ در منطقه زمانی موردنظر مبهم است.</p>
+<p>اگر صحت زمانی اهمیت دارد، از متد زیر برای بررسی Transition استفاده کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>ZoneId.of(&quot;...&quot;)
+   .getRules()
+   .getTransition(...);
+</code></pre>
+</div>
+<p>یا هنگام Parse کردن از <code>ZonedDateTime.parse(..., formatter)</code> استفاده کنید که سیاست مربوط به Gap و Overlap را مدیریت می‌کند.</p>
+<h3><strong>DateTimeFormatter از نظر Thread-Safety</strong></h3>
+<p>برخلاف <code>SimpleDateFormat</code> که Thread-Safe نیست، کلاس <code>DateTimeFormatter</code> تغییرناپذیر و Thread-Safe است.</p>
+<p>این موضوع به‌تنهایی یکی از دلایل مهم مهاجرت به API جدید است.</p>
+<h3><strong>مشکلات Parsing</strong></h3>
+<p>این قسمت بسیار مهم است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd&quot;);
+</code></pre>
+</div>
+<p>در الگوهای DateTime:</p>
+<ul>
+<li><code>yyyy</code> به سال مبتنی بر Era اشاره می‌کند.</li>
+<li><code>uuuu</code> سال را بدون وابستگی به Era نمایش می‌دهد و برای سال تقویمی انتخاب مناسب‌تری است.</li>
+</ul>
+<p>استفاده از <code>uuuu</code> برای نمایش سال تقویمی توصیه می‌شود.</p>
+<p>این موضوع با تنظیمات ResolveStyle نیز ارتباط دارد و می‌تواند باعث باگ‌های رایج شود.</p>
+<p><strong>نکته درباره Strict و Lenient:</strong></p>
+<ul>
+<li>رفتار پیش‌فرض Formatterهای ساخته‌شده با <code>ofPattern</code> معمولاً <code>SMART</code> است.</li>
+<li><code>DateTimeFormatter.ISO_LOCAL_DATE</code> از رفتار Strict استفاده می‌کند.</li>
+</ul>
+<h3><strong>Temporal Adjusterها و Queryها</strong></h3>
+<p>مثال‌ها:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>// آخرین روز ماه
+LocalDate.now()
+   .with(TemporalAdjusters.lastDayOfMonth());
+
+// دوشنبه بعدی یا همین دوشنبه
+LocalDate.now()
+   .with(TemporalAdjusters.nextOrSame(DayOfWeek.MONDAY));
+</code></pre>
+</div>
+<p>Query سفارشی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>LocalDate.now().query(
+ temporal -&gt;
+  temporal.get(ChronoField.DAY_OF_WEEK) == 1
+);
+</code></pre>
+</div>
+<h3><strong>اتصال به API قدیمی Date</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Instant i = legacyDate.toInstant();
+
+Date d = Date.from(i);
+</code></pre>
+</div>
+<p><strong>از تبدیل از طریق getYear و getMonth استفاده نکنید.</strong></p>
+<p>این متدها به منطقه زمانی وابسته هستند و می‌توانند نتایج اشتباه تولید کنند.</p>
+<h2><strong>مرحله ۱۲ — CompletableFuture</strong></h2>
+<h3><strong>ماشین حالت داخلی (Internal State Machine)</strong></h3>
+<p><code>CompletableFuture</code> موارد زیر را نگهداری می‌کند:</p>
+<ul>
+<li>یک فیلد <code>volatile Object result</code> که می‌تواند یکی از موارد زیر باشد:
+<ul>
+<li>مقدار نهایی</li>
+<li>یک <code>AltResult</code> که Throwable را Wrap کرده است.</li>
+<li>یک Node از نوع Completion</li>
+</ul>
+</li>
+<li>یک Stack از عملیات وابسته (Dependent Actions) که از طریق CAS به یکدیگر متصل شده‌اند.</li>
+</ul>
+<p>هر Action می‌داند پس از تکمیل Future قبلی چگونه اجرا شود.</p>
+<h3><strong>انتشار نتیجه (Completion Propagation)</strong></h3>
+<p>فرض کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>complete(value);
+</code></pre>
+</div>
+<p>فراخوانی شود.</p>
+<p>مراحل به این شکل هستند:</p>
+<ol>
+<li>مقدار <code>result</code> از طریق CAS تنظیم می‌شود.</li>
+<li>متد <code>postComplete()</code> اجرا می‌شود.</li>
+<li>Stack عملیات وابسته تخلیه می‌شود.</li>
+<li>هر Node نتیجه Future مبدأ را می‌خواند.</li>
+<li>تابع مربوطه را اجرا می‌کند.</li>
+<li>Future مربوط به خودش را تکمیل می‌کند.</li>
+</ol>
+<p>این انتشار به‌صورت <strong>Iterative و نه Recursive</strong> انجام می‌شود.</p>
+<p>بنابراین از Stack Overflow در زنجیره‌های طولانی جلوگیری می‌شود.</p>
+<h3><strong>تفاوت واقعی thenApply و thenApplyAsync</strong></h3>
+<ul>
+<li><code>thenApply</code>: تابع را روی همان Threadای اجرا می‌کند که Stage قبلی را تکمیل کرده است؛ یا اگر Future قبلاً تکمیل شده باشد، ممکن است روی Thread فراخواننده اجرا شود.</li>
+<li><code>thenApplyAsync</code>: اجرای تابع را به Executor ارسال می‌کند؛ در حالت پیش‌فرض از Common Pool استفاده می‌شود.</li>
+</ul>
+<h3><strong>تله مهم در Production</strong></h3>
+<p>فرض کنید یک Future با یک عملیات Blocking تکمیل می‌شود.</p>
+<p>اگر روی آن <code>thenApply</code> اجرا کنید، Continuation نیز روی همان Thread مربوط به عملیات Blocking اجرا می‌شود.</p>
+<p>اگر این Thread از یک Pool کوچک باشد، ممکن است باعث اشباع Pool و توقف پردازش کارهای دیگر شود.</p>
+<h3><strong>thenCompose — Flatten کردن Futureها</strong></h3>
+<p>حالت اشتباه:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cf.thenApply(id -&gt; loadUserAsync(id));
+</code></pre>
+</div>
+<p>نتیجه:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>CompletableFuture&lt;CompletableFuture&lt;U&gt;&gt;
+</code></pre>
+</div>
+<p>حالت صحیح:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cf.thenCompose(id -&gt; loadUserAsync(id));
+</code></pre>
+</div>
+<p>این متد Future داخلی را Flatten می‌کند.</p>
+<p>تابع <code>thenCompose</code> باید یک <code>CompletableFuture</code> برگرداند.</p>
+<p>پیاده‌سازی آن یک عملیات وابسته ثبت می‌کند که پس از تکمیل Future داخلی، Future خارجی را نیز تکمیل می‌کند.</p>
+<p>در نتیجه ساختار تو در توی <code>CF&lt;CF&lt;U&gt;&gt;</code> ایجاد نمی‌شود.</p>
+<h3><strong>thenCombine — ترکیب دو Future مستقل</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>a.thenCombine(b, (x, y) -&gt; x + y);
+</code></pre>
+</div>
+<p>این عملیات زمانی تکمیل می‌شود که هر دو Future تکمیل شده باشند.</p>
+<p>اگر یکی از آن‌ها قبلاً تکمیل شده باشد، عملیات Combine ممکن است بلافاصله روی Thread فراخواننده اجرا شود.</p>
+<h3><strong>allOf و anyOf — ترکیب تعداد زیادی Future</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>CompletableFuture&lt;Void&gt; all =
+ CompletableFuture.allOf(f1, f2, f3);
+
+CompletableFuture&lt;Object&gt; any =
+ CompletableFuture.anyOf(f1, f2, f3);
+</code></pre>
+</div>
+<p>نکات مهم:</p>
+<ul>
+<li><code>allOf</code> مقدار <code>Void</code> برمی‌گرداند. برای دریافت نتایج باید روی هر Future جداگانه <code>join()</code> اجرا کنید.</li>
+<li><code>anyOf</code> مقدار <code>Object</code> برمی‌گرداند؛ بنابراین باید آن را به نوع موردنظر Cast کنید.</li>
+<li>اگر یکی از Futureها با Exception تکمیل شود، <code>allOf</code> نیز به‌صورت Exceptionally تکمیل می‌شود.</li>
+</ul>
+<p>اگرچه تکمیل Exceptionally به‌صورت فوری تضمین نشده است، نتیجه نهایی Exception مربوط به یکی از Futureهای ناموفق خواهد بود.</p>
+<p>Exceptionهای دیگر ممکن است از طریق نتیجه <code>allOf</code> در دسترس نباشند؛ بنابراین Reference مربوط به Futureهای جداگانه را نگه دارید.</p>
+<h3><strong>مدیریت Exception — سه ابزار اصلی</strong></h3>
+<table>
+<thead>
+<tr>
+<th>متد</th>
+<th>رفتار</th>
+<th>آیا نتیجه را تغییر می‌دهد؟</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exceptionally(fn)</code></td>
+<td>فقط هنگام وقوع Exception اجرا می‌شود و می‌تواند مقدار جایگزین برگرداند.</td>
+<td>بله؛ Exception را با مقدار جایگزین جایگزین می‌کند.</td>
+</tr>
+<tr>
+<td><code>handle(fn)</code></td>
+<td>همیشه اجرا می‌شود و <code>(result, ex)</code> را دریافت می‌کند.</td>
+<td>بله؛ می‌تواند نتیجه یا Exception را تغییر دهد.</td>
+</tr>
+<tr>
+<td><code>whenComplete(fn)</code></td>
+<td>همیشه اجرا می‌شود و <code>(result, ex)</code> را دریافت می‌کند.</td>
+<td>خیر؛ نتیجه یا Exception اصلی را حفظ می‌کند.</td>
+</tr>
+</tbody>
+</table>
+<p>این نکته که <code>whenComplete</code> نتیجه اصلی را حفظ می‌کند بسیار مهم است.</p>
+<p>از آن برای Logging و Cleanup استفاده کنید.</p>
+<h3><strong>Cancellation</strong></h3>
+<p>اگر بنویسید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cf.cancel(true);
+</code></pre>
+</div>
+<p>وضعیت Future به Cancelled تغییر می‌کند.</p>
+<p>در نتیجه فراخوانی بعدی <code>join()</code> باعث پرتاب:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>CancellationException
+</code></pre>
+</div>
+<p>می‌شود.</p>
+<p>اما <strong>Task اصلی همچنان به اجرا ادامه می‌دهد.</strong></p>
+<p><code>CompletableFuture</code> مکانیزمی برای Interrupt کردن Worker Thread ندارد.</p>
+<p>اگر نیاز دارید عملیات واقعاً متوقف شود، باید این موضوع را به‌صورت جداگانه با <code>ExecutorService</code> مدیریت کنید.</p>
+<h3><strong>قابلیت‌های Java 9 به بعد که نباید در بررسی Java 8 به آن‌ها تکیه کنید</strong></h3>
+<p>متدهای زیر در Java 8 وجود نداشتند:</p>
+<ul>
+<li><code>orTimeout</code></li>
+<li><code>completeOnTimeout</code></li>
+<li><code>failedFuture</code></li>
+<li><code>copy()</code></li>
+<li><code>delayedExecutor</code></li>
+<li><code>minimalCompletionStage</code></li>
+</ul>
+<p>در بررسی کد Java 8 فقط باید اشاره کنید که این قابلیت‌ها در نسخه‌های بعدی اضافه شده‌اند.</p>
+<h3><strong>تله Deadlock</strong></h3>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>ExecutorService pool =
+ Executors.newFixedThreadPool(1);
+
+CompletableFuture&lt;String&gt; a =
+ CompletableFuture.supplyAsync(
+  () -&gt; &quot;a&quot;, pool
+ );
+
+CompletableFuture&lt;String&gt; b =
+ a.thenCompose(
+  x -&gt; CompletableFuture.supplyAsync(
+   () -&gt; x + &quot;b&quot;, pool
+  )
+ );
+
+b.join();
+</code></pre>
+</div>
+<p>چرا Deadlock اتفاق می‌افتد؟</p>
+<ol>
+<li>Pool فقط یک Thread دارد.</li>
+<li>Future اول روی همان Thread اجرا می‌شود.</li>
+<li>Future دوم نیز برای اجرا به همان Pool نیاز دارد.</li>
+<li>اگر Thread اول درگیر انتظار برای تکمیل Future دوم شود، Thread آزادی برای اجرای Task دوم باقی نمی‌ماند.</li>
+</ol>
+<p>راه‌حل:</p>
+<ul>
+<li>از Executorهای جداگانه استفاده کنید.</li>
+<li>یا ظرفیت Pool را به‌اندازه‌ای افزایش دهید که Taskهای زنجیره‌ای بتوانند اجرا شوند.</li>
+</ul>
+<h2><strong>مرحله ۱۳ — API جدید Map در Java 8</strong></h2>
+<p>تمام این متدها به‌صورت Default Method به Interface مربوط به <code>Map</code> در Java 8 اضافه شدند.</p>
+<p><code>HashMap</code> آن‌ها را به ارث می‌برد.</p>
+<p>اما <code>ConcurrentHashMap</code> پیاده‌سازی‌های Atomic مخصوص خودش را دارد.</p>
+<p><strong>اگر به Thread-Safety نیاز دارید، از ConcurrentHashMap استفاده کنید.</strong></p>
+<p>Default Methodهای <code>HashMap</code> عملیات Atomic را تضمین نمی‌کنند.</p>
+<h3><strong>رفتارهایی که باید بدانید</strong></h3>
+<h3><strong>computeIfAbsent</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>map.computeIfAbsent(k, k -&gt; makeValue());
+</code></pre>
+</div>
+<p>رفتار:</p>
+<ul>
+<li>اگر Key وجود نداشته باشد، <code>makeValue</code> اجرا می‌شود، مقدار در Map قرار می‌گیرد و برگردانده می‌شود.</li>
+<li>اگر <code>makeValue</code> مقدار null برگرداند، هیچ Entryای درج نمی‌شود و نتیجه null است.</li>
+<li>اگر Key از قبل وجود داشته باشد، <code>makeValue</code> اجرا نمی‌شود و مقدار فعلی برگردانده می‌شود.</li>
+</ul>
+<p><strong>هرگز computeIfAbsent را به‌صورت Recursive روی همان Key فراخوانی نکنید.</strong></p>
+<p>در <code>HashMap</code> ممکن است باعث <code>ConcurrentModificationException</code> شود یا در برخی الگوهای پیاده‌سازی به رفتار نامناسب منجر شود.</p>
+<h3><strong>merge</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>map.merge(k, 1, Integer::sum);
+</code></pre>
+</div>
+<p>رفتار:</p>
+<ul>
+<li>اگر Key وجود نداشته باشد، مقدار <code>1</code> درج می‌شود.</li>
+<li>اگر Key وجود داشته باشد، مقدار قبلی با نتیجه تابع Remapping جایگزین می‌شود.</li>
+<li>اگر مقدار جدید null باشد، Key حذف می‌شود.</li>
+<li>اگر تابع Remapping مقدار null برگرداند، Key حذف می‌شود.</li>
+</ul>
+<p>به همین دلیل <code>merge</code> یک روش مناسب برای پیاده‌سازی <strong>شمارش تعداد تکرار کلمات (Word Count)</strong> است.</p>
+<p>همچنین می‌تواند برای حذف شرطی استفاده شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>map.merge(k, v, (a, b) -&gt; null);
+</code></pre>
+</div>
+<p>این کد در صورت وجود Key، آن را حذف می‌کند.</p>
+<h3><strong>computeIfPresent</strong></h3>
+<p>این متد فقط زمانی اجرا می‌شود که Key وجود داشته باشد و مقدار آن null نباشد.</p>
+<p>اگر تابع Mapping مقدار null برگرداند، Entry حذف می‌شود.</p>
+<h3><strong>compute</strong></h3>
+<p>این متد در هر صورت تابع را اجرا می‌کند.</p>
+<p>تابع دو آرگومان دریافت می‌کند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>(k, oldValue)
+</code></pre>
+</div>
+<p>اگر Key وجود نداشته باشد، مقدار <code>oldValue</code> برابر null خواهد بود.</p>
+<p>اگر نتیجه تابع null باشد، Entry حذف می‌شود.</p>
+<h3><strong>تله getOrDefault</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>map.getOrDefault(k, emptyList()).add(x);
+</code></pre>
+</div>
+<p>این کد اگر Key وجود نداشته باشد، عملاً هیچ تغییری در Map ایجاد نمی‌کند.</p>
+<p>چرا؟</p>
+<p>زیرا مقدار پیش‌فرض فقط برگردانده می‌شود و داخل Map ذخیره نمی‌شود.</p>
+<p>اگر می‌خواهید مقدار پیش‌فرض واقعاً داخل Map درج شود، از این متد استفاده کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>computeIfAbsent
+</code></pre>
+</div>
+<h2><strong>مرحله ۱۴ — سایر قابلیت‌های Java 8</strong></h2>
+<h3><strong>Repeating Annotations</strong></h3>
+<p>در Java 8 امکان استفاده چندباره از یک Annotation فراهم شد.</p>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Repeatable(Schedules.class)
+@interface Schedule {
+ int day();
+}
+
+@interface Schedules {
+ Schedule[] value();
+}
+
+@Schedule(day = 1)
+@Schedule(day = 15)
+class C {}
+</code></pre>
+</div>
+<p>در Reflection:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>C.class.getAnnotationsByType(Schedule.class);
+</code></pre>
+</div>
+<p>هر دو Annotation را برمی‌گرداند.</p>
+<p>اما:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>C.class.getAnnotation(Schedules.class);
+</code></pre>
+</div>
+<p>Container مربوط به Annotationها را برمی‌گرداند.</p>
+<h3><strong>Type Annotations (JSR 308)</strong></h3>
+<p>با استفاده از:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@Target(ElementType.TYPE_USE)
+</code></pre>
+</div>
+<p>می‌توانید Annotation را در هر محل استفاده از یک Type قرار دهید.</p>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>List&lt;@NonNull String&gt; names;
+
+@NonNull String @NonNull [] arr;
+</code></pre>
+</div>
+<p>این قابلیت توسط ابزارهایی مانند موارد زیر استفاده می‌شود:</p>
+<ul>
+<li>Checker Framework</li>
+<li>NullAway</li>
+</ul>
+<p><strong>خود Java 8 این Annotationها را در زمان اجرا یا کامپایل به‌صورت خودکار اعمال نمی‌کند.</strong></p>
+<p>برای اعمال قوانین Null Checking به یک Static Analyzer نیاز دارید.</p>
+<h3><strong>گزینه -parameters</strong></h3>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Method m = ...;
+
+m.getParameters()[0].getName();
+</code></pre>
+</div>
+<p>نام واقعی پارامتر فقط زمانی قابل بازیابی است که کد با گزینه <code>-parameters</code> کامپایل شده باشد.</p>
+<p>در غیر این صورت نتیجه معمولاً چیزی مانند زیر خواهد بود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>arg0
+</code></pre>
+</div>
+<p>این موضوع برای Frameworkهایی که از Reflection استفاده می‌کنند، مانند موارد زیر اهمیت دارد:</p>
+<ul>
+<li>Jackson</li>
+<li>Spring</li>
+</ul>
+<p>در پروژه‌های Production بهتر است کامپایل با گزینه <code>-parameters</code> انجام شود.</p>
+<h3><strong>Base64</strong></h3>
+<p>Java 8 سه Encoder اصلی ارائه می‌دهد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Base64.getEncoder();       // استاندارد: + و /
+
+Base64.getUrlEncoder();    // مناسب URL: - و _
+
+Base64.getMimeEncoder();   // MIME همراه با Line Break
+</code></pre>
+</div>
+<p>همچنین:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Base64.getEncoder().withoutPadding();
+</code></pre>
+</div>
+<p>Padding را حذف می‌کند.</p>
+<p>برای داده‌هایی که در URL یا JWT استفاده می‌شوند، معمولاً <code>getUrlEncoder()</code> را ترجیح دهید.</p>
+<h3><strong>قابلیت‌های جدید Comparator</strong></h3>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Comparator.comparing(Person::getAge)
+ .thenComparing(Person::getName)
+ .thenComparing(
+  Comparator.nullsLast(
+   Comparator.naturalOrder()
+  )
+ );
+</code></pre>
+</div>
+<p>نکته:</p>
+<p>گاهی <code>comparing</code> هنگام استفاده از Method Referenceهای Generic به Type Witness نیاز دارد.</p>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Comparator.comparing((Person p) -&gt; p.getAge());
+</code></pre>
+</div>
+<p>این روش در برخی شرایط مشکل تشخیص نوع در زمان کامپایل را برطرف می‌کند.</p>
+<h3><strong>String.join و chars</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>String.join(&quot;,&quot;, list);
+
+&quot;abc&quot;.chars();
+</code></pre>
+</div>
+<p>متد <code>chars()</code> یک <code>IntStream</code> از UTF-16 Code Unitها برمی‌گرداند؛ نه Unicode Code Pointها.</p>
+<p>برای پردازش صحیح کاراکترهای Unicode از متد زیر استفاده کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>&quot;abc&quot;.codePoints();
+</code></pre>
+</div>
+<h3><strong>Objects</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Objects.requireNonNull(x, &quot;x must be non-null&quot;);
+
+Objects.isNull(x);
+</code></pre>
+</div>
+<p>متد <code>Objects.isNull</code> معادل <code>Optional.isEmpty()</code> نیست.</p>
+<p>در Predicateها معمولاً بهتر است از آن استفاده نکنید و به‌جای آن از:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>x -&gt; x == null
+</code></pre>
+</div>
+<p>یا:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Objects::isNull
+</code></pre>
+</div>
+<p>استفاده کنید.</p>
+<p>در Java 9 نیز متد زیر اضافه شد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Objects.requireNonNullElse
+</code></pre>
+</div>
+<h3><strong>Nashorn</strong></h3>
+<p>Nashorn یک Script Engine برای JSR-223 بود که امکان اجرای JavaScript در Java را فراهم می‌کرد.</p>
+<p>وضعیت آن:</p>
+<ul>
+<li>در Java 11 Deprecated شد.</li>
+<li>در Java 15 حذف شد.</li>
+</ul>
+<p>بنابراین هرگونه استفاده از Nashorn را باید Legacy در نظر گرفت و برای مهاجرت می‌توانید GraalJS را بررسی کنید.</p>
+<h2><strong>مرحله ۱۵ — Parallel Streams</strong></h2>
+<h3><strong>تقسیم‌بندی داده‌ها واقعاً چگونه انجام می‌شود؟</strong></h3>
+<p>متد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Spliterator.trySplit()
+</code></pre>
+</div>
+<p>به‌صورت بازگشتی منبع داده را تقسیم می‌کند تا یکی از شرایط زیر برقرار شود:</p>
+<ul>
+<li>مقدار <code>estimateSize()</code> به اندازه کوچکی برسد که برای تقسیم بیشتر مناسب نباشد.</li>
+<li>متد <code>trySplit()</code> مقدار null برگرداند.</li>
+</ul>
+<p>رفتار منابع مختلف:</p>
+<table>
+<thead>
+<tr>
+<th>منبع داده</th>
+<th>نحوه تقسیم‌بندی</th>
+<th>عملکرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ArrayList</code> و Array</td>
+<td>تقسیم از نقطه میانی</td>
+<td>بسیار مناسب</td>
+</tr>
+<tr>
+<td><code>LinkedList</code></td>
+<td>رسیدن به نقطه میانی نیازمند پیمایش O(n) است.</td>
+<td>معمولاً Parallel کندتر از Sequential است.</td>
+</tr>
+<tr>
+<td><code>HashSet</code></td>
+<td>تقسیم بر اساس Bucketها</td>
+<td>نسبتاً مناسب</td>
+</tr>
+<tr>
+<td><code>IntStream.range</code></td>
+<td>تقسیم از نقطه میانی</td>
+<td>بسیار مناسب</td>
+</tr>
+<tr>
+<td>Iterator و <code>Stream.iterate</code></td>
+<td>تقسیم‌بندی کارآمد دشوار است.</td>
+<td>معمولاً عملکرد ضعیف‌تری دارد.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>ForkJoinPool.commonPool()</strong></h3>
+<p>اندازه پیش‌فرض Pool:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Runtime.availableProcessors() - 1
+</code></pre>
+</div>
+<p>حداقل اندازه آن ۱ است.</p>
+<p>برای تغییر اندازه می‌توانید از گزینه زیر استفاده کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>-Djava.util.concurrent.ForkJoinPool.common.parallelism=N
+</code></pre>
+</div>
+<p>این Pool توسط موارد زیر استفاده می‌شود:</p>
+<ul>
+<li><code>parallelStream()</code></li>
+<li><code>supplyAsync()</code> بدون Executor مشخص</li>
+</ul>
+<p><strong>اجرای Taskهای Blocking در Common Pool می‌تواند تمام Threadهای Pool را درگیر کند و باعث توقف سایر عملیات شود.</strong></p>
+<p>به همین دلیل ترکیب CompletableFuture با عملیات Blocking خطرناک است.</p>
+<h3><strong>Work-Stealing</strong></h3>
+<p>هر Worker Thread یک Deque از Taskها دارد.</p>
+<p>Threadهایی که بیکار هستند، Taskها را از انتهای Deque مربوط به Threadهای دیگر برمی‌دارند.</p>
+<p>این روش باعث متعادل شدن تقسیم کار بدون نیاز به یک Scheduler مرکزی می‌شود.</p>
+<h3><strong>عملیات Stateful در حالت Parallel</strong></h3>
+<p>عملیات زیر نیازمند Barrier هستند:</p>
+<ul>
+<li><code>distinct</code></li>
+<li><code>sorted</code></li>
+<li><code>limit</code></li>
+<li><code>skip</code></li>
+</ul>
+<p>Barrier به مرحله‌ای گفته می‌شود که در آن نتایج جزئی باید با یکدیگر ادغام شوند تا پردازش Downstream ادامه پیدا کند.</p>
+<p>این عملیات‌ها می‌توانند سرعت اجرای Parallel را به‌شدت کاهش دهند.</p>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>map()
+ .filter()
+ .sorted()
+ .collect();
+</code></pre>
+</div>
+<p>در این Pipeline:</p>
+<ul>
+<li><code>map</code> و <code>filter</code> می‌توانند موازی اجرا شوند.</li>
+<li><code>sorted</code> یک Barrier ایجاد می‌کند.</li>
+<li>سپس <code>collect</code> انجام می‌شود.</li>
+</ul>
+<h3><strong>unordered() — یک بهینه‌سازی واقعی</strong></h3>
+<p>اگر ترتیب عناصر برای عملیات بعدی اهمیت ندارد، می‌توانید قبل از <code>distinct</code> یا <code>limit</code> از:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>unordered()
+</code></pre>
+</div>
+<p>استفاده کنید.</p>
+<p>این کار به پیاده‌سازی Parallel اجازه می‌دهد از Setهای Concurrent و عملیات Slice بدون نیاز به حفظ ترتیب استفاده کند.</p>
+<p>در برخی شرایط باعث افزایش چشمگیر سرعت می‌شود.</p>
+<h3><strong>چه زمانی Parallel باعث افت عملکرد می‌شود؟</strong></h3>
+<p>چک‌لیست Production:</p>
+<table>
+<thead>
+<tr>
+<th>وضعیت</th>
+<th>دلیل</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>داده‌های کوچک، مثلاً n کمتر از حدود ۱۰٬۰۰۰</td>
+<td>هزینه ایجاد Task و Fork بیشتر از سود پردازش موازی است.</td>
+</tr>
+<tr>
+<td><code>LinkedList</code>، <code>Stream.iterate</code> و Iteratorهای I/O</td>
+<td>تقسیم‌بندی کارآمد نیست و ممکن است O(n) هزینه داشته باشد.</td>
+</tr>
+<tr>
+<td>استفاده از <code>sorted</code> در Pipelineهای حساس به عملکرد</td>
+<td>هزینه Barrier زیاد است.</td>
+</tr>
+<tr>
+<td>عملیات Blocking در یک Stage</td>
+<td>باعث اشغال Common Pool می‌شود.</td>
+</tr>
+<tr>
+<td>استفاده از Shared Mutable State در Lambdaها</td>
+<td>باعث Race Condition یا Contention می‌شود.</td>
+</tr>
+<tr>
+<td>سرویس‌هایی با حساسیت بالا به Latency</td>
+<td>اشغال Common Pool می‌تواند روی کل JVM تأثیر بگذارد.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>parallel() روی Stream موازی</strong></h3>
+<p>اگر Stream از قبل Parallel باشد، فراخوانی مجدد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>parallel()
+</code></pre>
+</div>
+<p>هیچ تأثیر جدیدی ندارد.</p>
+<p>اما فراخوانی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>sequential()
+</code></pre>
+</div>
+<p>وضعیت آن را تغییر می‌دهد.</p>
+<p><strong>آخرین فراخوانی برنده است.</strong></p>
+<p>ترکیب مکرر این دو متد معمولاً نشانه طراحی نامناسب Pipeline است.</p>
+<h3><strong>استفاده از ForkJoinPool اختصاصی در Java 8 (روش غیررسمی)</strong></h3>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>ForkJoinPool pool = new ForkJoinPool(16);
+
+pool.submit(
+ () -&gt; list.parallelStream()
+  .map(...)
+  .collect(...)
+).join();
+</code></pre>
+</div>
+<p>این روش در Java 8 نیز کار می‌کند، اما اتکا به آن به‌عنوان یک روش رسمی و تضمین‌شده برای کنترل Executor مربوط به Parallel Streamها توصیه نمی‌شود.</p>
+<p>برای کد Production بهتر است Parallelism موردنیاز خود را با Executor مشخص و <code>CompletableFuture</code> مدیریت کنید.</p>
+<h2><strong>مرحله ۱۶ — مجموعه تله‌ها و اشتباهات رایج (Consolidated Pitfalls)</strong></h2>
+<h3><strong>Lambdaها</strong></h3>
+<ul>
+<li>Lambdaهای دارای Capture معمولاً در هر ارزیابی Allocation انجام می‌دهند؛ فرض نکنید Lambdaها کاملاً رایگان هستند.</li>
+<li>استفاده از <code>(Runnable &amp; Serializable) () -&gt; {}</code> ممکن است کار کند، اما هزینه و حجم بیشتری دارد؛ مگر اینکه واقعاً به Serialization نیاز داشته باشید از آن اجتناب کنید.</li>
+<li>Exceptionهای داخل Lambda ممکن است در صورت عدم تعریف امکان پرتاب Checked Exception در Functional Interface مقصد، نیازمند تبدیل یا مدیریت باشند.</li>
+</ul>
+<h3><strong>Functional Interfaceها</strong></h3>
+<ul>
+<li><code>Function.identity()</code> یک Function بدون تبدیل برمی‌گرداند؛ از آن استفاده کنید، به‌جای اینکه همیشه <code>x -&gt; x</code> بنویسید.</li>
+<li>ترکیب Functionها با <code>andThen</code> یک Lambda جدید ایجاد می‌کند؛ اگر این کار بسیار پرتکرار است، نتیجه Composition را Cache کنید.</li>
+</ul>
+<h3><strong>Method Referenceها</strong></h3>
+<ul>
+<li>ابهام در Overloadها می‌تواند باعث شود Method Reference کامپایل نشود؛ استفاده از Lambda همراه با تعیین نوع می‌تواند مشکل را برطرف کند.</li>
+<li>تفاوت Bound و Unbound Receiver یکی از رایج‌ترین منابع سردرگمی است.</li>
+</ul>
+<h3><strong>Interfaceها</strong></h3>
+<ul>
+<li>اضافه کردن متد Abstract جدید به Interface می‌تواند کلاس‌های پیاده‌سازی‌کننده را خراب کند؛ به‌جای آن از Default Method استفاده کنید.</li>
+<li>متدهای <code>Object</code> نمی‌توانند Default باشند.</li>
+<li>Default Methodها روی Instance اجرا می‌شوند و به <code>this</code> دسترسی دارند؛ بنابراین هنگام انتشار Reference مربوط به <code>this</code> در Constructor مراقب باشید.</li>
+</ul>
+<h3><strong>Streamها</strong></h3>
+<ul>
+<li>Stream فقط یک بار قابل استفاده است؛ استفاده مجدد باعث <code>IllegalStateException</code> می‌شود.</li>
+<li><code>peek</code> برای Debug است، نه Side Effect.</li>
+<li><code>sorted</code> روی Stream بی‌نهایت باعث توقف یا مصرف بیش‌ازحد حافظه می‌شود.</li>
+<li><code>count()</code> بعد از <code>filter</code> از O(1) به O(n) تبدیل می‌شود.</li>
+<li>Primitive Streamها از Boxing جلوگیری می‌کنند؛ در پردازش‌های عددی از <code>mapToInt</code> و <code>IntStream</code> استفاده کنید.</li>
+</ul>
+<h3><strong>Collectorها</strong></h3>
+<ul>
+<li><code>toMap</code> در صورت وجود Value برابر null باعث NPE می‌شود.</li>
+<li><code>toMap</code> در صورت وجود Key تکراری و نبود Merge Function باعث <code>IllegalStateException</code> می‌شود.</li>
+<li><code>groupingBy</code> کلید null را قبول نمی‌کند.</li>
+<li><code>groupingBy</code> به‌صورت پیش‌فرض از <code>HashMap</code> استفاده می‌کند و ترتیب را تضمین نمی‌کند؛ برای حفظ ترتیب از <code>LinkedHashMap</code> استفاده کنید.</li>
+<li><code>partitioningBy</code> همیشه هر دو کلید true و false را برمی‌گرداند.</li>
+<li>Combiner در Collector سفارشی باید Accumulator را تغییر دهد و همان را برگرداند، نه اینکه برای هر Combine یک شیء جدید ایجاد کند.</li>
+</ul>
+<h3><strong>Optional</strong></h3>
+<ul>
+<li><code>orElse(expensive())</code> همیشه آرگومان را ارزیابی می‌کند؛ از <code>orElseGet</code> استفاده کنید.</li>
+<li>هرگز بدون بررسی <code>isPresent()</code> از <code>get()</code> استفاده نکنید.</li>
+<li>Optional را به‌عنوان Field، پارامتر متد یا فیلد DTO استفاده نکنید.</li>
+<li>در Pipelineهای عددی از <code>OptionalInt</code>، <code>OptionalLong</code> و <code>OptionalDouble</code> استفاده کنید.</li>
+</ul>
+<h3><strong>java.time</strong></h3>
+<ul>
+<li>تمام متدهای <code>plus</code> و <code>minus</code> یک نمونه جدید برمی‌گردانند؛ نتیجه را ذخیره کنید.</li>
+<li>در Patternهای تاریخ، <code>yyyy</code> با <code>uuuu</code> متفاوت است؛ برای سال تقویمی از <code>uuuu</code> استفاده کنید.</li>
+<li><code>Duration</code> برای زمان سپری‌شده و <code>Period</code> برای بازه تقویمی است؛ این دو قابل جایگزینی با یکدیگر نیستند.</li>
+<li>تغییرات DST ممکن است بدون Exception مدیریت شوند؛ اگر صحت زمانی اهمیت دارد، Gap و Overlap را بررسی کنید.</li>
+</ul>
+<h3><strong>CompletableFuture</strong></h3>
+<ul>
+<li>استفاده از <code>join()</code> و <code>get()</code> به‌صورت Blocking می‌تواند مزیت مدل Async را از بین ببرد.</li>
+<li>عملیات Blocking را در Common Pool اجرا نکنید.</li>
+<li>اگر تابع <code>thenApply</code> یک Future برمی‌گرداند، از <code>thenCompose</code> استفاده کنید.</li>
+<li><code>allOf</code> نتایج Futureها را برنمی‌گرداند؛ باید هرکدام را جداگانه <code>join()</code> کنید.</li>
+<li><code>allOf</code> در صورت خطای یکی از Futureها به‌صورت Exceptionally تکمیل می‌شود؛ Reference مربوط به Futureهای جداگانه را برای بررسی سایر خطاها نگه دارید.</li>
+<li><code>cancel</code> باعث Interrupt شدن Worker نمی‌شود.</li>
+<li>استفاده از Executor تک‌Threadی همراه با <code>supplyAsync</code> زنجیره‌ای می‌تواند باعث Deadlock شود.</li>
+</ul>
+<h3><strong>متدهای Default در Map</strong></h3>
+<ul>
+<li><code>getOrDefault</code> مقدار پیش‌فرض را در Map درج نمی‌کند؛ مقدار پیش‌فرض برگشتی را تغییر ندهید و انتظار درج شدن آن را نداشته باشید.</li>
+<li><code>computeIfAbsent</code> اگر null برگرداند، هیچ مقداری درج نمی‌کند.</li>
+<li><code>merge</code> در صورت دریافت مقدار null ممکن است Key را حذف کند؛ مراقب این رفتار باشید.</li>
+<li>متدهای Default در <code>HashMap</code> Thread-Safe نیستند؛ برای دسترسی هم‌زمان از <code>ConcurrentHashMap</code> استفاده کنید.</li>
+</ul>
+<h3><strong>Parallel Streams</strong></h3>
+<ul>
+<li>با تنظیم <code>-Djava.util.concurrent.ForkJoinPool.common.parallelism</code> رفتار Common Pool را بررسی کنید.</li>
+<li>عملکرد را اندازه‌گیری کنید؛ در بسیاری از مواقع Sequential سریع‌تر است.</li>
+<li><code>LinkedList</code>، <code>Stream.iterate</code> و Iteratorهای I/O تقسیم‌بندی کارآمدی ندارند.</li>
+<li>استفاده از <code>unordered()</code> می‌تواند بهینه‌سازی‌های مربوط به <code>distinct</code> و <code>limit</code> را فعال کند.</li>
+</ul>
+<h2><strong>مرحله ۱۷ — چک‌لیست تسلط کامل (Mastery Checklist)</strong></h2>
+<p>پس از مطالعه تمام این مباحث باید بتوانید بدون مراجعه به منابع، به سؤالات زیر پاسخ دهید.</p>
+<h3><strong>Lambdaها و Functional Interfaceها</strong></h3>
+<ul>
+<li>هنگام Bootstrap، اولین فراخوانی و اجرای عادی بعدی چه اتفاقی می‌افتد؟</li>
+<li>یک Lambda چه زمانی Memory Allocation انجام می‌دهد و چه زمانی ممکن است Cache شود؟</li>
+<li>مفهوم Instantiated Method Type چیست و چرا اهمیت دارد؟</li>
+<li>Functional Interfaceهای اصلی را نام ببرید و زمان استفاده از Primitive Specializationها را توضیح دهید.</li>
+<li>تفاوت <code>andThen</code> و <code>compose</code> و همچنین Short-Circuiting در <code>and</code> و <code>or</code> را توضیح دهید.</li>
+</ul>
+<h3><strong>Method Referenceها</strong></h3>
+<ul>
+<li>تفاوت Bound و Unbound Receiver چیست؟</li>
+<li>چرا <code>String::substring</code> در برخی شرایط نیازمند رفع ابهام است؟</li>
+<li>Array Constructor Referenceها چگونه کار می‌کنند؟</li>
+</ul>
+<h3><strong>Interfaceها</strong></h3>
+<ul>
+<li>سه قانون اصلی Diamond Resolution را توضیح دهید.</li>
+<li>چرا متدهای <code>Object</code> نمی‌توانند Default باشند؟</li>
+<li>اضافه کردن Default Method چه تأثیری بر Binary Compatibility دارد؟</li>
+</ul>
+<h3><strong>Streamها</strong></h3>
+<ul>
+<li>زنجیره Sink و مدل Push را توضیح دهید.</li>
+<li>ویژگی‌های Spliterator چیست و Streamها چگونه از آن‌ها استفاده می‌کنند؟</li>
+<li>چرا Streamها فقط یک بار قابل استفاده هستند؟</li>
+<li>کدام عملیات Stateful هستند و چه تأثیری بر مصرف حافظه دارند؟</li>
+<li>Terminal Operationهای Short-Circuit چگونه باعث توقف پردازش می‌شوند؟</li>
+</ul>
+<h3><strong>Collectorها</strong></h3>
+<ul>
+<li>پنج متد اصلی Collector و ویژگی‌های Characteristics را توضیح دهید.</li>
+<li>رفتار <code>toMap</code> در برابر null و Key تکراری چیست؟</li>
+<li>Downstream در <code>groupingBy</code> چه کاربردی دارد؟</li>
+<li>چگونه با <code>Collector.of</code> یک Collector سفارشی ایجاد می‌کنید؟</li>
+<li>چه زمانی <code>IDENTITY_FINISH</code> قابل استفاده است؟</li>
+</ul>
+<h3><strong>Optional</strong></h3>
+<ul>
+<li>مفهوم Value-Based Class و پیامدهای آن چیست؟</li>
+<li>تفاوت <code>orElse</code> و <code>orElseGet</code> چیست و چرا اهمیت دارد؟</li>
+<li>تمام Anti-Patternهای مربوط به Optional را نام ببرید.</li>
+</ul>
+<h3><strong>java.time</strong></h3>
+<ul>
+<li>ساختار داخلی <code>LocalDate</code>، <code>Instant</code>، <code>Duration</code> و <code>Period</code> را توضیح دهید.</li>
+<li>DST Gap و Overlap چگونه مدیریت می‌شوند؟</li>
+<li>تفاوت <code>yyyy</code> و <code>uuuu</code> چیست؟</li>
+<li>نحوه اتصال API جدید به Date قدیمی چگونه است؟</li>
+</ul>
+<h3><strong>CompletableFuture</strong></h3>
+<ul>
+<li>ماشین حالت داخلی و نحوه انتشار Completion را توضیح دهید.</li>
+<li>تفاوت <code>thenApply</code>، <code>thenApplyAsync</code> و <code>thenCompose</code> چیست؟</li>
+<li>رفتار <code>allOf</code> در برابر Exception چیست و چگونه نتایج را جمع‌آوری می‌کنید؟</li>
+<li>تفاوت <code>exceptionally</code>، <code>handle</code> و <code>whenComplete</code> چیست؟</li>
+<li>Cancellation چگونه عمل می‌کند و چه سناریوهایی باعث Deadlock می‌شوند؟</li>
+</ul>
+<h3><strong>Parallel Streams</strong></h3>
+<ul>
+<li>رفتار تقسیم‌بندی Spliterator در انواع مختلف Source چیست؟</li>
+<li>چه زمانی Parallel کندتر از Sequential است؟</li>
+<li>خطرات مربوط به Contention در Common Pool چیست؟</li>
+</ul>
+<h3><strong>سایر مباحث</strong></h3>
+<ul>
+<li>متدهای جدید Map در Java 8 و رفتار آن‌ها در برابر null را توضیح دهید.</li>
+<li>Type Annotationها و گزینه <code>-parameters</code> چه کاربردی دارند؟</li>
+<li>انواع Base64 چه تفاوتی دارند؟</li>
+<li>نحوه ترکیب Comparatorها با <code>Comparator.comparing</code> را توضیح دهید.</li>
+</ul>
+<p>پایان ترجمه</p>
+<p><strong>پیشنهاد برای آمادگی مصاحبه Java:</strong> این ۱۷ مرحله را می‌توان به یک بانک سؤالات جامع مصاحبه تبدیل کرد؛ به‌طوری‌که برای هر مرحله سؤالات مفهومی، سؤالات سناریومحور، سؤالات کدنویسی و سؤالات تخصصی JVM و Production طراحی شوند.</p>
+<h1>آزمون جامع Java 8 Core — بررسی عمیق و آمادگی مصاحبه</h1>
+<p><strong>سطح:</strong> متوسط تا پیشرفته<br />
+<strong>موضوعات:</strong> هر ۱۷ مرحله از جزوه Java 8 Core — Deep Dive<br />
+<strong>روش استفاده:</strong> ابتدا صورت سؤال را پاسخ دهید؛ سپس روی «نمایش پاسخ» کلیک کنید.</p>
+<blockquote>
+<p><strong>نکته درباره نمایش پاسخ‌ها:</strong> پاسخ هر سؤال داخل تگ استاندارد HTML یعنی <code>&lt;details&gt;</code> قرار گرفته است. این ساختار در GitHub و بسیاری از Markdown Previewها به‌صورت بخش بازشونده کار می‌کند. عنصر <code>&lt;summary&gt;</code> نقش عنوان/دکمه باز و بسته کردن پاسخ را دارد. دکمه HTML با <code>onclick</code> معمولاً در Markdown غیرفعال یا توسط نمایشگر حذف می‌شود؛ بنابراین <code>&lt;details&gt;</code> سازگارترین راه‌حل قابل‌حمل است.</p>
+<p><strong>نکته فنی:</strong> چند ادعای نادقیق در متن مبنا در این آزمون اصلاح شده‌اند؛ از جمله تفاوت <code>yyyy</code> و <code>YYYY</code>، رفتار <code>Collectors.toList()</code>، رفتار <code>Map.merge()</code> با مقدار ورودی null، و این واقعیت که <code>CompletableFuture.allOf()</code> عموماً برای تکمیل همه Futureها منتظر می‌ماند.</p>
+</blockquote>
+<hr />
+<h2>بخش ۱ — انگیزه‌های طراحی Java 8 و Lambdaها</h2>
+<h3>سؤال ۱. پیش از Java 8، استفاده گسترده از کلاس‌های Anonymous چه هزینه‌هایی داشت؟ Java 8 چه تغییری در پیاده‌سازی Lambdaها ایجاد کرد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>در روش قدیمی، کلاس Anonymous معمولاً به یک فایل کلاس جداگانه تبدیل می‌شد. تعداد زیاد این کلاس‌ها می‌توانست تعداد فایل‌های کلاس، بارگذاری کلاس‌ها و پیچیدگی ساختار برنامه را افزایش دهد.</p>
+<p>در Java 8، Lambdaها معمولاً با دستور <code>invokedynamic</code> و مکانیزم Bootstrap مبتنی بر <code>LambdaMetafactory</code> پیاده‌سازی می‌شوند. بدنه Lambda اغلب به یک متد Synthetic منتقل می‌شود و JVM در زمان اجرا سازوکار لازم برای ساخت نمونه‌ای از Functional Interface را برقرار می‌کند. این روش به معنی تولید یک فایل <code>.class</code> مستقل روی دیسک برای هر Lambda نیست.</p>
+</details>
+<h3>سؤال ۲. هنگام کامپایل یک Lambda مانند مثال زیر چه چیزهایی در Bytecode قابل مشاهده است؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Function&lt;String, String&gt; f = s -&gt; s.trim();
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>معمولاً بدنه Lambda به یک متد خصوصی Synthetic با نامی شبیه <code>lambda$...</code> منتقل می‌شود. محل استفاده از Lambda با دستور <code>invokedynamic</code> نمایش داده می‌شود. Bootstrap Method معمولاً به <code>LambdaMetafactory.metafactory</code> اشاره می‌کند.</p>
+<p>نام دقیق متد Synthetic و جزئیات تولید Bytecode، جزئیات پیاده‌سازی کامپایلر هستند و نباید به‌عنوان قرارداد ثابت زبان Java به آن‌ها وابسته شد.</p>
+</details>
+<h3>سؤال ۳. نقش <code>invokedynamic</code> و <code>LambdaMetafactory</code> چیست؟ تفاوت Bootstrap با فراخوانی‌های بعدی چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>invokedynamic</code> امکان پیوند دادن محل فراخوانی را در زمان اجرا فراهم می‌کند. در اولین پیوند موفق یک Call Site، متد Bootstrap اجرا می‌شود. <code>LambdaMetafactory</code> اطلاعات مربوط به Functional Interface، متد پیاده‌سازی و نوع امضای موردنیاز را دریافت می‌کند و Call Site مناسب را ایجاد می‌کند.</p>
+<p>پس از پیوند، فراخوانی‌های بعدی از Call Site پیوندخورده استفاده می‌کنند و معمولاً Bootstrap دوباره برای همان Call Site اجرا نمی‌شود؛ مگر اینکه سازوکار پیوند مجدداً تغییر کند.</p>
+</details>
+<h3>سؤال ۴. تفاوت Lambda بدون Capture و Lambda دارای Capture چیست؟ آیا می‌توان تضمین کرد که Lambda بدون Capture همیشه همان Instance را برمی‌گرداند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Lambda بدون Capture به متغیر محلی یا <code>this</code> وابسته نیست؛ بنابراین نیازی به نگهداری وضعیت بیرونی ندارد و JVM می‌تواند Instance آن را Cache یا بین فراخوانی‌ها به اشتراک بگذارد.</p>
+<p>Lambda دارای Capture باید مقادیر موردنیاز خود، مانند <code>this</code> یا متغیرهای محلی effectively final، را نگه دارد. در پیاده‌سازی معمول، برای ارزیابی‌های مختلف ممکن است Instanceهای جداگانه ساخته شوند.</p>
+<p>نکته مهم: <strong>مشخصات زبان تضمین نمی‌کند که دو ارزیابی Lambda بدون Capture از نظر هویت (<code>==</code>) یکسان باشند یا Lambda دارای Capture حتماً در هر بار ارزیابی Allocation قابل مشاهده‌ای داشته باشد.</strong> بهینه‌سازی JIT نیز ممکن است بعضی Allocationها را حذف کند. بنابراین به هویت Instanceهای Lambda تکیه نکنید.</p>
+</details>
+<h3>سؤال ۵. چرا نباید فرض کنیم Lambdaها همیشه بدون هزینه‌اند؟ در چه شرایطی Allocation آن‌ها در پروفایل حافظه دیده می‌شود؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Lambdaهای دارای Capture ممکن است برای نگهداری وضعیت Captureشده به Instance نیاز داشته باشند. اگر در حلقه پرتکرار مرتب ساخته شوند و JIT نتواند Allocation را حذف کند، تعداد Allocationها در پروفایل حافظه دیده می‌شود.</p>
+<p>با این حال، نتیجه‌گیری باید بر اساس اندازه‌گیری باشد؛ چون Escape Analysis و سایر بهینه‌سازی‌های JIT می‌توانند بعضی Allocationها را حذف کنند.</p>
+</details>
+<h3>سؤال ۶. Stack Trace مربوط به Lambdaها ممکن است چه نام‌هایی نشان دهد؟ چرا؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>ممکن است نام متدهای Synthetic مانند <code>lambda$main$0</code> نمایش داده شود. دلیل آن این است که کامپایلر بدنه Lambda را به متدی با نام تولیدشده منتقل کرده است. برای تحلیل دقیق‌تر می‌توان از Debugger، اطلاعات Line Number و ابزارهای مناسب JVM استفاده کرد؛ اما نباید نام Synthetic Method را API پایدار فرض کرد.</p>
+</details>
+<h3>سؤال ۷. عبارت زیر چه مفهومی دارد و چه تغییری در نوع Lambda ایجاد می‌کند؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Runnable r = (Runnable &amp; Serializable) () -&gt; {};
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>این عبارت یک <strong>Intersection Type</strong> می‌سازد؛ یعنی شیء باید هم <code>Runnable</code> و هم <code>Serializable</code> را پیاده‌سازی کند.</p>
+<p>برای Lambdaهای Serializable، مسیر Bootstrap می‌تواند از <code>altMetafactory</code> استفاده کند و سازوکار Serialization ویژه Lambda، از جمله ساختار مبتنی بر <code>SerializedLambda</code> و متد بازیابی تولیدشده توسط کامپایلر، وارد عمل می‌شود.</p>
+<p>نباید Lambda را Serializable کنید مگر اینکه واقعاً نیاز به Serialization آن داشته باشید؛ زیرا سازگاری Serialization و نگهداری نسخه‌های کلاس می‌تواند پیچیده باشد.</p>
+</details>
+<hr />
+<h2>بخش ۲ — Functional Interface و SAM</h2>
+<h3>سؤال ۸. مفهوم SAM چیست؟ آیا وجود چند متد <code>default</code> و <code>static</code> مانع Functional Interface بودن یک Interface می‌شود؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>SAM مخفف Single Abstract Method است. Functional Interface باید یک قرارداد Abstract واحد داشته باشد؛ متدهای <code>default</code> و <code>static</code> در شمارش SAM دخالت ندارند. بنابراین یک Functional Interface می‌تواند چندین متد <code>default</code> و <code>static</code> داشته باشد.</p>
+<p>متدهای عمومی معادل با متدهای <code>Object</code> نیز در تعیین تعداد متدهای Abstract مستقل محسوب نمی‌شوند.</p>
+</details>
+<h3>سؤال ۹. Annotation زیر چه کاری انجام می‌دهد؟ آیا در Runtime رفتار خاصی ایجاد می‌کند؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">@FunctionalInterface
+interface Processor&lt;T&gt; {
+ T process(T value);
+}
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>@FunctionalInterface</code> یک کنترل در زمان کامپایل است. کامپایلر بررسی می‌کند که Interface قرارداد Functional Interface را رعایت کند. این Annotation به‌خودی‌خود رفتار اجرایی جدیدی در Runtime ایجاد نمی‌کند.</p>
+</details>
+<h3>سؤال ۱۰. Type Erasure در مثال زیر چه اثری دارد؟ Instantiated Method Type چه تفاوتی با Erased Method Type دارد؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">interface F&lt;T&gt; {
+ T apply(T value);
+}
+
+F&lt;String&gt; f = s -&gt; s.toUpperCase();
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>پس از Type Erasure، امضای متد Generic در سطح Bytecode تقریباً به <code>Object apply(Object)</code> تبدیل می‌شود.</p>
+<p>اما در محل استفاده از <code>F&lt;String&gt;</code>، نوع مؤثر متد <code>(String)String</code> است. این نوع را Instantiated Method Type می‌نامند. مکانیزم Lambda باید تفاوت نوع Erased و نوع نمونه‌سازی‌شده را مدیریت کند؛ از جمله با Cast یا تبدیل‌های لازم.</p>
+</details>
+<h3>سؤال ۱۱. Boxing و Unboxing در Functional Interfaceها چه هزینه‌ای ممکن است ایجاد کنند؟ مثال مناسب برای جلوگیری از آن بنویسید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>استفاده از <code>Function&lt;Integer, Integer&gt;</code> برای محاسبات عددی ممکن است باعث تبدیل مکرر بین <code>int</code> و <code>Integer</code> شود. این تبدیل‌ها می‌توانند Allocation و سربار پردازشی ایجاد کنند.</p>
+<p>برای عملیات عددی از Functional Interfaceهای Primitive مانند <code>IntUnaryOperator</code>، <code>IntFunction</code>، <code>ToIntFunction</code> و Streamهای Primitive مانند <code>IntStream</code> استفاده کنید.</p>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">IntUnaryOperator doubleValue = x -&gt; x * 2;
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۱۲. تفاوت <code>andThen</code> و <code>compose</code> در <code>Function</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>فرض کنید <code>f</code> و <code>g</code> دو Function باشند:</p>
+<ul>
+<li><code>f.andThen(g)</code> ابتدا <code>f</code> و سپس <code>g</code> را اجرا می‌کند؛ یعنی <code>g(f(x))</code>.</li>
+<li><code>f.compose(g)</code> ابتدا <code>g</code> و سپس <code>f</code> را اجرا می‌کند؛ یعنی <code>f(g(x))</code>.</li>
+</ul>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Function&lt;Integer, Integer&gt; plusOne = x -&gt; x + 1;
+Function&lt;Integer, Integer&gt; twice = x -&gt; x * 2;
+
+plusOne.andThen(twice).apply(3); // 8
+twice.compose(plusOne).apply(3); // 8
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۱۳. آیا <code>Predicate.and()</code> و <code>Predicate.or()</code> از Short-Circuit پشتیبانی می‌کنند؟ چرا این موضوع مهم است؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>بله. در <code>p.and(q)</code> اگر <code>p</code> مقدار <code>false</code> بدهد، <code>q</code> اجرا نمی‌شود. در <code>p.or(q)</code> اگر <code>p</code> مقدار <code>true</code> بدهد، <code>q</code> اجرا نمی‌شود.</p>
+<p>این رفتار برای جلوگیری از اجرای محاسبات پرهزینه و نیز جلوگیری از اجرای Side Effectهای غیرضروری اهمیت دارد. در نتیجه ترتیب Predicateها می‌تواند بر عملکرد و رفتار قابل مشاهده اثر بگذارد.</p>
+</details>
+<hr />
+<h2>بخش ۳ — Method Referenceها</h2>
+<h3>سؤال ۱۴. چهار نوع رایج Method Reference را همراه با مثال توضیح دهید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>چهار شکل رایج عبارت‌اند از:</p>
+<ol>
+<li>متد Static: <code>Integer::parseInt</code></li>
+<li>متد Instance روی یک Object مشخص (Bound): <code>System.out::println</code></li>
+<li>متد Instance روی آرگومان اول (Unbound): <code>String::toUpperCase</code></li>
+<li>Constructor Reference: <code>ArrayList::new</code></li>
+</ol>
+<p>کامپایلر بر اساس نوع مقصد و Signature متد، سازگاری Reference را بررسی می‌کند.</p>
+</details>
+<h3>سؤال ۱۵. تفاوت Bound و Unbound Method Reference را با کد نشان دهید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>در حالت Bound، گیرنده از قبل مشخص است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Supplier&lt;String&gt; supplier = &quot;hello&quot;::toUpperCase;
+</code></pre>
+</div>
+<p>در حالت Unbound، گیرنده از آرگومان ورودی گرفته می‌شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Function&lt;String, String&gt; function = String::toUpperCase;
+</code></pre>
+</div>
+<p>در مثال اول <code>supplier.get()</code> همیشه روی همان String مشخص‌شده اجرا می‌شود. در مثال دوم، String ورودی به Function نقش Receiver را دارد.</p>
+</details>
+<h3>سؤال ۱۶. آیا عبارت زیر معتبر است؟ دلیل خود را توضیح دهید.</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">BiFunction&lt;String, Integer, String&gt; f = String::substring;
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>بله، این انتساب معتبر است. آرگومان اول <code>BiFunction</code> به‌عنوان Receiver متد <code>substring</code> و آرگومان دوم به‌عنوان اندیس شروع استفاده می‌شود؛ بنابراین با <code>substring(int)</code> سازگار است.</p>
+<p>وجود Overload به‌تنهایی به معنی ابهام نیست. کامپایلر از تعداد و نوع پارامترهای Functional Interface مقصد برای انتخاب Overload سازگار استفاده می‌کند. ابهام زمانی رخ می‌دهد که بیش از یک انتخاب با Target Type سازگار باشد.</p>
+</details>
+<h3>سؤال ۱۷. این عبارت چه نوع تابعی را می‌سازد؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">IntFunction&lt;String[]&gt; arrayFactory = String[]::new;
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>یک تابع می‌سازد که یک عدد صحیح دریافت می‌کند و آرایه‌ای از String با همان طول برمی‌گرداند.</p>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">String[] values = arrayFactory.apply(5);
+</code></pre>
+</div>
+<p>آرایه‌ای با پنج خانه ساخته می‌شود. جزئیات دقیق پیاده‌سازی Bytecode این Reference وابسته به کامپایلر است؛ نکته اصلی رفتار تابعی آن است.</p>
+</details>
+<h3>سؤال ۱۸. چه زمانی Lambda را به Method Reference ترجیح می‌دهید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>وقتی فقط یک متد را بدون منطق اضافه فراخوانی می‌کنیم، Method Reference معمولاً خواناتر است. اما اگر نیاز به تغییر ترتیب آرگومان‌ها، افزودن شرط، تبدیل داده، تعیین صریح نوع برای رفع ابهام یا نام‌گذاری Receiver داشته باشیم، Lambda مناسب‌تر است.</p>
+</details>
+<hr />
+<h2>بخش ۴ — Default و Static Method در Interface</h2>
+<h3>سؤال ۱۹. تفاوت Default Method و Static Method در Interface چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Default Method یک متد Instance است و کلاس پیاده‌سازی‌کننده می‌تواند آن را به ارث ببرد یا Override کند. Static Method متعلق به خود Interface است و از طریق نام Interface فراخوانی می‌شود؛ کلاس پیاده‌سازی‌کننده آن را به ارث نمی‌برد.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">MyInterface.defaultMethod(); // برای static نیست؛ این فراخوانی معتبر نیست.
+MyInterface.staticMethod();  // فراخوانی متد static
+</code></pre>
+</div>
+<p>برای Default Method باید یک Instance داشته باشیم.</p>
+</details>
+<h3>سؤال ۲۰. سه قانون اصلی حل تعارض Default Methodها را توضیح دهید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ol>
+<li>متد موجود در کلاس بر Default Methodهای Interface اولویت دارد.</li>
+<li>اگر یک Interface از Interface دیگر ارث‌بری کرده باشد و هر دو متد هم‌امضا داشته باشند، پیاده‌سازی Interface مشخص‌تر اولویت دارد.</li>
+<li>اگر دو Interface نامرتبط Default Method متعارض داشته باشند، کلاس باید متد را Override کند و در صورت نیاز با <code>A.super.method()</code> یا <code>B.super.method()</code> پیاده‌سازی موردنظر را صریحاً فراخوانی کند.</li>
+</ol>
+</details>
+<h3>سؤال ۲۱. کد زیر چرا نیازمند Override در کلاس <code>C</code> است؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">interface A {
+ default String name() { return &quot;A&quot;; }
+}
+
+interface B {
+ default String name() { return &quot;B&quot;; }
+}
+
+class C implements A, B { }
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>هر دو Interface یک Default Method با Signature یکسان ارائه کرده‌اند و هیچ‌کدام مشخص‌تر از دیگری نیست. بنابراین کامپایلر نمی‌تواند یکی را خودکار انتخاب کند. کلاس <code>C</code> باید <code>name()</code> را Override کند.</p>
+</details>
+<h3>سؤال ۲۲. چرا Interface نمی‌تواند یک Default Method برای <code>equals(Object)</code>، <code>hashCode()</code> یا <code>toString()</code> تعریف کند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>قواعد زبان اجازه نمی‌دهند Interface یک Default Method تعریف کند که با یک متد عمومی غیرخصوصی <code>Object</code> هم‌ارز باشد. همه کلاس‌ها این رفتارها را از <code>Object</code> دارند و انتخاب آن‌ها از طریق Default Method در Interface مجاز نیست.</p>
+</details>
+<h3>سؤال ۲۳. اضافه کردن Default Method به یک Interface قدیمی چه تفاوتی با اضافه کردن Abstract Method دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>اضافه کردن Default Method معمولاً Binary Compatible است؛ زیرا کلاس‌های قدیمی که Interface را پیاده‌سازی کرده‌اند، می‌توانند پیاده‌سازی پیش‌فرض را به ارث ببرند.</p>
+<p>اضافه کردن Abstract Method جدید می‌تواند پیاده‌سازی‌های قدیمی را دچار مشکل کند؛ زیرا آن کلاس‌ها متد جدید را پیاده‌سازی نکرده‌اند. البته حتی اضافه کردن Default Method نیز در صورت وجود تعارض‌های خاص میان Interfaceها یا متدهای موجود می‌تواند نیازمند بررسی سازگاری باشد.</p>
+</details>
+<hr />
+<h2>بخش ۵ — Stream Internals و Spliterator</h2>
+<h3>سؤال ۲۴. چرا Intermediate Operationهای Stream معمولاً Lazy هستند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>فراخوانی‌هایی مانند <code>filter</code> و <code>map</code> معمولاً فقط Stageهای Pipeline را می‌سازند و عناصر را همان لحظه پردازش نمی‌کنند. پردازش واقعی معمولاً زمانی شروع می‌شود که Terminal Operation مانند <code>collect</code>، <code>count</code> یا <code>forEach</code> فراخوانی شود.</p>
+<p>این طراحی اجازه می‌دهد عملیات‌ها با هم ترکیب شوند و از پیمایش‌های غیرضروری جلوگیری شود.</p>
+</details>
+<h3>سؤال ۲۵. در مثال زیر، چه زمانی داده‌ها واقعاً پردازش می‌شوند؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;String&gt; result = names.stream()
+ .filter(s -&gt; s.length() &gt; 3)
+ .map(String::toUpperCase)
+ .collect(Collectors.toList());
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>ساخت Stream، <code>filter</code> و <code>map</code> به‌تنهایی عناصر را پردازش نمی‌کنند. با اجرای <code>collect</code> ارزیابی Pipeline شروع می‌شود و عناصر از منبع عبور می‌کنند؛ ابتدا از Filter و سپس از Map و در نهایت وارد Collector می‌شوند.</p>
+</details>
+<h3>سؤال ۲۶. Sink در پیاده‌سازی داخلی Stream چه نقشی دارد؟ مدل Push را توضیح دهید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Sink یک رابط داخلی برای دریافت عناصر و اتصال منطق عملیات‌های مختلف است. هر Stage می‌تواند Sink مرحله پایین‌دست را Wrap کند و هنگام دریافت عنصر، منطق خودش را اجرا کرده و در صورت لزوم عنصر را به Sink بعدی منتقل کند.</p>
+<p>در مدل Push، منبع عناصر را به زنجیره Sink می‌فرستد؛ هر Sink عنصر را پردازش می‌کند و آن را به مرحله بعد تحویل می‌دهد.</p>
+</details>
+<h3>سؤال ۲۷. چرا استفاده مجدد از یک Stream مجاز نیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Stream برای یک Pipeline و یک بار ارزیابی طراحی شده است. بعد از اجرای Terminal Operation، Stream مصرف‌شده محسوب می‌شود. استفاده مجدد از آن ممکن است <code>IllegalStateException</code> ایجاد کند.</p>
+<p>اگر به پردازش مجدد نیاز دارید، معمولاً باید از منبع داده دوباره Stream بسازید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Supplier&lt;Stream&lt;String&gt;&gt; supplier = () -&gt; names.stream();
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۲۸. ویژگی‌های <code>ORDERED</code>، <code>DISTINCT</code>، <code>SORTED</code>، <code>SIZED</code> و <code>SUBSIZED</code> در Spliterator چه معنایی دارند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ul>
+<li><code>ORDERED</code>: ترتیب Encounter عناصر معنی‌دار است.</li>
+<li><code>DISTINCT</code>: عناصر تکراری نیستند.</li>
+<li><code>SORTED</code>: عناصر دارای ترتیب مرتب‌سازی مشخص هستند.</li>
+<li><code>SIZED</code>: اندازه دقیق بخش فعلی معلوم است.</li>
+<li><code>SUBSIZED</code>: Spliteratorهای حاصل از Split نیز اندازه دقیق دارند.</li>
+</ul>
+<p>این ویژگی‌ها می‌توانند به Stream کمک کنند بعضی عملیات‌ها را ساده‌تر یا بهینه‌تر انجام دهد.</p>
+</details>
+<h3>سؤال ۲۹. چرا <code>count()</code> گاهی بدون پیمایش تمام عناصر اجرا می‌شود؟ چه عملیاتی می‌تواند این بهینه‌سازی را از بین ببرد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>اگر منبع ویژگی <code>SIZED</code> داشته باشد و عملیات‌های میانی تعداد عناصر را تغییر ندهند، پیاده‌سازی می‌تواند تعداد عناصر را مستقیماً از اندازه منبع به دست آورد.</p>
+<p>عملیاتی مانند <code>filter</code> تعداد عناصر را تغییر می‌دهد و معمولاً باعث از بین رفتن امکان استفاده از اندازه دقیق می‌شود؛ بنابراین برای محاسبه Count باید عناصر بررسی شوند.</p>
+</details>
+<h3>سؤال ۳۰. چرا این کد برای منبع بی‌نهایت مشکل‌ساز است؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Stream.iterate(1, n -&gt; n + 1).sorted().limit(5).forEach(System.out::println);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>sorted()</code> برای تعیین ترتیب نهایی به مشاهده تمام عناصر ورودی نیاز دارد. منبع بی‌نهایت هرگز تمام نمی‌شود؛ بنابراین Sort نمی‌تواند به خروجی نهایی برسد و ممکن است مصرف حافظه پیوسته افزایش پیدا کند تا برنامه با کمبود حافظه مواجه شود.</p>
+<p>قرار دادن <code>limit</code> بعد از <code>sorted</code> مشکل را حل نمی‌کند؛ چون Sort باید پیش از تحویل خروجی محدودشده، ورودی را مرتب کند.</p>
+</details>
+<h3>سؤال ۳۱. Short-Circuit در Stream یعنی چه؟ سه Terminal Operation نمونه نام ببرید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Short-Circuit یعنی عملیات بتواند پیش از مصرف تمام عناصر منبع به نتیجه برسد. نمونه‌ها:</p>
+<ul>
+<li><code>anyMatch</code>: به محض یافتن یک عنصر مطابق شرط می‌تواند متوقف شود.</li>
+<li><code>findFirst</code> یا <code>findAny</code>: پس از یافتن نتیجه مناسب می‌تواند پایان یابد.</li>
+<li><code>noneMatch</code> و <code>allMatch</code>: در صورت یافتن مورد نقض‌کننده شرط می‌توانند زودتر متوقف شوند.</li>
+</ul>
+<p><code>limit</code> نیز یک Intermediate Operation کوتاه‌کننده است.</p>
+</details>
+<hr />
+<h2>بخش ۶ — Intermediate Operationها: Stateful و Stateless</h2>
+<h3>سؤال ۳۲. تفاوت Stateful و Stateless Intermediate Operation چیست؟ برای هرکدام دو مثال بزنید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Stateless برای پردازش هر عنصر به وضعیت انباشته‌شده از عناصر قبلی نیاز ندارد؛ مانند <code>map</code> و <code>filter</code>.</p>
+<p>Stateful برای تولید نتیجه ممکن است به اطلاعات چند عنصر یا کل جریان نیاز داشته باشد؛ مانند <code>distinct</code> و <code>sorted</code>. عملیات <code>skip</code> و <code>limit</code> نیز وضعیت مربوط به تعداد عناصر مصرف‌شده را نگه می‌دارند و در Parallel ممکن است هماهنگی بیشتری لازم داشته باشند.</p>
+</details>
+<h3>سؤال ۳۳. آیا <code>flatMap</code> از نظر دسته‌بندی Stream یک Stateful Operation است؟ چه نکته عملکردی درباره آن باید بدانید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>flatMap</code> در دسته‌بندی رسمی عملیات میانی، یک Stateless Intermediate Operation محسوب می‌شود. این متد برای هر عنصر یک Stream تولید و عناصر Streamهای داخلی را Flatten می‌کند.</p>
+<p>با این حال، Streamهای داخلی و منطق تولید آن‌ها می‌توانند بر عملکرد و Short-Circuiting اثر بگذارند. نباید تصور کرد اجرای تابع Mapper یا تولید Streamهای داخلی بدون هزینه است.</p>
+</details>
+<h3>سؤال ۳۴. چرا استفاده از <code>peek</code> برای تغییر وضعیت اشیای مشترک خطرناک است؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>در حالت Parallel ترتیب و Thread اجرای <code>peek</code> تضمین‌شده نیست. اگر چند Thread یک وضعیت مشترک را تغییر دهند، ممکن است Race Condition، داده از دست‌رفته یا نتیجه غیرقابل‌پیش‌بینی ایجاد شود.</p>
+<p><code>peek</code> بیشتر برای مشاهده و Debug جریان مناسب است، نه پیاده‌سازی منطق اصلی یا تغییر State.</p>
+</details>
+<h3>سؤال ۳۵. چرا <code>sorted()</code> یک Pipeline را از نظر حافظه پرهزینه می‌کند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>برای مرتب‌سازی عمومی، سیستم باید عناصر را جمع‌آوری و مرتب کند؛ بنابراین معمولاً حافظه‌ای متناسب با تعداد عناصر، یعنی در حد O(n)، مصرف می‌شود. در حالت Parallel نیز هماهنگی و ادغام نتایج می‌تواند سربار بیشتری ایجاد کند.</p>
+</details>
+<h3>سؤال ۳۶. تفاوت اثر <code>limit()</code> در Stream ترتیبی و موازی چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>در Stream ترتیبی، کافی است تعداد مشخصی عنصر از Encounter Order دریافت شود و سپس پردازش متوقف گردد.</p>
+<p>در Stream موازی، اگر ترتیب عناصر مهم باشد، سیستم باید مشخص کند کدام عناصر از نظر ترتیب اصلی جزو N عنصر اول هستند. هماهنگی میان بخش‌های موازی می‌تواند هزینه‌بر باشد. استفاده از <code>unordered()</code> در شرایطی که ترتیب لازم نیست، ممکن است برخی بهینه‌سازی‌ها را ممکن کند.</p>
+</details>
+<hr />
+<h2>بخش ۷ — Terminal Operation و Reduce</h2>
+<h3>سؤال ۳۷. تفاوت <code>forEach()</code> و <code>forEachOrdered()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>forEach()</code> ترتیب Encounter را در حالت Parallel تضمین نمی‌کند و عملیات می‌تواند روی چند Thread اجرا شود.</p>
+<p><code>forEachOrdered()</code> ترتیب Encounter را حفظ می‌کند. حفظ ترتیب ممکن است نیازمند هماهنگی و تحویل ترتیبی عناصر باشد و بخشی از مزیت اجرای موازی را کاهش دهد.</p>
+</details>
+<h3>سؤال ۳۸. تفاوت سه شکل <code>reduce</code> را توضیح دهید.</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Optional&lt;Integer&gt; a = stream.reduce(Integer::sum);
+Integer b = stream.reduce(0, Integer::sum);
+Integer c = stream.reduce(0, Integer::sum, Integer::sum);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<ul>
+<li>شکل اول Identity ندارد و برای Stream خالی <code>Optional.empty()</code> برمی‌گرداند.</li>
+<li>شکل دوم Identity دارد و برای Stream خالی همان Identity، در اینجا صفر، را برمی‌گرداند.</li>
+<li>شکل سوم علاوه بر Identity و Accumulator، یک Combiner دارد که برای ادغام نتایج جزئی در اجرای موازی استفاده می‌شود.</li>
+</ul>
+</details>
+<h3>سؤال ۳۹. چرا تابع Accumulator در Parallel Reduce باید Associative باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>در پردازش موازی، عناصر به بخش‌های مختلف تقسیم می‌شوند و نتایج جزئی با ترتیب گروه‌بندی متفاوت ادغام می‌شوند. اگر عملگر Associative نباشد، نتیجه به نحوه تقسیم و ادغام وابسته می‌شود.</p>
+<p>قانون نمونه:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-text">(a op b) op c == a op (b op c)
+</code></pre>
+</div>
+<p>جمع اعداد صحیح در محدوده بدون Overflow، نمونه مناسبی از عملگر Associative است. تفریق نمونه مناسبی نیست.</p>
+</details>
+<h3>سؤال ۴۰. Identity در <code>reduce</code> باید چه خاصیتی داشته باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Identity باید عنصر خنثی Accumulator باشد. برای هر مقدار <code>x</code> باید رابطه زیر برقرار باشد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">accumulator.apply(identity, x).equals(x)
+</code></pre>
+</div>
+<p>همچنین در Reduce سه‌آرگومانی باید قرارداد سازگاری Accumulator و Combiner نیز رعایت شود.</p>
+</details>
+<h3>سؤال ۴۱. تفاوت <code>reduce</code> و <code>collect</code> چیست؟ برای ساختن یک List کدام مناسب‌تر است؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>reduce</code> برای ترکیب مقادیر با یک عملگر کاهش مناسب است و بهتر است به‌صورت غیرتغییردهنده استفاده شود.</p>
+<p><code>collect</code> برای کاهش Mutable طراحی شده است و می‌تواند یک Container مانند List، Set یا Map را به‌صورت مرحله‌ای پر کند. برای جمع‌آوری عناصر در یک List معمولاً <code>collect(Collectors.toList())</code> مناسب‌تر است.</p>
+</details>
+<h3>سؤال ۴۲. تفاوت <code>findFirst()</code> و <code>findAny()</code> در Parallel Stream چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>findFirst()</code> در صورت وجود Encounter Order باید اولین عنصر از نظر آن ترتیب را برگرداند؛ این الزام ممکن است هماهنگی بیشتری ایجاد کند.</p>
+<p><code>findAny()</code> اجازه می‌دهد هر عنصر مناسبی برگردد؛ در حالت Parallel ممکن است زودتر نتیجه دهد، زیرا لازم نیست حتماً اولین عنصر از ترتیب اصلی را پیدا کند.</p>
+</details>
+<hr />
+<h2>بخش ۸ — Collectorها</h2>
+<h3>سؤال ۴۳. پنج متد اصلی Interface مربوط به <code>Collector&lt;T, A, R&gt;</code> را نام ببرید و نقش هرکدام را توضیح دهید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ul>
+<li><code>supplier</code>: ساخت Accumulator جدید از نوع <code>A</code>.</li>
+<li><code>accumulator</code>: افزودن یک عنصر <code>T</code> به Accumulator.</li>
+<li><code>combiner</code>: ادغام دو Accumulator برای پردازش موازی.</li>
+<li><code>finisher</code>: تبدیل Accumulator نهایی به نتیجه <code>R</code>.</li>
+<li><code>characteristics</code>: اعلام ویژگی‌هایی مانند <code>CONCURRENT</code>، <code>UNORDERED</code> و <code>IDENTITY_FINISH</code>.</li>
+</ul>
+</details>
+<h3>سؤال ۴۴. ویژگی‌های <code>CONCURRENT</code>، <code>UNORDERED</code> و <code>IDENTITY_FINISH</code> چه معنایی دارند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ul>
+<li><code>CONCURRENT</code>: Accumulator برای فراخوانی هم‌زمان مطابق قرارداد Collector طراحی شده است؛ در شرایط مناسب می‌توان چند Thread را روی یک Accumulator مشترک به‌کار گرفت.</li>
+<li><code>UNORDERED</code>: Collector تعهدی به حفظ ترتیب Encounter ندارد.</li>
+<li><code>IDENTITY_FINISH</code>: نوع Accumulator با نوع نتیجه نهایی سازگار است و Finisher عملاً تبدیل خاصی انجام نمی‌دهد.</li>
+</ul>
+<p>این ویژگی‌ها باید دقیقاً مطابق رفتار واقعی Collector اعلام شوند؛ اعلام نادرست آن‌ها می‌تواند به نتیجه اشتباه یا Race Condition منجر شود.</p>
+</details>
+<h3>سؤال ۴۵. آیا در Java 8، <code>Collectors.toList()</code> الزاماً یک Defensive Copy انجام می‌دهد و فاقد <code>IDENTITY_FINISH</code> است؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>خیر. این ادعا درست نیست. در پیاده‌سازی Java 8، <code>Collectors.toList()</code> معمولاً از <code>ArrayList</code> به‌عنوان Accumulator استفاده می‌کند و دارای <code>IDENTITY_FINISH</code> است. قرارداد API نیز نوع دقیق و قابلیت تغییرپذیری List را تضمین نمی‌کند؛ بنابراین نباید به این فرض وابسته شد که همیشه ArrayList مشخصی دریافت می‌کنید یا نتیجه حتماً قابل‌تغییر است.</p>
+<p>همچنین <code>toSet()</code> و <code>toMap()</code> نیز در پیاده‌سازی استاندارد دارای رفتار Identity Finish هستند؛ ادعای اینکه این Collectorها به‌طور عمومی Defensive Copy انجام می‌دهند صحیح نیست.</p>
+</details>
+<h3>سؤال ۴۶. رفتار <code>Collectors.toMap()</code> در صورت وجود Key تکراری چیست؟ چگونه آن را مدیریت می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>اگر دو عنصر به یک Key یکسان تبدیل شوند و Merge Function ارائه نشده باشد، <code>toMap</code> معمولاً <code>IllegalStateException</code> پرتاب می‌کند.</p>
+<p>برای مدیریت Keyهای تکراری باید Merge Function ارائه کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, Integer&gt; result = values.stream()
+ .collect(Collectors.toMap(
+  Value::getCode,
+  Value::getAmount,
+  Integer::sum
+ ));
+</code></pre>
+</div>
+<p>در این مثال مقادیر مربوط به Key تکراری با هم جمع می‌شوند.</p>
+</details>
+<h3>سؤال ۴۷. اگر Value تولیدشده برای <code>Collectors.toMap()</code> برابر null باشد، چه اتفاقی می‌افتد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>در پیاده‌سازی استاندارد Java 8، <code>toMap</code> از سازوکاری مبتنی بر <code>Map.merge()</code> استفاده می‌کند و مقدار ورودی <code>merge</code> نباید null باشد؛ بنابراین Value برابر null باعث <code>NullPointerException</code> می‌شود.</p>
+<p>راه‌حل معمول، حذف مقادیر null قبل از Collect یا مدیریت ساخت Map به شکل سفارشی است.</p>
+</details>
+<h3>سؤال ۴۸. چرا <code>groupingBy()</code> کلید null را نمی‌پذیرد، حتی اگر HashMap بتواند کلید null داشته باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>پیاده‌سازی <code>Collectors.groupingBy()</code> نتیجه Classifier را با <code>Objects.requireNonNull</code> بررسی می‌کند. بنابراین حتی اگر Map مقصد از نظر فنی کلید null را پشتیبانی کند، خود Collector کلید null را رد می‌کند.</p>
+</details>
+<h3>سؤال ۴۹. اگر بخواهید ترتیب گروه‌ها مطابق اولین مشاهده حفظ شود، چگونه <code>groupingBy()</code> را می‌نویسید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>از Overload سه‌آرگومانی و Supplier مربوط به <code>LinkedHashMap</code> استفاده می‌کنیم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, List&lt;Person&gt;&gt; grouped = people.stream()
+ .collect(Collectors.groupingBy(
+  Person::getCity,
+  LinkedHashMap::new,
+  Collectors.toList()
+ ));
+</code></pre>
+</div>
+<p>این انتخاب ترتیب درج Keyها را در Map حفظ می‌کند. رفتار دقیق ترتیب عناصر داخل هر گروه نیز تابع Collector پایین‌دستی است.</p>
+</details>
+<h3>سؤال ۵۰. تفاوت <code>groupingBy()</code> و <code>partitioningBy()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>groupingBy</code> عناصر را بر اساس یک Classifier به گروه‌های مختلف تقسیم می‌کند.</p>
+<p><code>partitioningBy</code> بر اساس Predicate فقط دو گروه منطقی <code>true</code> و <code>false</code> ایجاد می‌کند و Map حاصل دقیقاً دو کلید بولی دارد؛ حتی اگر یکی از گروه‌ها خالی باشد.</p>
+</details>
+<h3>سؤال ۵۱. یک مثال از <code>collectingAndThen()</code> برای ساخت List غیرقابل‌تغییر بنویسید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;String&gt; immutable = values.stream()
+ .collect(Collectors.collectingAndThen(
+  Collectors.toList(),
+  Collections::unmodifiableList
+ ));
+</code></pre>
+</div>
+<p>ابتدا عناصر در List جمع‌آوری می‌شوند و سپس Finisher آن را به نمای غیرقابل‌تغییر تبدیل می‌کند. در Java 8 متد <code>Collectors.toUnmodifiableList()</code> وجود ندارد؛ این متد در نسخه‌های بعدی اضافه شد.</p>
+</details>
+<h3>سؤال ۵۲. در Collector سفارشی، چرا Combiner معمولاً Accumulator سمت چپ را تغییر می‌دهد و همان را برمی‌گرداند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>برای جلوگیری از Allocationهای غیرضروری، Combiner می‌تواند عناصر Accumulator سمت راست را به سمت چپ اضافه کند و همان Accumulator سمت چپ را برگرداند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">(left, right) -&gt; {
+ left.addAll(right);
+ return left;
+}
+</code></pre>
+</div>
+<p>این کار معمولاً کارآمد است؛ اما مهم‌تر از تغییر دادن، رعایت قرارداد Collector، Associativity و جلوگیری از اشتراک ناامن Accumulatorهاست. پیاده‌سازی Combiner الزاماً مجبور نیست همیشه همان شیء سمت چپ را برگرداند، به شرط رعایت قرارداد.</p>
+</details>
+<hr />
+<h2>بخش ۹ — Optional</h2>
+<h3>سؤال ۵۳. چرا <code>Optional.of(null)</code> خطا می‌دهد و چه زمانی باید از <code>Optional.ofNullable()</code> استفاده کرد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>Optional.of()</code> مقدار null را قبول نمی‌کند و در صورت دریافت null، <code>NullPointerException</code> می‌دهد. اگر ورودی ممکن است null باشد، از <code>Optional.ofNullable(value)</code> استفاده می‌کنیم؛ این متد برای null، <code>Optional.empty()</code> برمی‌گرداند.</p>
+</details>
+<h3>سؤال ۵۴. تفاوت اجرایی <code>orElse()</code> و <code>orElseGet()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>آرگومان <code>orElse()</code> پیش از فراخوانی متد ارزیابی می‌شود؛ بنابراین حتی اگر Optional پر باشد، عبارت پیش‌فرض اجرا شده است.</p>
+<p>در <code>orElseGet()</code>، Supplier فقط زمانی اجرا می‌شود که Optional خالی باشد.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">userOptional.orElse(createExpensiveDefault());
+userOptional.orElseGet(() -&gt; createExpensiveDefault());
+</code></pre>
+</div>
+<p>اگر ساخت مقدار پیش‌فرض پرهزینه یا دارای Side Effect باشد، معمولاً <code>orElseGet()</code> مناسب‌تر است.</p>
+</details>
+<h3>سؤال ۵۵. تفاوت <code>map()</code> و <code>flatMap()</code> در Optional چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>map()</code> مقدار داخل Optional را به مقدار دیگری تبدیل می‌کند. اگر تابع تبدیل خودش Optional برگرداند، نتیجه ممکن است به شکل <code>Optional&lt;Optional&lt;T&gt;&gt;</code> درآید.</p>
+<p><code>flatMap()</code> برای تابعی مناسب است که خودش Optional برمی‌گرداند و از تو در تو شدن Optional جلوگیری می‌کند.</p>
+</details>
+<h3>سؤال ۵۶. چرا استفاده از <code>==</code> برای مقایسه Optionalها توصیه نمی‌شود؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Optional یک Value-Based Class است. برابری محتوایی باید با <code>equals()</code> بررسی شود، نه هویت شیء با <code>==</code>. مشخصات Optional تضمین نمی‌کند که دو Optional دارای محتوای یکسان، همان Instance باشند.</p>
+<p>همچنین نباید روی Optional قفل هم‌زمانی گرفت یا به هویت آن برای منطق برنامه وابسته شد.</p>
+</details>
+<h3>سؤال ۵۷. چرا <code>Optional&lt;List&lt;T&gt;&gt;</code> معمولاً طراحی مناسبی نیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>اگر نتیجه یک مجموعه است، بهتر است نبودن نتیجه با یک List خالی نمایش داده شود. در غیر این صورت مصرف‌کننده باید هم خالی بودن Optional و هم خالی بودن List را بررسی کند؛ در حالی که در بسیاری از APIها یک Collection خالی قرارداد ساده‌تر و روشن‌تری ارائه می‌دهد.</p>
+</details>
+<h3>سؤال ۵۸. آیا Java 8 دارای <code>Optional.stream()</code> است؟ اگر فهرستی از <code>Optional&lt;User&gt;</code> داشته باشید، در Java 8 چگونه مقدارهای موجود را استخراج می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>خیر. <code>Optional.stream()</code> در Java 9 اضافه شد. در Java 8 می‌توان نوشت:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;User&gt; present = optionals.stream()
+ .filter(Optional::isPresent)
+ .map(Optional::get)
+ .collect(Collectors.toList());
+</code></pre>
+</div>
+</details>
+<hr />
+<h2>بخش ۱۰ — Date and Time API</h2>
+<h3>سؤال ۵۹. چرا کلاس‌های <code>java.time</code> مانند <code>LocalDate</code> و <code>LocalDateTime</code> Immutable طراحی شده‌اند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Immutable بودن باعث می‌شود نمونه‌ها پس از ساخته شدن تغییر نکنند. متدهایی مانند <code>plusDays()</code> و <code>withMonth()</code> نمونه جدید برمی‌گردانند. این ویژگی اشتراک‌گذاری اشیا بین Threadها را ایمن‌تر و رفتار API را قابل‌پیش‌بینی‌تر می‌کند.</p>
+</details>
+<h3>سؤال ۶۰. چرا کد زیر تاریخ را تغییر نمی‌دهد؟ نسخه صحیح را بنویسید.</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">LocalDate date = LocalDate.now();
+date.plusDays(1);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>چون <code>LocalDate</code> Immutable است و <code>plusDays()</code> نمونه جدیدی برمی‌گرداند. نتیجه باید ذخیره شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">date = date.plusDays(1);
+</code></pre>
+</div>
+<p>یا:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">LocalDate tomorrow = date.plusDays(1);
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۶۱. تفاوت <code>Duration</code> و <code>Period</code> چیست؟ چرا <code>Duration.ofDays(30)</code> با <code>Period.ofMonths(1)</code> برابر نیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>Duration</code> مقدار زمان سپری‌شده را بر مبنای ثانیه و نانوثانیه بیان می‌کند. <code>Period</code> فاصله تقویمی را با سال، ماه و روز بیان می‌کند.</p>
+<p>۳۰ روز Duration برابر ۷۲۰ ساعت است؛ اما یک ماه تقویمی بسته به ماه و سال ممکن است ۲۸، ۲۹، ۳۰ یا ۳۱ روز باشد.</p>
+</details>
+<h3>سؤال ۶۲. تفاوت <code>Instant</code>، <code>LocalDateTime</code>، <code>OffsetDateTime</code> و <code>ZonedDateTime</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ul>
+<li><code>Instant</code>: یک نقطه مشخص روی خط زمان، مستقل از منطقه زمانی محلی.</li>
+<li><code>LocalDateTime</code>: تاریخ و ساعت محلی بدون Offset و Zone.</li>
+<li><code>OffsetDateTime</code>: تاریخ و ساعت همراه با Offset نسبت به UTC.</li>
+<li><code>ZonedDateTime</code>: تاریخ و ساعت همراه با ZoneId و قواعد منطقه زمانی؛ از جمله قواعد DST.</li>
+</ul>
+<p>برای ذخیره یک لحظه جهانی معمولاً <code>Instant</code> مناسب است؛ برای زمان‌بندی‌های مبتنی بر منطقه زمانی کاربر، <code>ZonedDateTime</code> یا ترکیب تاریخ/زمان و ZoneId ممکن است مناسب‌تر باشد.</p>
+</details>
+<h3>سؤال ۶۳. در الگوی DateTime تفاوت <code>yyyy</code>، <code>uuuu</code> و <code>YYYY</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ul>
+<li><code>yyyy</code>: سال مبتنی بر Era یا Year-of-Era.</li>
+<li><code>uuuu</code>: سال Proleptic؛ معمولاً انتخاب مناسب برای نمایش و Parse سال تقویمی در کاربردهای عمومی.</li>
+<li><code>YYYY</code>: سال هفته‌ای (Week-Based-Year) که با تقویم هفته‌ای ISO ارتباط دارد.</li>
+</ul>
+<p>اشتباه رایج این است که <code>yyyy</code> را Week-Based-Year بدانیم؛ این نادرست است. نماد بزرگ <code>Y</code> برای Week-Based-Year استفاده می‌شود.</p>
+</details>
+<h3>سؤال ۶۴. چرا <code>DateTimeFormatter</code> نسبت به <code>SimpleDateFormat</code> برای استفاده مشترک بین Threadها مناسب‌تر است؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>DateTimeFormatter</code> Immutable و Thread-Safe است و می‌توان یک نمونه مشترک از آن را بین Threadها استفاده کرد. <code>SimpleDateFormat</code> Mutable و غیر Thread-Safe است؛ استفاده هم‌زمان از یک Instance آن بدون Synchronization می‌تواند نتایج نادرست ایجاد کند.</p>
+</details>
+<h3>سؤال ۶۵. هنگام تبدیل <code>LocalDateTime</code> به <code>ZonedDateTime</code> در زمان تغییر ساعت تابستانی چه اتفاقی ممکن است رخ دهد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>در DST Gap ممکن است ساعت محلی اصلاً وجود نداشته باشد. <code>atZone()</code> معمولاً زمان را به جلو، به اندازه فاصله Gap، جابه‌جا می‌کند.</p>
+<p>در DST Overlap یک ساعت محلی ممکن است دو بار رخ دهد و دو Offset معتبر داشته باشد. API برای انتخاب Offset سیاست پیش‌فرض دارد و امکان انتخاب Offset دیگر نیز فراهم است.</p>
+<p>اگر دقت زمانی حیاتی است، باید قواعد Zone و Transition را صریحاً بررسی کرد؛ نباید فرض کرد هر LocalDateTime به یک لحظه یکتا تبدیل می‌شود.</p>
+</details>
+<h3>سؤال ۶۶. چگونه یک <code>java.util.Date</code> قدیمی را به API جدید تبدیل می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Instant instant = legacyDate.toInstant();
+
+Date dateAgain = Date.from(instant);
+</code></pre>
+</div>
+<p>تبدیل از طریق <code>Instant</code> روشن‌تر است. نباید برای تبدیل عمومی روی <code>getYear()</code> و <code>getMonth()</code> قدیمی تکیه کرد؛ این متدها رفتارهای قدیمی و گیج‌کننده دارند و ماه نیز در API قدیمی از صفر شروع می‌شود.</p>
+</details>
+<hr />
+<h2>بخش ۱۱ — CompletableFuture</h2>
+<h3>سؤال ۶۷. <code>CompletableFuture</code> چه نوع وضعیت اصلی‌ای برای نگهداری نتیجه دارد و Completionهای وابسته چه نقشی دارند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>در پیاده‌سازی OpenJDK Java 8، یک فیلد <code>volatile</code> برای نگهداری وضعیت نتیجه وجود دارد. نتیجه می‌تواند مقدار عادی یا نمایشی از تکمیل Exceptionally باشد. عملیات وابسته نیز به‌صورت Nodeهایی به Future متصل می‌شوند و پس از تکمیل منبع اجرا می‌گردند.</p>
+<p>این توصیف مربوط به جزئیات پیاده‌سازی OpenJDK است؛ کد برنامه نباید به ساختار داخلی آن وابسته شود.</p>
+</details>
+<h3>سؤال ۶۸. تفاوت <code>thenApply()</code> و <code>thenApplyAsync()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>thenApply()</code> معمولاً تابع را در Threadای اجرا می‌کند که Future قبلی را تکمیل می‌کند؛ اگر Future از قبل تکمیل شده باشد، ممکن است تابع در Thread فراخواننده اجرا شود.</p>
+<p><code>thenApplyAsync()</code> اجرا را به Executor ارسال می‌کند. در صورت مشخص نکردن Executor، معمولاً از <code>ForkJoinPool.commonPool()</code> استفاده می‌شود؛ جزئیات اجرایی در شرایط خاص مانند Parallelism بسیار پایین می‌تواند تفاوت داشته باشد.</p>
+</details>
+<h3>سؤال ۶۹. چه زمانی باید از <code>thenCompose()</code> به‌جای <code>thenApply()</code> استفاده کرد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>اگر تابع مرحله بعد خودش یک <code>CompletableFuture&lt;U&gt;</code> برمی‌گرداند، <code>thenCompose()</code> برای Flatten کردن Future تو در تو مناسب است.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture&lt;User&gt; userFuture = idFuture
+ .thenCompose(id -&gt; loadUserAsync(id));
+</code></pre>
+</div>
+<p>با <code>thenApply()</code> نتیجه به شکل <code>CompletableFuture&lt;CompletableFuture&lt;User&gt;&gt;</code> می‌شود.</p>
+</details>
+<h3>سؤال ۷۰. <code>thenCombine()</code> چه مسئله‌ای را حل می‌کند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>وقتی دو Future مستقل داریم و پس از تکمیل هر دو باید نتایج آن‌ها را با هم ترکیب کنیم، از <code>thenCombine()</code> استفاده می‌کنیم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">a.thenCombine(b, (x, y) -&gt; combine(x, y));
+</code></pre>
+</div>
+<p>تابع ترکیب پس از در دسترس قرار گرفتن نتیجه هر دو Stage اجرا می‌شود.</p>
+</details>
+<h3>سؤال ۷۱. تفاوت خروجی <code>allOf()</code> و <code>anyOf()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>allOf()</code> یک <code>CompletableFuture&lt;Void&gt;</code> برمی‌گرداند و برای هماهنگی تکمیل چند Future به‌کار می‌رود. نتیجه‌های Futureهای اصلی را مستقیماً برنمی‌گرداند؛ باید Reference آن‌ها را نگه دارید و پس از تکمیل، نتیجه هرکدام را جداگانه با <code>join()</code> بگیرید.</p>
+<p><code>anyOf()</code> یک <code>CompletableFuture&lt;Object&gt;</code> برمی‌گرداند که با تکمیل یکی از ورودی‌ها تکمیل می‌شود؛ نتیجه آن معمولاً نیازمند Cast به نوع موردنظر است.</p>
+</details>
+<h3>سؤال ۷۲. آیا <code>CompletableFuture.allOf()</code> به محض شکست اولین Future فوراً تکمیل می‌شود؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>نباید <code>allOf()</code> را یک Fail-Fast واقعی فرض کرد. رفتار آن این است که پس از تکمیل همه Futureهای ورودی، اگر حداقل یکی Exceptionally تکمیل شده باشد، Future ترکیبی نیز Exceptionally تکمیل می‌شود.</p>
+<p>برای جمع‌آوری و بررسی خطاهای هر عملیات، Reference مربوط به Futureهای جداگانه را حفظ کنید و در صورت نیاز هرکدام را مستقل بررسی کنید.</p>
+</details>
+<h3>سؤال ۷۳. تفاوت <code>exceptionally()</code>، <code>handle()</code> و <code>whenComplete()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ul>
+<li><code>exceptionally</code>: فقط در مسیر Exception اجرا می‌شود و می‌تواند مقدار جایگزین تولید کند.</li>
+<li><code>handle</code>: هم در موفقیت و هم در شکست اجرا می‌شود و می‌تواند نتیجه را به مقدار جدید تبدیل کند یا Exception را مدیریت کند.</li>
+<li><code>whenComplete</code>: برای مشاهده نتیجه/خطا و کارهایی مانند Logging مناسب است؛ در حالت عادی نتیجه یا خطای اصلی را حفظ می‌کند. اگر خود Action مربوط به <code>whenComplete</code> خطا بدهد، قواعد استثنایی زنجیره نیز باید در نظر گرفته شود.</li>
+</ul>
+</details>
+<h3>سؤال ۷۴. آیا <code>cancel(true)</code> روی CompletableFuture حاصل از <code>supplyAsync()</code> الزاماً Thread اجراکننده را Interrupt می‌کند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>خیر. Cancellation در CompletableFuture وضعیت خود Future را به حالت لغوشده منتقل می‌کند، اما تضمین نمی‌کند Task در حال اجرا Interrupt شود یا متوقف گردد. برای توقف واقعی عملیات باید سازوکار Cancellation را در منطق Task و Executor به‌صورت جداگانه طراحی کنید.</p>
+</details>
+<h3>سؤال ۷۵. سناریوی زیر چرا می‌تواند Deadlock ایجاد کند؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">ExecutorService pool = Executors.newSingleThreadExecutor();
+
+CompletableFuture&lt;String&gt; outer = CompletableFuture.supplyAsync(() -&gt; {
+ return CompletableFuture.supplyAsync(() -&gt; &quot;done&quot;, pool).join();
+}, pool);
+
+System.out.println(outer.join());
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Task بیرونی تنها Thread موجود در Pool را اشغال کرده و داخل همان Thread منتظر Future داخلی می‌ماند. اما Task داخلی نیز برای اجرا به همان Pool تک‌Threadی نیاز دارد و در صف منتظر می‌ماند. چون Thread آزاد نیست، Task داخلی اجرا نمی‌شود و Task بیرونی نیز منتظر آن است؛ در نتیجه Deadlock رخ می‌دهد.</p>
+<p>راه‌حل‌ها شامل استفاده از Executor جداگانه برای کار داخلی، پرهیز از Blocking درون همان Pool یا بازطراحی زنجیره به شکل غیرمسدودکننده با <code>thenCompose()</code> است.</p>
+</details>
+<h3>سؤال ۷۶. چرا اجرای عملیات Blocking روی Common Pool می‌تواند خطرناک باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Common Pool برای اجرای کارهای Fork/Join و عملیات‌های کوتاه و قابل تقسیم طراحی شده است. اگر تعداد زیادی Task مسدودکننده مانند I/O طولانی روی آن اجرا شوند، Workerها در انتظار می‌مانند و ظرفیت اجرای سایر کارها کاهش پیدا می‌کند.</p>
+<p>برای عملیات Blocking معمولاً Executor اختصاصی با ظرفیت و سیاست صف مناسب انتخاب می‌شود.</p>
+</details>
+<hr />
+<h2>بخش ۱۲ — متدهای جدید Map در Java 8</h2>
+<h3>سؤال ۷۷. رفتار <code>computeIfAbsent()</code> در سه حالت زیر چیست؟</h3>
+<ol>
+<li>Key وجود ندارد و تابع مقدار غیرnull برمی‌گرداند.</li>
+<li>Key وجود ندارد و تابع null برمی‌گرداند.</li>
+<li>Key از قبل دارای مقدار غیرnull است.</li>
+</ol>
+<details>
+<summary>نمایش پاسخ</summary>
+<ol>
+<li>مقدار محاسبه می‌شود، در Map قرار می‌گیرد و برگردانده می‌شود.</li>
+<li>هیچ Mapping جدیدی درج نمی‌شود و نتیجه null است.</li>
+<li>تابع Mapping اجرا نمی‌شود و مقدار فعلی برگردانده می‌شود.</li>
+</ol>
+<p>اگر Key وجود داشته باشد اما مقدار آن null باشد، در Mapهایی مانند HashMap، این وضعیت برای <code>computeIfAbsent</code> مشابه نبودن Mapping در نظر گرفته می‌شود و تابع اجرا می‌شود.</p>
+</details>
+<h3>سؤال ۷۸. رفتار <code>Map.merge()</code> در صورت نبودن Key، وجود Key و بازگشت null از Remapping Function چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ul>
+<li>اگر Key وجود نداشته باشد یا به‌صورت مؤثر مقدار null داشته باشد، مقدار ورودی غیرnull درج می‌شود.</li>
+<li>اگر Key دارای مقدار غیرnull باشد، Remapping Function با مقدار قدیمی و مقدار ورودی اجرا می‌شود.</li>
+<li>اگر Remapping Function مقدار null برگرداند، Mapping حذف می‌شود.</li>
+</ul>
+<p>نکته مهم: <strong>خود مقدار ورودی <code>value</code> به <code>merge()</code> نباید null باشد</strong> و در صورت null بودن، <code>NullPointerException</code> رخ می‌دهد. این موضوع با بازگشت null از Remapping Function متفاوت است.</p>
+</details>
+<h3>سؤال ۷۹. آیا کد زیر Key را حذف می‌کند؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">map.merge(&quot;A&quot;, null, (oldValue, newValue) -&gt; oldValue);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>این کد به‌جای حذف Key، به دلیل null بودن مقدار ورودی <code>merge</code>، باعث <code>NullPointerException</code> می‌شود. برای حذف از طریق <code>merge</code> باید Remapping Function مقدار null برگرداند؛ مثلاً:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">map.merge(&quot;A&quot;, 1, (oldValue, newValue) -&gt; null);
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۸۰. تفاوت <code>computeIfPresent()</code> و <code>compute()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>computeIfPresent()</code> فقط وقتی اجرا می‌شود که Key دارای مقدار غیرnull باشد.</p>
+<p><code>compute()</code> برای Key چه موجود باشد و چه نباشد تابع را اجرا می‌کند و مقدار قدیمی را به آن می‌دهد؛ اگر Mapping وجود نداشته باشد مقدار قدیمی null است. در هر دو روش، بازگشت null می‌تواند باعث حذف Mapping شود.</p>
+</details>
+<h3>سؤال ۸۱. چرا کد زیر مقدار جدید را در Map ذخیره نمی‌کند؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">map.getOrDefault(&quot;users&quot;, new ArrayList&lt;&gt;()).add(&quot;Ali&quot;);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>اگر Key وجود نداشته باشد، یک ArrayList جدید به‌عنوان مقدار پیش‌فرض ساخته و برگردانده می‌شود؛ اما <code>getOrDefault()</code> آن را داخل Map درج نمی‌کند. عنصر به List موقتی اضافه می‌شود و پس از پایان عبارت، Reference آن از دست می‌رود.</p>
+<p>برای ساخت و درج List در صورت نبودن Key از این روش استفاده کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">map.computeIfAbsent(&quot;users&quot;, key -&gt; new ArrayList&lt;&gt;()).add(&quot;Ali&quot;);
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۸۲. آیا متدهای پیش‌فرض Map روی HashMap عملیات Thread-Safe یا Atomic ایجاد می‌کنند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>خیر. وجود Default Method به معنی Thread-Safe بودن پیاده‌سازی نیست. <code>HashMap</code> برای دسترسی هم‌زمان بدون Synchronization طراحی نشده است. برای سناریوهای Concurrent باید از ساختار مناسب مانند <code>ConcurrentHashMap</code> و قراردادهای Atomic مربوط به آن استفاده کرد.</p>
+</details>
+<hr />
+<h2>بخش ۱۳ — سایر قابلیت‌های Java 8</h2>
+<h3>سؤال ۸۳. Repeating Annotation چیست و <code>getAnnotationsByType()</code> چه تفاوتی با <code>getAnnotation()</code> دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Repeating Annotation اجازه می‌دهد یک نوع Annotation چند بار روی یک Element قرار گیرد. معمولاً یک Container Annotation با <code>@Repeatable</code> معرفی می‌شود.</p>
+<p><code>getAnnotationsByType(RepeatedAnnotation.class)</code> Annotationهای تکرارشده را به‌صورت مستقیم برمی‌گرداند؛ درحالی‌که <code>getAnnotation(Container.class)</code> خود Container را بازیابی می‌کند.</p>
+</details>
+<h3>سؤال ۸۴. <code>ElementType.TYPE_USE</code> چه قابلیتی ایجاد می‌کند؟ آیا خود Java 8 الزاماً این Annotationها را اجرا می‌کند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>TYPE_USE</code> اجازه می‌دهد Annotation روی محل استفاده از Type، از جمله آرگومان Generic یا نوع مؤلفه آرایه، قرار گیرد.</p>
+<p>Java 8 صرفاً امکان نگهداری و دسترسی به این Annotationها را فراهم می‌کند و به‌تنهایی قوانین Nullability را اجرا نمی‌کند. ابزارهایی مانند Checker Framework یا NullAway می‌توانند تحلیل ایستا انجام دهند.</p>
+</details>
+<h3>سؤال ۸۵. گزینه کامپایل <code>-parameters</code> چه اثری بر Reflection دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>با کامپایل کلاس همراه <code>-parameters</code>، نام واقعی پارامترهای متد در Metadata کلاس ذخیره می‌شود و Reflection می‌تواند آن‌ها را از طریق <code>Parameter.getName()</code> بازیابی کند. بدون این گزینه معمولاً نام‌هایی مانند <code>arg0</code> برگردانده می‌شود.</p>
+</details>
+<h3>سؤال ۸۶. تفاوت Base64 Standard، URL-safe و MIME چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ul>
+<li>Standard از الفبای معمول Base64 با <code>+</code> و <code>/</code> استفاده می‌کند.</li>
+<li>URL-safe از <code>-</code> و <code>_</code> استفاده می‌کند تا برای قرار گرفتن در URL مناسب‌تر باشد.</li>
+<li>MIME می‌تواند خروجی را با Line Breakهای مناسب قالب MIME تولید کند.</li>
+</ul>
+<p>برای داده‌های Base64 داخل URL یا ساختارهایی مانند بعضی بخش‌های JWT معمولاً Encoder نوع URL-safe مناسب است.</p>
+</details>
+<h3>سؤال ۸۷. تفاوت <code>String.chars()</code> و <code>String.codePoints()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>chars()</code> یک IntStream از UTF-16 Code Unitها تولید می‌کند. بعضی کاراکترهای Unicode خارج از محدوده Basic Multilingual Plane با دو Code Unit نمایش داده می‌شوند.</p>
+<p><code>codePoints()</code> یک IntStream از Unicode Code Pointها تولید می‌کند و برای پیمایش منطقی کاراکترهای Unicode مناسب‌تر است.</p>
+</details>
+<h3>سؤال ۸۸. وضعیت Nashorn در نسخه‌های Java 11 و Java 15 چه بود؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Nashorn در Java 11 Deprecated شد و در Java 15 از JDK حذف شد. بنابراین در پروژه‌های جدید نباید روی وجود آن در JDKهای جدید حساب کرد. برای اجرای JavaScript در اکوسیستم JVM می‌توان گزینه‌هایی مانند GraalJS را بررسی کرد.</p>
+</details>
+<hr />
+<h2>بخش ۱۴ — Parallel Streams و ForkJoinPool</h2>
+<h3>سؤال ۸۹. <code>Spliterator.trySplit()</code> چه کاری انجام می‌دهد و چرا کیفیت Split روی عملکرد Parallel Stream اثر دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>trySplit()</code> تلاش می‌کند بخشی از عناصر را جدا کرده و به‌صورت Spliterator جدید برگرداند. اگر منبع به‌خوبی و با هزینه کم تقسیم شود، Taskهای موازی می‌توانند کار متعادل‌تری انجام دهند.</p>
+<p>اگر تقسیم‌بندی پرهزینه یا نامتوازن باشد، سربار Split و ادغام نتایج ممکن است از سود Parallelism بیشتر شود.</p>
+</details>
+<h3>سؤال ۹۰. چرا ArrayList و آرایه‌ها معمولاً Sourceهای مناسبی برای Parallel Stream هستند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>دسترسی مبتنی بر Index دارند و Spliterator آن‌ها می‌تواند معمولاً با تقسیم از نقطه میانی، بخش‌های تقریباً مساوی ایجاد کند. این روش هزینه تقسیم‌بندی کمی دارد و برای توزیع کار میان Threadها مناسب است.</p>
+</details>
+<h3>سؤال ۹۱. چرا Parallel Stream روی LinkedList ممکن است از Stream ترتیبی کندتر باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>LinkedList دسترسی تصادفی سریع ندارد. تقسیم یک بازه از عناصر ممکن است نیازمند پیمایش و ایجاد Batch باشد. بنابراین هزینه Split، مدیریت Taskها و ادغام نتایج می‌تواند از سود اجرای موازی بیشتر شود. نتیجه واقعی به اندازه داده و نوع عملیات نیز بستگی دارد و باید اندازه‌گیری شود.</p>
+</details>
+<h3>سؤال ۹۲. Common Pool معمولاً توسط چه قابلیت‌هایی استفاده می‌شود و چگونه می‌توان Parallelism آن را تنظیم کرد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Parallel Streamها و عملیات Async مربوط به CompletableFuture در صورت نداشتن Executor مشخص معمولاً از <code>ForkJoinPool.commonPool()</code> استفاده می‌کنند.</p>
+<p>می‌توان Parallelism را با Property زیر تنظیم کرد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-bash">-Djava.util.concurrent.ForkJoinPool.common.parallelism=N
+</code></pre>
+</div>
+<p>مقدار پیش‌فرض معمولاً بر مبنای تعداد پردازنده‌های در دسترس و عموماً یک واحد کمتر از آن است؛ جزئیات دقیق به نسخه و شرایط Runtime وابسته است.</p>
+</details>
+<h3>سؤال ۹۳. Work-Stealing در ForkJoinPool چه مفهومی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>هر Worker Thread می‌تواند Taskهای خودش را در Deque نگهداری کند. Thread بیکار می‌تواند Taskهایی را از صف Threadهای دیگر بردارد و اجرا کند. این سازوکار به توزیع بهتر کار و استفاده از ظرفیت Threadهای بیکار کمک می‌کند.</p>
+</details>
+<h3>سؤال ۹۴. چرا <code>distinct()</code>، <code>sorted()</code> و بعضی عملیات Slice در Parallel می‌توانند سرعت را کاهش دهند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>این عملیات‌ها ممکن است به هماهنگی میان بخش‌های مختلف، نگهداری وضعیت، جمع‌آوری عناصر یا Barrier نیاز داشته باشند. چنین مراحلی می‌توانند موازی‌سازی را محدود کنند و هزینه ادغام نتایج را افزایش دهند.</p>
+</details>
+<h3>سؤال ۹۵. متد <code>unordered()</code> چه زمانی می‌تواند عملکرد Parallel Stream را بهتر کند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>وقتی ترتیب Encounter برای نتیجه موردنیاز نیست، <code>unordered()</code> این محدودیت را از Pipeline برمی‌دارد. این کار می‌تواند اجرای بعضی عملیات‌ها مانند <code>distinct()</code> یا <code>limit()</code> را در حالت Parallel ساده‌تر کند.</p>
+<p>نباید آن را بدون بررسی قرارداد خروجی استفاده کرد؛ اگر ترتیب برای نتیجه مهم باشد، حذف آن اشتباه است.</p>
+</details>
+<h3>سؤال ۹۶. حداقل پنج موقعیت نام ببرید که Parallel Stream احتمالاً انتخاب مناسبی نیست.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>نمونه‌ها:</p>
+<ol>
+<li>مجموعه داده بسیار کوچک است و سربار Taskها از سود موازی‌سازی بیشتر می‌شود.</li>
+<li>عملیات شامل I/O یا انتظار Blocking است.</li>
+<li>Lambdaها وضعیت مشترک Mutable را بدون هماهنگی تغییر می‌دهند.</li>
+<li>منبع داده به‌خوبی قابل تقسیم نیست.</li>
+<li>عملیات Stateful و پرهزینه مانند Sort بخش عمده زمان را می‌گیرد.</li>
+<li>سرویس حساس به Latency از Common Pool مشترک با بخش‌های دیگر برنامه استفاده می‌کند.</li>
+</ol>
+<p>تصمیم نهایی باید با Benchmark روی داده و محیط واقعی گرفته شود.</p>
+</details>
+<hr />
+<h2>بخش ۱۵ — سناریوهای ترکیبی و سؤالات Production</h2>
+<h3>سؤال ۹۷. این کد را بررسی کنید. چه مشکلی دارد و نسخه بهتر چیست؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Optional&lt;User&gt; user = findUser(id);
+User result = user.orElse(createDefaultUserFromDatabase());
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>آرگومان <code>orElse()</code> قبل از فراخوانی متد ارزیابی می‌شود؛ بنابراین حتی اگر User پیدا شده باشد، <code>createDefaultUserFromDatabase()</code> اجرا می‌شود.</p>
+<p>نسخه بهتر:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">User result = user.orElseGet(this::createDefaultUserFromDatabase);
+</code></pre>
+</div>
+<p>در این حالت ساخت User پیش‌فرض فقط هنگامی انجام می‌شود که Optional خالی باشد.</p>
+</details>
+<h3>سؤال ۹۸. این کد چرا ممکن است نتیجه نادرست یا غیرقابل‌پیش‌بینی بدهد؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;Integer&gt; result = numbers.parallelStream()
+ .peek(sharedList::add)
+ .collect(Collectors.toList());
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>sharedList</code> از چند Thread به‌صورت هم‌زمان تغییر می‌کند. اگر List از نوعی مانند ArrayList باشد، Thread-Safe نیست و Race Condition ممکن است رخ دهد. همچنین <code>peek</code> برای Side Effect طراحی نشده است.</p>
+<p>اگر هدف ساخت نتیجه است، همان Collector نهایی کافی است و باید از تغییر وضعیت مشترک در <code>peek</code> اجتناب کرد.</p>
+</details>
+<h3>سؤال ۹۹. در این کد چرا ممکن است N+1 Query رخ دهد؟ راه‌حل‌های مناسب چیست؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;Order&gt; orders = orderRepository.findAll();
+
+for (Order order : orders) {
+ System.out.println(order.getCustomer().getName());
+}
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>اگر رابطه <code>Order.customer</code> به‌صورت Lazy بارگذاری شود، دسترسی به Customer هر Order می‌تواند Query جداگانه‌ای ایجاد کند. در نتیجه ممکن است یک Query برای سفارش‌ها و N Query برای Customerها اجرا شود.</p>
+<p>راه‌حل‌ها شامل استفاده هدفمند از <code>JOIN FETCH</code> در JPQL، <code>EntityGraph</code>، Projection یا Batch Fetching است. انتخاب مناسب به اندازه داده، Pagination و نوع رابطه بستگی دارد.</p>
+</details>
+<h3>سؤال ۱۰۰. چرا استفاده از <code>parallelStream()</code> برای فراخوانی یک سرویس HTTP خارجی می‌تواند طراحی بدی باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>درخواست HTTP عملیاتی Blocking و وابسته به شبکه است. اجرای تعداد زیادی درخواست روی Common Pool می‌تواند Workerها را در انتظار نگه دارد و بر سایر عملیات‌هایی که از همان Pool استفاده می‌کنند اثر بگذارد.</p>
+<p>برای I/O بهتر است از Client غیرمسدودکننده یا Executor اختصاصی با محدودیت هم‌زمانی، Timeout، Retry و کنترل Backpressure استفاده شود.</p>
+</details>
+<h3>سؤال ۱۰۱. یک Collector اشتباه نوشته شده که در Combiner هر بار List جدید می‌سازد چه پیامد احتمالی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>اگر در هر مرحله Combine، همه عناصر دو List در یک List جدید کپی شوند، Allocation و Copyهای تکراری افزایش می‌یابد. در سناریوهای ادغام نامناسب، هزینه می‌تواند به‌شدت رشد کند و حتی رفتار نزدیک به O(n²) ایجاد شود.</p>
+<p>الگوی رایج و کارآمد این است که یکی از Accumulatorها تغییر کند و همان بازگردانده شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">(left, right) -&gt; {
+ left.addAll(right);
+ return left;
+}
+</code></pre>
+</div>
+<p>البته قرارداد Collector و عدم اشتراک ناامن Accumulatorها باید رعایت شود.</p>
+</details>
+<h3>سؤال ۱۰۲. برای انتخاب بین Stream ترتیبی و موازی، چه معیارهایی را باید اندازه‌گیری کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>حداقل این موارد را بررسی کنید:</p>
+<ul>
+<li>اندازه و توزیع داده‌ها.</li>
+<li>هزینه واقعی عملیات روی هر عنصر.</li>
+<li>کیفیت تقسیم‌بندی منبع داده.</li>
+<li>سربار Fork/Join و ادغام نتایج.</li>
+<li>مصرف CPU، حافظه و تعداد Allocationها.</li>
+<li>Contention و استفاده سایر بخش‌های برنامه از Common Pool.</li>
+<li>Latency و Throughput در بار واقعی.</li>
+</ul>
+<p>برای نتیجه قابل‌اعتماد از Benchmark مناسب، مانند JMH، استفاده کنید و فقط به یک اجرای دستی زمان‌گیری‌شده اکتفا نکنید.</p>
+</details>
+<hr />
+<h2>بخش ۱۶ — سؤالات کدنویسی کوتاه</h2>
+<h3>سؤال ۱۰۳. با Java 8 یک Word Counter با استفاده از <code>Map.merge()</code> بنویسید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, Integer&gt; counts = new HashMap&lt;&gt;();
+
+for (String word : words) {
+ counts.merge(word, 1, Integer::sum);
+}
+</code></pre>
+</div>
+<p>اگر کلمه وجود نداشته باشد مقدار ۱ درج می‌شود؛ در غیر این صورت مقدار قبلی با ۱ جمع می‌شود.</p>
+</details>
+<h3>سؤال ۱۰۴. با Stream یک Map از نام کارمند به حقوق او بسازید؛ در صورت تکراری بودن نام، بیشترین حقوق را نگه دارید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, Integer&gt; salaryByName = employees.stream()
+ .collect(Collectors.toMap(
+  Employee::getName,
+  Employee::getSalary,
+  Integer::max
+ ));
+</code></pre>
+</div>
+<p>Merge Function مقدار قدیمی و جدید را دریافت می‌کند و مقدار بزرگ‌تر را نگه می‌دارد.</p>
+</details>
+<h3>سؤال ۱۰۵. فهرستی از رشته‌ها را با Stream به Map طول رشته به فهرست رشته‌ها تبدیل کنید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;Integer, List&lt;String&gt;&gt; byLength = words.stream()
+ .collect(Collectors.groupingBy(String::length));
+</code></pre>
+</div>
+<p>Classifier طول هر رشته را به‌عنوان Key گروه انتخاب می‌کند.</p>
+</details>
+<h3>سؤال ۱۰۶. یک تابع بنویسید که با <code>Optional</code> مقدار null را به رشته خالی تبدیل کند و فاصله‌های ابتدا و انتهای متن را حذف کند.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">String normalized = Optional.ofNullable(input)
+ .map(String::trim)
+ .orElse(&quot;&quot;);
+</code></pre>
+</div>
+<p>اگر <code>input</code> برابر null باشد، خروجی رشته خالی است؛ در غیر این صورت <code>trim()</code> اجرا می‌شود.</p>
+</details>
+<h3>سؤال ۱۰۷. با <code>CompletableFuture</code> دو محاسبه مستقل را اجرا کنید و پس از تکمیل هر دو، مجموع نتیجه‌ها را به دست آورید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture&lt;Integer&gt; first =
+ CompletableFuture.supplyAsync(() -&gt; calculateFirst());
+
+CompletableFuture&lt;Integer&gt; second =
+ CompletableFuture.supplyAsync(() -&gt; calculateSecond());
+
+CompletableFuture&lt;Integer&gt; total =
+ first.thenCombine(second, Integer::sum);
+
+Integer result = total.join();
+</code></pre>
+</div>
+<p>برای کد Production بهتر است Executor مناسب به‌صورت صریح انتخاب شود، به‌خصوص اگر محاسبات Blocking باشند.</p>
+</details>
+<h3>سؤال ۱۰۸. با Java 8 بررسی کنید آیا حداقل یک رشته در List خالی نیست.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">boolean hasNonEmpty = words.stream()
+ .anyMatch(s -&gt; s != null &amp;&amp; !s.isEmpty());
+</code></pre>
+</div>
+<p><code>anyMatch</code> Short-Circuit است و به محض یافتن یک مورد مطابق شرط می‌تواند متوقف شود.</p>
+</details>
+<hr />
+<h2>بخش ۱۷ — سؤالات جمع‌بندی شفاهی مصاحبه</h2>
+<h3>سؤال ۱۰۹. اگر مصاحبه‌کننده بپرسد «آیا Lambda از نظر عملکرد همیشه بهتر از Anonymous Class است؟» چه پاسخی می‌دهید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>نباید پاسخ مطلق داد. Lambdaها در Java 8 از <code>invokedynamic</code> و LambdaMetafactory استفاده می‌کنند و از نظر ساختار Bytecode و Linking با Anonymous Class متفاوت‌اند. اما عملکرد واقعی به Capture، تعداد فراخوانی، JIT، Allocation، نوع عملیات و نسخه JVM بستگی دارد. باید در سناریوی واقعی Benchmark کرد.</p>
+</details>
+<h3>سؤال ۱۱۰. اگر یک Stream در حالت Sequential درست کار کند ولی در حالت Parallel نتیجه نادرست بدهد، چه مواردی را بررسی می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>موارد زیر را بررسی می‌کنم:</p>
+<ol>
+<li>وجود Shared Mutable State در Lambdaها.</li>
+<li>Thread-Safe بودن Accumulator یا Collector.</li>
+<li>Associative بودن عملیات Reduce.</li>
+<li>صحت Identity و Combiner.</li>
+<li>وابستگی منطق به ترتیب Encounter.</li>
+<li>وجود Side Effectهای وابسته به ترتیب اجرا.</li>
+</ol>
+<p>بسیاری از باگ‌های Parallel ناشی از نقض همین قراردادها هستند.</p>
+</details>
+<h3>سؤال ۱۱۱. اگر سرویس Spring شما تعداد زیادی <code>CompletableFuture</code> دارد، چه خطرهایی را در Production بررسی می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ul>
+<li>اجرای عملیات Blocking روی Common Pool.</li>
+<li>اندازه و ظرفیت Executorها و سیاست صف.</li>
+<li>Timeout و مدیریت خطا.</li>
+<li>رفتار Cancellation و امکان توقف واقعی عملیات.</li>
+<li>Deadlock ناشی از انتظار Blocking در همان Executor.</li>
+<li>محدود کردن تعداد درخواست‌های هم‌زمان به سرویس‌های وابسته.</li>
+<li>ثبت Trace و Logging مناسب برای زنجیره‌های Async.</li>
+</ul>
+</details>
+<h3>سؤال ۱۱۲. اگر در Code Review با <code>Collectors.toMap()</code> روبه‌رو شوید، چه سه موضوعی را بررسی می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ol>
+<li>آیا Keyها یکتا هستند یا Merge Function لازم است؟</li>
+<li>آیا Value ممکن است null باشد؟ چون <code>toMap</code> با Value null مشکل دارد.</li>
+<li>آیا نوع Map و ترتیب آن اهمیت دارد؟ اگر لازم است، باید Supplier مناسب مانند <code>LinkedHashMap::new</code> ارائه شود.</li>
+</ol>
+<p>همچنین باید بررسی شود که Key و Value از نظر منطق برنامه مناسب و پایدار هستند.</p>
+</details>
+<h3>سؤال ۱۱۳. اگر یک برنامه Java 8 از Nashorn، <code>Optional.stream()</code> یا <code>Collectors.toUnmodifiableList()</code> استفاده کند، چه ایرادی ممکن است وجود داشته باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>این قابلیت‌ها متعلق به نسخه‌های بعد از Java 8 یا در مورد Nashorn وابسته به نسخه‌های قدیمی JDK هستند:</p>
+<ul>
+<li><code>Optional.stream()</code> از Java 9 اضافه شد.</li>
+<li><code>Collectors.toUnmodifiableList()</code> از Java 10 اضافه شد.</li>
+<li>Nashorn در Java 11 Deprecated و در Java 15 حذف شد.</li>
+</ul>
+<p>اگر هدف سازگاری با Java 8 است، باید از APIهای موجود در Java 8 استفاده کرد یا نسخه هدف پروژه را ارتقا داد.</p>
+</details>
+<h3>سؤال ۱۱۴. سه اشتباه رایج در درک DateTime API را نام ببرید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<ol>
+<li>فراموش کردن اینکه کلاس‌های <code>java.time</code> Immutable هستند و خروجی <code>plus</code> یا <code>minus</code> باید ذخیره شود.</li>
+<li>اشتباه گرفتن <code>yyyy</code> با <code>YYYY</code>؛ اولی Year-of-Era و دومی Week-Based-Year است.</li>
+<li>فرض اینکه هر <code>LocalDateTime</code> در یک Zone به یک لحظه یکتا تبدیل می‌شود؛ DST Gap و Overlap می‌توانند این فرض را نقض کنند.</li>
+</ol>
+</details>
+<h3>سؤال ۱۱۵. مهم‌ترین اصل طراحی برای استفاده ایمن از Java 8 Streams و CompletableFuture در Production چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>قراردادهای اجرایی را شفاف نگه دارید: از Side Effect و Shared Mutable State در Streamها اجتناب کنید، Parallelism را بر اساس Benchmark انتخاب کنید، عملیات Blocking را روی Executor مناسب اجرا کنید، قراردادهای Reduce و Collector را رعایت کنید و برای Async Flow مدیریت خطا، Timeout، ظرفیت و Cancellation داشته باشید.</p>
+</details>
+<hr />
+<h2>پایان آزمون</h2>
+<p><strong>تعداد سؤال‌ها: ۱۱۵</strong></p>
+<p>پیشنهاد می‌شود آزمون را در چند نوبت انجام دهید:</p>
+<ul>
+<li>نوبت اول: سؤالات ۱ تا ۴۲ — Lambda، Interface و Stream</li>
+<li>نوبت دوم: سؤالات ۴۳ تا ۸۸ — Collector، Optional، Date/Time و سایر APIها</li>
+<li>نوبت سوم: سؤالات ۸۹ تا ۱۱۵ — Parallel، سناریوهای Production و کدنویسی</li>
+</ul>
+<p>برای آمادگی مصاحبه، سعی کنید قبل از باز کردن پاسخ، جواب هر سؤال را با صدای بلند و همراه با مثال توضیح دهید.</p>
+</div>
 <!-- SOURCE: 6.r6.md -->
 <h1>File: 6.r6.md</h1>
 <h1>Location: pragraming\spring\springBoot\interView</h1>
