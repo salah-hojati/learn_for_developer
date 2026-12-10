@@ -1,3 +1,10 @@
+
+
+
+
+
+
+
 ---
 title: Lesson 2 - Namespaces and Contexts
 module: 01 Fundamentals
@@ -97,6 +104,14 @@ Kubernetes was designed to support multi-tenancy. Namespaces allow multiple team
 
 ## Architecture
 
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
 ```
 [ Cluster ]
    |
@@ -106,8 +121,20 @@ Kubernetes was designed to support multi-tenancy. Namespaces allow multiple team
    |       +-> [ Pod 3 (Req: 1 CPU) ] ---> API Server: "Forbidden! Quota Exceeded!"
    |
    +---> [ Namespace: team-b ] (Quota: 5 CPU)
-           +-> [ Pod 1 (Req: 2 CPU) ]
+  +-> [ Pod 1 (Req: 2 CPU) ]
 ```
+
+</div>
+
+
+
+
+
+
+
+
+
+
 
 ### Terminology
 
@@ -167,12 +194,32 @@ Kubernetes was designed to support multi-tenancy. Namespaces allow multiple team
 
 Mental Model: A Namespace is a room in a house. A ResourceQuota is the circuit breaker for that room. A Context is your habit of always walking into the living room first when you get home.
 
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
 ```
 [ kubectl config use-context alpha-context ]
-      |
-      v (Sets default namespace to team-alpha)
+   |
+   v (Sets default namespace to team-alpha)
 [ kubectl get pods ] -> (Queries API Server for team-alpha pods only)
 ```
+
+</div>
+
+
+
+
+
+
+
+
+
+
 
 ## Hands-on
 
@@ -182,6 +229,14 @@ Create a Namespace, lock it down with a ResourceQuota, set up a Context, and the
 
 ### Step 1: Create a Namespace and Context
 
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
 ```bash
 kubectl create namespace team-alpha
 
@@ -189,18 +244,58 @@ kubectl config set-context alpha-context --namespace=team-alpha --cluster=kind-$
 kubectl config use-context alpha-context
 ```
 
+</div>
+
+
+
+
+
+
+
+
+
+
+
 Verify it worked:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 ```bash
 kubectl config current-context
 kubectl get pods
 ```
 
+</div>
+
+
+
+
+
+
+
+
+
+
+
 (It should say `alpha-context` and `No resources found in team-alpha namespace.`)
 
 ### Step 2: Apply a ResourceQuota
 
 Create `quota.yaml`:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 ```yaml
 apiVersion: v1
@@ -210,11 +305,23 @@ metadata:
   namespace: team-alpha
 spec:
   hard:
-    requests.cpu: "1"
-    requests.memory: 1Gi
-    limits.cpu: "2"
-    limits.memory: 2Gi
+ requests.cpu: "1"
+ requests.memory: 1Gi
+ limits.cpu: "2"
+ limits.memory: 2Gi
 ```
+
+</div>
+
+
+
+
+
+
+
+
+
+
 
 **Field Explanation:**
 
@@ -223,31 +330,111 @@ spec:
 
 Apply it:
 
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
 ```bash
 kubectl apply -f quota.yaml
 ```
+
+</div>
+
+
+
+
+
+
+
+
+
+
 
 ### Step 3: Test the Quota (The Good)
 
 Deploy a Pod that requests 500m (half a CPU):
 
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
 ```bash
 kubectl run good-pod --image=nginx:alpine --requests="cpu=500m,memory=256Mi" --limits="cpu=1,memory=512Mi"
 ```
 
+</div>
+
+
+
+
+
+
+
+
+
+
+
 Verify it's running:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 ```bash
 kubectl get pods
 ```
 
+</div>
+
+
+
+
+
+
+
+
+
+
+
 ### Step 4: Break Things on Purpose
 
 Try to deploy a second Pod that requests 1 full CPU:
 
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
 ```bash
 kubectl run bad-pod --image=nginx:alpine --requests="cpu=1,memory=256Mi" --limits="cpu=1,memory=512Mi"
 ```
+
+</div>
+
+
+
+
+
+
+
+
+
+
 
 **Your Task:**
 
@@ -259,13 +446,41 @@ kubectl run bad-pod --image=nginx:alpine --requests="cpu=1,memory=256Mi" --limit
 
 ### Step 5: Cleanup
 
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
 ```bash
 kubectl config use-context kind-$(kind get clusters)
 kubectl delete namespace team-alpha
 kubectl config delete-context alpha-context
 ```
 
+</div>
+
+
+
+
+
+
+
+
+
+
+
 ## Commands
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 ```bash
 # Creates a namespace
@@ -290,7 +505,27 @@ kubectl get ns
 kubectl config get-contexts
 ```
 
+</div>
+
+
+
+
+
+
+
+
+
+
+
 ## YAML Explanation
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 ```yaml
 apiVersion: v1
@@ -300,11 +535,23 @@ metadata:
   namespace: team-alpha
 spec:
   hard:
-    requests.cpu: "1"
-    requests.memory: 1Gi
-    limits.cpu: "2"
-    limits.memory: 2Gi
+ requests.cpu: "1"
+ requests.memory: 1Gi
+ limits.cpu: "2"
+ limits.memory: 2Gi
 ```
+
+</div>
+
+
+
+
+
+
+
+
+
+
 
 ### Field-by-Field Explanation
 
@@ -365,9 +612,29 @@ spec:
 
 Cause: Pod requests exceed namespace quota.
 
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
 ```bash
 kubectl describe quota -n <namespace>
 ```
+
+</div>
+
+
+
+
+
+
+
+
+
+
 
 Fix: Either increase the namespace quota, or lower the requests on your new Deployment.
 
@@ -375,10 +642,30 @@ Fix: Either increase the namespace quota, or lower the requests on your new Depl
 
 Cause: Wrong context or namespace.
 
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
 ```bash
 kubectl config current-context
 kubectl get pods -n <namespace>
 ```
+
+</div>
+
+
+
+
+
+
+
+
+
+
 
 Fix: Switch to the correct context with `kubectl config use-context <name>`.
 
@@ -386,9 +673,29 @@ Fix: Switch to the correct context with `kubectl config use-context <name>`.
 
 Cause: Resources still exist in the namespace.
 
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
 ```bash
 kubectl get all -n <namespace>
 ```
+
+</div>
+
+
+
+
+
+
+
+
+
+
 
 Fix: Delete all resources in the namespace first, then delete the namespace.
 
@@ -525,3 +832,1651 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand Namespaces and Contexts, the next lesson covers core Kubernetes concepts and vocabulary.
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+
+
+# **درس ۲۳ – Namespaceها و Contextها در Kubernetes**
+
+## **فهرست مطالب**
+
+1. اهداف یادگیری
+2. پیش‌نیازها
+3. انگیزه و کاربرد در دنیای واقعی
+4. مفاهیم اصلی
+5. معماری
+6. نمودارهای ASCII
+7. تمرین عملی (Hands-on)
+8. دستورات
+9. توضیح فایل YAML
+10. نکات محیط Production
+11. بهترین روش‌ها
+12. اشتباهات رایج
+13. عیب‌یابی
+14. سؤالات مصاحبه
+15. سؤالات سناریومحور
+16. آزمون
+17. مرور درس
+18. برگه تقلب (Cheat Sheet)
+19. منابع
+20. درس‌های مرتبط
+21. درس بعدی
+
+## **۱. اهداف یادگیری (Learning Objectives)**
+
+در پایان این درس، قادر خواهید بود:
+
+- مفهوم Namespace و نحوه ایجاد جداسازی منطقی منابع را توضیح دهید.
+- با استفاده از ResourceQuota مانع مصرف تمام منابع کلاستر توسط یک تیم شوید.
+- مفهوم Context را توضیح دهید و از فایل kubeconfig برای جابه‌جایی آسان بین Namespaceها استفاده کنید.
+- توضیح دهید که Admission Controller در API Server چگونه محدودیت‌های سهمیه منابع (Quota) را اعمال می‌کند.
+
+## **۲. پیش‌نیازها (Prerequisites)**
+
+- تکمیل درس‌های ۱ تا ۲۲
+- داشتن یک کلاستر در حال اجرا از نوع kind
+- نصب و پیکربندی kubectl
+
+## **۳. انگیزه و کاربرد در دنیای واقعی (Real-world Motivation)**
+
+### **مشکل همسایه پرمصرف (Noisy Neighbor) و میز شلوغ**
+
+فرض کنید یک کلاستر Kubernetes دارید که ۱۰۰ میکروسرویس مختلف دارد و همه آن‌ها در Namespace پیش‌فرض (`default`) مستقر شده‌اند.
+
+وقتی دستور زیر را اجرا می‌کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl get pods
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+با فهرست بزرگی از ۱۰۰ Pod مواجه می‌شوید و نمی‌توانید تشخیص دهید کدام Pod متعلق به تیم Frontend و کدام متعلق به تیم Billing است.
+
+از طرف دیگر، تیم Data Science یک پردازش سنگین یادگیری ماشین اجرا می‌کند که به‌اشتباه ۱۰۰ درصد CPU کلاستر را مصرف می‌کند. در نتیجه، سرورهای وب تیم Frontend به دلیل نبود منابع کافی از کار می‌افتند.
+
+### **چرا Namespace و ResourceQuota ایجاد شدند؟**
+
+Kubernetes برای پشتیبانی از چندمستاجری (Multi-tenancy) در یک کلاستر، به راهکاری نیاز داشت.
+
+- **Namespace:** منابع را به‌صورت منطقی گروه‌بندی می‌کند.
+- **ResourceQuota:** تضمین می‌کند یک تیم نتواند تمام منابع را مصرف کند و باعث محرومیت سایر تیم‌ها شود.
+- **Context:** به مهندسان اجازه می‌دهد تمرکز خود را روی یک Namespace مشخص قرار دهند تا دستورات را به‌اشتباه در محیط دیگری اجرا نکنند.
+
+### **مثال از شرکت‌های واقعی**
+
+**شرکت‌های SaaS:**
+
+بسیاری از شرکت‌های SaaS به هر مشتری سازمانی یک Namespace اختصاص می‌دهند.
+
+برای مثال:
+
+- مشتری A دارای Namespace با نام `tenant-a` است.
+- مشتری B دارای Namespace با نام `tenant-b` است.
+
+برای مشتری A یک ResourceQuota تعریف می‌کنند تا حداکثر بتواند از ۱۰ CPU استفاده کند.
+
+همچنین با استفاده از RBAC دسترسی‌ها را محدود می‌کنند، به‌طوری‌که کاربران مشتری A حتی نتوانند منابع Namespace مشتری B را مشاهده کنند.
+
+با این روش می‌توانند ۱۰۰ مشتری را روی یک کلاستر بزرگ اجرا کنند، بدون اینکه مجبور باشند ۱۰۰ کلاستر مجزا خریداری کنند.
+
+## **۴. مفاهیم اصلی (Core Concepts)**
+
+### **توضیح ساده؛ مثل اینکه بخواهیم برای یک کودک ۱۲ ساله توضیح دهیم**
+
+یک ساختمان اداری بزرگ را تصور کنید:
+
+- ساختمان همان Cluster است.
+- هر طبقه یک Namespace است.
+- تیم Frontend در طبقه اول قرار دارد.
+- تیم Backend در طبقه دوم قرار دارد.
+- هر تیم فضای کاری خودش را دارد و میزهای تیم دیگر متعلق به او نیستند. (میزها همان Podها هستند.)
+
+**ResourceQuota** مانند مدیر ساختمان است که به هر طبقه می‌گوید:
+
+«شما فقط اجازه دارید از ۱۰۰ آمپر برق استفاده کنید. اگر بخواهید کامپیوترهای بیشتری به برق وصل کنید و از حد مجاز عبور کنید، فیوز برق قطع می‌شود.»
+
+**Context** مانند کارت ورود شماست. این کارت طوری تنظیم شده که آسانسور را مستقیماً به طبقه موردنظر شما ببرد و لازم نباشد هر روز مقصد را دوباره انتخاب کنید.
+
+### **توضیح در سطح یک مهندس Junior**
+
+Namespace روشی برای گروه‌بندی منابع در Kubernetes است.
+
+برای مثال، می‌توانید دو Pod با نام یکسان `api-server` داشته باشید:
+
+- یکی در Namespace به نام `dev`
+- دیگری در Namespace به نام `prod`
+
+این دو با یکدیگر تداخل ندارند.
+
+**ResourceQuota:** سیاستی است که روی یک Namespace اعمال می‌شود و مجموع CPU یا RAM مصرفی آن را محدود می‌کند.
+
+**Context:** تنظیمی در فایل `kubeconfig` است که Namespace پیش‌فرض شما را تغییر می‌دهد؛ بنابراین لازم نیست در تمام دستورات خود `-n dev` را وارد کنید.
+
+### **توضیح فنی (Technical Explanation)**
+
+**Namespace:**
+
+یک شیء اصلی در Kubernetes است. هنگامی که دستور زیر را اجرا می‌کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl get pods
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+API Server نتایج را بر اساس Namespace موجود در Context فعلی شما فیلتر می‌کند.
+
+**ResourceQuota:**
+
+توسط ResourceQuota Admission Controller اعمال می‌شود.
+
+هنگامی که یک Pod ایجاد می‌شود، API Server درخواست را دریافت و بررسی می‌کند که آیا اضافه‌شدن منابع درخواستی آن باعث عبور از سهمیه Namespace می‌شود یا خیر.
+
+اگر از سهمیه عبور کند، API Server درخواست را با خطای زیر رد می‌کند:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+403 Forbidden
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+**Context:**
+
+یک مجموعه سه‌تایی از اطلاعات زیر است که در فایل kubeconfig ذخیره می‌شود:
+
+- Cluster
+- User
+- Namespace
+
+با اجرای دستور زیر، Context فعال تغییر می‌کند:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl config use-context <name>
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+### **Kubernetes در داخل چگونه این کار را انجام می‌دهد؟**
+
+Namespace در واقع به‌صورت یک رشته در فیلد زیر ذخیره می‌شود:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+metadata:
+  namespace: team-alpha
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+کنترل‌کننده ResourceQuota در پس‌زمینه اجرا می‌شود و به‌صورت مداوم میزان مصرف منابع را با سهمیه‌های تعریف‌شده بررسی می‌کند.
+
+اما اعمال واقعی محدودیت به‌صورت هم‌زمان (Synchronous) در مرحله Admission مربوط به API Server و هنگام ایجاد شیء انجام می‌شود.
+
+### **چرا Kubernetes به این شکل طراحی شده است؟**
+
+Kubernetes برای پشتیبانی از Multi-tenancy طراحی شده است.
+
+- Namespace اجازه می‌دهد چندین تیم یا محیط کاری از یک کلاستر مشترک استفاده کنند.
+- ResourceQuota تخصیص منصفانه منابع را تضمین می‌کند.
+- Context باعث می‌شود مهندسان به‌راحتی در Namespace صحیح کار کنند و از اجرای تصادفی دستورات در محیط‌های دیگر جلوگیری شود.
+
+## **۵. معماری (Architecture)**
+
+ساختار زیر را در نظر بگیرید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+[ Cluster ]
+   |
+   +---> [ Namespace: team-a ] (Quota: 2 CPU)
+   |       |
+   |       +-> [ Pod 1 (Req: 1 CPU) ]
+   |       |
+   |       +-> [ Pod 2 (Req: 1 CPU) ]
+   |       |
+   |       +-> [ Pod 3 (Req: 1 CPU) ]
+   |                 |
+   |                 +---> API Server:
+   |                       "Forbidden! Quota Exceeded!"
+   |
+   +---> [ Namespace: team-b ] (Quota: 5 CPU)
+  |
+  +-> [ Pod 1 (Req: 2 CPU) ]
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+در این مثال، تیم A فقط اجازه مصرف ۲ CPU را دارد. بنابراین Pod سوم به دلیل عبور از سهمیه پذیرفته نمی‌شود.
+
+### **اصطلاحات مهم (Terminology)**
+
+| اصطلاح        | تعریف                                                                          |
+| ------------- | ------------------------------------------------------------------------------ |
+| Namespace     | یک بخش‌بندی منطقی از کلاستر برای گروه‌بندی و جداسازی منابع                     |
+| ResourceQuota | شیئی که مجموع مصرف منابع در یک Namespace را محدود می‌کند                       |
+| LimitRange    | شیئی که حداقل، حداکثر و مقادیر پیش‌فرض منابع را برای Podهای منفرد تعیین می‌کند |
+| Context       | یک ورودی در kubeconfig که کاربر را به یک کلاستر و Namespace متصل می‌کند        |
+
+### **نحوه عملکرد داخلی (How It Works Internally)**
+
+مراحل زیر را در نظر بگیرید:
+
+1. یک Namespace با نام `team-alpha` ایجاد می‌کنید.
+2. یک ResourceQuota در این Namespace تعریف می‌کنید که CPU را به یک هسته محدود می‌کند.
+3. دستورات زیر را اجرا می‌کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl create namespace team-alpha
+kubectl apply -f quota.yaml
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+4. یک Pod در Namespace مربوط به `team-alpha` ایجاد می‌کنید که 500m CPU درخواست می‌کند.
+5. Admission Controller سهمیه را بررسی می‌کند:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+500m (مصرف موجود) + 500m (مصرف جدید) = 1000m
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+این مقدار دقیقاً برابر با یک هسته CPU است؛ بنابراین Pod اجازه اجرا می‌گیرد.
+
+6. حالا یک Pod دوم ایجاد می‌کنید که یک CPU کامل درخواست می‌کند.
+7. Admission Controller دوباره محاسبه می‌کند:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+500m (مصرف موجود) + 1000m (مصرف جدید) = 1500m
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+این مقدار از محدودیت 1000m بیشتر است.
+
+در نتیجه، API Server بلافاصله خطای زیر را برمی‌گرداند:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+403 Forbidden: exceeded quota
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+Pod اصلاً در etcd ذخیره نمی‌شود.
+
+### **گردش کار مرحله‌به‌مرحله (Step-by-Step Workflow)**
+
+1. مدیر سیستم یک Namespace ایجاد می‌کند.
+2. مدیر سیستم یک ResourceQuota برای آن Namespace تعریف می‌کند.
+3. مدیر سیستم یک Context ایجاد می‌کند که به آن Namespace اشاره دارد.
+4. توسعه‌دهنده Context مربوطه را فعال می‌کند.
+5. توسعه‌دهنده Podها را Deploy می‌کند.
+
+اگر مصرف منابع از سهمیه تعیین‌شده بیشتر شود، API Server درخواست را رد می‌کند.
+
+### **چرخه عمر (Lifecycle)**
+
+| وضعیت             | توضیح                                                                                                                                                |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Creation          | Namespace ایجاد می‌شود و تا زمانی که صراحتاً حذف نشود باقی می‌ماند.                                                                                  |
+| Deletion          | با حذف Namespace، تمام منابع داخل آن نیز حذف می‌شوند. این کار بسیار خطرناک است.                                                                      |
+| Quota Enforcement | محدودیت‌ها به‌صورت مداوم اعمال می‌شوند. اگر سهمیه را کمتر از میزان مصرف فعلی کاهش دهید، Podهای موجود حذف نمی‌شوند؛ اما Pod جدید نمی‌تواند ایجاد شود. |
+
+### **منابعی که دارای Namespace هستند یا نیستند**
+
+| نوع منبع          | دارای Namespace؟ | مثال                             |
+| ----------------- | ---------------- | -------------------------------- |
+| Pods              | بله              | `kubectl get pods -n default`    |
+| Services          | بله              | `kubectl get svc -n kube-system` |
+| Deployments       | بله              | `kubectl get deploy -n prod`     |
+| Nodes             | خیر              | `kubectl get nodes`              |
+| PersistentVolumes | خیر              | `kubectl get pv`                 |
+| StorageClasses    | خیر              | `kubectl get sc`                 |
+
+سه مورد آخر در سطح کل کلاستر (Cluster-scoped) قرار دارند.
+
+### **باورهای اشتباه رایج (Common Myths)**
+
+**باور اشتباه اول:**
+
+«Namespace به‌صورت پیش‌فرض جداسازی شبکه ایجاد می‌کند.»
+
+نادرست
+
+Namespace فقط یک گروه‌بندی منطقی است و مرز امنیتی شبکه محسوب نمی‌شود.
+
+به‌صورت پیش‌فرض، Pod در Namespace شماره X می‌تواند Pod در Namespace شماره Y را Ping کند.
+
+برای ایجاد محدودیت شبکه باید از `NetworkPolicy` استفاده کنید.
+
+**باور اشتباه دوم:**
+
+«ResourceQuota میزان CPU مصرفی یک Pod را محدود می‌کند.»
+
+نادرست
+
+ResourceQuota مجموع درخواست منابع (Requests) تمام Podهای یک Namespace را محدود می‌کند.
+
+برای محدودکردن منابع یک Pod به‌صورت جداگانه باید از `resources.limits` استفاده کنید.
+
+## **۶. نمودارهای ASCII**
+
+### **مدل ذهنی**
+
+- Namespace مانند یک اتاق در خانه است.
+- ResourceQuota مانند فیوز برق آن اتاق است.
+- Context مانند عادتی است که باعث می‌شود همیشه هنگام ورود به خانه ابتدا وارد اتاق نشیمن شوید.
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+[ kubectl config use-context alpha-context ]
+   |
+   |
+   v
+   (Sets default namespace to team-alpha)
+   |
+   v
+ [ kubectl get pods ]
+   |
+   v
+ (Queries API Server for team-alpha pods only)
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+با فعال‌کردن Context، Namespace پیش‌فرض روی `team-alpha` قرار می‌گیرد و دستور `kubectl get pods` فقط Podهای همان Namespace را نمایش می‌دهد.
+
+## **۷. تمرین عملی (Hands-on)**
+
+### **هدف**
+
+در این تمرین می‌خواهیم:
+
+- یک Namespace ایجاد کنیم.
+- با ResourceQuota محدودیت منابع ایجاد کنیم.
+- یک Context تنظیم کنیم.
+- عمداً تلاش کنیم از سهمیه منابع عبور کنیم.
+
+### **مرحله اول: ایجاد Namespace و Context**
+
+ابتدا Namespace را ایجاد کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl create namespace team-alpha
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+سپس Context را ایجاد کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl config set-context alpha-context \
+  --namespace=team-alpha \
+  --cluster=kind-$(kind get clusters) \
+  --user=kind-$(kind get clusters)
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+حالا Context را فعال کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl config use-context alpha-context
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+برای اطمینان از عملکرد صحیح، دستورات زیر را اجرا کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl config current-context
+kubectl get pods
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+خروجی مورد انتظار:
+
+- Context فعلی باید `alpha-context` باشد.
+- پیامی مشابه `No resources found in team-alpha namespace` نمایش داده شود.
+
+### **مرحله دوم: اعمال ResourceQuota**
+
+فایلی با نام `quota.yaml` ایجاد کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: compute-quota
+  namespace: team-alpha
+spec:
+  hard:
+ requests.cpu: "1"
+ requests.memory: 1Gi
+ limits.cpu: "2"
+ limits.memory: 2Gi
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+**توضیح فیلدها:**
+
+- `hard`: محدودیت‌های سخت‌گیرانه منابع برای Namespace.
+- `requests.cpu`: مجموع CPU درخواستی تمام Podهای این Namespace نمی‌تواند از یک هسته بیشتر شود.
+
+فایل را اعمال کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl apply -f quota.yaml
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+### **مرحله سوم: آزمایش Quota (حالت موفق)**
+
+یک Pod ایجاد کنید که نصف CPU را درخواست کند:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl run good-pod \
+  --image=nginx:alpine \
+  --requests="cpu=500m,memory=256Mi" \
+  --limits="cpu=1,memory=512Mi"
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+برای بررسی وضعیت آن:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl get pods
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+### **مرحله چهارم: عمداً سیستم را با خطا مواجه کنید**
+
+حالا تلاش کنید یک Pod دوم ایجاد کنید که یک CPU کامل درخواست کند:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl run bad-pod \
+  --image=nginx:alpine \
+  --requests="cpu=1,memory=256Mi" \
+  --limits="cpu=1,memory=512Mi"
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+**وظایف شما:**
+
+1. هنگام اجرای دستور `bad-pod` چه اتفاقی افتاد؟ آیا بلافاصله خطایی در ترمینال نمایش داده شد یا دستور متوقف ماند؟
+2. دستور زیر را اجرا کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl get pods
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+آیا `bad-pod` در Namespace وجود دارد؟
+
+3\. بر اساس مفاهیم Admission Controller، Kubernetes دقیقاً در چه مرحله‌ای این Pod را رد کرد و چرا؟
+
+**پاسخ تمرین:**
+
+1\. بلافاصله خطا دریافت می‌کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+Error from server (Forbidden):
+pods "bad-pod" is forbidden: exceeded quota
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+2. خیر، Pod با نام `bad-pod` وجود ندارد.
+3. درخواست در مرحله Admission Control مربوط به API Server رد شده است.
+
+درخواست هرگز در etcd ذخیره نشده است؛ بنابراین Scheduler و Kubelet نیز هیچ‌گاه از وجود آن مطلع نشده‌اند.
+
+### **مرحله پنجم: پاک‌سازی (Cleanup)**
+
+ابتدا به Context اصلی kind برگردید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl config use-context kind-$(kind get clusters)
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+سپس Namespace را حذف کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl delete namespace team-alpha
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+در نهایت Context ایجادشده را حذف کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl config delete-context alpha-context
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+## **۸. دستورات مهم (Commands)**
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+# ایجاد Namespace
+kubectl create namespace <name>
+
+# ایجاد Context
+kubectl config set-context <name> --namespace=<ns> --cluster=<cluster> --user=<user>
+
+# تغییر Context فعال
+kubectl config use-context <name>
+
+# نمایش Context فعلی
+kubectl config current-context
+
+# نمایش میزان مصرف منابع در مقایسه با محدودیت Namespace
+kubectl describe quota -n <ns>
+
+# نمایش تمام Namespaceها
+kubectl get ns
+
+# نمایش تمام Contextها
+kubectl config get-contexts
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+## **۹. توضیح YAML**
+
+فایل زیر را بررسی کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: compute-quota
+  namespace: team-alpha
+spec:
+  hard:
+ requests.cpu: "1"
+ requests.memory: 1Gi
+ limits.cpu: "2"
+ limits.memory: 2Gi
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+### **توضیح فیلد به فیلد**
+
+| فیلد                 | توضیح                                         |
+| -------------------- | --------------------------------------------- |
+| `metadata.namespace` | Namespaceای که این Quota روی آن اعمال می‌شود. |
+| `spec.hard`          | محدودیت‌های سخت‌گیرانه منابع برای Namespace.  |
+| `requests.cpu`       | حداکثر مجموع CPU درخواستی تمام Podها.         |
+| `requests.memory`    | حداکثر مجموع حافظه درخواستی تمام Podها.       |
+| `limits.cpu`         | حداکثر مجموع CPU Limit تمام Podها.            |
+| `limits.memory`      | حداکثر مجموع Memory Limit تمام Podها.         |
+
+## **۱۰. نکات محیط Production**
+
+**۱. هرگز از Namespace پیش‌فرض استفاده نکنید.**
+
+همیشه برای برنامه‌ها و تیم‌ها Namespaceهای اختصاصی ایجاد کنید.
+
+**۲. همیشه از ResourceQuota استفاده کنید.**
+
+در یک کلاستر چندمستاجری، هیچ Namespaceای را بدون ResourceQuota رها نکنید.
+
+یک Pod که منابع زیادی مصرف می‌کند، ممکن است باعث اختلال در کل کلاستر شود.
+
+**۳. از LimitRange استفاده کنید.**
+
+اگر یک Namespace دارای ResourceQuota باشد، Podها باید CPU و Memory Requests را مشخص کنند.
+
+با استفاده از LimitRange می‌توانید مقادیر پیش‌فرض Requests را به‌صورت خودکار تنظیم کنید تا توسعه‌دهندگان مجبور نباشند در تک‌تک Podها این مقادیر را مشخص کنند.
+
+**۴. از Namespace محافظت کنید.**
+
+با استفاده از RBAC دسترسی توسعه‌دهندگان برای حذف Namespaceها را محدود کنید.
+
+## **۱۱. چه زمانی از Namespace استفاده کنیم و چه زمانی نکنیم؟**
+
+### **موارد استفاده**
+
+از Namespace در شرایط زیر استفاده کنید:
+
+- جداسازی محیط‌های Dev، Staging و Prod در یک کلاستر.
+- جداسازی تیم‌ها مانند Frontend، Backend و Data.
+- اعمال ResourceQuota و سیاست‌های RBAC متفاوت برای گروه‌های مختلف.
+
+### **مواردی که بهتر است از Namespace استفاده نکنیم**
+
+- اگر مشتریان مختلف به جداسازی فیزیکی و امنیتی بسیار سخت‌گیرانه نیاز دارند، از کلاسترهای جداگانه استفاده کنید.
+- اگر برنامه‌هایی دارید که باید بدون پیچیدگی‌های مربوط به NetworkPolicy با یکدیگر ارتباط برقرار کنند، استفاده از Namespaceهای متعدد ممکن است پیچیدگی بیشتری ایجاد کند.
+
+## **۱۲. ملاحظات عملکرد و امنیت (Performance and Security)**
+
+### **عملکرد (Performance)**
+
+Namespaceها تأثیر بسیار ناچیزی بر عملکرد دارند.
+
+آن‌ها در واقع به‌عنوان پیشوندهای رشته‌ای در etcd عمل می‌کنند.
+
+بااین‌حال، وجود بیش از ۵۰۰۰ Namespace ممکن است در صورت انجام عملیات List بدون فیلتر مناسب، کمی باعث کندشدن API Server شود.
+
+### **امنیت (Security)**
+
+Namespaceها یکی از مرزهای اصلی کنترل دسترسی RBAC هستند.
+
+می‌توانید دسترسی یک کاربر را طوری محدود کنید که فقط منابع Namespace خودش را مشاهده کند.
+
+اما توجه داشته باشید که Namespace به‌صورت پیش‌فرض یک مرز امنیتی شبکه نیست.
+
+## **۱۳. بهترین روش‌ها (Best Practices)**
+
+- همیشه Namespaceهای اختصاصی ایجاد کنید.
+- همیشه از ResourceQuota استفاده کنید.
+- برای تعیین Requests پیش‌فرض از LimitRange استفاده کنید.
+- با RBAC از Namespaceها محافظت کنید.
+- برای جابه‌جایی بین Namespaceها از Context استفاده کنید.
+- هرگز Namespace مربوط به Production را به‌صورت تصادفی حذف نکنید.
+
+## **۱۴. اشتباهات رایج (Common Mistakes)**
+
+| اشتباه                          | دلیل وقوع                       | راه جلوگیری                                             |
+| ------------------------------- | ------------------------------- | ------------------------------------------------------- |
+| `kubectl delete namespace prod` | حذف تصادفی محیط Production      | قبل از اجرای دستورات مخرب، Context را بررسی کنید.       |
+| فراموش‌کردن `-n`                | قرارنداشتن در Namespace صحیح    | برای تعیین Namespace پیش‌فرض از Context استفاده کنید.   |
+| تصور جداسازی شبکه               | Namespace شبکه را جدا نمی‌کند.  | برای جداسازی شبکه از NetworkPolicy استفاده کنید.        |
+| استفاده‌نکردن از ResourceQuota  | مصرف بیش‌ازحد منابع توسط یک تیم | همیشه در کلاسترهای چندمستاجری ResourceQuota تعریف کنید. |
+
+## **۱۵. عیب‌یابی (Troubleshooting)**
+
+### **مشکل اول: خطای Exceeded Quota**
+
+**نشانه:**
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+Error from server (Forbidden): exceeded quota
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+**علت:**
+
+مقدار منابع درخواستی Pod از سهمیه Namespace بیشتر است.
+
+برای بررسی وضعیت:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl describe quota -n <namespace>
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+**راه‌حل:**
+
+- سهمیه Namespace را افزایش دهید.
+- یا مقدار Requests مربوط به Deployment جدید را کاهش دهید.
+
+### **مشکل دوم: Pod در خروجی kubectl get pods نمایش داده نمی‌شود**
+
+**علت احتمالی:**
+
+Context یا Namespace اشتباه انتخاب شده است.
+
+برای بررسی:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl config current-context
+kubectl get pods -n <namespace>
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+**راه‌حل:**
+
+با دستور زیر به Context صحیح تغییر وضعیت دهید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl config use-context <name>
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+### **مشکل سوم: حذف Namespace متوقف می‌شود**
+
+**علت:**
+
+هنوز منابعی در Namespace وجود دارند.
+
+برای بررسی:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl get all -n <namespace>
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+**راه‌حل:**
+
+ابتدا منابع موجود در Namespace را حذف کنید و سپس Namespace را حذف کنید.
+
+## **۱۶. سؤالات مصاحبه (Interview Questions)**
+
+### **سؤال ۱: Namespace در Kubernetes چیست؟**
+
+**پاسخ:**
+
+Namespace یک بخش‌بندی منطقی در داخل کلاستر Kubernetes است که برای گروه‌بندی و جداسازی منابع استفاده می‌شود.
+
+این قابلیت به چندین تیم یا محیط کاری اجازه می‌دهد از یک کلاستر مشترک استفاده کنند، بدون اینکه در مدیریت منابع یکدیگر تداخل داشته باشند.
+
+### **سؤال ۲: سه منبع Kubernetes را نام ببرید که دارای Namespace نیستند.**
+
+**پاسخ:**
+
+- Nodes
+- PersistentVolumes
+- StorageClasses
+
+این منابع در سطح کل کلاستر (Cluster-scoped) قرار دارند.
+
+### **سؤال ۳: Kubernetes در چه مرحله‌ای ResourceQuota را اعمال می‌کند؟**
+
+**پاسخ:**
+
+در مرحله Admission Control مربوط به API Server.
+
+درخواست قبل از ذخیره‌شدن در etcd رد می‌شود. این کار تضمین می‌کند وضعیت کلاستر از محدودیت‌های تعیین‌شده عبور نکند.
+
+### **سؤال ۴: اگر در Namespaceای که ResourceQuota دارد، یک Pod ایجاد کنید اما Resources.Requests را مشخص نکنید، چه اتفاقی می‌افتد؟**
+
+**پاسخ:**
+
+API Server درخواست را رد می‌کند.
+
+اگر Quota فعال باشد، تمام Podهای آن Namespace باید Requests را به‌صورت صریح مشخص کنند تا Quota Controller بتواند مجموع مصرف منابع را محاسبه کند.
+
+### **سؤال ۵: می‌خواهید به یک توسعه‌دهنده دسترسی به کلاستر بدهید، اما فقط اجازه مشاهده Namespace مربوط به Dev را داشته باشد. چگونه این کار را انجام می‌دهید؟**
+
+**پاسخ:**
+
+از ترکیب Namespace، Context و RBAC استفاده می‌کنم.
+
+مراحل:
+
+1. یک Namespace با نام `dev` ایجاد می‌کنم.
+2. یک Role تعریف می‌کنم که فقط در محدوده Namespace مربوط به Dev اجازه عملیات `get`، `list` و `create` روی منابع را داشته باشد.
+3. با استفاده از RoleBinding، این Role را به حساب کاربری توسعه‌دهنده متصل می‌کنم.
+4. در نهایت یک فایل kubeconfig در اختیار او قرار می‌دهم که Context پیش‌فرض آن به Namespace مربوط به Dev اشاره می‌کند.
+
+### **سؤال ۶: آیا Namespaceها به‌صورت پیش‌فرض جداسازی شبکه ایجاد می‌کنند؟**
+
+**پاسخ:**
+
+خیر.
+
+برای جداسازی شبکه باید از NetworkPolicy استفاده کنید.
+
+### **سؤال ۷: آیا حذف یک Namespace باعث حذف تمام منابع داخل آن می‌شود؟**
+
+**پاسخ:**
+
+بله.
+
+با حذف Namespace، منابع متعلق به آن نیز حذف می‌شوند.
+
+## **۱۷. سؤالات سناریومحور (Scenario Questions)**
+
+### **سناریو ۱: جداسازی محیط‌های Dev، Staging و Prod**
+
+شما باید محیط‌های Dev، Staging و Prod را در یک کلاستر از یکدیگر جدا کنید. چگونه این ساختار را طراحی می‌کنید؟
+
+**پاسخ:**
+
+سه Namespace ایجاد می‌کنم:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+dev
+staging
+prod
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+سپس:
+
+- برای هر Namespace یک ResourceQuota تعریف می‌کنم.
+- برای هر Namespace یک Context ایجاد می‌کنم.
+- با استفاده از RBAC دسترسی‌ها را محدود می‌کنم.
+
+برای مثال، توسعه‌دهندگان فقط به Dev دسترسی دارند، اما تیم SRE می‌تواند به تمام محیط‌ها دسترسی داشته باشد.
+
+### **سناریو ۲: ردشدن Pod به دلیل Exceeded Quota**
+
+یک توسعه‌دهنده گزارش می‌دهد که Pod او با خطای زیر رد می‌شود:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+exceeded quota
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+چگونه مشکل را بررسی می‌کنید؟
+
+**پاسخ:**
+
+ابتدا دستور زیر را اجرا می‌کنم:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl describe quota -n <namespace>
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+ستون‌های `Used` و `Hard` را بررسی می‌کنم.
+
+سپس بررسی می‌کنم آیا CPU مصرف‌شده به محدودیت تعیین‌شده رسیده است یا خیر.
+
+در مرحله بعد، Resource Requests مربوط به Pod را بررسی می‌کنم.
+
+### **سناریو ۳: پروژه کوچک با LimitRange**
+
+یک Namespace با نام `limits-test` ایجاد کنید.
+
+یک LimitRange تعریف کنید که برای هر Pod، در صورت مشخص‌نکردن منابع، مقادیر پیش‌فرض زیر را تنظیم کند:
+
+- CPU Request برابر با `100m`
+- CPU Limit برابر با `500m`
+
+سپس یک Pod از نوع Nginx بدون مشخص‌کردن منابع Deploy کنید.
+
+در پایان دستور زیر را اجرا کنید:
+
+
+
+
+
+
+
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+```
+kubectl describe pod <name>
+```
+
+</div>
+
+
+
+
+
+
+
+
+
+
+
+بررسی کنید که آیا Kubernetes مقادیر پیش‌فرض CPU Request و CPU Limit را به‌صورت خودکار به Pod اضافه کرده است یا خیر.
+
+## **۱۸. آزمون (Quiz)**
+
+**سؤال ۱: Namespace چیست؟**
+
+A. یک کلاستر فیزیکی
+
+B. یک بخش‌بندی منطقی در داخل کلاستر
+
+C. نوعی Pod
+
+D. یک NetworkPolicy
+
+**سؤال ۲: ResourceQuota چه چیزی را محدود می‌کند؟**
+
+A. مصرف CPU یک Pod به‌صورت مجزا
+
+B. مجموع مصرف منابع در یک Namespace
+
+C. ترافیک شبکه
+
+D. مصرف فضای ذخیره‌سازی
+
+**سؤال ۳: Context چیست؟**
+
+A. پیکربندی یک Pod
+
+B. یک ورودی در kubeconfig که کاربر، کلاستر و Namespace را به یکدیگر متصل می‌کند.
+
+C. یک NetworkPolicy
+
+D. یک Service
+
+**سؤال ۴: ResourceQuota در چه مرحله‌ای اعمال می‌شود؟**
+
+A. در Scheduler
+
+B. در مرحله Admission Control مربوط به API Server
+
+C. در Kubelet
+
+D. در Controller Manager
+
+**سؤال ۵: کدام منبع دارای Namespace نیست؟**
+
+A. Pods
+
+B. Services
+
+C. Nodes
+
+D. Deployments
+
+**پاسخ‌ها:**
+
+| سؤال | پاسخ صحیح |
+| ---- | --------- |
+| ۱    | B         |
+| ۲    | B         |
+| ۳    | B         |
+| ۴    | B         |
+| ۵    | C         |
+
+## **۱۹. مرور درس (Revision)**
+
+### **مرور یک‌دقیقه‌ای**
+
+- **Namespace:** گروه‌بندی منطقی منابع.
+- **Context:** تغییر Namespace پیش‌فرض.
+- **ResourceQuota:** محدودیت مجموع منابع.
+- **Exceeded Quota:** خطای 403 Forbidden در مرحله Admission.
+
+### **ترفندهای به‌خاطرسپاری (Memory Trick)**
+
+- Namespace: یک طبقه در ساختمان اداری.
+- ResourceQuota: فیوز برق آن طبقه؛ اگر وسایل برقی بیش‌ازحد وصل کنید، فیوز قطع می‌شود.
+- Context: کارت ورود شما که به‌صورت خودکار آسانسور را به طبقه موردنظر می‌برد.
+
+### **نکات کلیدی**
+
+| مفهوم                | نکته                |
+| -------------------- | ------------------- |
+| Namespace            | جداسازی منطقی       |
+| ResourceQuota        | محدودیت مجموع منابع |
+| Context              | تغییر Namespace     |
+| Admission Controller | مسئول اعمال محدودیت |
+| 403 Forbidden        | عبور از سهمیه مجاز  |
+
+## **۲۰. برگه تقلب (Cheat Sheet)**
+
+| دستور                                                    | کاربرد                                          |
+| -------------------------------------------------------- | ----------------------------------------------- |
+| `kubectl create namespace <name>`                        | ایجاد Namespace                                 |
+| `kubectl config set-context <name> --namespace=<ns> ...` | ایجاد Context                                   |
+| `kubectl config use-context <name>`                      | تغییر Context فعال                              |
+| `kubectl describe quota -n <ns>`                         | نمایش مصرف منابع در مقایسه با محدودیت Namespace |
+| `kubectl get ns`                                         | نمایش تمام Namespaceها                          |
+
+## **۲۱. منابع (References)**
+
+- مستندات Kubernetes: Namespaces
+- مستندات Kubernetes: Resource Quotas
+- مستندات Kubernetes: LimitRange
+- مستندات Kubernetes: Configure Access to Multiple Clusters
+
+## **۲۲. نمودارهای مستقل (Standalone Diagrams)**
+
+برای مشاهده نمودارهای ASCII بزرگ‌تر و قابل استفاده مجدد، به فایل زیر مراجعه کنید:
+
+`01-fundamentals-container-anatomy.txt`
+
+عنوان: ساختار داخلی Container و مفاهیم پایه آن.
+
+## **۲۳. درس‌های مرتبط (Related Lessons)**
+
+- **درس ۱:** ساختار داخلی Container؛ شامل Container، Namespaceها و cgroups.
+- **درس ۱۱:** RBAC و Service Accounts؛ امنیت API Server.
+- **درس ۱۳:** Network Policies؛ جداسازی شبکه.
+
+## **۲۴. درس بعدی (Coming Next)**
+
+حالا که با Namespaceها و Contextها آشنا شدید، در درس بعدی با مفاهیم اصلی و اصطلاحات پایه Kubernetes بیشتر آشنا خواهید شد.
+
+**پایان درس ۲۳**
+
+
+
+</div>

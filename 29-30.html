@@ -1264,6 +1264,7 @@ tags: [kubernetes, scheduling, kube-scheduler, node-selector, taints, toleration
 <li>kubectl installed and configured.</li>
 </ul>
 <h3>Setting Up a Multi-Node kind Cluster</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kind delete cluster
 
 cat &lt;&lt;EOF &gt; kind-multi.yaml
@@ -1277,9 +1278,12 @@ EOF
 
 kind create cluster --config kind-multi.yaml
 </code></pre>
+</div>
 <p>Verify you have 3 nodes:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get nodes
 </code></pre>
+</div>
 <h2>Real-world Motivation</h2>
 <h3>The Expensive Mistake</h3>
 <p>Imagine you purchase a specialized server with a massive NVIDIA GPU for Machine Learning training. It costs $10,000 a month to run. You deploy your ML training Pod, but you also deploy a simple Nginx web server. The kube-scheduler sees the web server Pod first and places it on the expensive GPU node because it has the most free CPU. You are now wasting $10,000 a month to host a simple web page.</p>
@@ -1320,23 +1324,25 @@ kind create cluster --config kind-multi.yaml
 <h3>Why Kubernetes Was Designed That Way</h3>
 <p>The two-phase approach (filter then score) allows Kubernetes to be both precise and flexible. Filtering ensures hard constraints are met (e.g., &quot;must have GPU label&quot;). Scoring allows soft preferences (e.g., &quot;prefer the node with the least load&quot;). This separation keeps the scheduler fast and extensible.</p>
 <h2>Architecture</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>[ New Pod arrives (Pending) ]
-      |
-      v
+   |
+   v
 [ kube-scheduler ]
-      |
-      +---&gt; 1. Filter: Remove nodes that don't fit.
-      |       - Not enough CPU/RAM?
-      |       - Missing NodeSelector label?
-      |       - Has a Taint the Pod doesn't tolerate?
-      |
-      +---&gt; 2. Score: Rank the remaining nodes.
-      |       - Least requested resources?
-      |       - Node Affinity preferences?
-      |
-      v
+   |
+   +---&gt; 1. Filter: Remove nodes that don't fit.
+   |       - Not enough CPU/RAM?
+   |       - Missing NodeSelector label?
+   |       - Has a Taint the Pod doesn't tolerate?
+   |
+   +---&gt; 2. Score: Rank the remaining nodes.
+   |       - Least requested resources?
+   |       - Node Affinity preferences?
+   |
+   v
 [ API Server ] -&gt; Updates Pod with spec.nodeName -&gt; [ Kubelet on chosen Node ]
 </code></pre>
+</div>
 <h3>Terminology</h3>
 <table>
 <thead>
@@ -1485,35 +1491,40 @@ kind create cluster --config kind-multi.yaml
 <li>Taint is a Repellent: It pushes Pods away from a node.</li>
 <li>Toleration is Bug Spray: It negates the repellent, allowing the Pod to land there.</li>
 </ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>[ Node A (Labels: disk=ssd) ]    [ Node B (Taint: gpu=true:NoSchedule) ]
-       |                                    |
-       v (Pod has nodeSelector: disk=ssd)   v (Pod has Toleration for gpu=true)
+ |                                    |
+ v (Pod has nodeSelector: disk=ssd)   v (Pod has Toleration for gpu=true)
 [ Pod 1 Lands Here ]                 [ Pod 2 Lands Here ]
 
 [ Pod 3 (No toleration) ] ---&gt; Scheduler refuses to put Pod 3 on Node B.
 </code></pre>
+</div>
 <h3>Scheduler Flow</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>[ Pod: Pending ]
-      |
-      v
+   |
+   v
 [ kube-scheduler: Filter Phase ]
-      | (Remove nodes with insufficient resources)
-      | (Remove nodes missing nodeSelector labels)
-      | (Remove nodes with untolerated Taints)
-      v
+   | (Remove nodes with insufficient resources)
+   | (Remove nodes missing nodeSelector labels)
+   | (Remove nodes with untolerated Taints)
+   v
 [ kube-scheduler: Score Phase ]
-      | (Rank remaining nodes by least requested resources)
-      | (Apply affinity preferences)
-      v
+   | (Rank remaining nodes by least requested resources)
+   | (Apply affinity preferences)
+   v
 [ Bind Pod to highest-scored node ]
-      |
-      v
+   |
+   v
 [ kubelet on chosen node starts containers ]
 </code></pre>
+</div>
 <h2>Hands-on</h2>
 <h3>Objective</h3>
 <p>Create a multi-node cluster, label a node, force a Pod to schedule there, and then intentionally fail scheduling.</p>
 <h3>Step 1: Create Multi-Node Kind Cluster</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kind delete cluster
 
 cat &lt;&lt;EOF &gt; kind-multi.yaml
@@ -1527,13 +1538,19 @@ EOF
 
 kind create cluster --config kind-multi.yaml
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get nodes
 </code></pre>
+</div>
 <h3>Step 2: Label a Node</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl label nodes kind-worker2 hardware=highmem
 kubectl get nodes --show-labels
 </code></pre>
+</div>
 <h3>Step 3: Schedule a Pod Using NodeSelector</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">cat &lt;&lt;EOF | kubectl apply -f -
 apiVersion: v1
 kind: Pod
@@ -1541,21 +1558,27 @@ metadata:
   name: memory-app
 spec:
   nodeSelector:
-    hardware: highmem
+ hardware: highmem
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
 EOF
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pod memory-app -o wide
 </code></pre>
+</div>
 <p>Expected: The NODE column shows <code>kind-worker2</code>.</p>
 <h3>Step 4: Test Taints and Tolerations</h3>
 <p>Taint the GPU node:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl taint nodes kind-worker2 gpu=true:NoSchedule
 </code></pre>
+</div>
 <p>Deploy a Pod without toleration:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">cat &lt;&lt;EOF | kubectl apply -f -
 apiVersion: v1
 kind: Pod
@@ -1564,14 +1587,18 @@ metadata:
 spec:
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
 EOF
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pod no-gpu-app -o wide
 </code></pre>
+</div>
 <p>Expected: The Pod lands on <code>kind-worker</code> (not <code>kind-worker2</code>).</p>
 <p>Deploy a Pod with toleration:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">cat &lt;&lt;EOF | kubectl apply -f -
 apiVersion: v1
 kind: Pod
@@ -1580,19 +1607,23 @@ metadata:
 spec:
   tolerations:
   - key: &quot;gpu&quot;
-    operator: &quot;Equal&quot;
-    value: &quot;true&quot;
-    effect: &quot;NoSchedule&quot;
+ operator: &quot;Equal&quot;
+ value: &quot;true&quot;
+ effect: &quot;NoSchedule&quot;
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
 EOF
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pod gpu-app -o wide
 </code></pre>
+</div>
 <p>Expected: The Pod lands on <code>kind-worker2</code> (the tainted node).</p>
 <h3>Step 5: Debug a Broken Schedule</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">cat &lt;&lt;EOF | kubectl apply -f -
 apiVersion: v1
 kind: Pod
@@ -1600,24 +1631,30 @@ metadata:
   name: broken-schedule
 spec:
   nodeSelector:
-    disktype: nvme
+ disktype: nvme
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
 EOF
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pod broken-schedule
 kubectl describe pod broken-schedule
 </code></pre>
+</div>
 <p>The Pod stays Pending. The Events section shows why.</p>
 <h3>Step 6: Cleanup</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl delete pod memory-app no-gpu-app gpu-app broken-schedule
 kubectl label nodes kind-worker2 hardware-
 kubectl taint nodes kind-worker2 gpu=true:NoSchedule-
 kind delete cluster --name multi 2&gt;/dev/null; kind delete cluster
 </code></pre>
+</div>
 <h2>Commands</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash"># Add a label to a node
 kubectl label nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;
 
@@ -1639,24 +1676,27 @@ kubectl describe pod &lt;name&gt; | grep -A 5 Events
 # Check node taints
 kubectl describe node &lt;node&gt; | grep -A 5 Taints
 </code></pre>
+</div>
 <h2>YAML Explanation</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-yaml">apiVersion: v1
 kind: Pod
 metadata:
   name: memory-app
 spec:
   nodeSelector:
-    hardware: highmem
+ hardware: highmem
   tolerations:
   - key: &quot;gpu&quot;
-    operator: &quot;Equal&quot;
-    value: &quot;true&quot;
-    effect: &quot;NoSchedule&quot;
+ operator: &quot;Equal&quot;
+ value: &quot;true&quot;
+ effect: &quot;NoSchedule&quot;
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
 </code></pre>
+</div>
 <h3>Field-by-Field Explanation</h3>
 <ul>
 <li><code>spec.nodeSelector</code>: A simple key-value pair. The scheduler will only place this Pod on nodes with the matching label.</li>
@@ -1733,19 +1773,25 @@ spec:
 <h2>Troubleshooting</h2>
 <p><strong>Symptom: Pod stuck in Pending</strong></p>
 <p>Cause: No node matches the Pod's scheduling constraints.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl describe pod &lt;pod-name&gt; | grep -A 10 Events
 </code></pre>
+</div>
 <p>Look for <code>FailedScheduling</code> events. They will explain exactly why (insufficient CPU, taints, selector mismatches).</p>
 <p><strong>Symptom: Pod lands on wrong node</strong></p>
 <p>Cause: Labels or Taints are not configured correctly.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get nodes --show-labels
 kubectl describe node &lt;node&gt; | grep -A 5 Taints
 </code></pre>
+</div>
 <p>Fix: Verify labels and taints match your scheduling rules.</p>
 <p><strong>Symptom: Taint removed unexpectedly</strong></p>
 <p>Cause: Another engineer removed the taint.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl describe node &lt;node&gt; | grep -A 5 Taints
 </code></pre>
+</div>
 <p>Fix: Re-apply the taint and document the change.</p>
 <h2>Interview Questions</h2>
 <p><strong>Q: What component decides which node a Pod runs on?</strong></p>
@@ -1897,6 +1943,1116 @@ kubectl describe node &lt;node&gt; | grep -A 5 Taints
 </ul>
 <h2>Coming Next</h2>
 <p>Now that you understand how the scheduler places Pods, the next lesson covers the Kubernetes API and Controllers, explaining how the control plane watches for changes and reconciles desired state.</p>
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<h1><strong>درس ۳ – کنترل محل اجرای Podها در Kubernetes</strong></h1>
+<h2><strong>Scheduling و Taints</strong></h2>
+<h2><strong>فهرست مطالب</strong></h2>
+<ol>
+<li>اهداف یادگیری</li>
+<li>پیش‌نیازها</li>
+<li>انگیزه و کاربرد در دنیای واقعی</li>
+<li>مفاهیم اصلی</li>
+<li>معماری</li>
+<li>نمودارهای ASCII</li>
+<li>تمرین عملی (Hands-on)</li>
+<li>دستورات</li>
+<li>توضیح YAML</li>
+<li>نکات محیط Production</li>
+<li>بهترین روش‌ها</li>
+<li>اشتباهات رایج</li>
+<li>عیب‌یابی</li>
+<li>سؤالات مصاحبه</li>
+<li>سؤالات سناریومحور</li>
+<li>آزمون</li>
+<li>مرور درس</li>
+<li>برگه تقلب</li>
+<li>منابع</li>
+<li>درس‌های مرتبط</li>
+<li>درس بعدی</li>
+</ol>
+<h2><strong>۱. اهداف یادگیری (Learning Objectives)</strong></h2>
+<p>در پایان این درس قادر خواهید بود:</p>
+<ul>
+<li>توضیح دهید که <code>kube-scheduler</code> چگونه تصمیم می‌گیرد یک Pod روی کدام Node اجرا شود.</li>
+<li>با استفاده از Node Selector و Label، اجرای Podها را روی Nodeهای مشخصی اجباری کنید.</li>
+<li>مفهوم Taint و Toleration و نحوه همکاری آن‌ها را توضیح دهید.</li>
+<li>مشکلات Podهایی را که به دلیل خطاهای زمان‌بندی (Scheduling) در وضعیت Pending باقی می‌مانند، عیب‌یابی کنید.</li>
+</ul>
+<h2><strong>۲. پیش‌نیازها (Prerequisites)</strong></h2>
+<ul>
+<li>تکمیل درس‌های ۱ تا ۶</li>
+<li>داشتن یک کلاستر Kubernetes چندگرهی (Multi-node)</li>
+<li>نصب و پیکربندی kubectl</li>
+</ul>
+<h3><strong>راه‌اندازی یک کلاستر چندگرهی با kind</strong></h3>
+<p>ابتدا کلاستر قبلی را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind delete cluster
+</code></pre>
+</div>
+<p>فایل زیر را با نام <code>kind-multi.yaml</code> ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+- role: worker
+- role: worker
+</code></pre>
+</div>
+<p>سپس کلاستر را ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind create cluster --config kind-multi.yaml
+</code></pre>
+</div>
+<p>برای اطمینان از ایجاد سه Node:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get nodes
+</code></pre>
+</div>
+<h2><strong>۳. انگیزه و کاربرد در دنیای واقعی (Real-world Motivation)</strong></h2>
+<h3><strong>یک اشتباه پرهزینه (The Expensive Mistake)</strong></h3>
+<p>تصور کنید یک سرور تخصصی با GPU قدرتمند NVIDIA برای آموزش مدل‌های یادگیری ماشین خریداری کرده‌اید.</p>
+<p>هزینه میزبانی این سرور ۱۰ هزار دلار در ماه است.</p>
+<p>حالا فرض کنید یک برنامه وب ساده روی همین سرور اجرا شود؛ در حالی که اصلاً به GPU نیاز ندارد!</p>
+<p>این کار باعث هدررفتن منابع و هزینه زیادی می‌شود.</p>
+<h3><strong>از کار افتادن Control Plane</strong></h3>
+<p>اگر Scheduling را به‌درستی پیکربندی نکنید، ممکن است برنامه‌های کاربران روی Nodeهای مربوط به Control Plane اجرا شوند.</p>
+<p>اگر یک برنامه کاربری ۱۰۰ درصد CPU یکی از Nodeهای Control Plane را مصرف کند، API Server ممکن است پاسخ‌گو نباشد و کل کلاستر از دسترس خارج شود.</p>
+<h3><strong>چرا این قابلیت‌ها وجود دارند؟</strong></h3>
+<p>Kubernetes به راهکاری برای اعمال محدودیت‌های معماری و سخت‌افزاری نیاز داشت.</p>
+<p>سه قابلیت اصلی برای این منظور وجود دارند:</p>
+<p><strong>۱. Node Selectors / Affinity</strong></p>
+<p>به توسعه‌دهندگان اجازه می‌دهند بگویند:</p>
+<p>«من فقط می‌خواهم برنامه‌ام روی Nodeهایی اجرا شود که دارای این Label مشخص هستند.»</p>
+<p>این روش از سمت Pod به سمت Node عمل می‌کند (Pull).</p>
+<p><strong>۲. Taints</strong></p>
+<p>به مدیران کلاستر اجازه می‌دهند بگویند:</p>
+<p>«تمام Podهای معمولی را از این Node دور نگه دارید.»</p>
+<p>این روش از سمت Node به سمت Pod عمل می‌کند (Push).</p>
+<p><strong>۳. Tolerations</strong></p>
+<p>به Podهای مشخص اجازه می‌دهند Taint یک Node را تحمل کنند و در صورت وجود سایر شرایط لازم، روی آن اجرا شوند.</p>
+<h3><strong>مثال از شرکت‌های واقعی</strong></h3>
+<p><strong>Waymo (خودروهای خودران):</strong></p>
+<p>شرکت Waymo برای پردازش مدل‌های آموزش یادگیری ماشین، Node Poolهایی با GPUهای قدرتمند دارد.</p>
+<p>روی این Nodeها یک Taint تعریف شده است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>nvidia.com/gpu=true:NoSchedule
+</code></pre>
+</div>
+<p>فقط Podهای مربوط به آموزش مدل‌های یادگیری ماشین، Toleration مناسب برای این Taint را دارند.</p>
+<p>در نتیجه، یک Pod ساده مربوط به Frontend وب نمی‌تواند به‌صورت تصادفی روی یک سرور GPU با هزینه ماهانه ۱۰ هزار دلار اجرا شود و منابع آن را هدر دهد.</p>
+<h2><strong>۴. مفاهیم اصلی (Core Concepts)</strong></h2>
+<h3><strong>توضیح ساده؛ مثل اینکه بخواهیم برای یک کودک ۱۲ ساله توضیح دهیم</strong></h3>
+<p>یک هواپیما را تصور کنید.</p>
+<p>مهماندار هواپیما (Scheduler) به مسافران (Podها) صندلی اختصاص می‌دهد. صندلی‌ها همان Nodeها هستند.</p>
+<ul>
+<li>اگر بلیت معمولی داشته باشید، می‌توانید روی هر صندلی خالی بنشینید.</li>
+<li>اگر کارت VIP داشته باشید (nodeSelector)، می‌گویید: «من فقط در بخش درجه یک می‌نشینم.» اگر تمام صندلی‌های درجه یک پر باشند، باید منتظر بمانید و وضعیت شما Pending می‌شود.</li>
+<li>بعضی صندلی‌ها علامت «رزرو شده» دارند (Taint). مسافران معمولی اجازه نشستن روی آن‌ها را ندارند.</li>
+<li>اما اگر کارت ویژه‌ای داشته باشید (Toleration)، اجازه دارید روی آن صندلی رزروشده بنشینید.</li>
+</ul>
+<h3><strong>توضیح در سطح یک مهندس Junior</strong></h3>
+<p>به‌صورت پیش‌فرض، Kubernetes Scheduler، Podها را بین تمام Nodeهای موجود که CPU و Memory کافی دارند توزیع می‌کند.</p>
+<p><strong>Node Selectors:</strong></p>
+<p>قوانینی هستند که در فایل YAML مربوط به Pod نوشته می‌شوند و به Scheduler می‌گویند کدام Nodeها برای اجرای Pod قابل قبول هستند.</p>
+<p><strong>Taints:</strong></p>
+<p>علامتی هستند که روی یک Node قرار می‌گیرند و مفهوم آن این است:</p>
+<p>«Podها از این Node دور بمانند.»</p>
+<p><strong>Tolerations:</strong></p>
+<p>قوانینی هستند که در YAML مربوط به Pod نوشته می‌شوند و می‌گویند:</p>
+<p>«من این Taint مشخص را تحمل می‌کنم؛ بنابراین اجازه دارم روی این Node اجرا شوم.»</p>
+<h3><strong>توضیح فنی (Technical Explanation)</strong></h3>
+<p><code>kube-scheduler</code> از یک الگوریتم دو مرحله‌ای استفاده می‌کند:</p>
+<p><strong>مرحله اول: Filtering (فیلترکردن)</strong></p>
+<p>Nodeهایی که شرایط موردنیاز Pod را ندارند حذف می‌شوند.</p>
+<p>برای مثال:</p>
+<ul>
+<li>CPU کافی ندارند.</li>
+<li>Label موردنیاز NodeSelector را ندارند.</li>
+<li>دارای Taint هستند که Pod آن را تحمل نمی‌کند.</li>
+</ul>
+<p><strong>مرحله دوم: Scoring (امتیازدهی)</strong></p>
+<p>Nodeهای باقی‌مانده بر اساس اولویت‌های مختلف رتبه‌بندی می‌شوند.</p>
+<p>برای مثال:</p>
+<ul>
+<li>Nodeای که منابع کمتری از آن درخواست شده است.</li>
+<li>قوانین Affinity.</li>
+</ul>
+<p>در نهایت Nodeای که بالاترین امتیاز را کسب کرده است انتخاب می‌شود و Pod به آن اختصاص داده می‌شود.</p>
+<h3><strong>Kubernetes در داخل چگونه این کار را انجام می‌دهد؟</strong></h3>
+<p>هنگامی که یک Pod ایجاد می‌کنید، ابتدا در وضعیت <code>Pending</code> قرار می‌گیرد.</p>
+<p>Scheduler، API Server را برای پیدا کردن Podهایی که فیلد <code>nodeName</code> ندارند، بررسی می‌کند.</p>
+<p>سپس الگوریتم Filter و Score را اجرا می‌کند.</p>
+<p>در ادامه، یک درخواست POST به API Server ارسال می‌کند تا فیلد زیر در مشخصات Pod تنظیم شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>spec:
+  nodeName: selected-node
+</code></pre>
+</div>
+<p>پس از تنظیم <code>nodeName</code>، سرویس kubelet روی Node انتخاب‌شده متوجه Pod می‌شود و Containerهای آن را اجرا می‌کند.</p>
+<h3><strong>چرا Kubernetes به این شکل طراحی شده است؟</strong></h3>
+<p>استفاده از رویکرد دو مرحله‌ای (Filter سپس Score) باعث می‌شود Kubernetes هم دقیق و هم انعطاف‌پذیر باشد.</p>
+<ul>
+<li>Filtering تضمین می‌کند محدودیت‌های اجباری رعایت شوند؛ مثلاً Pod حتماً باید روی Node دارای GPU اجرا شود.</li>
+<li>Scoring امکان اعمال ترجیحات غیرالزامی را فراهم می‌کند؛ مثلاً ترجیح اجرای Pod روی Nodeای که بار کاری کمتری دارد.</li>
+</ul>
+<p>این جداسازی باعث می‌شود Scheduler سریع و قابل توسعه باقی بماند.</p>
+<h2><strong>۵. معماری (Architecture)</strong></h2>
+<p>نحوه تصمیم‌گیری Scheduler به شکل زیر است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ New Pod arrives (Pending) ]
+  |
+  v
+ [ kube-scheduler ]
+  |
+  |
+  +--------+--------+
+  |                 |
+  v                 v
+  1. Filter          2. Score
+  |                 |
+  |                 |
+  |                 +--&gt; رتبه‌بندی Nodeهای باقی‌مانده
+  |                 |
+  |                 +--&gt; بررسی منابع درخواستی کمتر
+  |                 |
+  |                 +--&gt; بررسی Affinity
+  |
+  +--&gt; حذف Nodeهای نامناسب
+  |
+  +--&gt; CPU/RAM کافی نیست؟
+  |
+  +--&gt; Label موردنیاز وجود ندارد؟
+  |
+  +--&gt; Taint غیرقابل‌تحمل وجود دارد؟
+  |
+  v
+  [ API Server ]
+  |
+  v
+  Updates Pod spec.nodeName
+  |
+  v
+   [ Kubelet on chosen Node ]
+</code></pre>
+</div>
+<h3><strong>اصطلاحات مهم (Terminology)</strong></h3>
+<table>
+<thead>
+<tr>
+<th>اصطلاح</th>
+<th>تعریف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>kube-scheduler</td>
+<td>مؤلفه Control Plane که مسئول اختصاص Podها به Nodeها است.</td>
+</tr>
+<tr>
+<td>nodeSelector</td>
+<td>یک فیلد ساده در spec مربوط به Pod که وجود Labelهای مشخص روی Node را الزامی می‌کند.</td>
+</tr>
+<tr>
+<td>Taint</td>
+<td>ویژگی‌ای که روی Node اعمال می‌شود تا Podها را از آن دور نگه دارد.</td>
+</tr>
+<tr>
+<td>Toleration</td>
+<td>ویژگی‌ای که روی Pod اعمال می‌شود و به آن اجازه می‌دهد Taint یک Node را تحمل کند.</td>
+</tr>
+<tr>
+<td>Node Affinity</td>
+<td>نسخه پیشرفته‌تر nodeSelector که از عملگرهایی مانند In، NotIn و Exists پشتیبانی می‌کند.</td>
+</tr>
+<tr>
+<td>Pending</td>
+<td>وضعیت Podی که ایجاد شده اما هنوز روی هیچ Nodeای زمان‌بندی نشده است.</td>
+</tr>
+<tr>
+<td>FailedScheduling</td>
+<td>رویدادی که Scheduler هنگام پیدا نکردن Node مناسب ثبت می‌کند.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>نحوه عملکرد داخلی (How It Works Internally)</strong></h3>
+<ol>
+<li>یک Pod ایجاد می‌کنید. ابتدا در وضعیت <code>Pending</code> قرار می‌گیرد.</li>
+<li>Scheduler، API Server را برای یافتن Podهایی که <code>nodeName</code> ندارند، بررسی می‌کند.</li>
+<li>الگوریتم Filter و Score اجرا می‌شود.</li>
+<li>اگر Node مناسبی پیدا شود، Scheduler درخواست POST به API Server ارسال می‌کند تا <code>spec.nodeName</code> تنظیم شود.</li>
+<li>kubelet روی Node انتخاب‌شده متوجه Pod می‌شود و Containerهای آن را اجرا می‌کند.</li>
+<li>اگر هیچ Node مناسبی پیدا نشود، Pod در وضعیت <code>Pending</code> باقی می‌ماند و Scheduler یک رویداد <code>FailedScheduling</code> ثبت می‌کند.</li>
+</ol>
+<h3><strong>گردش کار مرحله‌به‌مرحله (Step-by-Step Workflow)</strong></h3>
+<p>فرض کنید کاربر یک Pod با NodeSelector زیر ایجاد می‌کند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>nodeSelector:
+  disktype: ssd
+</code></pre>
+</div>
+<p>مراحل:</p>
+<ol>
+<li>API Server، Pod را در etcd ذخیره می‌کند.</li>
+<li>kube-scheduler متوجه Pod در وضعیت Pending می‌شود.</li>
+<li>مرحله Filter مربوط به Scheduler آغاز می‌شود.</li>
+</ol>
+<p>فرض کنید سه Node داریم:</p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Label</th>
+<th>نتیجه</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node 1</td>
+<td>فاقد Label موردنیاز</td>
+<td>حذف می‌شود</td>
+</tr>
+<tr>
+<td>Node 2</td>
+<td><code>disktype=hdd</code></td>
+<td>حذف می‌شود</td>
+</tr>
+<tr>
+<td>Node 3</td>
+<td><code>disktype=ssd</code></td>
+<td>پذیرفته می‌شود</td>
+</tr>
+</tbody>
+</table>
+<ol start="4">
+<li>Nodeهای ۱ و ۲ حذف می‌شوند.</li>
+<li>Node شماره ۳ شرایط لازم را دارد.</li>
+<li>Scheduler، Pod را به Node شماره ۳ اختصاص می‌دهد.</li>
+<li>kubelet روی Node شماره ۳، Container را اجرا می‌کند.</li>
+</ol>
+<h3><strong>چرخه عمر (Lifecycle)</strong></h3>
+<table>
+<thead>
+<tr>
+<th>وضعیت</th>
+<th>توضیح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creation</td>
+<td>Pod ایجاد می‌شود و Scheduler محدودیت‌های آن را بررسی می‌کند.</td>
+</tr>
+<tr>
+<td>Scheduling</td>
+<td>اگر Node مناسبی پیدا شود، Pod به آن اختصاص داده می‌شود؛ در غیر این صورت Pending باقی می‌ماند.</td>
+</tr>
+<tr>
+<td>Node Label Change</td>
+<td>اگر Label یک Node تغییر کند، Podهای موجود به Node دیگری منتقل نمی‌شوند. Scheduling فقط هنگام ایجاد Pod بررسی می‌شود؛ مگر اینکه از Descheduler استفاده شود.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>مقایسه Node Selector، Taints و Affinity</strong></h3>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th>Node Selector</th>
+<th>Node Affinity</th>
+<th>Taints و Tolerations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>مکانیزم</td>
+<td>Pull؛ Pod یک Node می‌خواهد</td>
+<td>Pull؛ Pod یک Node می‌خواهد</td>
+<td>Push؛ Node، Pod را دور می‌کند</td>
+</tr>
+<tr>
+<td>انعطاف‌پذیری</td>
+<td>ساده و مبتنی بر Key-Value</td>
+<td>پشتیبانی از In، NotIn و Exists</td>
+<td>مبتنی بر Key، Value و Effect</td>
+</tr>
+<tr>
+<td>سخت‌گیری</td>
+<td>همیشه اجباری</td>
+<td>می‌تواند اجباری یا ترجیحی باشد</td>
+<td>در حالت NoSchedule محدودیت اجباری برای Podهای فاقد Toleration ایجاد می‌کند</td>
+</tr>
+<tr>
+<td>کاربرد</td>
+<td>انتخاب ساده Node</td>
+<td>قوانین پیچیده مسیریابی</td>
+<td>اختصاص Node به کاربردهای خاص</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>باورهای اشتباه رایج (Common Myths)</strong></h3>
+<p><strong>باور اشتباه اول:</strong></p>
+<p>«اگر از NodeSelector استفاده کنم و Node از کار بیفتد، Kubernetes، Pod را به Node دیگری منتقل می‌کند.»</p>
+<p>نادرست</p>
+<p>فرض کنید Pod شما الزام دارد روی Node دارای Label زیر اجرا شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>hardware: highmem
+</code></pre>
+</div>
+<p>اگر Node از کار بیفتد و هیچ Node دیگری این Label را نداشته باشد، Pod برای همیشه در وضعیت Pending باقی می‌ماند.</p>
+<p>Kubernetes برای آنلاین نگه‌داشتن برنامه، قوانین شما را نادیده نمی‌گیرد.</p>
+<p><strong>باور اشتباه دوم:</strong></p>
+<p>«Taints و Tolerations همان Network Policies هستند.»</p>
+<p>نادرست</p>
+<ul>
+<li>Taints و Tolerations برای کنترل Scheduling استفاده می‌شوند.</li>
+<li>Network Policies برای کنترل ترافیک شبکه هستند.</li>
+</ul>
+<p><strong>باور اشتباه سوم:</strong></p>
+<p>«Scheduler در هر بار اجرا تمام Nodeها را بدون فیلتر بررسی می‌کند.»</p>
+<p>این تصور صحیح نیست.</p>
+<p>Scheduler ابتدا Filtering و سپس Scoring را انجام می‌دهد. این کار باعث حفظ سرعت آن حتی در کلاسترهای بزرگ می‌شود.</p>
+<h2><strong>۶. نمودارهای ASCII</strong></h2>
+<h3><strong>مدل ذهنی (Mental Model)</strong></h3>
+<p>برای به‌خاطرسپردن این سه مفهوم:</p>
+<ul>
+<li><code>nodeSelector</code> مانند آهنربا است؛ Pod را به سمت Node مشخصی می‌کشد.</li>
+<li><code>Taint</code> مانند ماده دفع‌کننده است؛ Podها را از Node دور می‌کند.</li>
+<li><code>Toleration</code> مانند اسپری ضدحشره معکوس عمل می‌کند؛ اثر ماده دفع‌کننده را برای Pod موردنظر خنثی می‌کند.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ Node A (Labels: disk=ssd) ]
+  |
+  |
+  v
+   Pod has nodeSelector:
+ disk=ssd
+  |
+  v
+ [ Pod 1 Lands Here ]
+
+
+[ Node B (Taint: gpu=true:NoSchedule) ]
+  |
+  |
+  v
+   Pod has Toleration:
+ gpu=true
+  |
+  v
+ [ Pod 2 Lands Here ]
+</code></pre>
+</div>
+<p>اما:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ Pod 3 (No toleration) ]
+ |
+ v
+Scheduler refuses to put Pod 3 on Node B.
+</code></pre>
+</div>
+<h3><strong>جریان کاری Scheduler</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code> [ Pod: Pending ]
+  |
+  v
+ [ kube-scheduler: Filter Phase ]
+  |
+  +--&gt; حذف Nodeهایی که منابع کافی ندارند
+  |
+  +--&gt; حذف Nodeهایی که Label موردنیاز را ندارند
+  |
+  +--&gt; حذف Nodeهایی که Taint غیرقابل‌تحمل دارند
+  |
+  v
+  [ kube-scheduler: Score Phase ]
+  |
+  +--&gt; رتبه‌بندی Nodeها بر اساس منابع درخواستی
+  |
+  +--&gt; اعمال ترجیحات Affinity
+  |
+  v
+ [ Bind Pod to highest-scored node ]
+  |
+  v
+ [ kubelet on chosen node starts containers ]
+</code></pre>
+</div>
+<h2><strong>۷. تمرین عملی (Hands-on)</strong></h2>
+<h3><strong>هدف</strong></h3>
+<p>در این تمرین می‌خواهیم:</p>
+<ul>
+<li>یک کلاستر چندگرهی ایجاد کنیم.</li>
+<li>به یک Node، Label اختصاص دهیم.</li>
+<li>Pod را مجبور کنیم روی همان Node اجرا شود.</li>
+<li>سپس عمداً باعث شکست Scheduling شویم.</li>
+</ul>
+<h3><strong>مرحله اول: ایجاد کلاستر چندگرهی kind</strong></h3>
+<p>ابتدا کلاستر قبلی را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind delete cluster
+</code></pre>
+</div>
+<p>فایل <code>kind-multi.yaml</code> را ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+- role: worker
+- role: worker
+</code></pre>
+</div>
+<p>کلاستر را ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind create cluster --config kind-multi.yaml
+</code></pre>
+</div>
+<p>Nodeها را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get nodes
+</code></pre>
+</div>
+<h3><strong>مرحله دوم: اختصاص Label به یک Node</strong></h3>
+<p>دستور زیر را اجرا کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl label nodes kind-worker2 hardware=highmem
+</code></pre>
+</div>
+<p>برای مشاهده Labelها:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get nodes --show-labels
+</code></pre>
+</div>
+<p>با این دستور، Label زیر به Node موردنظر اضافه می‌شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>hardware=highmem
+</code></pre>
+</div>
+<h3><strong>مرحله سوم: زمان‌بندی Pod با استفاده از NodeSelector</strong></h3>
+<p>دستور زیر را اجرا کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-app
+spec:
+  nodeSelector:
+ hardware: highmem
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+</code></pre>
+</div>
+<p>برای بررسی محل اجرای Pod:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pod memory-app -o wide
+</code></pre>
+</div>
+<p><strong>خروجی مورد انتظار:</strong></p>
+<p>در ستون <code>NODE</code> باید مقدار زیر را مشاهده کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind-worker2
+</code></pre>
+</div>
+<p>یعنی Pod فقط روی Node دارای Label موردنظر اجرا شده است.</p>
+<h3><strong>مرحله چهارم: آزمایش Taints و Tolerations</strong></h3>
+<p>ابتدا روی Node مربوط به GPU یک Taint اعمال کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes kind-worker2 gpu=true:NoSchedule
+</code></pre>
+</div>
+<p>اکنون یک Pod بدون Toleration ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-gpu-app
+spec:
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+</code></pre>
+</div>
+<p>وضعیت آن را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pod no-gpu-app -o wide
+</code></pre>
+</div>
+<p><strong>خروجی مورد انتظار:</strong></p>
+<p>Pod روی <code>kind-worker</code> اجرا می‌شود، نه روی <code>kind-worker2</code>.</p>
+<p>دلیل آن وجود Taint روی Node شماره ۲ است.</p>
+<p>حالا یک Pod با Toleration ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gpu-app
+spec:
+  tolerations:
+  - key: &quot;gpu&quot;
+ operator: &quot;Equal&quot;
+ value: &quot;true&quot;
+ effect: &quot;NoSchedule&quot;
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+</code></pre>
+</div>
+<p>وضعیت آن را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pod gpu-app -o wide
+</code></pre>
+</div>
+<p><strong>خروجی مورد انتظار:</strong></p>
+<p>این Pod روی <code>kind-worker2</code> اجرا می‌شود؛ یعنی همان Nodeای که دارای Taint است.</p>
+<p>زیرا Pod دارای Toleration مناسب است.</p>
+<h3><strong>مرحله پنجم: عیب‌یابی یک Scheduling خراب</strong></h3>
+<p>حالا یک Pod ایجاد کنید که به Labelای نیاز دارد که وجود ندارد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-schedule
+spec:
+  nodeSelector:
+ disktype: nvme
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+</code></pre>
+</div>
+<p>وضعیت Pod را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pod broken-schedule
+</code></pre>
+</div>
+<p>سپس:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe pod broken-schedule
+</code></pre>
+</div>
+<p>Pod در وضعیت <code>Pending</code> باقی می‌ماند.</p>
+<p>در قسمت Events می‌توانید دلیل این اتفاق را مشاهده کنید.</p>
+<h3><strong>مرحله ششم: پاک‌سازی (Cleanup)</strong></h3>
+<p>ابتدا Podها را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl delete pod memory-app no-gpu-app gpu-app broken-schedule
+</code></pre>
+</div>
+<p>Label را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl label nodes kind-worker2 hardware-
+</code></pre>
+</div>
+<p>Taint را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes kind-worker2 gpu=true:NoSchedule-
+</code></pre>
+</div>
+<p>در نهایت کلاستر را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind delete cluster --name multi 2&gt;/dev/null; kind delete cluster
+</code></pre>
+</div>
+<h2><strong>۸. دستورات مهم (Commands)</strong></h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code># اضافه‌کردن Label به یک Node
+kubectl label nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;
+
+# حذف Label از یک Node
+kubectl label nodes &lt;node&gt; &lt;key&gt;-
+
+# نمایش تمام Labelهای تمام Nodeها
+kubectl get nodes --show-labels
+
+# اضافه‌کردن Taint به یک Node
+kubectl taint nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;:NoSchedule
+
+# حذف Taint از یک Node
+kubectl taint nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;:NoSchedule-
+
+# بررسی رویدادهای مربوط به Scheduling یک Pod
+kubectl describe pod &lt;name&gt; | grep -A 5 Events
+
+# بررسی Taintهای یک Node
+kubectl describe node &lt;node&gt; | grep -A 5 Taints
+</code></pre>
+</div>
+<h2><strong>۹. توضیح YAML</strong></h2>
+<p>فایل YAML زیر را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-app
+spec:
+  nodeSelector:
+ hardware: highmem
+
+  tolerations:
+  - key: &quot;gpu&quot;
+ operator: &quot;Equal&quot;
+ value: &quot;true&quot;
+ effect: &quot;NoSchedule&quot;
+
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+</code></pre>
+</div>
+<h3><strong>توضیح فیلد به فیلد</strong></h3>
+<p><strong>۱. </strong><code>spec.nodeSelector</code></p>
+<p>یک جفت Key-Value ساده است.</p>
+<p>Scheduler، Pod را فقط روی Nodeهایی قرار می‌دهد که Label موردنظر را داشته باشند.</p>
+<p>در این مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>nodeSelector:
+  hardware: highmem
+</code></pre>
+</div>
+<p>یعنی Pod فقط روی Nodeهایی اجرا می‌شود که دارای Label زیر باشند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>hardware=highmem
+</code></pre>
+</div>
+<p><strong>۲. </strong><code>spec.tolerations</code></p>
+<p>فهرستی از Taintهایی است که Pod می‌تواند تحمل کند.</p>
+<p>اگر یک Node دارای Taint منطبق باشد، Pod اجازه خواهد داشت روی آن زمان‌بندی شود.</p>
+<p><strong>۳. </strong><code>tolerations.key</code></p>
+<p>کلید Taintای که باید با آن مطابقت داشته باشد.</p>
+<p><strong>۴. </strong><code>tolerations.operator</code></p>
+<p>نوع مقایسه را مشخص می‌کند:</p>
+<ul>
+<li><code>Equal</code>: مقدار باید دقیقاً مطابقت داشته باشد.</li>
+<li><code>Exists</code>: فقط وجود Key اهمیت دارد و نیازی به تطابق Value نیست.</li>
+</ul>
+<p><strong>۵. </strong><code>tolerations.value</code></p>
+<p>مقدار Taintای که باید با آن مطابقت داشته باشد.</p>
+<p><strong>۶. </strong><code>tolerations.effect</code></p>
+<p>نوع اثر Taint را مشخص می‌کند:</p>
+<ul>
+<li><code>NoSchedule</code></li>
+<li><code>PreferNoSchedule</code></li>
+<li><code>NoExecute</code></li>
+</ul>
+<h2><strong>۱۰. نکات محیط Production</strong></h2>
+<h3><strong>۱. محدودیت‌های بیش‌ازحد ایجاد نکنید (Don't Over-constrain)</strong></h3>
+<p>اگر از قوانین سخت‌گیرانه NodeSelector استفاده کنید و Node مشخص‌شده از کار بیفتد، Pod شما در وضعیت Pending باقی می‌ماند.</p>
+<p>در این شرایط Kubernetes نمی‌تواند Pod را به Node دیگری منتقل کند.</p>
+<h3><strong>۲. برای Nodeهای اختصاصی از Taint استفاده کنید</strong></h3>
+<p>به‌جای اینکه صرفاً به توسعه‌دهندگان اعتماد کنید که برای انتخاب Nodeهای GPU از NodeSelector استفاده کنند، روی Nodeهای GPU، Taint قرار دهید.</p>
+<p>این کار مانع می‌شود توسعه‌دهنده‌ای که فراموش کرده NodeSelector را اضافه کند، به‌صورت تصادفی برنامه خود را روی Node گران‌قیمت GPU اجرا کند.</p>
+<h3><strong>۳. روی Control Plane، Taint را حفظ کنید</strong></h3>
+<p>Nodeهای Control Plane به‌صورت خودکار دارای Taint زیر هستند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>node-role.kubernetes.io/control-plane:NoSchedule
+</code></pre>
+</div>
+<p>این Taint مانع اجرای برنامه‌های معمولی کاربران روی Control Plane می‌شود.</p>
+<p>هرگز این Taint را در محیط Production حذف نکنید.</p>
+<h3><strong>۴. Taintهای خود را مستند کنید</strong></h3>
+<p>فرض کنید یک مهندس جدید Podای Deploy می‌کند، اما Pod در وضعیت Pending باقی می‌ماند.</p>
+<p>اگر او نداند که یک Node دارای Taint است، نمی‌تواند دلیل مشکل را تشخیص دهد.</p>
+<p>بنابراین تمام Taintها را مستند کنید.</p>
+<h3><strong>۵. برای قوانین پیچیده از Node Affinity استفاده کنید</strong></h3>
+<p>وقتی NodeSelector پاسخ‌گوی نیازهای شما نیست، از Node Affinity استفاده کنید.</p>
+<p>دو حالت مهم آن عبارت‌اند از:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>requiredDuringSchedulingIgnoredDuringExecution
+</code></pre>
+</div>
+<p>و:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>preferredDuringSchedulingIgnoredDuringExecution
+</code></pre>
+</div>
+<p>اولی یک شرط اجباری است و دومی یک ترجیح در زمان Scheduling محسوب می‌شود.</p>
+<h2><strong>۱۱. چه زمانی از Scheduling Rules استفاده کنیم؟</strong></h2>
+<h3><strong>موارد استفاده</strong></h3>
+<p>از قوانین Scheduling در شرایط زیر استفاده کنید:</p>
+<ul>
+<li>زمانی که باید Pod روی Node دارای سخت‌افزار مشخصی مانند GPU یا SSD اجرا شود.</li>
+<li>زمانی که می‌خواهید Nodeها را به تیم‌ها یا برنامه‌های خاص اختصاص دهید.</li>
+<li>زمانی که می‌خواهید Control Plane را از بار کاری برنامه‌های کاربران محافظت کنید.</li>
+</ul>
+<h3><strong>چه زمانی از قوانین سخت‌گیرانه استفاده نکنیم؟</strong></h3>
+<p>اگر برنامه شما Stateless است و می‌تواند روی هر Nodeای اجرا شود، از ایجاد محدودیت‌های بیش‌ازحد خودداری کنید.</p>
+<p>چنین محدودیت‌هایی باعث شکننده‌شدن کلاستر می‌شوند.</p>
+<p>اگر یک Node از کار بیفتد، Pod نمی‌تواند به Node دیگری منتقل شود.</p>
+<h2><strong>۱۲. ملاحظات عملکرد و امنیت (Performance and Security)</strong></h2>
+<h3><strong>عملکرد (Performance)</strong></h3>
+<p>عملیات Scheduling معمولاً سریع است.</p>
+<p>اما در کلاسترهای بسیار بزرگ با بیش از ۱۰۰۰ Node، استفاده از قوانین پیچیده Node Affinity از نوع Preferred می‌تواند برای امتیازدهی به تمام Nodeها زمان CPU قابل‌توجهی مصرف کند.</p>
+<h3><strong>امنیت (Security)</strong></h3>
+<p>به توسعه‌دهندگان اجازه ندهید Nodeها را Taint کنند یا Taintهای آن‌ها را حذف کنند.</p>
+<p>اعمال Taint یک عملیات در سطح مدیر کلاستر است.</p>
+<p>اگر یک توسعه‌دهنده بتواند Taint را حذف کند، ممکن است Pod خود را روی Control Plane اجرا کند و احتمالاً امنیت یا پایداری کلاستر را به خطر بیندازد.</p>
+<h2><strong>۱۳. بهترین روش‌ها (Best Practices)</strong></h2>
+<ul>
+<li>برای Nodeهای اختصاصی مانند GPU و Monitoring از Taint استفاده کنید.</li>
+<li>تمام Taintها و Labelهای کلاستر را مستند کنید.</li>
+<li>با استفاده از NodeSelector محدودیت‌های بیش‌ازحد برای Podها ایجاد نکنید.</li>
+<li>در Production، Taint مربوط به Control Plane را حفظ کنید.</li>
+<li>برای قوانین پیچیده Scheduling از Node Affinity استفاده کنید.</li>
+<li>قبل از اعمال قوانین Scheduling در Production، آن‌ها را در کلاستر Dev آزمایش کنید.</li>
+<li>برای Podهای Pending هشدار تنظیم کنید و رویدادهای FailedScheduling را مانیتور کنید.</li>
+</ul>
+<h2><strong>۱۴. اشتباهات رایج (Common Mistakes)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>اشتباه</th>
+<th>دلیل وقوع</th>
+<th>راه جلوگیری</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>استفاده از Taint بدون مستندسازی</td>
+<td>مهندسان جدید از وجود Taint اطلاع ندارند.</td>
+<td>تمام Taintها را در مستندات عملیاتی کلاستر ثبت کنید.</td>
+</tr>
+<tr>
+<td>اشتباه تایپی در Label</td>
+<td>مثلاً <code>disktype</code> به‌جای <code>disk-type</code></td>
+<td>Labelها را با دستور <code>kubectl get nodes --show-labels</code> بررسی کنید.</td>
+</tr>
+<tr>
+<td>محدودیت بیش‌ازحد با NodeSelector</td>
+<td>در صورت از کار افتادن Node، Pod نمی‌تواند به Node دیگری منتقل شود.</td>
+<td>برای برنامه‌های Stateless از محدودیت‌های ترجیحی Node Affinity استفاده کنید.</td>
+</tr>
+<tr>
+<td>حذف Taint مربوط به Control Plane</td>
+<td>تلاش برای اجرای برنامه‌های کاربران روی Control Plane</td>
+<td>هرگز Taint مربوط به Control Plane را در Production حذف نکنید.</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۵. عیب‌یابی (Troubleshooting)</strong></h2>
+<h3><strong>مشکل اول: Pod در وضعیت Pending باقی مانده است</strong></h3>
+<p><strong>علت:</strong></p>
+<p>هیچ Nodeای با محدودیت‌های Scheduling مربوط به Pod مطابقت ندارد.</p>
+<p>برای بررسی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe pod &lt;pod-name&gt; | grep -A 10 Events
+</code></pre>
+</div>
+<p>به دنبال رویدادهای <code>FailedScheduling</code> باشید.</p>
+<p>این رویدادها دقیقاً توضیح می‌دهند مشکل چیست:</p>
+<ul>
+<li>CPU کافی وجود ندارد.</li>
+<li>Taint غیرقابل‌تحمل وجود دارد.</li>
+<li>Labelهای NodeSelector مطابقت ندارند.</li>
+</ul>
+<h3><strong>مشکل دوم: Pod روی Node اشتباهی اجرا می‌شود</strong></h3>
+<p><strong>علت:</strong></p>
+<p>Labelها یا Taintها به‌درستی پیکربندی نشده‌اند.</p>
+<p>برای بررسی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get nodes --show-labels
+</code></pre>
+</div>
+<p>و:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe node &lt;node&gt; | grep -A 5 Taints
+</code></pre>
+</div>
+<p><strong>راه‌حل:</strong></p>
+<p>بررسی کنید Labelها و Taintها با قوانین Scheduling شما مطابقت داشته باشند.</p>
+<h3><strong>مشکل سوم: Taint به‌صورت غیرمنتظره حذف شده است</strong></h3>
+<p><strong>علت:</strong></p>
+<p>مهندس دیگری Taint را حذف کرده است.</p>
+<p>برای بررسی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe node &lt;node&gt; | grep -A 5 Taints
+</code></pre>
+</div>
+<p><strong>راه‌حل:</strong></p>
+<p>Taint را مجدداً اعمال کنید و تغییر ایجادشده را مستند کنید.</p>
+<h2><strong>۱۶. سؤالات مصاحبه (Interview Questions)</strong></h2>
+<h3><strong>سؤال ۱: کدام مؤلفه تصمیم می‌گیرد یک Pod روی کدام Node اجرا شود؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>مؤلفه <code>kube-scheduler</code> مسئول این تصمیم است.</p>
+<h3><strong>سؤال ۲: تفاوت Taint و NodeSelector چیست؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>Taint، Podها را از یک Node دور می‌کند (Push).</p>
+<p>اما NodeSelector، Pod را به سمت یک Node مشخص هدایت می‌کند (Pull).</p>
+<h3><strong>سؤال ۳: چرا Nodeهای Control Plane به‌صورت پیش‌فرض Taint دارند؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>برای جلوگیری از مصرف منابع Control Plane توسط برنامه‌های کاربران.</p>
+<p>زیرا ممکن است این برنامه‌ها باعث از کار افتادن API Server یا etcd شوند و کل کلاستر را مختل کنند.</p>
+<h3><strong>سؤال ۴: اگر یک Pod در وضعیت Pending گیر کند، اولین دستوری که برای عیب‌یابی اجرا می‌کنید چیست؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe pod &lt;name&gt;
+</code></pre>
+</div>
+<p>قسمت Events را بررسی می‌کنم تا پیام‌های <code>FailedScheduling</code> را پیدا کنم.</p>
+<p>این پیام‌ها مشخص می‌کنند مشکل ناشی از کدام مورد است:</p>
+<ul>
+<li>کمبود CPU</li>
+<li>وجود Taint</li>
+<li>عدم تطابق Labelها</li>
+</ul>
+<h3><strong>سؤال ۵: سه Worker Node دارید. دو Node معمولی هستند و یک Node دارای GPU است. چگونه تضمین می‌کنید فقط Podهای مربوط به Machine Learning از GPU استفاده کنند و Podهای معمولی وب هرگز روی آن اجرا نشوند؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>ابتدا روی Node مربوط به GPU یک Taint اعمال می‌کنم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes gpu-node dedicated=gpu:NoSchedule
+</code></pre>
+</div>
+<p>سپس برای Podهای مربوط به Machine Learning یک Toleration تعریف می‌کنم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>tolerations:
+- key: &quot;dedicated&quot;
+  operator: &quot;Equal&quot;
+  value: &quot;gpu&quot;
+  effect: &quot;NoSchedule&quot;
+</code></pre>
+</div>
+<p>Podهای معمولی وب این Toleration را ندارند؛ بنابراین Scheduler آن‌ها را از Node دارای GPU دور نگه می‌دارد.</p>
+<h3><strong>سؤال ۶: اگر یک Pod دارای NodeSelector باشد که Label موردنظر آن وجود ندارد، چه اتفاقی می‌افتد؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>Pod در وضعیت Pending باقی می‌ماند.</p>
+<p>Kubernetes قوانین تعیین‌شده را برای آنلاین نگه‌داشتن برنامه نادیده نمی‌گیرد.</p>
+<h2><strong>۱۷. سؤالات سناریومحور (Scenario Questions)</strong></h2>
+<h3><strong>سناریو ۱: از کار افتادن Node دارای SSD</strong></h3>
+<p>یک Deployment با سه Replica دارید که NodeSelector آن به شکل زیر تنظیم شده است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>nodeSelector:
+  disk: ssd
+</code></pre>
+</div>
+<p>یکی از سه Node دارای Label مربوط به SSD از کار می‌افتد.</p>
+<p>چه اتفاقی برای Podها می‌افتد؟</p>
+<p><strong>پاسخ:</strong></p>
+<p>Podهای موجود روی Node ازکارافتاده به وضعیت Pending می‌روند.</p>
+<p>دو Pod دیگر که روی Nodeهای سالم هستند، به اجرای خود ادامه می‌دهند.</p>
+<p>Podهای ناموفق نمی‌توانند روی Nodeهای دیگر اجرا شوند، زیرا آن Nodeها Label زیر را ندارند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>disk=ssd
+</code></pre>
+</div>
+<p>این مثال نشان می‌دهد چرا ایجاد محدودیت‌های بیش‌ازحد خطرناک است.</p>
+<h3><strong>سناریو ۲: آماده‌سازی Node برای تعمیر و نگهداری</strong></h3>
+<p>شما باید یک Node را برای انجام عملیات تعمیر و نگهداری (Maintenance) از سرویس خارج کنید.</p>
+<p>چگونه مانع زمان‌بندی Podهای جدید روی آن می‌شوید؟</p>
+<p><strong>پاسخ:</strong></p>
+<p>یک Taint به Node اضافه می‌کنم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes &lt;node&gt; maintenance=true:NoSchedule
+</code></pre>
+</div>
+<p>Podهای موجود به اجرای خود ادامه می‌دهند.</p>
+<p>اما Podهای جدیدی که Toleration مناسب ندارند، روی این Node زمان‌بندی نمی‌شوند.</p>
+<p>پس از پایان عملیات تعمیر و نگهداری، Taint را حذف می‌کنم.</p>
+<h3><strong>سناریو ۳: پروژه کوچک – Node اختصاصی (Dedicated Node)</strong></h3>
+<p>یک Worker Node را با دستور زیر Taint کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes kind-worker dedicated=special:NoSchedule
+</code></pre>
+</div>
+<p>سپس:</p>
+<ol>
+<li>یک Pod بدون Toleration ایجاد کنید.</li>
+<li>بررسی کنید که Pod روی Worker Node دیگر اجرا شود.</li>
+<li>یک Pod دوم با Toleration مربوط به <code>dedicated=special</code> ایجاد کنید.</li>
+<li>بررسی کنید که Pod دوم روی Node دارای Taint اجرا شود.</li>
+<li>در پایان Taint را حذف کنید.</li>
+</ol>
+<h2><strong>۱۸. آزمون (Quiz)</strong></h2>
+<h3><strong>سؤال ۱: nodeSelector چه کاری انجام می‌دهد؟</strong></h3>
+<p>A. Podها را از یک Node دور می‌کند.</p>
+<p>B. Pod را به سمت Node دارای Label منطبق هدایت می‌کند.</p>
+<p>C. مصرف CPU را محدود می‌کند.</p>
+<p>D. یک Node جدید ایجاد می‌کند.</p>
+<h3><strong>سؤال ۲: اثر Taint با نوع NoSchedule چیست؟</strong></h3>
+<p>A. Podهای موجود از Node خارج می‌شوند.</p>
+<p>B. Podهای جدید بدون Toleration روی Node زمان‌بندی نمی‌شوند.</p>
+<p>C. Node خاموش می‌شود.</p>
+<p>D. Node به حالت Cordoned درمی‌آید.</p>
+<h3><strong>سؤال ۳: اگر یک Pod دارای NodeSelector باشد که Label موردنظر آن وجود ندارد، چه اتفاقی می‌افتد؟</strong></h3>
+<p>A. Pod روی یک Node تصادفی اجرا می‌شود.</p>
+<p>B. Pod در وضعیت Pending باقی می‌ماند.</p>
+<p>C. Pod روی Control Plane اجرا می‌شود.</p>
+<p>D. Pod با خطای Error متوقف می‌شود.</p>
+<h3><strong>سؤال ۴: چگونه یک Taint را از Node حذف می‌کنید؟</strong></h3>
+<p>A.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes &lt;node&gt; &lt;key&gt;-
+</code></pre>
+</div>
+<p>B.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl untaint nodes &lt;node&gt; &lt;key&gt;
+</code></pre>
+</div>
+<p>C.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl delete taint &lt;node&gt; &lt;key&gt;
+</code></pre>
+</div>
+<p>D.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl label nodes &lt;node&gt; &lt;key&gt;-
+</code></pre>
+</div>
+<h3><strong>سؤال ۵: چرا Nodeهای Control Plane به‌صورت پیش‌فرض Taint دارند؟</strong></h3>
+<p>A. برای صرفه‌جویی در منابع.</p>
+<p>B. برای جلوگیری از اجرای برنامه‌های کاربران روی آن‌ها.</p>
+<p>C. برای بهبود عملکرد.</p>
+<p>D. برای فعال‌کردن Monitoring.</p>
+<p><strong>پاسخ‌های صحیح:</strong></p>
+<table>
+<thead>
+<tr>
+<th>سؤال</th>
+<th>پاسخ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>۱</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۲</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۳</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۴</td>
+<td>A</td>
+</tr>
+<tr>
+<td>۵</td>
+<td>B</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۹. مرور درس (Revision)</strong></h2>
+<h3><strong>مرور یک‌دقیقه‌ای</strong></h3>
+<ul>
+<li><code>kube-scheduler</code> با استفاده از دو مرحله Filtering و Scoring تصمیم می‌گیرد یک Pod روی کدام Node اجرا شود.</li>
+<li><code>nodeSelector</code> اجرای Pod را به Nodeهایی که دارای Label مشخصی هستند محدود می‌کند.</li>
+<li><code>Taints</code>، Podها را از یک Node دور می‌کنند.</li>
+<li><code>Tolerations</code> به Pod اجازه می‌دهند Taintها را تحمل کنند.</li>
+<li>اگر Pod قابل زمان‌بندی نباشد، در وضعیت Pending باقی می‌ماند و Scheduler یک رویداد FailedScheduling ثبت می‌کند که دلیل مشکل را توضیح می‌دهد.</li>
+</ul>
+<h3><strong>ترفندهای به‌خاطرسپاری (Memory Trick)</strong></h3>
+<ul>
+<li><strong>nodeSelector:</strong> مانند کارت VIP است؛ «من فقط وارد اتاق‌هایی می‌شوم که برچسب VIP دارند.»</li>
+<li><strong>Taint:</strong> مانند تابلوی «ورود ممنوع» روی در یک Node است.</li>
+<li><strong>Toleration:</strong> مانند کلیدی است که اجازه می‌دهد تابلوی «ورود ممنوع» را نادیده بگیرید.</li>
+</ul>
+<h3><strong>نکات کلیدی</strong></h3>
+<table>
+<thead>
+<tr>
+<th>مفهوم</th>
+<th>معنی</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nodeSelector</td>
+<td>Pod یک Label مشخص را درخواست می‌کند.</td>
+</tr>
+<tr>
+<td>Taint</td>
+<td>Node می‌گوید: «دور بمان!»</td>
+</tr>
+<tr>
+<td>Toleration</td>
+<td>Pod می‌گوید: «من اجازه ورود دارم.»</td>
+</tr>
+<tr>
+<td>FailedScheduling</td>
+<td>Pod در وضعیت Pending باقی می‌ماند.</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۲۰. برگه تقلب (Cheat Sheet)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>دستور</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl label nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;</code></td>
+<td>اضافه‌کردن Label به Node</td>
+</tr>
+<tr>
+<td><code>kubectl label nodes &lt;node&gt; &lt;key&gt;-</code></td>
+<td>حذف Label از Node</td>
+</tr>
+<tr>
+<td><code>kubectl get nodes --show-labels</code></td>
+<td>نمایش تمام Labelهای Nodeها</td>
+</tr>
+<tr>
+<td><code>kubectl taint nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;:NoSchedule</code></td>
+<td>اضافه‌کردن Taint به Node</td>
+</tr>
+<tr>
+<td><code>kubectl taint nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;:NoSchedule-</code></td>
+<td>حذف Taint از Node</td>
+</tr>
+<tr>
+<td><code>kubectl describe pod &lt;name&gt;</code></td>
+<td>بررسی رویدادهای FailedScheduling</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۲۱. منابع (References)</strong></h2>
+<ul>
+<li>مستندات Kubernetes: Assigning Pods to Nodes</li>
+<li>مستندات Kubernetes: Taints and Tolerations</li>
+<li>مستندات Kubernetes: Node Affinity</li>
+<li>مستندات Kubernetes: kube-scheduler</li>
+<li>مستندات Kubernetes: Descheduler</li>
+</ul>
+<h2><strong>۲۲. نمودارهای مستقل (Standalone Diagrams)</strong></h2>
+<p>برای مشاهده نمودارهای ASCII بزرگ‌تر و قابل استفاده مجدد، فایل‌های زیر را بررسی کنید:</p>
+<ul>
+<li><code>02-architecture-control-plane-worker.txt</code> – معماری Control Plane و Worker</li>
+<li><code>control-plane-architecture.txt</code> – معماری Control Plane</li>
+</ul>
+<h2><strong>۲۳. درس‌های مرتبط (Related Lessons)</strong></h2>
+<ul>
+<li><strong>درس ۱:</strong> ساختار داخلی Container؛ شامل Containerها، Namespaceها و cgroups.</li>
+<li><strong>ماژول ۰۲ – Architecture Index:</strong> مروری بر اجزای Control Plane و Worker Node.</li>
+<li><strong>درس ۶:</strong> Pods، ReplicaSets و Deployments؛ نحوه عملکرد Podها.</li>
+<li><strong>درس ۸:</strong> StatefulSets؛ برای برنامه‌های Stateful که به هویت پایدار نیاز دارند.</li>
+<li><strong>ماژول ۱۲ – Production:</strong> سخت‌سازی محیط Production و برنامه‌ریزی ظرفیت.</li>
+</ul>
+<h2><strong>۲۴. درس بعدی (Coming Next)</strong></h2>
+<p>حالا که با نحوه زمان‌بندی Podها توسط Scheduler آشنا شدید، در درس بعدی با Kubernetes API و Controllerها آشنا خواهید شد.</p>
+<p>در آن درس یاد می‌گیرید که Control Plane چگونه تغییرات را زیر نظر می‌گیرد و وضعیت واقعی کلاستر را با وضعیت مطلوب (Desired State) هماهنگ می‌کند.</p>
+<p><strong>پایان درس ۳</strong></p>
+</div>
 <!-- SOURCE: 2.r10002.md -->
 <h1>File: 2.r10002.md</h1>
 <h1>Location: pragraming\spring\springSecurity\interView</h1>
@@ -2075,6 +3231,7 @@ tags: [kubernetes, fundamentals, namespaces, contexts, resourcequotas, limitrang
 <h3>Why Kubernetes Was Designed That Way</h3>
 <p>Kubernetes was designed to support multi-tenancy. Namespaces allow multiple teams or environments to share a single cluster. ResourceQuotas ensure fair resource allocation. Contexts make it easy for engineers to work in the correct namespace without accidental cross-namespace operations.</p>
 <h2>Architecture</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>[ Cluster ]
    |
    +---&gt; [ Namespace: team-a ] (Quota: 2 CPU)
@@ -2083,8 +3240,9 @@ tags: [kubernetes, fundamentals, namespaces, contexts, resourcequotas, limitrang
    |       +-&gt; [ Pod 3 (Req: 1 CPU) ] ---&gt; API Server: &quot;Forbidden! Quota Exceeded!&quot;
    |
    +---&gt; [ Namespace: team-b ] (Quota: 5 CPU)
-           +-&gt; [ Pod 1 (Req: 2 CPU) ]
+  +-&gt; [ Pod 1 (Req: 2 CPU) ]
 </code></pre>
+</div>
 <h3>Terminology</h3>
 <table>
 <thead>
@@ -2217,27 +3375,34 @@ tags: [kubernetes, fundamentals, namespaces, contexts, resourcequotas, limitrang
 </table>
 <h2>ASCII Diagrams</h2>
 <p>Mental Model: A Namespace is a room in a house. A ResourceQuota is the circuit breaker for that room. A Context is your habit of always walking into the living room first when you get home.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>[ kubectl config use-context alpha-context ]
-      |
-      v (Sets default namespace to team-alpha)
+   |
+   v (Sets default namespace to team-alpha)
 [ kubectl get pods ] -&gt; (Queries API Server for team-alpha pods only)
 </code></pre>
+</div>
 <h2>Hands-on</h2>
 <h3>Objective</h3>
 <p>Create a Namespace, lock it down with a ResourceQuota, set up a Context, and then try to exceed the quota.</p>
 <h3>Step 1: Create a Namespace and Context</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl create namespace team-alpha
 
 kubectl config set-context alpha-context --namespace=team-alpha --cluster=kind-$(kind get clusters) --user=kind-$(kind get clusters)
 kubectl config use-context alpha-context
 </code></pre>
+</div>
 <p>Verify it worked:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl config current-context
 kubectl get pods
 </code></pre>
+</div>
 <p>(It should say <code>alpha-context</code> and <code>No resources found in team-alpha namespace.</code>)</p>
 <h3>Step 2: Apply a ResourceQuota</h3>
 <p>Create <code>quota.yaml</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-yaml">apiVersion: v1
 kind: ResourceQuota
 metadata:
@@ -2245,30 +3410,39 @@ metadata:
   namespace: team-alpha
 spec:
   hard:
-    requests.cpu: &quot;1&quot;
-    requests.memory: 1Gi
-    limits.cpu: &quot;2&quot;
-    limits.memory: 2Gi
+ requests.cpu: &quot;1&quot;
+ requests.memory: 1Gi
+ limits.cpu: &quot;2&quot;
+ limits.memory: 2Gi
 </code></pre>
+</div>
 <p><strong>Field Explanation:</strong></p>
 <ul>
 <li><code>hard</code>: The hard limits for the namespace.</li>
 <li><code>requests.cpu</code>: The sum of all Pod CPU requests in this namespace cannot exceed 1 core.</li>
 </ul>
 <p>Apply it:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl apply -f quota.yaml
 </code></pre>
+</div>
 <h3>Step 3: Test the Quota (The Good)</h3>
 <p>Deploy a Pod that requests 500m (half a CPU):</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl run good-pod --image=nginx:alpine --requests=&quot;cpu=500m,memory=256Mi&quot; --limits=&quot;cpu=1,memory=512Mi&quot;
 </code></pre>
+</div>
 <p>Verify it's running:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pods
 </code></pre>
+</div>
 <h3>Step 4: Break Things on Purpose</h3>
 <p>Try to deploy a second Pod that requests 1 full CPU:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl run bad-pod --image=nginx:alpine --requests=&quot;cpu=1,memory=256Mi&quot; --limits=&quot;cpu=1,memory=512Mi&quot;
 </code></pre>
+</div>
 <p><strong>Your Task:</strong></p>
 <ul>
 <li>What happened when you tried to run the <code>bad-pod</code> command? Did it give you an error in the terminal immediately, or did it hang?</li>
@@ -2277,11 +3451,14 @@ spec:
 </ul>
 <p>(Answer: 1. It gave an error immediately: <code>Error from server (Forbidden): pods &quot;bad-pod&quot; is forbidden: exceeded quota</code>. 2. No, it does not exist. 3. It was rejected at the API Server's Admission Control phase. The request was never saved to etcd, so the Scheduler and Kubelet never saw it).</p>
 <h3>Step 5: Cleanup</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl config use-context kind-$(kind get clusters)
 kubectl delete namespace team-alpha
 kubectl config delete-context alpha-context
 </code></pre>
+</div>
 <h2>Commands</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash"># Creates a namespace
 kubectl create namespace &lt;name&gt;
 
@@ -2303,7 +3480,9 @@ kubectl get ns
 # Lists all contexts
 kubectl config get-contexts
 </code></pre>
+</div>
 <h2>YAML Explanation</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-yaml">apiVersion: v1
 kind: ResourceQuota
 metadata:
@@ -2311,11 +3490,12 @@ metadata:
   namespace: team-alpha
 spec:
   hard:
-    requests.cpu: &quot;1&quot;
-    requests.memory: 1Gi
-    limits.cpu: &quot;2&quot;
-    limits.memory: 2Gi
+ requests.cpu: &quot;1&quot;
+ requests.memory: 1Gi
+ limits.cpu: &quot;2&quot;
+ limits.memory: 2Gi
 </code></pre>
+</div>
 <h3>Field-by-Field Explanation</h3>
 <ul>
 <li><code>metadata.namespace</code>: The namespace this quota applies to.</li>
@@ -2391,19 +3571,25 @@ spec:
 <h2>Troubleshooting</h2>
 <p><strong>Symptom: <code>Error from server (Forbidden): exceeded quota</code></strong></p>
 <p>Cause: Pod requests exceed namespace quota.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl describe quota -n &lt;namespace&gt;
 </code></pre>
+</div>
 <p>Fix: Either increase the namespace quota, or lower the requests on your new Deployment.</p>
 <p><strong>Symptom: Pod not showing up in <code>kubectl get pods</code></strong></p>
 <p>Cause: Wrong context or namespace.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl config current-context
 kubectl get pods -n &lt;namespace&gt;
 </code></pre>
+</div>
 <p>Fix: Switch to the correct context with <code>kubectl config use-context &lt;name&gt;</code>.</p>
 <p><strong>Symptom: Namespace deletion hangs</strong></p>
 <p>Cause: Resources still exist in the namespace.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get all -n &lt;namespace&gt;
 </code></pre>
+</div>
 <p>Fix: Delete all resources in the namespace first, then delete the namespace.</p>
 <h2>Interview Questions</h2>
 <p><strong>Q: What is a Kubernetes Namespace?</strong></p>
@@ -2549,6 +3735,896 @@ kubectl get pods -n &lt;namespace&gt;
 </ul>
 <h2>Coming Next</h2>
 <p>Now that you understand Namespaces and Contexts, the next lesson covers core Kubernetes concepts and vocabulary.</p>
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<h1><strong>درس ۲۳ – Namespaceها و Contextها در Kubernetes</strong></h1>
+<h2><strong>فهرست مطالب</strong></h2>
+<ol>
+<li>اهداف یادگیری</li>
+<li>پیش‌نیازها</li>
+<li>انگیزه و کاربرد در دنیای واقعی</li>
+<li>مفاهیم اصلی</li>
+<li>معماری</li>
+<li>نمودارهای ASCII</li>
+<li>تمرین عملی (Hands-on)</li>
+<li>دستورات</li>
+<li>توضیح فایل YAML</li>
+<li>نکات محیط Production</li>
+<li>بهترین روش‌ها</li>
+<li>اشتباهات رایج</li>
+<li>عیب‌یابی</li>
+<li>سؤالات مصاحبه</li>
+<li>سؤالات سناریومحور</li>
+<li>آزمون</li>
+<li>مرور درس</li>
+<li>برگه تقلب (Cheat Sheet)</li>
+<li>منابع</li>
+<li>درس‌های مرتبط</li>
+<li>درس بعدی</li>
+</ol>
+<h2><strong>۱. اهداف یادگیری (Learning Objectives)</strong></h2>
+<p>در پایان این درس، قادر خواهید بود:</p>
+<ul>
+<li>مفهوم Namespace و نحوه ایجاد جداسازی منطقی منابع را توضیح دهید.</li>
+<li>با استفاده از ResourceQuota مانع مصرف تمام منابع کلاستر توسط یک تیم شوید.</li>
+<li>مفهوم Context را توضیح دهید و از فایل kubeconfig برای جابه‌جایی آسان بین Namespaceها استفاده کنید.</li>
+<li>توضیح دهید که Admission Controller در API Server چگونه محدودیت‌های سهمیه منابع (Quota) را اعمال می‌کند.</li>
+</ul>
+<h2><strong>۲. پیش‌نیازها (Prerequisites)</strong></h2>
+<ul>
+<li>تکمیل درس‌های ۱ تا ۲۲</li>
+<li>داشتن یک کلاستر در حال اجرا از نوع kind</li>
+<li>نصب و پیکربندی kubectl</li>
+</ul>
+<h2><strong>۳. انگیزه و کاربرد در دنیای واقعی (Real-world Motivation)</strong></h2>
+<h3><strong>مشکل همسایه پرمصرف (Noisy Neighbor) و میز شلوغ</strong></h3>
+<p>فرض کنید یک کلاستر Kubernetes دارید که ۱۰۰ میکروسرویس مختلف دارد و همه آن‌ها در Namespace پیش‌فرض (<code>default</code>) مستقر شده‌اند.</p>
+<p>وقتی دستور زیر را اجرا می‌کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pods
+</code></pre>
+</div>
+<p>با فهرست بزرگی از ۱۰۰ Pod مواجه می‌شوید و نمی‌توانید تشخیص دهید کدام Pod متعلق به تیم Frontend و کدام متعلق به تیم Billing است.</p>
+<p>از طرف دیگر، تیم Data Science یک پردازش سنگین یادگیری ماشین اجرا می‌کند که به‌اشتباه ۱۰۰ درصد CPU کلاستر را مصرف می‌کند. در نتیجه، سرورهای وب تیم Frontend به دلیل نبود منابع کافی از کار می‌افتند.</p>
+<h3><strong>چرا Namespace و ResourceQuota ایجاد شدند؟</strong></h3>
+<p>Kubernetes برای پشتیبانی از چندمستاجری (Multi-tenancy) در یک کلاستر، به راهکاری نیاز داشت.</p>
+<ul>
+<li><strong>Namespace:</strong> منابع را به‌صورت منطقی گروه‌بندی می‌کند.</li>
+<li><strong>ResourceQuota:</strong> تضمین می‌کند یک تیم نتواند تمام منابع را مصرف کند و باعث محرومیت سایر تیم‌ها شود.</li>
+<li><strong>Context:</strong> به مهندسان اجازه می‌دهد تمرکز خود را روی یک Namespace مشخص قرار دهند تا دستورات را به‌اشتباه در محیط دیگری اجرا نکنند.</li>
+</ul>
+<h3><strong>مثال از شرکت‌های واقعی</strong></h3>
+<p><strong>شرکت‌های SaaS:</strong></p>
+<p>بسیاری از شرکت‌های SaaS به هر مشتری سازمانی یک Namespace اختصاص می‌دهند.</p>
+<p>برای مثال:</p>
+<ul>
+<li>مشتری A دارای Namespace با نام <code>tenant-a</code> است.</li>
+<li>مشتری B دارای Namespace با نام <code>tenant-b</code> است.</li>
+</ul>
+<p>برای مشتری A یک ResourceQuota تعریف می‌کنند تا حداکثر بتواند از ۱۰ CPU استفاده کند.</p>
+<p>همچنین با استفاده از RBAC دسترسی‌ها را محدود می‌کنند، به‌طوری‌که کاربران مشتری A حتی نتوانند منابع Namespace مشتری B را مشاهده کنند.</p>
+<p>با این روش می‌توانند ۱۰۰ مشتری را روی یک کلاستر بزرگ اجرا کنند، بدون اینکه مجبور باشند ۱۰۰ کلاستر مجزا خریداری کنند.</p>
+<h2><strong>۴. مفاهیم اصلی (Core Concepts)</strong></h2>
+<h3><strong>توضیح ساده؛ مثل اینکه بخواهیم برای یک کودک ۱۲ ساله توضیح دهیم</strong></h3>
+<p>یک ساختمان اداری بزرگ را تصور کنید:</p>
+<ul>
+<li>ساختمان همان Cluster است.</li>
+<li>هر طبقه یک Namespace است.</li>
+<li>تیم Frontend در طبقه اول قرار دارد.</li>
+<li>تیم Backend در طبقه دوم قرار دارد.</li>
+<li>هر تیم فضای کاری خودش را دارد و میزهای تیم دیگر متعلق به او نیستند. (میزها همان Podها هستند.)</li>
+</ul>
+<p><strong>ResourceQuota</strong> مانند مدیر ساختمان است که به هر طبقه می‌گوید:</p>
+<p>«شما فقط اجازه دارید از ۱۰۰ آمپر برق استفاده کنید. اگر بخواهید کامپیوترهای بیشتری به برق وصل کنید و از حد مجاز عبور کنید، فیوز برق قطع می‌شود.»</p>
+<p><strong>Context</strong> مانند کارت ورود شماست. این کارت طوری تنظیم شده که آسانسور را مستقیماً به طبقه موردنظر شما ببرد و لازم نباشد هر روز مقصد را دوباره انتخاب کنید.</p>
+<h3><strong>توضیح در سطح یک مهندس Junior</strong></h3>
+<p>Namespace روشی برای گروه‌بندی منابع در Kubernetes است.</p>
+<p>برای مثال، می‌توانید دو Pod با نام یکسان <code>api-server</code> داشته باشید:</p>
+<ul>
+<li>یکی در Namespace به نام <code>dev</code></li>
+<li>دیگری در Namespace به نام <code>prod</code></li>
+</ul>
+<p>این دو با یکدیگر تداخل ندارند.</p>
+<p><strong>ResourceQuota:</strong> سیاستی است که روی یک Namespace اعمال می‌شود و مجموع CPU یا RAM مصرفی آن را محدود می‌کند.</p>
+<p><strong>Context:</strong> تنظیمی در فایل <code>kubeconfig</code> است که Namespace پیش‌فرض شما را تغییر می‌دهد؛ بنابراین لازم نیست در تمام دستورات خود <code>-n dev</code> را وارد کنید.</p>
+<h3><strong>توضیح فنی (Technical Explanation)</strong></h3>
+<p><strong>Namespace:</strong></p>
+<p>یک شیء اصلی در Kubernetes است. هنگامی که دستور زیر را اجرا می‌کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pods
+</code></pre>
+</div>
+<p>API Server نتایج را بر اساس Namespace موجود در Context فعلی شما فیلتر می‌کند.</p>
+<p><strong>ResourceQuota:</strong></p>
+<p>توسط ResourceQuota Admission Controller اعمال می‌شود.</p>
+<p>هنگامی که یک Pod ایجاد می‌شود، API Server درخواست را دریافت و بررسی می‌کند که آیا اضافه‌شدن منابع درخواستی آن باعث عبور از سهمیه Namespace می‌شود یا خیر.</p>
+<p>اگر از سهمیه عبور کند، API Server درخواست را با خطای زیر رد می‌کند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>403 Forbidden
+</code></pre>
+</div>
+<p><strong>Context:</strong></p>
+<p>یک مجموعه سه‌تایی از اطلاعات زیر است که در فایل kubeconfig ذخیره می‌شود:</p>
+<ul>
+<li>Cluster</li>
+<li>User</li>
+<li>Namespace</li>
+</ul>
+<p>با اجرای دستور زیر، Context فعال تغییر می‌کند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl config use-context &lt;name&gt;
+</code></pre>
+</div>
+<h3><strong>Kubernetes در داخل چگونه این کار را انجام می‌دهد؟</strong></h3>
+<p>Namespace در واقع به‌صورت یک رشته در فیلد زیر ذخیره می‌شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>metadata:
+  namespace: team-alpha
+</code></pre>
+</div>
+<p>کنترل‌کننده ResourceQuota در پس‌زمینه اجرا می‌شود و به‌صورت مداوم میزان مصرف منابع را با سهمیه‌های تعریف‌شده بررسی می‌کند.</p>
+<p>اما اعمال واقعی محدودیت به‌صورت هم‌زمان (Synchronous) در مرحله Admission مربوط به API Server و هنگام ایجاد شیء انجام می‌شود.</p>
+<h3><strong>چرا Kubernetes به این شکل طراحی شده است؟</strong></h3>
+<p>Kubernetes برای پشتیبانی از Multi-tenancy طراحی شده است.</p>
+<ul>
+<li>Namespace اجازه می‌دهد چندین تیم یا محیط کاری از یک کلاستر مشترک استفاده کنند.</li>
+<li>ResourceQuota تخصیص منصفانه منابع را تضمین می‌کند.</li>
+<li>Context باعث می‌شود مهندسان به‌راحتی در Namespace صحیح کار کنند و از اجرای تصادفی دستورات در محیط‌های دیگر جلوگیری شود.</li>
+</ul>
+<h2><strong>۵. معماری (Architecture)</strong></h2>
+<p>ساختار زیر را در نظر بگیرید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ Cluster ]
+   |
+   +---&gt; [ Namespace: team-a ] (Quota: 2 CPU)
+   |       |
+   |       +-&gt; [ Pod 1 (Req: 1 CPU) ]
+   |       |
+   |       +-&gt; [ Pod 2 (Req: 1 CPU) ]
+   |       |
+   |       +-&gt; [ Pod 3 (Req: 1 CPU) ]
+   |                 |
+   |                 +---&gt; API Server:
+   |                       &quot;Forbidden! Quota Exceeded!&quot;
+   |
+   +---&gt; [ Namespace: team-b ] (Quota: 5 CPU)
+  |
+  +-&gt; [ Pod 1 (Req: 2 CPU) ]
+</code></pre>
+</div>
+<p>در این مثال، تیم A فقط اجازه مصرف ۲ CPU را دارد. بنابراین Pod سوم به دلیل عبور از سهمیه پذیرفته نمی‌شود.</p>
+<h3><strong>اصطلاحات مهم (Terminology)</strong></h3>
+<table>
+<thead>
+<tr>
+<th>اصطلاح</th>
+<th>تعریف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Namespace</td>
+<td>یک بخش‌بندی منطقی از کلاستر برای گروه‌بندی و جداسازی منابع</td>
+</tr>
+<tr>
+<td>ResourceQuota</td>
+<td>شیئی که مجموع مصرف منابع در یک Namespace را محدود می‌کند</td>
+</tr>
+<tr>
+<td>LimitRange</td>
+<td>شیئی که حداقل، حداکثر و مقادیر پیش‌فرض منابع را برای Podهای منفرد تعیین می‌کند</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>یک ورودی در kubeconfig که کاربر را به یک کلاستر و Namespace متصل می‌کند</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>نحوه عملکرد داخلی (How It Works Internally)</strong></h3>
+<p>مراحل زیر را در نظر بگیرید:</p>
+<ol>
+<li>یک Namespace با نام <code>team-alpha</code> ایجاد می‌کنید.</li>
+<li>یک ResourceQuota در این Namespace تعریف می‌کنید که CPU را به یک هسته محدود می‌کند.</li>
+<li>دستورات زیر را اجرا می‌کنید:</li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl create namespace team-alpha
+kubectl apply -f quota.yaml
+</code></pre>
+</div>
+<ol start="4">
+<li>یک Pod در Namespace مربوط به <code>team-alpha</code> ایجاد می‌کنید که 500m CPU درخواست می‌کند.</li>
+<li>Admission Controller سهمیه را بررسی می‌کند:</li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>500m (مصرف موجود) + 500m (مصرف جدید) = 1000m
+</code></pre>
+</div>
+<p>این مقدار دقیقاً برابر با یک هسته CPU است؛ بنابراین Pod اجازه اجرا می‌گیرد.</p>
+<ol start="6">
+<li>حالا یک Pod دوم ایجاد می‌کنید که یک CPU کامل درخواست می‌کند.</li>
+<li>Admission Controller دوباره محاسبه می‌کند:</li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>500m (مصرف موجود) + 1000m (مصرف جدید) = 1500m
+</code></pre>
+</div>
+<p>این مقدار از محدودیت 1000m بیشتر است.</p>
+<p>در نتیجه، API Server بلافاصله خطای زیر را برمی‌گرداند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>403 Forbidden: exceeded quota
+</code></pre>
+</div>
+<p>Pod اصلاً در etcd ذخیره نمی‌شود.</p>
+<h3><strong>گردش کار مرحله‌به‌مرحله (Step-by-Step Workflow)</strong></h3>
+<ol>
+<li>مدیر سیستم یک Namespace ایجاد می‌کند.</li>
+<li>مدیر سیستم یک ResourceQuota برای آن Namespace تعریف می‌کند.</li>
+<li>مدیر سیستم یک Context ایجاد می‌کند که به آن Namespace اشاره دارد.</li>
+<li>توسعه‌دهنده Context مربوطه را فعال می‌کند.</li>
+<li>توسعه‌دهنده Podها را Deploy می‌کند.</li>
+</ol>
+<p>اگر مصرف منابع از سهمیه تعیین‌شده بیشتر شود، API Server درخواست را رد می‌کند.</p>
+<h3><strong>چرخه عمر (Lifecycle)</strong></h3>
+<table>
+<thead>
+<tr>
+<th>وضعیت</th>
+<th>توضیح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creation</td>
+<td>Namespace ایجاد می‌شود و تا زمانی که صراحتاً حذف نشود باقی می‌ماند.</td>
+</tr>
+<tr>
+<td>Deletion</td>
+<td>با حذف Namespace، تمام منابع داخل آن نیز حذف می‌شوند. این کار بسیار خطرناک است.</td>
+</tr>
+<tr>
+<td>Quota Enforcement</td>
+<td>محدودیت‌ها به‌صورت مداوم اعمال می‌شوند. اگر سهمیه را کمتر از میزان مصرف فعلی کاهش دهید، Podهای موجود حذف نمی‌شوند؛ اما Pod جدید نمی‌تواند ایجاد شود.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>منابعی که دارای Namespace هستند یا نیستند</strong></h3>
+<table>
+<thead>
+<tr>
+<th>نوع منبع</th>
+<th>دارای Namespace؟</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pods</td>
+<td>بله</td>
+<td><code>kubectl get pods -n default</code></td>
+</tr>
+<tr>
+<td>Services</td>
+<td>بله</td>
+<td><code>kubectl get svc -n kube-system</code></td>
+</tr>
+<tr>
+<td>Deployments</td>
+<td>بله</td>
+<td><code>kubectl get deploy -n prod</code></td>
+</tr>
+<tr>
+<td>Nodes</td>
+<td>خیر</td>
+<td><code>kubectl get nodes</code></td>
+</tr>
+<tr>
+<td>PersistentVolumes</td>
+<td>خیر</td>
+<td><code>kubectl get pv</code></td>
+</tr>
+<tr>
+<td>StorageClasses</td>
+<td>خیر</td>
+<td><code>kubectl get sc</code></td>
+</tr>
+</tbody>
+</table>
+<p>سه مورد آخر در سطح کل کلاستر (Cluster-scoped) قرار دارند.</p>
+<h3><strong>باورهای اشتباه رایج (Common Myths)</strong></h3>
+<p><strong>باور اشتباه اول:</strong></p>
+<p>«Namespace به‌صورت پیش‌فرض جداسازی شبکه ایجاد می‌کند.»</p>
+<p>نادرست</p>
+<p>Namespace فقط یک گروه‌بندی منطقی است و مرز امنیتی شبکه محسوب نمی‌شود.</p>
+<p>به‌صورت پیش‌فرض، Pod در Namespace شماره X می‌تواند Pod در Namespace شماره Y را Ping کند.</p>
+<p>برای ایجاد محدودیت شبکه باید از <code>NetworkPolicy</code> استفاده کنید.</p>
+<p><strong>باور اشتباه دوم:</strong></p>
+<p>«ResourceQuota میزان CPU مصرفی یک Pod را محدود می‌کند.»</p>
+<p>نادرست</p>
+<p>ResourceQuota مجموع درخواست منابع (Requests) تمام Podهای یک Namespace را محدود می‌کند.</p>
+<p>برای محدودکردن منابع یک Pod به‌صورت جداگانه باید از <code>resources.limits</code> استفاده کنید.</p>
+<h2><strong>۶. نمودارهای ASCII</strong></h2>
+<h3><strong>مدل ذهنی</strong></h3>
+<ul>
+<li>Namespace مانند یک اتاق در خانه است.</li>
+<li>ResourceQuota مانند فیوز برق آن اتاق است.</li>
+<li>Context مانند عادتی است که باعث می‌شود همیشه هنگام ورود به خانه ابتدا وارد اتاق نشیمن شوید.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ kubectl config use-context alpha-context ]
+   |
+   |
+   v
+   (Sets default namespace to team-alpha)
+   |
+   v
+ [ kubectl get pods ]
+   |
+   v
+ (Queries API Server for team-alpha pods only)
+</code></pre>
+</div>
+<p>با فعال‌کردن Context، Namespace پیش‌فرض روی <code>team-alpha</code> قرار می‌گیرد و دستور <code>kubectl get pods</code> فقط Podهای همان Namespace را نمایش می‌دهد.</p>
+<h2><strong>۷. تمرین عملی (Hands-on)</strong></h2>
+<h3><strong>هدف</strong></h3>
+<p>در این تمرین می‌خواهیم:</p>
+<ul>
+<li>یک Namespace ایجاد کنیم.</li>
+<li>با ResourceQuota محدودیت منابع ایجاد کنیم.</li>
+<li>یک Context تنظیم کنیم.</li>
+<li>عمداً تلاش کنیم از سهمیه منابع عبور کنیم.</li>
+</ul>
+<h3><strong>مرحله اول: ایجاد Namespace و Context</strong></h3>
+<p>ابتدا Namespace را ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl create namespace team-alpha
+</code></pre>
+</div>
+<p>سپس Context را ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl config set-context alpha-context \
+  --namespace=team-alpha \
+  --cluster=kind-$(kind get clusters) \
+  --user=kind-$(kind get clusters)
+</code></pre>
+</div>
+<p>حالا Context را فعال کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl config use-context alpha-context
+</code></pre>
+</div>
+<p>برای اطمینان از عملکرد صحیح، دستورات زیر را اجرا کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl config current-context
+kubectl get pods
+</code></pre>
+</div>
+<p>خروجی مورد انتظار:</p>
+<ul>
+<li>Context فعلی باید <code>alpha-context</code> باشد.</li>
+<li>پیامی مشابه <code>No resources found in team-alpha namespace</code> نمایش داده شود.</li>
+</ul>
+<h3><strong>مرحله دوم: اعمال ResourceQuota</strong></h3>
+<p>فایلی با نام <code>quota.yaml</code> ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: compute-quota
+  namespace: team-alpha
+spec:
+  hard:
+ requests.cpu: &quot;1&quot;
+ requests.memory: 1Gi
+ limits.cpu: &quot;2&quot;
+ limits.memory: 2Gi
+</code></pre>
+</div>
+<p><strong>توضیح فیلدها:</strong></p>
+<ul>
+<li><code>hard</code>: محدودیت‌های سخت‌گیرانه منابع برای Namespace.</li>
+<li><code>requests.cpu</code>: مجموع CPU درخواستی تمام Podهای این Namespace نمی‌تواند از یک هسته بیشتر شود.</li>
+</ul>
+<p>فایل را اعمال کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl apply -f quota.yaml
+</code></pre>
+</div>
+<h3><strong>مرحله سوم: آزمایش Quota (حالت موفق)</strong></h3>
+<p>یک Pod ایجاد کنید که نصف CPU را درخواست کند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl run good-pod \
+  --image=nginx:alpine \
+  --requests=&quot;cpu=500m,memory=256Mi&quot; \
+  --limits=&quot;cpu=1,memory=512Mi&quot;
+</code></pre>
+</div>
+<p>برای بررسی وضعیت آن:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pods
+</code></pre>
+</div>
+<h3><strong>مرحله چهارم: عمداً سیستم را با خطا مواجه کنید</strong></h3>
+<p>حالا تلاش کنید یک Pod دوم ایجاد کنید که یک CPU کامل درخواست کند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl run bad-pod \
+  --image=nginx:alpine \
+  --requests=&quot;cpu=1,memory=256Mi&quot; \
+  --limits=&quot;cpu=1,memory=512Mi&quot;
+</code></pre>
+</div>
+<p><strong>وظایف شما:</strong></p>
+<ol>
+<li>هنگام اجرای دستور <code>bad-pod</code> چه اتفاقی افتاد؟ آیا بلافاصله خطایی در ترمینال نمایش داده شد یا دستور متوقف ماند؟</li>
+<li>دستور زیر را اجرا کنید:</li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pods
+</code></pre>
+</div>
+<p>آیا <code>bad-pod</code> در Namespace وجود دارد؟</p>
+<p>3. بر اساس مفاهیم Admission Controller، Kubernetes دقیقاً در چه مرحله‌ای این Pod را رد کرد و چرا؟</p>
+<p><strong>پاسخ تمرین:</strong></p>
+<p>1. بلافاصله خطا دریافت می‌کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Error from server (Forbidden):
+pods &quot;bad-pod&quot; is forbidden: exceeded quota
+</code></pre>
+</div>
+<ol start="2">
+<li>خیر، Pod با نام <code>bad-pod</code> وجود ندارد.</li>
+<li>درخواست در مرحله Admission Control مربوط به API Server رد شده است.</li>
+</ol>
+<p>درخواست هرگز در etcd ذخیره نشده است؛ بنابراین Scheduler و Kubelet نیز هیچ‌گاه از وجود آن مطلع نشده‌اند.</p>
+<h3><strong>مرحله پنجم: پاک‌سازی (Cleanup)</strong></h3>
+<p>ابتدا به Context اصلی kind برگردید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl config use-context kind-$(kind get clusters)
+</code></pre>
+</div>
+<p>سپس Namespace را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl delete namespace team-alpha
+</code></pre>
+</div>
+<p>در نهایت Context ایجادشده را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl config delete-context alpha-context
+</code></pre>
+</div>
+<h2><strong>۸. دستورات مهم (Commands)</strong></h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code># ایجاد Namespace
+kubectl create namespace &lt;name&gt;
+
+# ایجاد Context
+kubectl config set-context &lt;name&gt; --namespace=&lt;ns&gt; --cluster=&lt;cluster&gt; --user=&lt;user&gt;
+
+# تغییر Context فعال
+kubectl config use-context &lt;name&gt;
+
+# نمایش Context فعلی
+kubectl config current-context
+
+# نمایش میزان مصرف منابع در مقایسه با محدودیت Namespace
+kubectl describe quota -n &lt;ns&gt;
+
+# نمایش تمام Namespaceها
+kubectl get ns
+
+# نمایش تمام Contextها
+kubectl config get-contexts
+</code></pre>
+</div>
+<h2><strong>۹. توضیح YAML</strong></h2>
+<p>فایل زیر را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: compute-quota
+  namespace: team-alpha
+spec:
+  hard:
+ requests.cpu: &quot;1&quot;
+ requests.memory: 1Gi
+ limits.cpu: &quot;2&quot;
+ limits.memory: 2Gi
+</code></pre>
+</div>
+<h3><strong>توضیح فیلد به فیلد</strong></h3>
+<table>
+<thead>
+<tr>
+<th>فیلد</th>
+<th>توضیح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>metadata.namespace</code></td>
+<td>Namespaceای که این Quota روی آن اعمال می‌شود.</td>
+</tr>
+<tr>
+<td><code>spec.hard</code></td>
+<td>محدودیت‌های سخت‌گیرانه منابع برای Namespace.</td>
+</tr>
+<tr>
+<td><code>requests.cpu</code></td>
+<td>حداکثر مجموع CPU درخواستی تمام Podها.</td>
+</tr>
+<tr>
+<td><code>requests.memory</code></td>
+<td>حداکثر مجموع حافظه درخواستی تمام Podها.</td>
+</tr>
+<tr>
+<td><code>limits.cpu</code></td>
+<td>حداکثر مجموع CPU Limit تمام Podها.</td>
+</tr>
+<tr>
+<td><code>limits.memory</code></td>
+<td>حداکثر مجموع Memory Limit تمام Podها.</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۰. نکات محیط Production</strong></h2>
+<p><strong>۱. هرگز از Namespace پیش‌فرض استفاده نکنید.</strong></p>
+<p>همیشه برای برنامه‌ها و تیم‌ها Namespaceهای اختصاصی ایجاد کنید.</p>
+<p><strong>۲. همیشه از ResourceQuota استفاده کنید.</strong></p>
+<p>در یک کلاستر چندمستاجری، هیچ Namespaceای را بدون ResourceQuota رها نکنید.</p>
+<p>یک Pod که منابع زیادی مصرف می‌کند، ممکن است باعث اختلال در کل کلاستر شود.</p>
+<p><strong>۳. از LimitRange استفاده کنید.</strong></p>
+<p>اگر یک Namespace دارای ResourceQuota باشد، Podها باید CPU و Memory Requests را مشخص کنند.</p>
+<p>با استفاده از LimitRange می‌توانید مقادیر پیش‌فرض Requests را به‌صورت خودکار تنظیم کنید تا توسعه‌دهندگان مجبور نباشند در تک‌تک Podها این مقادیر را مشخص کنند.</p>
+<p><strong>۴. از Namespace محافظت کنید.</strong></p>
+<p>با استفاده از RBAC دسترسی توسعه‌دهندگان برای حذف Namespaceها را محدود کنید.</p>
+<h2><strong>۱۱. چه زمانی از Namespace استفاده کنیم و چه زمانی نکنیم؟</strong></h2>
+<h3><strong>موارد استفاده</strong></h3>
+<p>از Namespace در شرایط زیر استفاده کنید:</p>
+<ul>
+<li>جداسازی محیط‌های Dev، Staging و Prod در یک کلاستر.</li>
+<li>جداسازی تیم‌ها مانند Frontend، Backend و Data.</li>
+<li>اعمال ResourceQuota و سیاست‌های RBAC متفاوت برای گروه‌های مختلف.</li>
+</ul>
+<h3><strong>مواردی که بهتر است از Namespace استفاده نکنیم</strong></h3>
+<ul>
+<li>اگر مشتریان مختلف به جداسازی فیزیکی و امنیتی بسیار سخت‌گیرانه نیاز دارند، از کلاسترهای جداگانه استفاده کنید.</li>
+<li>اگر برنامه‌هایی دارید که باید بدون پیچیدگی‌های مربوط به NetworkPolicy با یکدیگر ارتباط برقرار کنند، استفاده از Namespaceهای متعدد ممکن است پیچیدگی بیشتری ایجاد کند.</li>
+</ul>
+<h2><strong>۱۲. ملاحظات عملکرد و امنیت (Performance and Security)</strong></h2>
+<h3><strong>عملکرد (Performance)</strong></h3>
+<p>Namespaceها تأثیر بسیار ناچیزی بر عملکرد دارند.</p>
+<p>آن‌ها در واقع به‌عنوان پیشوندهای رشته‌ای در etcd عمل می‌کنند.</p>
+<p>بااین‌حال، وجود بیش از ۵۰۰۰ Namespace ممکن است در صورت انجام عملیات List بدون فیلتر مناسب، کمی باعث کندشدن API Server شود.</p>
+<h3><strong>امنیت (Security)</strong></h3>
+<p>Namespaceها یکی از مرزهای اصلی کنترل دسترسی RBAC هستند.</p>
+<p>می‌توانید دسترسی یک کاربر را طوری محدود کنید که فقط منابع Namespace خودش را مشاهده کند.</p>
+<p>اما توجه داشته باشید که Namespace به‌صورت پیش‌فرض یک مرز امنیتی شبکه نیست.</p>
+<h2><strong>۱۳. بهترین روش‌ها (Best Practices)</strong></h2>
+<ul>
+<li>همیشه Namespaceهای اختصاصی ایجاد کنید.</li>
+<li>همیشه از ResourceQuota استفاده کنید.</li>
+<li>برای تعیین Requests پیش‌فرض از LimitRange استفاده کنید.</li>
+<li>با RBAC از Namespaceها محافظت کنید.</li>
+<li>برای جابه‌جایی بین Namespaceها از Context استفاده کنید.</li>
+<li>هرگز Namespace مربوط به Production را به‌صورت تصادفی حذف نکنید.</li>
+</ul>
+<h2><strong>۱۴. اشتباهات رایج (Common Mistakes)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>اشتباه</th>
+<th>دلیل وقوع</th>
+<th>راه جلوگیری</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl delete namespace prod</code></td>
+<td>حذف تصادفی محیط Production</td>
+<td>قبل از اجرای دستورات مخرب، Context را بررسی کنید.</td>
+</tr>
+<tr>
+<td>فراموش‌کردن <code>-n</code></td>
+<td>قرارنداشتن در Namespace صحیح</td>
+<td>برای تعیین Namespace پیش‌فرض از Context استفاده کنید.</td>
+</tr>
+<tr>
+<td>تصور جداسازی شبکه</td>
+<td>Namespace شبکه را جدا نمی‌کند.</td>
+<td>برای جداسازی شبکه از NetworkPolicy استفاده کنید.</td>
+</tr>
+<tr>
+<td>استفاده‌نکردن از ResourceQuota</td>
+<td>مصرف بیش‌ازحد منابع توسط یک تیم</td>
+<td>همیشه در کلاسترهای چندمستاجری ResourceQuota تعریف کنید.</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۵. عیب‌یابی (Troubleshooting)</strong></h2>
+<h3><strong>مشکل اول: خطای Exceeded Quota</strong></h3>
+<p><strong>نشانه:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Error from server (Forbidden): exceeded quota
+</code></pre>
+</div>
+<p><strong>علت:</strong></p>
+<p>مقدار منابع درخواستی Pod از سهمیه Namespace بیشتر است.</p>
+<p>برای بررسی وضعیت:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe quota -n &lt;namespace&gt;
+</code></pre>
+</div>
+<p><strong>راه‌حل:</strong></p>
+<ul>
+<li>سهمیه Namespace را افزایش دهید.</li>
+<li>یا مقدار Requests مربوط به Deployment جدید را کاهش دهید.</li>
+</ul>
+<h3><strong>مشکل دوم: Pod در خروجی kubectl get pods نمایش داده نمی‌شود</strong></h3>
+<p><strong>علت احتمالی:</strong></p>
+<p>Context یا Namespace اشتباه انتخاب شده است.</p>
+<p>برای بررسی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl config current-context
+kubectl get pods -n &lt;namespace&gt;
+</code></pre>
+</div>
+<p><strong>راه‌حل:</strong></p>
+<p>با دستور زیر به Context صحیح تغییر وضعیت دهید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl config use-context &lt;name&gt;
+</code></pre>
+</div>
+<h3><strong>مشکل سوم: حذف Namespace متوقف می‌شود</strong></h3>
+<p><strong>علت:</strong></p>
+<p>هنوز منابعی در Namespace وجود دارند.</p>
+<p>برای بررسی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get all -n &lt;namespace&gt;
+</code></pre>
+</div>
+<p><strong>راه‌حل:</strong></p>
+<p>ابتدا منابع موجود در Namespace را حذف کنید و سپس Namespace را حذف کنید.</p>
+<h2><strong>۱۶. سؤالات مصاحبه (Interview Questions)</strong></h2>
+<h3><strong>سؤال ۱: Namespace در Kubernetes چیست؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>Namespace یک بخش‌بندی منطقی در داخل کلاستر Kubernetes است که برای گروه‌بندی و جداسازی منابع استفاده می‌شود.</p>
+<p>این قابلیت به چندین تیم یا محیط کاری اجازه می‌دهد از یک کلاستر مشترک استفاده کنند، بدون اینکه در مدیریت منابع یکدیگر تداخل داشته باشند.</p>
+<h3><strong>سؤال ۲: سه منبع Kubernetes را نام ببرید که دارای Namespace نیستند.</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<ul>
+<li>Nodes</li>
+<li>PersistentVolumes</li>
+<li>StorageClasses</li>
+</ul>
+<p>این منابع در سطح کل کلاستر (Cluster-scoped) قرار دارند.</p>
+<h3><strong>سؤال ۳: Kubernetes در چه مرحله‌ای ResourceQuota را اعمال می‌کند؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>در مرحله Admission Control مربوط به API Server.</p>
+<p>درخواست قبل از ذخیره‌شدن در etcd رد می‌شود. این کار تضمین می‌کند وضعیت کلاستر از محدودیت‌های تعیین‌شده عبور نکند.</p>
+<h3><strong>سؤال ۴: اگر در Namespaceای که ResourceQuota دارد، یک Pod ایجاد کنید اما Resources.Requests را مشخص نکنید، چه اتفاقی می‌افتد؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>API Server درخواست را رد می‌کند.</p>
+<p>اگر Quota فعال باشد، تمام Podهای آن Namespace باید Requests را به‌صورت صریح مشخص کنند تا Quota Controller بتواند مجموع مصرف منابع را محاسبه کند.</p>
+<h3><strong>سؤال ۵: می‌خواهید به یک توسعه‌دهنده دسترسی به کلاستر بدهید، اما فقط اجازه مشاهده Namespace مربوط به Dev را داشته باشد. چگونه این کار را انجام می‌دهید؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>از ترکیب Namespace، Context و RBAC استفاده می‌کنم.</p>
+<p>مراحل:</p>
+<ol>
+<li>یک Namespace با نام <code>dev</code> ایجاد می‌کنم.</li>
+<li>یک Role تعریف می‌کنم که فقط در محدوده Namespace مربوط به Dev اجازه عملیات <code>get</code>، <code>list</code> و <code>create</code> روی منابع را داشته باشد.</li>
+<li>با استفاده از RoleBinding، این Role را به حساب کاربری توسعه‌دهنده متصل می‌کنم.</li>
+<li>در نهایت یک فایل kubeconfig در اختیار او قرار می‌دهم که Context پیش‌فرض آن به Namespace مربوط به Dev اشاره می‌کند.</li>
+</ol>
+<h3><strong>سؤال ۶: آیا Namespaceها به‌صورت پیش‌فرض جداسازی شبکه ایجاد می‌کنند؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>خیر.</p>
+<p>برای جداسازی شبکه باید از NetworkPolicy استفاده کنید.</p>
+<h3><strong>سؤال ۷: آیا حذف یک Namespace باعث حذف تمام منابع داخل آن می‌شود؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>بله.</p>
+<p>با حذف Namespace، منابع متعلق به آن نیز حذف می‌شوند.</p>
+<h2><strong>۱۷. سؤالات سناریومحور (Scenario Questions)</strong></h2>
+<h3><strong>سناریو ۱: جداسازی محیط‌های Dev، Staging و Prod</strong></h3>
+<p>شما باید محیط‌های Dev، Staging و Prod را در یک کلاستر از یکدیگر جدا کنید. چگونه این ساختار را طراحی می‌کنید؟</p>
+<p><strong>پاسخ:</strong></p>
+<p>سه Namespace ایجاد می‌کنم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>dev
+staging
+prod
+</code></pre>
+</div>
+<p>سپس:</p>
+<ul>
+<li>برای هر Namespace یک ResourceQuota تعریف می‌کنم.</li>
+<li>برای هر Namespace یک Context ایجاد می‌کنم.</li>
+<li>با استفاده از RBAC دسترسی‌ها را محدود می‌کنم.</li>
+</ul>
+<p>برای مثال، توسعه‌دهندگان فقط به Dev دسترسی دارند، اما تیم SRE می‌تواند به تمام محیط‌ها دسترسی داشته باشد.</p>
+<h3><strong>سناریو ۲: ردشدن Pod به دلیل Exceeded Quota</strong></h3>
+<p>یک توسعه‌دهنده گزارش می‌دهد که Pod او با خطای زیر رد می‌شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>exceeded quota
+</code></pre>
+</div>
+<p>چگونه مشکل را بررسی می‌کنید؟</p>
+<p><strong>پاسخ:</strong></p>
+<p>ابتدا دستور زیر را اجرا می‌کنم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe quota -n &lt;namespace&gt;
+</code></pre>
+</div>
+<p>ستون‌های <code>Used</code> و <code>Hard</code> را بررسی می‌کنم.</p>
+<p>سپس بررسی می‌کنم آیا CPU مصرف‌شده به محدودیت تعیین‌شده رسیده است یا خیر.</p>
+<p>در مرحله بعد، Resource Requests مربوط به Pod را بررسی می‌کنم.</p>
+<h3><strong>سناریو ۳: پروژه کوچک با LimitRange</strong></h3>
+<p>یک Namespace با نام <code>limits-test</code> ایجاد کنید.</p>
+<p>یک LimitRange تعریف کنید که برای هر Pod، در صورت مشخص‌نکردن منابع، مقادیر پیش‌فرض زیر را تنظیم کند:</p>
+<ul>
+<li>CPU Request برابر با <code>100m</code></li>
+<li>CPU Limit برابر با <code>500m</code></li>
+</ul>
+<p>سپس یک Pod از نوع Nginx بدون مشخص‌کردن منابع Deploy کنید.</p>
+<p>در پایان دستور زیر را اجرا کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe pod &lt;name&gt;
+</code></pre>
+</div>
+<p>بررسی کنید که آیا Kubernetes مقادیر پیش‌فرض CPU Request و CPU Limit را به‌صورت خودکار به Pod اضافه کرده است یا خیر.</p>
+<h2><strong>۱۸. آزمون (Quiz)</strong></h2>
+<p><strong>سؤال ۱: Namespace چیست؟</strong></p>
+<p>A. یک کلاستر فیزیکی</p>
+<p>B. یک بخش‌بندی منطقی در داخل کلاستر</p>
+<p>C. نوعی Pod</p>
+<p>D. یک NetworkPolicy</p>
+<p><strong>سؤال ۲: ResourceQuota چه چیزی را محدود می‌کند؟</strong></p>
+<p>A. مصرف CPU یک Pod به‌صورت مجزا</p>
+<p>B. مجموع مصرف منابع در یک Namespace</p>
+<p>C. ترافیک شبکه</p>
+<p>D. مصرف فضای ذخیره‌سازی</p>
+<p><strong>سؤال ۳: Context چیست؟</strong></p>
+<p>A. پیکربندی یک Pod</p>
+<p>B. یک ورودی در kubeconfig که کاربر، کلاستر و Namespace را به یکدیگر متصل می‌کند.</p>
+<p>C. یک NetworkPolicy</p>
+<p>D. یک Service</p>
+<p><strong>سؤال ۴: ResourceQuota در چه مرحله‌ای اعمال می‌شود؟</strong></p>
+<p>A. در Scheduler</p>
+<p>B. در مرحله Admission Control مربوط به API Server</p>
+<p>C. در Kubelet</p>
+<p>D. در Controller Manager</p>
+<p><strong>سؤال ۵: کدام منبع دارای Namespace نیست؟</strong></p>
+<p>A. Pods</p>
+<p>B. Services</p>
+<p>C. Nodes</p>
+<p>D. Deployments</p>
+<p><strong>پاسخ‌ها:</strong></p>
+<table>
+<thead>
+<tr>
+<th>سؤال</th>
+<th>پاسخ صحیح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>۱</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۲</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۳</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۴</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۵</td>
+<td>C</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۹. مرور درس (Revision)</strong></h2>
+<h3><strong>مرور یک‌دقیقه‌ای</strong></h3>
+<ul>
+<li><strong>Namespace:</strong> گروه‌بندی منطقی منابع.</li>
+<li><strong>Context:</strong> تغییر Namespace پیش‌فرض.</li>
+<li><strong>ResourceQuota:</strong> محدودیت مجموع منابع.</li>
+<li><strong>Exceeded Quota:</strong> خطای 403 Forbidden در مرحله Admission.</li>
+</ul>
+<h3><strong>ترفندهای به‌خاطرسپاری (Memory Trick)</strong></h3>
+<ul>
+<li>Namespace: یک طبقه در ساختمان اداری.</li>
+<li>ResourceQuota: فیوز برق آن طبقه؛ اگر وسایل برقی بیش‌ازحد وصل کنید، فیوز قطع می‌شود.</li>
+<li>Context: کارت ورود شما که به‌صورت خودکار آسانسور را به طبقه موردنظر می‌برد.</li>
+</ul>
+<h3><strong>نکات کلیدی</strong></h3>
+<table>
+<thead>
+<tr>
+<th>مفهوم</th>
+<th>نکته</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Namespace</td>
+<td>جداسازی منطقی</td>
+</tr>
+<tr>
+<td>ResourceQuota</td>
+<td>محدودیت مجموع منابع</td>
+</tr>
+<tr>
+<td>Context</td>
+<td>تغییر Namespace</td>
+</tr>
+<tr>
+<td>Admission Controller</td>
+<td>مسئول اعمال محدودیت</td>
+</tr>
+<tr>
+<td>403 Forbidden</td>
+<td>عبور از سهمیه مجاز</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۲۰. برگه تقلب (Cheat Sheet)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>دستور</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl create namespace &lt;name&gt;</code></td>
+<td>ایجاد Namespace</td>
+</tr>
+<tr>
+<td><code>kubectl config set-context &lt;name&gt; --namespace=&lt;ns&gt; ...</code></td>
+<td>ایجاد Context</td>
+</tr>
+<tr>
+<td><code>kubectl config use-context &lt;name&gt;</code></td>
+<td>تغییر Context فعال</td>
+</tr>
+<tr>
+<td><code>kubectl describe quota -n &lt;ns&gt;</code></td>
+<td>نمایش مصرف منابع در مقایسه با محدودیت Namespace</td>
+</tr>
+<tr>
+<td><code>kubectl get ns</code></td>
+<td>نمایش تمام Namespaceها</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۲۱. منابع (References)</strong></h2>
+<ul>
+<li>مستندات Kubernetes: Namespaces</li>
+<li>مستندات Kubernetes: Resource Quotas</li>
+<li>مستندات Kubernetes: LimitRange</li>
+<li>مستندات Kubernetes: Configure Access to Multiple Clusters</li>
+</ul>
+<h2><strong>۲۲. نمودارهای مستقل (Standalone Diagrams)</strong></h2>
+<p>برای مشاهده نمودارهای ASCII بزرگ‌تر و قابل استفاده مجدد، به فایل زیر مراجعه کنید:</p>
+<p><code>01-fundamentals-container-anatomy.txt</code></p>
+<p>عنوان: ساختار داخلی Container و مفاهیم پایه آن.</p>
+<h2><strong>۲۳. درس‌های مرتبط (Related Lessons)</strong></h2>
+<ul>
+<li><strong>درس ۱:</strong> ساختار داخلی Container؛ شامل Container، Namespaceها و cgroups.</li>
+<li><strong>درس ۱۱:</strong> RBAC و Service Accounts؛ امنیت API Server.</li>
+<li><strong>درس ۱۳:</strong> Network Policies؛ جداسازی شبکه.</li>
+</ul>
+<h2><strong>۲۴. درس بعدی (Coming Next)</strong></h2>
+<p>حالا که با Namespaceها و Contextها آشنا شدید، در درس بعدی با مفاهیم اصلی و اصطلاحات پایه Kubernetes بیشتر آشنا خواهید شد.</p>
+<p><strong>پایان درس ۲۳</strong></p>
+</div>
 <!-- SOURCE: 5.s2.5.md -->
 <h1>File: 5.s2.5.md</h1>
 <h1>Location: pragraming\jee\jpa\interView</h1>

@@ -1937,6 +1937,7 @@ tags: [kubernetes, scheduling, kube-scheduler, node-selector, taints, toleration
 <li>kubectl installed and configured.</li>
 </ul>
 <h3>Setting Up a Multi-Node kind Cluster</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kind delete cluster
 
 cat &lt;&lt;EOF &gt; kind-multi.yaml
@@ -1950,9 +1951,12 @@ EOF
 
 kind create cluster --config kind-multi.yaml
 </code></pre>
+</div>
 <p>Verify you have 3 nodes:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get nodes
 </code></pre>
+</div>
 <h2>Real-world Motivation</h2>
 <h3>The Expensive Mistake</h3>
 <p>Imagine you purchase a specialized server with a massive NVIDIA GPU for Machine Learning training. It costs $10,000 a month to run. You deploy your ML training Pod, but you also deploy a simple Nginx web server. The kube-scheduler sees the web server Pod first and places it on the expensive GPU node because it has the most free CPU. You are now wasting $10,000 a month to host a simple web page.</p>
@@ -1993,23 +1997,25 @@ kind create cluster --config kind-multi.yaml
 <h3>Why Kubernetes Was Designed That Way</h3>
 <p>The two-phase approach (filter then score) allows Kubernetes to be both precise and flexible. Filtering ensures hard constraints are met (e.g., &quot;must have GPU label&quot;). Scoring allows soft preferences (e.g., &quot;prefer the node with the least load&quot;). This separation keeps the scheduler fast and extensible.</p>
 <h2>Architecture</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>[ New Pod arrives (Pending) ]
-      |
-      v
+   |
+   v
 [ kube-scheduler ]
-      |
-      +---&gt; 1. Filter: Remove nodes that don't fit.
-      |       - Not enough CPU/RAM?
-      |       - Missing NodeSelector label?
-      |       - Has a Taint the Pod doesn't tolerate?
-      |
-      +---&gt; 2. Score: Rank the remaining nodes.
-      |       - Least requested resources?
-      |       - Node Affinity preferences?
-      |
-      v
+   |
+   +---&gt; 1. Filter: Remove nodes that don't fit.
+   |       - Not enough CPU/RAM?
+   |       - Missing NodeSelector label?
+   |       - Has a Taint the Pod doesn't tolerate?
+   |
+   +---&gt; 2. Score: Rank the remaining nodes.
+   |       - Least requested resources?
+   |       - Node Affinity preferences?
+   |
+   v
 [ API Server ] -&gt; Updates Pod with spec.nodeName -&gt; [ Kubelet on chosen Node ]
 </code></pre>
+</div>
 <h3>Terminology</h3>
 <table>
 <thead>
@@ -2158,35 +2164,40 @@ kind create cluster --config kind-multi.yaml
 <li>Taint is a Repellent: It pushes Pods away from a node.</li>
 <li>Toleration is Bug Spray: It negates the repellent, allowing the Pod to land there.</li>
 </ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>[ Node A (Labels: disk=ssd) ]    [ Node B (Taint: gpu=true:NoSchedule) ]
-       |                                    |
-       v (Pod has nodeSelector: disk=ssd)   v (Pod has Toleration for gpu=true)
+ |                                    |
+ v (Pod has nodeSelector: disk=ssd)   v (Pod has Toleration for gpu=true)
 [ Pod 1 Lands Here ]                 [ Pod 2 Lands Here ]
 
 [ Pod 3 (No toleration) ] ---&gt; Scheduler refuses to put Pod 3 on Node B.
 </code></pre>
+</div>
 <h3>Scheduler Flow</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>[ Pod: Pending ]
-      |
-      v
+   |
+   v
 [ kube-scheduler: Filter Phase ]
-      | (Remove nodes with insufficient resources)
-      | (Remove nodes missing nodeSelector labels)
-      | (Remove nodes with untolerated Taints)
-      v
+   | (Remove nodes with insufficient resources)
+   | (Remove nodes missing nodeSelector labels)
+   | (Remove nodes with untolerated Taints)
+   v
 [ kube-scheduler: Score Phase ]
-      | (Rank remaining nodes by least requested resources)
-      | (Apply affinity preferences)
-      v
+   | (Rank remaining nodes by least requested resources)
+   | (Apply affinity preferences)
+   v
 [ Bind Pod to highest-scored node ]
-      |
-      v
+   |
+   v
 [ kubelet on chosen node starts containers ]
 </code></pre>
+</div>
 <h2>Hands-on</h2>
 <h3>Objective</h3>
 <p>Create a multi-node cluster, label a node, force a Pod to schedule there, and then intentionally fail scheduling.</p>
 <h3>Step 1: Create Multi-Node Kind Cluster</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kind delete cluster
 
 cat &lt;&lt;EOF &gt; kind-multi.yaml
@@ -2200,13 +2211,19 @@ EOF
 
 kind create cluster --config kind-multi.yaml
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get nodes
 </code></pre>
+</div>
 <h3>Step 2: Label a Node</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl label nodes kind-worker2 hardware=highmem
 kubectl get nodes --show-labels
 </code></pre>
+</div>
 <h3>Step 3: Schedule a Pod Using NodeSelector</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">cat &lt;&lt;EOF | kubectl apply -f -
 apiVersion: v1
 kind: Pod
@@ -2214,21 +2231,27 @@ metadata:
   name: memory-app
 spec:
   nodeSelector:
-    hardware: highmem
+ hardware: highmem
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
 EOF
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pod memory-app -o wide
 </code></pre>
+</div>
 <p>Expected: The NODE column shows <code>kind-worker2</code>.</p>
 <h3>Step 4: Test Taints and Tolerations</h3>
 <p>Taint the GPU node:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl taint nodes kind-worker2 gpu=true:NoSchedule
 </code></pre>
+</div>
 <p>Deploy a Pod without toleration:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">cat &lt;&lt;EOF | kubectl apply -f -
 apiVersion: v1
 kind: Pod
@@ -2237,14 +2260,18 @@ metadata:
 spec:
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
 EOF
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pod no-gpu-app -o wide
 </code></pre>
+</div>
 <p>Expected: The Pod lands on <code>kind-worker</code> (not <code>kind-worker2</code>).</p>
 <p>Deploy a Pod with toleration:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">cat &lt;&lt;EOF | kubectl apply -f -
 apiVersion: v1
 kind: Pod
@@ -2253,19 +2280,23 @@ metadata:
 spec:
   tolerations:
   - key: &quot;gpu&quot;
-    operator: &quot;Equal&quot;
-    value: &quot;true&quot;
-    effect: &quot;NoSchedule&quot;
+ operator: &quot;Equal&quot;
+ value: &quot;true&quot;
+ effect: &quot;NoSchedule&quot;
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
 EOF
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pod gpu-app -o wide
 </code></pre>
+</div>
 <p>Expected: The Pod lands on <code>kind-worker2</code> (the tainted node).</p>
 <h3>Step 5: Debug a Broken Schedule</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">cat &lt;&lt;EOF | kubectl apply -f -
 apiVersion: v1
 kind: Pod
@@ -2273,24 +2304,30 @@ metadata:
   name: broken-schedule
 spec:
   nodeSelector:
-    disktype: nvme
+ disktype: nvme
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
 EOF
 </code></pre>
+</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pod broken-schedule
 kubectl describe pod broken-schedule
 </code></pre>
+</div>
 <p>The Pod stays Pending. The Events section shows why.</p>
 <h3>Step 6: Cleanup</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl delete pod memory-app no-gpu-app gpu-app broken-schedule
 kubectl label nodes kind-worker2 hardware-
 kubectl taint nodes kind-worker2 gpu=true:NoSchedule-
 kind delete cluster --name multi 2&gt;/dev/null; kind delete cluster
 </code></pre>
+</div>
 <h2>Commands</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash"># Add a label to a node
 kubectl label nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;
 
@@ -2312,24 +2349,27 @@ kubectl describe pod &lt;name&gt; | grep -A 5 Events
 # Check node taints
 kubectl describe node &lt;node&gt; | grep -A 5 Taints
 </code></pre>
+</div>
 <h2>YAML Explanation</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-yaml">apiVersion: v1
 kind: Pod
 metadata:
   name: memory-app
 spec:
   nodeSelector:
-    hardware: highmem
+ hardware: highmem
   tolerations:
   - key: &quot;gpu&quot;
-    operator: &quot;Equal&quot;
-    value: &quot;true&quot;
-    effect: &quot;NoSchedule&quot;
+ operator: &quot;Equal&quot;
+ value: &quot;true&quot;
+ effect: &quot;NoSchedule&quot;
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
 </code></pre>
+</div>
 <h3>Field-by-Field Explanation</h3>
 <ul>
 <li><code>spec.nodeSelector</code>: A simple key-value pair. The scheduler will only place this Pod on nodes with the matching label.</li>
@@ -2406,19 +2446,25 @@ spec:
 <h2>Troubleshooting</h2>
 <p><strong>Symptom: Pod stuck in Pending</strong></p>
 <p>Cause: No node matches the Pod's scheduling constraints.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl describe pod &lt;pod-name&gt; | grep -A 10 Events
 </code></pre>
+</div>
 <p>Look for <code>FailedScheduling</code> events. They will explain exactly why (insufficient CPU, taints, selector mismatches).</p>
 <p><strong>Symptom: Pod lands on wrong node</strong></p>
 <p>Cause: Labels or Taints are not configured correctly.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get nodes --show-labels
 kubectl describe node &lt;node&gt; | grep -A 5 Taints
 </code></pre>
+</div>
 <p>Fix: Verify labels and taints match your scheduling rules.</p>
 <p><strong>Symptom: Taint removed unexpectedly</strong></p>
 <p>Cause: Another engineer removed the taint.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl describe node &lt;node&gt; | grep -A 5 Taints
 </code></pre>
+</div>
 <p>Fix: Re-apply the taint and document the change.</p>
 <h2>Interview Questions</h2>
 <p><strong>Q: What component decides which node a Pod runs on?</strong></p>
@@ -2570,6 +2616,1116 @@ kubectl describe node &lt;node&gt; | grep -A 5 Taints
 </ul>
 <h2>Coming Next</h2>
 <p>Now that you understand how the scheduler places Pods, the next lesson covers the Kubernetes API and Controllers, explaining how the control plane watches for changes and reconciles desired state.</p>
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<h1><strong>درس ۳ – کنترل محل اجرای Podها در Kubernetes</strong></h1>
+<h2><strong>Scheduling و Taints</strong></h2>
+<h2><strong>فهرست مطالب</strong></h2>
+<ol>
+<li>اهداف یادگیری</li>
+<li>پیش‌نیازها</li>
+<li>انگیزه و کاربرد در دنیای واقعی</li>
+<li>مفاهیم اصلی</li>
+<li>معماری</li>
+<li>نمودارهای ASCII</li>
+<li>تمرین عملی (Hands-on)</li>
+<li>دستورات</li>
+<li>توضیح YAML</li>
+<li>نکات محیط Production</li>
+<li>بهترین روش‌ها</li>
+<li>اشتباهات رایج</li>
+<li>عیب‌یابی</li>
+<li>سؤالات مصاحبه</li>
+<li>سؤالات سناریومحور</li>
+<li>آزمون</li>
+<li>مرور درس</li>
+<li>برگه تقلب</li>
+<li>منابع</li>
+<li>درس‌های مرتبط</li>
+<li>درس بعدی</li>
+</ol>
+<h2><strong>۱. اهداف یادگیری (Learning Objectives)</strong></h2>
+<p>در پایان این درس قادر خواهید بود:</p>
+<ul>
+<li>توضیح دهید که <code>kube-scheduler</code> چگونه تصمیم می‌گیرد یک Pod روی کدام Node اجرا شود.</li>
+<li>با استفاده از Node Selector و Label، اجرای Podها را روی Nodeهای مشخصی اجباری کنید.</li>
+<li>مفهوم Taint و Toleration و نحوه همکاری آن‌ها را توضیح دهید.</li>
+<li>مشکلات Podهایی را که به دلیل خطاهای زمان‌بندی (Scheduling) در وضعیت Pending باقی می‌مانند، عیب‌یابی کنید.</li>
+</ul>
+<h2><strong>۲. پیش‌نیازها (Prerequisites)</strong></h2>
+<ul>
+<li>تکمیل درس‌های ۱ تا ۶</li>
+<li>داشتن یک کلاستر Kubernetes چندگرهی (Multi-node)</li>
+<li>نصب و پیکربندی kubectl</li>
+</ul>
+<h3><strong>راه‌اندازی یک کلاستر چندگرهی با kind</strong></h3>
+<p>ابتدا کلاستر قبلی را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind delete cluster
+</code></pre>
+</div>
+<p>فایل زیر را با نام <code>kind-multi.yaml</code> ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+- role: worker
+- role: worker
+</code></pre>
+</div>
+<p>سپس کلاستر را ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind create cluster --config kind-multi.yaml
+</code></pre>
+</div>
+<p>برای اطمینان از ایجاد سه Node:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get nodes
+</code></pre>
+</div>
+<h2><strong>۳. انگیزه و کاربرد در دنیای واقعی (Real-world Motivation)</strong></h2>
+<h3><strong>یک اشتباه پرهزینه (The Expensive Mistake)</strong></h3>
+<p>تصور کنید یک سرور تخصصی با GPU قدرتمند NVIDIA برای آموزش مدل‌های یادگیری ماشین خریداری کرده‌اید.</p>
+<p>هزینه میزبانی این سرور ۱۰ هزار دلار در ماه است.</p>
+<p>حالا فرض کنید یک برنامه وب ساده روی همین سرور اجرا شود؛ در حالی که اصلاً به GPU نیاز ندارد!</p>
+<p>این کار باعث هدررفتن منابع و هزینه زیادی می‌شود.</p>
+<h3><strong>از کار افتادن Control Plane</strong></h3>
+<p>اگر Scheduling را به‌درستی پیکربندی نکنید، ممکن است برنامه‌های کاربران روی Nodeهای مربوط به Control Plane اجرا شوند.</p>
+<p>اگر یک برنامه کاربری ۱۰۰ درصد CPU یکی از Nodeهای Control Plane را مصرف کند، API Server ممکن است پاسخ‌گو نباشد و کل کلاستر از دسترس خارج شود.</p>
+<h3><strong>چرا این قابلیت‌ها وجود دارند؟</strong></h3>
+<p>Kubernetes به راهکاری برای اعمال محدودیت‌های معماری و سخت‌افزاری نیاز داشت.</p>
+<p>سه قابلیت اصلی برای این منظور وجود دارند:</p>
+<p><strong>۱. Node Selectors / Affinity</strong></p>
+<p>به توسعه‌دهندگان اجازه می‌دهند بگویند:</p>
+<p>«من فقط می‌خواهم برنامه‌ام روی Nodeهایی اجرا شود که دارای این Label مشخص هستند.»</p>
+<p>این روش از سمت Pod به سمت Node عمل می‌کند (Pull).</p>
+<p><strong>۲. Taints</strong></p>
+<p>به مدیران کلاستر اجازه می‌دهند بگویند:</p>
+<p>«تمام Podهای معمولی را از این Node دور نگه دارید.»</p>
+<p>این روش از سمت Node به سمت Pod عمل می‌کند (Push).</p>
+<p><strong>۳. Tolerations</strong></p>
+<p>به Podهای مشخص اجازه می‌دهند Taint یک Node را تحمل کنند و در صورت وجود سایر شرایط لازم، روی آن اجرا شوند.</p>
+<h3><strong>مثال از شرکت‌های واقعی</strong></h3>
+<p><strong>Waymo (خودروهای خودران):</strong></p>
+<p>شرکت Waymo برای پردازش مدل‌های آموزش یادگیری ماشین، Node Poolهایی با GPUهای قدرتمند دارد.</p>
+<p>روی این Nodeها یک Taint تعریف شده است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>nvidia.com/gpu=true:NoSchedule
+</code></pre>
+</div>
+<p>فقط Podهای مربوط به آموزش مدل‌های یادگیری ماشین، Toleration مناسب برای این Taint را دارند.</p>
+<p>در نتیجه، یک Pod ساده مربوط به Frontend وب نمی‌تواند به‌صورت تصادفی روی یک سرور GPU با هزینه ماهانه ۱۰ هزار دلار اجرا شود و منابع آن را هدر دهد.</p>
+<h2><strong>۴. مفاهیم اصلی (Core Concepts)</strong></h2>
+<h3><strong>توضیح ساده؛ مثل اینکه بخواهیم برای یک کودک ۱۲ ساله توضیح دهیم</strong></h3>
+<p>یک هواپیما را تصور کنید.</p>
+<p>مهماندار هواپیما (Scheduler) به مسافران (Podها) صندلی اختصاص می‌دهد. صندلی‌ها همان Nodeها هستند.</p>
+<ul>
+<li>اگر بلیت معمولی داشته باشید، می‌توانید روی هر صندلی خالی بنشینید.</li>
+<li>اگر کارت VIP داشته باشید (nodeSelector)، می‌گویید: «من فقط در بخش درجه یک می‌نشینم.» اگر تمام صندلی‌های درجه یک پر باشند، باید منتظر بمانید و وضعیت شما Pending می‌شود.</li>
+<li>بعضی صندلی‌ها علامت «رزرو شده» دارند (Taint). مسافران معمولی اجازه نشستن روی آن‌ها را ندارند.</li>
+<li>اما اگر کارت ویژه‌ای داشته باشید (Toleration)، اجازه دارید روی آن صندلی رزروشده بنشینید.</li>
+</ul>
+<h3><strong>توضیح در سطح یک مهندس Junior</strong></h3>
+<p>به‌صورت پیش‌فرض، Kubernetes Scheduler، Podها را بین تمام Nodeهای موجود که CPU و Memory کافی دارند توزیع می‌کند.</p>
+<p><strong>Node Selectors:</strong></p>
+<p>قوانینی هستند که در فایل YAML مربوط به Pod نوشته می‌شوند و به Scheduler می‌گویند کدام Nodeها برای اجرای Pod قابل قبول هستند.</p>
+<p><strong>Taints:</strong></p>
+<p>علامتی هستند که روی یک Node قرار می‌گیرند و مفهوم آن این است:</p>
+<p>«Podها از این Node دور بمانند.»</p>
+<p><strong>Tolerations:</strong></p>
+<p>قوانینی هستند که در YAML مربوط به Pod نوشته می‌شوند و می‌گویند:</p>
+<p>«من این Taint مشخص را تحمل می‌کنم؛ بنابراین اجازه دارم روی این Node اجرا شوم.»</p>
+<h3><strong>توضیح فنی (Technical Explanation)</strong></h3>
+<p><code>kube-scheduler</code> از یک الگوریتم دو مرحله‌ای استفاده می‌کند:</p>
+<p><strong>مرحله اول: Filtering (فیلترکردن)</strong></p>
+<p>Nodeهایی که شرایط موردنیاز Pod را ندارند حذف می‌شوند.</p>
+<p>برای مثال:</p>
+<ul>
+<li>CPU کافی ندارند.</li>
+<li>Label موردنیاز NodeSelector را ندارند.</li>
+<li>دارای Taint هستند که Pod آن را تحمل نمی‌کند.</li>
+</ul>
+<p><strong>مرحله دوم: Scoring (امتیازدهی)</strong></p>
+<p>Nodeهای باقی‌مانده بر اساس اولویت‌های مختلف رتبه‌بندی می‌شوند.</p>
+<p>برای مثال:</p>
+<ul>
+<li>Nodeای که منابع کمتری از آن درخواست شده است.</li>
+<li>قوانین Affinity.</li>
+</ul>
+<p>در نهایت Nodeای که بالاترین امتیاز را کسب کرده است انتخاب می‌شود و Pod به آن اختصاص داده می‌شود.</p>
+<h3><strong>Kubernetes در داخل چگونه این کار را انجام می‌دهد؟</strong></h3>
+<p>هنگامی که یک Pod ایجاد می‌کنید، ابتدا در وضعیت <code>Pending</code> قرار می‌گیرد.</p>
+<p>Scheduler، API Server را برای پیدا کردن Podهایی که فیلد <code>nodeName</code> ندارند، بررسی می‌کند.</p>
+<p>سپس الگوریتم Filter و Score را اجرا می‌کند.</p>
+<p>در ادامه، یک درخواست POST به API Server ارسال می‌کند تا فیلد زیر در مشخصات Pod تنظیم شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>spec:
+  nodeName: selected-node
+</code></pre>
+</div>
+<p>پس از تنظیم <code>nodeName</code>، سرویس kubelet روی Node انتخاب‌شده متوجه Pod می‌شود و Containerهای آن را اجرا می‌کند.</p>
+<h3><strong>چرا Kubernetes به این شکل طراحی شده است؟</strong></h3>
+<p>استفاده از رویکرد دو مرحله‌ای (Filter سپس Score) باعث می‌شود Kubernetes هم دقیق و هم انعطاف‌پذیر باشد.</p>
+<ul>
+<li>Filtering تضمین می‌کند محدودیت‌های اجباری رعایت شوند؛ مثلاً Pod حتماً باید روی Node دارای GPU اجرا شود.</li>
+<li>Scoring امکان اعمال ترجیحات غیرالزامی را فراهم می‌کند؛ مثلاً ترجیح اجرای Pod روی Nodeای که بار کاری کمتری دارد.</li>
+</ul>
+<p>این جداسازی باعث می‌شود Scheduler سریع و قابل توسعه باقی بماند.</p>
+<h2><strong>۵. معماری (Architecture)</strong></h2>
+<p>نحوه تصمیم‌گیری Scheduler به شکل زیر است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ New Pod arrives (Pending) ]
+  |
+  v
+ [ kube-scheduler ]
+  |
+  |
+  +--------+--------+
+  |                 |
+  v                 v
+  1. Filter          2. Score
+  |                 |
+  |                 |
+  |                 +--&gt; رتبه‌بندی Nodeهای باقی‌مانده
+  |                 |
+  |                 +--&gt; بررسی منابع درخواستی کمتر
+  |                 |
+  |                 +--&gt; بررسی Affinity
+  |
+  +--&gt; حذف Nodeهای نامناسب
+  |
+  +--&gt; CPU/RAM کافی نیست؟
+  |
+  +--&gt; Label موردنیاز وجود ندارد؟
+  |
+  +--&gt; Taint غیرقابل‌تحمل وجود دارد؟
+  |
+  v
+  [ API Server ]
+  |
+  v
+  Updates Pod spec.nodeName
+  |
+  v
+   [ Kubelet on chosen Node ]
+</code></pre>
+</div>
+<h3><strong>اصطلاحات مهم (Terminology)</strong></h3>
+<table>
+<thead>
+<tr>
+<th>اصطلاح</th>
+<th>تعریف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>kube-scheduler</td>
+<td>مؤلفه Control Plane که مسئول اختصاص Podها به Nodeها است.</td>
+</tr>
+<tr>
+<td>nodeSelector</td>
+<td>یک فیلد ساده در spec مربوط به Pod که وجود Labelهای مشخص روی Node را الزامی می‌کند.</td>
+</tr>
+<tr>
+<td>Taint</td>
+<td>ویژگی‌ای که روی Node اعمال می‌شود تا Podها را از آن دور نگه دارد.</td>
+</tr>
+<tr>
+<td>Toleration</td>
+<td>ویژگی‌ای که روی Pod اعمال می‌شود و به آن اجازه می‌دهد Taint یک Node را تحمل کند.</td>
+</tr>
+<tr>
+<td>Node Affinity</td>
+<td>نسخه پیشرفته‌تر nodeSelector که از عملگرهایی مانند In، NotIn و Exists پشتیبانی می‌کند.</td>
+</tr>
+<tr>
+<td>Pending</td>
+<td>وضعیت Podی که ایجاد شده اما هنوز روی هیچ Nodeای زمان‌بندی نشده است.</td>
+</tr>
+<tr>
+<td>FailedScheduling</td>
+<td>رویدادی که Scheduler هنگام پیدا نکردن Node مناسب ثبت می‌کند.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>نحوه عملکرد داخلی (How It Works Internally)</strong></h3>
+<ol>
+<li>یک Pod ایجاد می‌کنید. ابتدا در وضعیت <code>Pending</code> قرار می‌گیرد.</li>
+<li>Scheduler، API Server را برای یافتن Podهایی که <code>nodeName</code> ندارند، بررسی می‌کند.</li>
+<li>الگوریتم Filter و Score اجرا می‌شود.</li>
+<li>اگر Node مناسبی پیدا شود، Scheduler درخواست POST به API Server ارسال می‌کند تا <code>spec.nodeName</code> تنظیم شود.</li>
+<li>kubelet روی Node انتخاب‌شده متوجه Pod می‌شود و Containerهای آن را اجرا می‌کند.</li>
+<li>اگر هیچ Node مناسبی پیدا نشود، Pod در وضعیت <code>Pending</code> باقی می‌ماند و Scheduler یک رویداد <code>FailedScheduling</code> ثبت می‌کند.</li>
+</ol>
+<h3><strong>گردش کار مرحله‌به‌مرحله (Step-by-Step Workflow)</strong></h3>
+<p>فرض کنید کاربر یک Pod با NodeSelector زیر ایجاد می‌کند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>nodeSelector:
+  disktype: ssd
+</code></pre>
+</div>
+<p>مراحل:</p>
+<ol>
+<li>API Server، Pod را در etcd ذخیره می‌کند.</li>
+<li>kube-scheduler متوجه Pod در وضعیت Pending می‌شود.</li>
+<li>مرحله Filter مربوط به Scheduler آغاز می‌شود.</li>
+</ol>
+<p>فرض کنید سه Node داریم:</p>
+<table>
+<thead>
+<tr>
+<th>Node</th>
+<th>Label</th>
+<th>نتیجه</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node 1</td>
+<td>فاقد Label موردنیاز</td>
+<td>حذف می‌شود</td>
+</tr>
+<tr>
+<td>Node 2</td>
+<td><code>disktype=hdd</code></td>
+<td>حذف می‌شود</td>
+</tr>
+<tr>
+<td>Node 3</td>
+<td><code>disktype=ssd</code></td>
+<td>پذیرفته می‌شود</td>
+</tr>
+</tbody>
+</table>
+<ol start="4">
+<li>Nodeهای ۱ و ۲ حذف می‌شوند.</li>
+<li>Node شماره ۳ شرایط لازم را دارد.</li>
+<li>Scheduler، Pod را به Node شماره ۳ اختصاص می‌دهد.</li>
+<li>kubelet روی Node شماره ۳، Container را اجرا می‌کند.</li>
+</ol>
+<h3><strong>چرخه عمر (Lifecycle)</strong></h3>
+<table>
+<thead>
+<tr>
+<th>وضعیت</th>
+<th>توضیح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creation</td>
+<td>Pod ایجاد می‌شود و Scheduler محدودیت‌های آن را بررسی می‌کند.</td>
+</tr>
+<tr>
+<td>Scheduling</td>
+<td>اگر Node مناسبی پیدا شود، Pod به آن اختصاص داده می‌شود؛ در غیر این صورت Pending باقی می‌ماند.</td>
+</tr>
+<tr>
+<td>Node Label Change</td>
+<td>اگر Label یک Node تغییر کند، Podهای موجود به Node دیگری منتقل نمی‌شوند. Scheduling فقط هنگام ایجاد Pod بررسی می‌شود؛ مگر اینکه از Descheduler استفاده شود.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>مقایسه Node Selector، Taints و Affinity</strong></h3>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th>Node Selector</th>
+<th>Node Affinity</th>
+<th>Taints و Tolerations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>مکانیزم</td>
+<td>Pull؛ Pod یک Node می‌خواهد</td>
+<td>Pull؛ Pod یک Node می‌خواهد</td>
+<td>Push؛ Node، Pod را دور می‌کند</td>
+</tr>
+<tr>
+<td>انعطاف‌پذیری</td>
+<td>ساده و مبتنی بر Key-Value</td>
+<td>پشتیبانی از In، NotIn و Exists</td>
+<td>مبتنی بر Key، Value و Effect</td>
+</tr>
+<tr>
+<td>سخت‌گیری</td>
+<td>همیشه اجباری</td>
+<td>می‌تواند اجباری یا ترجیحی باشد</td>
+<td>در حالت NoSchedule محدودیت اجباری برای Podهای فاقد Toleration ایجاد می‌کند</td>
+</tr>
+<tr>
+<td>کاربرد</td>
+<td>انتخاب ساده Node</td>
+<td>قوانین پیچیده مسیریابی</td>
+<td>اختصاص Node به کاربردهای خاص</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>باورهای اشتباه رایج (Common Myths)</strong></h3>
+<p><strong>باور اشتباه اول:</strong></p>
+<p>«اگر از NodeSelector استفاده کنم و Node از کار بیفتد، Kubernetes، Pod را به Node دیگری منتقل می‌کند.»</p>
+<p>نادرست</p>
+<p>فرض کنید Pod شما الزام دارد روی Node دارای Label زیر اجرا شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>hardware: highmem
+</code></pre>
+</div>
+<p>اگر Node از کار بیفتد و هیچ Node دیگری این Label را نداشته باشد، Pod برای همیشه در وضعیت Pending باقی می‌ماند.</p>
+<p>Kubernetes برای آنلاین نگه‌داشتن برنامه، قوانین شما را نادیده نمی‌گیرد.</p>
+<p><strong>باور اشتباه دوم:</strong></p>
+<p>«Taints و Tolerations همان Network Policies هستند.»</p>
+<p>نادرست</p>
+<ul>
+<li>Taints و Tolerations برای کنترل Scheduling استفاده می‌شوند.</li>
+<li>Network Policies برای کنترل ترافیک شبکه هستند.</li>
+</ul>
+<p><strong>باور اشتباه سوم:</strong></p>
+<p>«Scheduler در هر بار اجرا تمام Nodeها را بدون فیلتر بررسی می‌کند.»</p>
+<p>این تصور صحیح نیست.</p>
+<p>Scheduler ابتدا Filtering و سپس Scoring را انجام می‌دهد. این کار باعث حفظ سرعت آن حتی در کلاسترهای بزرگ می‌شود.</p>
+<h2><strong>۶. نمودارهای ASCII</strong></h2>
+<h3><strong>مدل ذهنی (Mental Model)</strong></h3>
+<p>برای به‌خاطرسپردن این سه مفهوم:</p>
+<ul>
+<li><code>nodeSelector</code> مانند آهنربا است؛ Pod را به سمت Node مشخصی می‌کشد.</li>
+<li><code>Taint</code> مانند ماده دفع‌کننده است؛ Podها را از Node دور می‌کند.</li>
+<li><code>Toleration</code> مانند اسپری ضدحشره معکوس عمل می‌کند؛ اثر ماده دفع‌کننده را برای Pod موردنظر خنثی می‌کند.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ Node A (Labels: disk=ssd) ]
+  |
+  |
+  v
+   Pod has nodeSelector:
+ disk=ssd
+  |
+  v
+ [ Pod 1 Lands Here ]
+
+
+[ Node B (Taint: gpu=true:NoSchedule) ]
+  |
+  |
+  v
+   Pod has Toleration:
+ gpu=true
+  |
+  v
+ [ Pod 2 Lands Here ]
+</code></pre>
+</div>
+<p>اما:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ Pod 3 (No toleration) ]
+ |
+ v
+Scheduler refuses to put Pod 3 on Node B.
+</code></pre>
+</div>
+<h3><strong>جریان کاری Scheduler</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code> [ Pod: Pending ]
+  |
+  v
+ [ kube-scheduler: Filter Phase ]
+  |
+  +--&gt; حذف Nodeهایی که منابع کافی ندارند
+  |
+  +--&gt; حذف Nodeهایی که Label موردنیاز را ندارند
+  |
+  +--&gt; حذف Nodeهایی که Taint غیرقابل‌تحمل دارند
+  |
+  v
+  [ kube-scheduler: Score Phase ]
+  |
+  +--&gt; رتبه‌بندی Nodeها بر اساس منابع درخواستی
+  |
+  +--&gt; اعمال ترجیحات Affinity
+  |
+  v
+ [ Bind Pod to highest-scored node ]
+  |
+  v
+ [ kubelet on chosen node starts containers ]
+</code></pre>
+</div>
+<h2><strong>۷. تمرین عملی (Hands-on)</strong></h2>
+<h3><strong>هدف</strong></h3>
+<p>در این تمرین می‌خواهیم:</p>
+<ul>
+<li>یک کلاستر چندگرهی ایجاد کنیم.</li>
+<li>به یک Node، Label اختصاص دهیم.</li>
+<li>Pod را مجبور کنیم روی همان Node اجرا شود.</li>
+<li>سپس عمداً باعث شکست Scheduling شویم.</li>
+</ul>
+<h3><strong>مرحله اول: ایجاد کلاستر چندگرهی kind</strong></h3>
+<p>ابتدا کلاستر قبلی را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind delete cluster
+</code></pre>
+</div>
+<p>فایل <code>kind-multi.yaml</code> را ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+- role: control-plane
+- role: worker
+- role: worker
+</code></pre>
+</div>
+<p>کلاستر را ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind create cluster --config kind-multi.yaml
+</code></pre>
+</div>
+<p>Nodeها را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get nodes
+</code></pre>
+</div>
+<h3><strong>مرحله دوم: اختصاص Label به یک Node</strong></h3>
+<p>دستور زیر را اجرا کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl label nodes kind-worker2 hardware=highmem
+</code></pre>
+</div>
+<p>برای مشاهده Labelها:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get nodes --show-labels
+</code></pre>
+</div>
+<p>با این دستور، Label زیر به Node موردنظر اضافه می‌شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>hardware=highmem
+</code></pre>
+</div>
+<h3><strong>مرحله سوم: زمان‌بندی Pod با استفاده از NodeSelector</strong></h3>
+<p>دستور زیر را اجرا کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-app
+spec:
+  nodeSelector:
+ hardware: highmem
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+</code></pre>
+</div>
+<p>برای بررسی محل اجرای Pod:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pod memory-app -o wide
+</code></pre>
+</div>
+<p><strong>خروجی مورد انتظار:</strong></p>
+<p>در ستون <code>NODE</code> باید مقدار زیر را مشاهده کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind-worker2
+</code></pre>
+</div>
+<p>یعنی Pod فقط روی Node دارای Label موردنظر اجرا شده است.</p>
+<h3><strong>مرحله چهارم: آزمایش Taints و Tolerations</strong></h3>
+<p>ابتدا روی Node مربوط به GPU یک Taint اعمال کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes kind-worker2 gpu=true:NoSchedule
+</code></pre>
+</div>
+<p>اکنون یک Pod بدون Toleration ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: no-gpu-app
+spec:
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+</code></pre>
+</div>
+<p>وضعیت آن را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pod no-gpu-app -o wide
+</code></pre>
+</div>
+<p><strong>خروجی مورد انتظار:</strong></p>
+<p>Pod روی <code>kind-worker</code> اجرا می‌شود، نه روی <code>kind-worker2</code>.</p>
+<p>دلیل آن وجود Taint روی Node شماره ۲ است.</p>
+<p>حالا یک Pod با Toleration ایجاد کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gpu-app
+spec:
+  tolerations:
+  - key: &quot;gpu&quot;
+ operator: &quot;Equal&quot;
+ value: &quot;true&quot;
+ effect: &quot;NoSchedule&quot;
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+</code></pre>
+</div>
+<p>وضعیت آن را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pod gpu-app -o wide
+</code></pre>
+</div>
+<p><strong>خروجی مورد انتظار:</strong></p>
+<p>این Pod روی <code>kind-worker2</code> اجرا می‌شود؛ یعنی همان Nodeای که دارای Taint است.</p>
+<p>زیرا Pod دارای Toleration مناسب است.</p>
+<h3><strong>مرحله پنجم: عیب‌یابی یک Scheduling خراب</strong></h3>
+<p>حالا یک Pod ایجاد کنید که به Labelای نیاز دارد که وجود ندارد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>cat &lt;&lt;EOF | kubectl apply -f -
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-schedule
+spec:
+  nodeSelector:
+ disktype: nvme
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+EOF
+</code></pre>
+</div>
+<p>وضعیت Pod را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pod broken-schedule
+</code></pre>
+</div>
+<p>سپس:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe pod broken-schedule
+</code></pre>
+</div>
+<p>Pod در وضعیت <code>Pending</code> باقی می‌ماند.</p>
+<p>در قسمت Events می‌توانید دلیل این اتفاق را مشاهده کنید.</p>
+<h3><strong>مرحله ششم: پاک‌سازی (Cleanup)</strong></h3>
+<p>ابتدا Podها را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl delete pod memory-app no-gpu-app gpu-app broken-schedule
+</code></pre>
+</div>
+<p>Label را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl label nodes kind-worker2 hardware-
+</code></pre>
+</div>
+<p>Taint را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes kind-worker2 gpu=true:NoSchedule-
+</code></pre>
+</div>
+<p>در نهایت کلاستر را حذف کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kind delete cluster --name multi 2&gt;/dev/null; kind delete cluster
+</code></pre>
+</div>
+<h2><strong>۸. دستورات مهم (Commands)</strong></h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code># اضافه‌کردن Label به یک Node
+kubectl label nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;
+
+# حذف Label از یک Node
+kubectl label nodes &lt;node&gt; &lt;key&gt;-
+
+# نمایش تمام Labelهای تمام Nodeها
+kubectl get nodes --show-labels
+
+# اضافه‌کردن Taint به یک Node
+kubectl taint nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;:NoSchedule
+
+# حذف Taint از یک Node
+kubectl taint nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;:NoSchedule-
+
+# بررسی رویدادهای مربوط به Scheduling یک Pod
+kubectl describe pod &lt;name&gt; | grep -A 5 Events
+
+# بررسی Taintهای یک Node
+kubectl describe node &lt;node&gt; | grep -A 5 Taints
+</code></pre>
+</div>
+<h2><strong>۹. توضیح YAML</strong></h2>
+<p>فایل YAML زیر را بررسی کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: memory-app
+spec:
+  nodeSelector:
+ hardware: highmem
+
+  tolerations:
+  - key: &quot;gpu&quot;
+ operator: &quot;Equal&quot;
+ value: &quot;true&quot;
+ effect: &quot;NoSchedule&quot;
+
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sh&quot;, &quot;-c&quot;, &quot;sleep 3600&quot;]
+</code></pre>
+</div>
+<h3><strong>توضیح فیلد به فیلد</strong></h3>
+<p><strong>۱. </strong><code>spec.nodeSelector</code></p>
+<p>یک جفت Key-Value ساده است.</p>
+<p>Scheduler، Pod را فقط روی Nodeهایی قرار می‌دهد که Label موردنظر را داشته باشند.</p>
+<p>در این مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>nodeSelector:
+  hardware: highmem
+</code></pre>
+</div>
+<p>یعنی Pod فقط روی Nodeهایی اجرا می‌شود که دارای Label زیر باشند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>hardware=highmem
+</code></pre>
+</div>
+<p><strong>۲. </strong><code>spec.tolerations</code></p>
+<p>فهرستی از Taintهایی است که Pod می‌تواند تحمل کند.</p>
+<p>اگر یک Node دارای Taint منطبق باشد، Pod اجازه خواهد داشت روی آن زمان‌بندی شود.</p>
+<p><strong>۳. </strong><code>tolerations.key</code></p>
+<p>کلید Taintای که باید با آن مطابقت داشته باشد.</p>
+<p><strong>۴. </strong><code>tolerations.operator</code></p>
+<p>نوع مقایسه را مشخص می‌کند:</p>
+<ul>
+<li><code>Equal</code>: مقدار باید دقیقاً مطابقت داشته باشد.</li>
+<li><code>Exists</code>: فقط وجود Key اهمیت دارد و نیازی به تطابق Value نیست.</li>
+</ul>
+<p><strong>۵. </strong><code>tolerations.value</code></p>
+<p>مقدار Taintای که باید با آن مطابقت داشته باشد.</p>
+<p><strong>۶. </strong><code>tolerations.effect</code></p>
+<p>نوع اثر Taint را مشخص می‌کند:</p>
+<ul>
+<li><code>NoSchedule</code></li>
+<li><code>PreferNoSchedule</code></li>
+<li><code>NoExecute</code></li>
+</ul>
+<h2><strong>۱۰. نکات محیط Production</strong></h2>
+<h3><strong>۱. محدودیت‌های بیش‌ازحد ایجاد نکنید (Don't Over-constrain)</strong></h3>
+<p>اگر از قوانین سخت‌گیرانه NodeSelector استفاده کنید و Node مشخص‌شده از کار بیفتد، Pod شما در وضعیت Pending باقی می‌ماند.</p>
+<p>در این شرایط Kubernetes نمی‌تواند Pod را به Node دیگری منتقل کند.</p>
+<h3><strong>۲. برای Nodeهای اختصاصی از Taint استفاده کنید</strong></h3>
+<p>به‌جای اینکه صرفاً به توسعه‌دهندگان اعتماد کنید که برای انتخاب Nodeهای GPU از NodeSelector استفاده کنند، روی Nodeهای GPU، Taint قرار دهید.</p>
+<p>این کار مانع می‌شود توسعه‌دهنده‌ای که فراموش کرده NodeSelector را اضافه کند، به‌صورت تصادفی برنامه خود را روی Node گران‌قیمت GPU اجرا کند.</p>
+<h3><strong>۳. روی Control Plane، Taint را حفظ کنید</strong></h3>
+<p>Nodeهای Control Plane به‌صورت خودکار دارای Taint زیر هستند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>node-role.kubernetes.io/control-plane:NoSchedule
+</code></pre>
+</div>
+<p>این Taint مانع اجرای برنامه‌های معمولی کاربران روی Control Plane می‌شود.</p>
+<p>هرگز این Taint را در محیط Production حذف نکنید.</p>
+<h3><strong>۴. Taintهای خود را مستند کنید</strong></h3>
+<p>فرض کنید یک مهندس جدید Podای Deploy می‌کند، اما Pod در وضعیت Pending باقی می‌ماند.</p>
+<p>اگر او نداند که یک Node دارای Taint است، نمی‌تواند دلیل مشکل را تشخیص دهد.</p>
+<p>بنابراین تمام Taintها را مستند کنید.</p>
+<h3><strong>۵. برای قوانین پیچیده از Node Affinity استفاده کنید</strong></h3>
+<p>وقتی NodeSelector پاسخ‌گوی نیازهای شما نیست، از Node Affinity استفاده کنید.</p>
+<p>دو حالت مهم آن عبارت‌اند از:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>requiredDuringSchedulingIgnoredDuringExecution
+</code></pre>
+</div>
+<p>و:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>preferredDuringSchedulingIgnoredDuringExecution
+</code></pre>
+</div>
+<p>اولی یک شرط اجباری است و دومی یک ترجیح در زمان Scheduling محسوب می‌شود.</p>
+<h2><strong>۱۱. چه زمانی از Scheduling Rules استفاده کنیم؟</strong></h2>
+<h3><strong>موارد استفاده</strong></h3>
+<p>از قوانین Scheduling در شرایط زیر استفاده کنید:</p>
+<ul>
+<li>زمانی که باید Pod روی Node دارای سخت‌افزار مشخصی مانند GPU یا SSD اجرا شود.</li>
+<li>زمانی که می‌خواهید Nodeها را به تیم‌ها یا برنامه‌های خاص اختصاص دهید.</li>
+<li>زمانی که می‌خواهید Control Plane را از بار کاری برنامه‌های کاربران محافظت کنید.</li>
+</ul>
+<h3><strong>چه زمانی از قوانین سخت‌گیرانه استفاده نکنیم؟</strong></h3>
+<p>اگر برنامه شما Stateless است و می‌تواند روی هر Nodeای اجرا شود، از ایجاد محدودیت‌های بیش‌ازحد خودداری کنید.</p>
+<p>چنین محدودیت‌هایی باعث شکننده‌شدن کلاستر می‌شوند.</p>
+<p>اگر یک Node از کار بیفتد، Pod نمی‌تواند به Node دیگری منتقل شود.</p>
+<h2><strong>۱۲. ملاحظات عملکرد و امنیت (Performance and Security)</strong></h2>
+<h3><strong>عملکرد (Performance)</strong></h3>
+<p>عملیات Scheduling معمولاً سریع است.</p>
+<p>اما در کلاسترهای بسیار بزرگ با بیش از ۱۰۰۰ Node، استفاده از قوانین پیچیده Node Affinity از نوع Preferred می‌تواند برای امتیازدهی به تمام Nodeها زمان CPU قابل‌توجهی مصرف کند.</p>
+<h3><strong>امنیت (Security)</strong></h3>
+<p>به توسعه‌دهندگان اجازه ندهید Nodeها را Taint کنند یا Taintهای آن‌ها را حذف کنند.</p>
+<p>اعمال Taint یک عملیات در سطح مدیر کلاستر است.</p>
+<p>اگر یک توسعه‌دهنده بتواند Taint را حذف کند، ممکن است Pod خود را روی Control Plane اجرا کند و احتمالاً امنیت یا پایداری کلاستر را به خطر بیندازد.</p>
+<h2><strong>۱۳. بهترین روش‌ها (Best Practices)</strong></h2>
+<ul>
+<li>برای Nodeهای اختصاصی مانند GPU و Monitoring از Taint استفاده کنید.</li>
+<li>تمام Taintها و Labelهای کلاستر را مستند کنید.</li>
+<li>با استفاده از NodeSelector محدودیت‌های بیش‌ازحد برای Podها ایجاد نکنید.</li>
+<li>در Production، Taint مربوط به Control Plane را حفظ کنید.</li>
+<li>برای قوانین پیچیده Scheduling از Node Affinity استفاده کنید.</li>
+<li>قبل از اعمال قوانین Scheduling در Production، آن‌ها را در کلاستر Dev آزمایش کنید.</li>
+<li>برای Podهای Pending هشدار تنظیم کنید و رویدادهای FailedScheduling را مانیتور کنید.</li>
+</ul>
+<h2><strong>۱۴. اشتباهات رایج (Common Mistakes)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>اشتباه</th>
+<th>دلیل وقوع</th>
+<th>راه جلوگیری</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>استفاده از Taint بدون مستندسازی</td>
+<td>مهندسان جدید از وجود Taint اطلاع ندارند.</td>
+<td>تمام Taintها را در مستندات عملیاتی کلاستر ثبت کنید.</td>
+</tr>
+<tr>
+<td>اشتباه تایپی در Label</td>
+<td>مثلاً <code>disktype</code> به‌جای <code>disk-type</code></td>
+<td>Labelها را با دستور <code>kubectl get nodes --show-labels</code> بررسی کنید.</td>
+</tr>
+<tr>
+<td>محدودیت بیش‌ازحد با NodeSelector</td>
+<td>در صورت از کار افتادن Node، Pod نمی‌تواند به Node دیگری منتقل شود.</td>
+<td>برای برنامه‌های Stateless از محدودیت‌های ترجیحی Node Affinity استفاده کنید.</td>
+</tr>
+<tr>
+<td>حذف Taint مربوط به Control Plane</td>
+<td>تلاش برای اجرای برنامه‌های کاربران روی Control Plane</td>
+<td>هرگز Taint مربوط به Control Plane را در Production حذف نکنید.</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۵. عیب‌یابی (Troubleshooting)</strong></h2>
+<h3><strong>مشکل اول: Pod در وضعیت Pending باقی مانده است</strong></h3>
+<p><strong>علت:</strong></p>
+<p>هیچ Nodeای با محدودیت‌های Scheduling مربوط به Pod مطابقت ندارد.</p>
+<p>برای بررسی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe pod &lt;pod-name&gt; | grep -A 10 Events
+</code></pre>
+</div>
+<p>به دنبال رویدادهای <code>FailedScheduling</code> باشید.</p>
+<p>این رویدادها دقیقاً توضیح می‌دهند مشکل چیست:</p>
+<ul>
+<li>CPU کافی وجود ندارد.</li>
+<li>Taint غیرقابل‌تحمل وجود دارد.</li>
+<li>Labelهای NodeSelector مطابقت ندارند.</li>
+</ul>
+<h3><strong>مشکل دوم: Pod روی Node اشتباهی اجرا می‌شود</strong></h3>
+<p><strong>علت:</strong></p>
+<p>Labelها یا Taintها به‌درستی پیکربندی نشده‌اند.</p>
+<p>برای بررسی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get nodes --show-labels
+</code></pre>
+</div>
+<p>و:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe node &lt;node&gt; | grep -A 5 Taints
+</code></pre>
+</div>
+<p><strong>راه‌حل:</strong></p>
+<p>بررسی کنید Labelها و Taintها با قوانین Scheduling شما مطابقت داشته باشند.</p>
+<h3><strong>مشکل سوم: Taint به‌صورت غیرمنتظره حذف شده است</strong></h3>
+<p><strong>علت:</strong></p>
+<p>مهندس دیگری Taint را حذف کرده است.</p>
+<p>برای بررسی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe node &lt;node&gt; | grep -A 5 Taints
+</code></pre>
+</div>
+<p><strong>راه‌حل:</strong></p>
+<p>Taint را مجدداً اعمال کنید و تغییر ایجادشده را مستند کنید.</p>
+<h2><strong>۱۶. سؤالات مصاحبه (Interview Questions)</strong></h2>
+<h3><strong>سؤال ۱: کدام مؤلفه تصمیم می‌گیرد یک Pod روی کدام Node اجرا شود؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>مؤلفه <code>kube-scheduler</code> مسئول این تصمیم است.</p>
+<h3><strong>سؤال ۲: تفاوت Taint و NodeSelector چیست؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>Taint، Podها را از یک Node دور می‌کند (Push).</p>
+<p>اما NodeSelector، Pod را به سمت یک Node مشخص هدایت می‌کند (Pull).</p>
+<h3><strong>سؤال ۳: چرا Nodeهای Control Plane به‌صورت پیش‌فرض Taint دارند؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>برای جلوگیری از مصرف منابع Control Plane توسط برنامه‌های کاربران.</p>
+<p>زیرا ممکن است این برنامه‌ها باعث از کار افتادن API Server یا etcd شوند و کل کلاستر را مختل کنند.</p>
+<h3><strong>سؤال ۴: اگر یک Pod در وضعیت Pending گیر کند، اولین دستوری که برای عیب‌یابی اجرا می‌کنید چیست؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe pod &lt;name&gt;
+</code></pre>
+</div>
+<p>قسمت Events را بررسی می‌کنم تا پیام‌های <code>FailedScheduling</code> را پیدا کنم.</p>
+<p>این پیام‌ها مشخص می‌کنند مشکل ناشی از کدام مورد است:</p>
+<ul>
+<li>کمبود CPU</li>
+<li>وجود Taint</li>
+<li>عدم تطابق Labelها</li>
+</ul>
+<h3><strong>سؤال ۵: سه Worker Node دارید. دو Node معمولی هستند و یک Node دارای GPU است. چگونه تضمین می‌کنید فقط Podهای مربوط به Machine Learning از GPU استفاده کنند و Podهای معمولی وب هرگز روی آن اجرا نشوند؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>ابتدا روی Node مربوط به GPU یک Taint اعمال می‌کنم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes gpu-node dedicated=gpu:NoSchedule
+</code></pre>
+</div>
+<p>سپس برای Podهای مربوط به Machine Learning یک Toleration تعریف می‌کنم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>tolerations:
+- key: &quot;dedicated&quot;
+  operator: &quot;Equal&quot;
+  value: &quot;gpu&quot;
+  effect: &quot;NoSchedule&quot;
+</code></pre>
+</div>
+<p>Podهای معمولی وب این Toleration را ندارند؛ بنابراین Scheduler آن‌ها را از Node دارای GPU دور نگه می‌دارد.</p>
+<h3><strong>سؤال ۶: اگر یک Pod دارای NodeSelector باشد که Label موردنظر آن وجود ندارد، چه اتفاقی می‌افتد؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>Pod در وضعیت Pending باقی می‌ماند.</p>
+<p>Kubernetes قوانین تعیین‌شده را برای آنلاین نگه‌داشتن برنامه نادیده نمی‌گیرد.</p>
+<h2><strong>۱۷. سؤالات سناریومحور (Scenario Questions)</strong></h2>
+<h3><strong>سناریو ۱: از کار افتادن Node دارای SSD</strong></h3>
+<p>یک Deployment با سه Replica دارید که NodeSelector آن به شکل زیر تنظیم شده است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>nodeSelector:
+  disk: ssd
+</code></pre>
+</div>
+<p>یکی از سه Node دارای Label مربوط به SSD از کار می‌افتد.</p>
+<p>چه اتفاقی برای Podها می‌افتد؟</p>
+<p><strong>پاسخ:</strong></p>
+<p>Podهای موجود روی Node ازکارافتاده به وضعیت Pending می‌روند.</p>
+<p>دو Pod دیگر که روی Nodeهای سالم هستند، به اجرای خود ادامه می‌دهند.</p>
+<p>Podهای ناموفق نمی‌توانند روی Nodeهای دیگر اجرا شوند، زیرا آن Nodeها Label زیر را ندارند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>disk=ssd
+</code></pre>
+</div>
+<p>این مثال نشان می‌دهد چرا ایجاد محدودیت‌های بیش‌ازحد خطرناک است.</p>
+<h3><strong>سناریو ۲: آماده‌سازی Node برای تعمیر و نگهداری</strong></h3>
+<p>شما باید یک Node را برای انجام عملیات تعمیر و نگهداری (Maintenance) از سرویس خارج کنید.</p>
+<p>چگونه مانع زمان‌بندی Podهای جدید روی آن می‌شوید؟</p>
+<p><strong>پاسخ:</strong></p>
+<p>یک Taint به Node اضافه می‌کنم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes &lt;node&gt; maintenance=true:NoSchedule
+</code></pre>
+</div>
+<p>Podهای موجود به اجرای خود ادامه می‌دهند.</p>
+<p>اما Podهای جدیدی که Toleration مناسب ندارند، روی این Node زمان‌بندی نمی‌شوند.</p>
+<p>پس از پایان عملیات تعمیر و نگهداری، Taint را حذف می‌کنم.</p>
+<h3><strong>سناریو ۳: پروژه کوچک – Node اختصاصی (Dedicated Node)</strong></h3>
+<p>یک Worker Node را با دستور زیر Taint کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes kind-worker dedicated=special:NoSchedule
+</code></pre>
+</div>
+<p>سپس:</p>
+<ol>
+<li>یک Pod بدون Toleration ایجاد کنید.</li>
+<li>بررسی کنید که Pod روی Worker Node دیگر اجرا شود.</li>
+<li>یک Pod دوم با Toleration مربوط به <code>dedicated=special</code> ایجاد کنید.</li>
+<li>بررسی کنید که Pod دوم روی Node دارای Taint اجرا شود.</li>
+<li>در پایان Taint را حذف کنید.</li>
+</ol>
+<h2><strong>۱۸. آزمون (Quiz)</strong></h2>
+<h3><strong>سؤال ۱: nodeSelector چه کاری انجام می‌دهد؟</strong></h3>
+<p>A. Podها را از یک Node دور می‌کند.</p>
+<p>B. Pod را به سمت Node دارای Label منطبق هدایت می‌کند.</p>
+<p>C. مصرف CPU را محدود می‌کند.</p>
+<p>D. یک Node جدید ایجاد می‌کند.</p>
+<h3><strong>سؤال ۲: اثر Taint با نوع NoSchedule چیست؟</strong></h3>
+<p>A. Podهای موجود از Node خارج می‌شوند.</p>
+<p>B. Podهای جدید بدون Toleration روی Node زمان‌بندی نمی‌شوند.</p>
+<p>C. Node خاموش می‌شود.</p>
+<p>D. Node به حالت Cordoned درمی‌آید.</p>
+<h3><strong>سؤال ۳: اگر یک Pod دارای NodeSelector باشد که Label موردنظر آن وجود ندارد، چه اتفاقی می‌افتد؟</strong></h3>
+<p>A. Pod روی یک Node تصادفی اجرا می‌شود.</p>
+<p>B. Pod در وضعیت Pending باقی می‌ماند.</p>
+<p>C. Pod روی Control Plane اجرا می‌شود.</p>
+<p>D. Pod با خطای Error متوقف می‌شود.</p>
+<h3><strong>سؤال ۴: چگونه یک Taint را از Node حذف می‌کنید؟</strong></h3>
+<p>A.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl taint nodes &lt;node&gt; &lt;key&gt;-
+</code></pre>
+</div>
+<p>B.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl untaint nodes &lt;node&gt; &lt;key&gt;
+</code></pre>
+</div>
+<p>C.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl delete taint &lt;node&gt; &lt;key&gt;
+</code></pre>
+</div>
+<p>D.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl label nodes &lt;node&gt; &lt;key&gt;-
+</code></pre>
+</div>
+<h3><strong>سؤال ۵: چرا Nodeهای Control Plane به‌صورت پیش‌فرض Taint دارند؟</strong></h3>
+<p>A. برای صرفه‌جویی در منابع.</p>
+<p>B. برای جلوگیری از اجرای برنامه‌های کاربران روی آن‌ها.</p>
+<p>C. برای بهبود عملکرد.</p>
+<p>D. برای فعال‌کردن Monitoring.</p>
+<p><strong>پاسخ‌های صحیح:</strong></p>
+<table>
+<thead>
+<tr>
+<th>سؤال</th>
+<th>پاسخ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>۱</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۲</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۳</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۴</td>
+<td>A</td>
+</tr>
+<tr>
+<td>۵</td>
+<td>B</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۹. مرور درس (Revision)</strong></h2>
+<h3><strong>مرور یک‌دقیقه‌ای</strong></h3>
+<ul>
+<li><code>kube-scheduler</code> با استفاده از دو مرحله Filtering و Scoring تصمیم می‌گیرد یک Pod روی کدام Node اجرا شود.</li>
+<li><code>nodeSelector</code> اجرای Pod را به Nodeهایی که دارای Label مشخصی هستند محدود می‌کند.</li>
+<li><code>Taints</code>، Podها را از یک Node دور می‌کنند.</li>
+<li><code>Tolerations</code> به Pod اجازه می‌دهند Taintها را تحمل کنند.</li>
+<li>اگر Pod قابل زمان‌بندی نباشد، در وضعیت Pending باقی می‌ماند و Scheduler یک رویداد FailedScheduling ثبت می‌کند که دلیل مشکل را توضیح می‌دهد.</li>
+</ul>
+<h3><strong>ترفندهای به‌خاطرسپاری (Memory Trick)</strong></h3>
+<ul>
+<li><strong>nodeSelector:</strong> مانند کارت VIP است؛ «من فقط وارد اتاق‌هایی می‌شوم که برچسب VIP دارند.»</li>
+<li><strong>Taint:</strong> مانند تابلوی «ورود ممنوع» روی در یک Node است.</li>
+<li><strong>Toleration:</strong> مانند کلیدی است که اجازه می‌دهد تابلوی «ورود ممنوع» را نادیده بگیرید.</li>
+</ul>
+<h3><strong>نکات کلیدی</strong></h3>
+<table>
+<thead>
+<tr>
+<th>مفهوم</th>
+<th>معنی</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>nodeSelector</td>
+<td>Pod یک Label مشخص را درخواست می‌کند.</td>
+</tr>
+<tr>
+<td>Taint</td>
+<td>Node می‌گوید: «دور بمان!»</td>
+</tr>
+<tr>
+<td>Toleration</td>
+<td>Pod می‌گوید: «من اجازه ورود دارم.»</td>
+</tr>
+<tr>
+<td>FailedScheduling</td>
+<td>Pod در وضعیت Pending باقی می‌ماند.</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۲۰. برگه تقلب (Cheat Sheet)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>دستور</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl label nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;</code></td>
+<td>اضافه‌کردن Label به Node</td>
+</tr>
+<tr>
+<td><code>kubectl label nodes &lt;node&gt; &lt;key&gt;-</code></td>
+<td>حذف Label از Node</td>
+</tr>
+<tr>
+<td><code>kubectl get nodes --show-labels</code></td>
+<td>نمایش تمام Labelهای Nodeها</td>
+</tr>
+<tr>
+<td><code>kubectl taint nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;:NoSchedule</code></td>
+<td>اضافه‌کردن Taint به Node</td>
+</tr>
+<tr>
+<td><code>kubectl taint nodes &lt;node&gt; &lt;key&gt;=&lt;val&gt;:NoSchedule-</code></td>
+<td>حذف Taint از Node</td>
+</tr>
+<tr>
+<td><code>kubectl describe pod &lt;name&gt;</code></td>
+<td>بررسی رویدادهای FailedScheduling</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۲۱. منابع (References)</strong></h2>
+<ul>
+<li>مستندات Kubernetes: Assigning Pods to Nodes</li>
+<li>مستندات Kubernetes: Taints and Tolerations</li>
+<li>مستندات Kubernetes: Node Affinity</li>
+<li>مستندات Kubernetes: kube-scheduler</li>
+<li>مستندات Kubernetes: Descheduler</li>
+</ul>
+<h2><strong>۲۲. نمودارهای مستقل (Standalone Diagrams)</strong></h2>
+<p>برای مشاهده نمودارهای ASCII بزرگ‌تر و قابل استفاده مجدد، فایل‌های زیر را بررسی کنید:</p>
+<ul>
+<li><code>02-architecture-control-plane-worker.txt</code> – معماری Control Plane و Worker</li>
+<li><code>control-plane-architecture.txt</code> – معماری Control Plane</li>
+</ul>
+<h2><strong>۲۳. درس‌های مرتبط (Related Lessons)</strong></h2>
+<ul>
+<li><strong>درس ۱:</strong> ساختار داخلی Container؛ شامل Containerها، Namespaceها و cgroups.</li>
+<li><strong>ماژول ۰۲ – Architecture Index:</strong> مروری بر اجزای Control Plane و Worker Node.</li>
+<li><strong>درس ۶:</strong> Pods، ReplicaSets و Deployments؛ نحوه عملکرد Podها.</li>
+<li><strong>درس ۸:</strong> StatefulSets؛ برای برنامه‌های Stateful که به هویت پایدار نیاز دارند.</li>
+<li><strong>ماژول ۱۲ – Production:</strong> سخت‌سازی محیط Production و برنامه‌ریزی ظرفیت.</li>
+</ul>
+<h2><strong>۲۴. درس بعدی (Coming Next)</strong></h2>
+<p>حالا که با نحوه زمان‌بندی Podها توسط Scheduler آشنا شدید، در درس بعدی با Kubernetes API و Controllerها آشنا خواهید شد.</p>
+<p>در آن درس یاد می‌گیرید که Control Plane چگونه تغییرات را زیر نظر می‌گیرد و وضعیت واقعی کلاستر را با وضعیت مطلوب (Desired State) هماهنگ می‌کند.</p>
+<p><strong>پایان درس ۳</strong></p>
+</div>
 <!-- SOURCE: 2.r10002.md -->
 <h1>File: 2.r10002.md</h1>
 <h1>Location: pragraming\spring\springSecurity\interView</h1>
@@ -2850,19 +4006,21 @@ tags: [kubernetes, scheduling, priority, preemption, priorityclass, victim, grac
 <h3>Why Kubernetes Was Designed That Way</h3>
 <p>Kubernetes was designed to allow cluster overcommitment. By filling nodes with low-priority &quot;sacrificial&quot; workloads, you maximize resource utilization. When critical workloads need space, the scheduler automatically makes room by evicting the low-priority workloads.</p>
 <h2>Architecture</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>[ New Pod: High Priority (VIP) ] -&gt; Scheduler: &quot;No nodes have enough CPU!&quot;
-      |
-      v
+   |
+   v
 [ Preemption Phase ]
-      |
-      +---&gt; Looks at Node A: Has 3 low-priority pods. If I kill 1, the VIP fits!
-      |
-      v
+   |
+   +---&gt; Looks at Node A: Has 3 low-priority pods. If I kill 1, the VIP fits!
+   |
+   v
 [ API Server ] -&gt; Deletes the 1 low-priority Pod (Victim)
-      |
-      v
+   |
+   v
 [ Scheduler ] -&gt; Binds the High Priority VIP Pod to Node A
 </code></pre>
+</div>
 <h3>Terminology</h3>
 <table>
 <thead>
@@ -2993,25 +4151,28 @@ tags: [kubernetes, scheduling, priority, preemption, priorityclass, victim, grac
 </table>
 <h2>ASCII Diagrams</h2>
 <p>Mental Model: A VIP line at a club. The club (Node) is full. A VIP arrives (High Priority Pod). The bouncer (Scheduler) kicks out a regular guest (Low Priority Pod) to let the VIP in.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code>[ Node (CPU Capacity: 2 cores) ]
    - Pod A (Low Priority, Request: 1 core)
    - Pod B (Low Priority, Request: 1 core)
    (Node is 100% full)
 
 [ New Pod C (High Priority, Request: 1 core) arrives ]
-      |
-      v
+   |
+   v
 [ Scheduler: &quot;Node is full. Can I evict victims?&quot; ]
-      |
-      v (Kills Pod B)
+   |
+   v (Kills Pod B)
 [ Pod C is scheduled and starts running ]
 </code></pre>
+</div>
 <h2>Hands-on</h2>
 <h3>Objective</h3>
 <p>Create a low-priority app that fills up the cluster, and then deploy a high-priority app that kicks the low-priority app out.</p>
 <p><strong>Note:</strong> This lab assumes a 2-worker-node Kind cluster. Each worker node typically has ~2 CPU cores available. We will request 1 core per pod to fill them up.</p>
 <h3>Step 1: Create Priority Classes</h3>
 <p>Create <code>priority.yaml</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-yaml">apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata:
@@ -3028,16 +4189,20 @@ value: 100
 globalDefault: false
 description: &quot;Background batch jobs.&quot;
 </code></pre>
+</div>
 <p><strong>Field Explanation:</strong></p>
 <ul>
 <li><code>value</code>: The integer priority. 1000000 &gt; 100.</li>
 <li><code>globalDefault: false</code>: We don't want this applied to every pod in the cluster automatically.</li>
 </ul>
 <p>Apply it:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl apply -f priority.yaml
 </code></pre>
+</div>
 <h3>Step 2: Fill the Cluster with Low-Priority Pods</h3>
 <p>Create <code>low-app.yaml</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-yaml">apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -3045,58 +4210,67 @@ metadata:
 spec:
   replicas: 4
   selector:
-    matchLabels:
-      app: low
+ matchLabels:
+   app: low
   template:
-    metadata:
-      labels:
-        app: low
-    spec:
-      priorityClassName: low-priority
-      containers:
-      - name: app
-        image: busybox:latest
-        command: [&quot;sleep&quot;, &quot;3600&quot;]
-        resources:
-          requests:
-            cpu: &quot;1000m&quot;
+ metadata:
+   labels:
+  app: low
+ spec:
+   priorityClassName: low-priority
+   containers:
+   - name: app
+  image: busybox:latest
+  command: [&quot;sleep&quot;, &quot;3600&quot;]
+  resources:
+ requests:
+   cpu: &quot;1000m&quot;
 </code></pre>
+</div>
 <p><strong>Field Explanation:</strong></p>
 <ul>
 <li><code>priorityClassName</code>: Links the Pod to the PriorityClass.</li>
 <li><code>requests.cpu: &quot;1000m&quot;</code>: We request a large chunk of CPU so the cluster fills up quickly.</li>
 </ul>
 <p>Apply it and wait for the pods to run:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl apply -f low-app.yaml
 kubectl get pods -l app=low -o wide
 </code></pre>
+</div>
 <p>(You should see 4 pods running, spread across the 2 worker nodes).</p>
 <h3>Step 3: Deploy the High-Priority VIP Pod</h3>
 <p>Create <code>high-app.yaml</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-yaml">apiVersion: v1
 kind: Pod
 metadata:
   name: high-priority-vip
   labels:
-    app: high
+ app: high
 spec:
   priorityClassName: high-priority
   containers:
   - name: app
-    image: busybox:latest
-    command: [&quot;sleep&quot;, &quot;3600&quot;]
-    resources:
-      requests:
-        cpu: &quot;1000m&quot;
+ image: busybox:latest
+ command: [&quot;sleep&quot;, &quot;3600&quot;]
+ resources:
+   requests:
+  cpu: &quot;1000m&quot;
 </code></pre>
+</div>
 <p>Apply it:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl apply -f high-app.yaml
 </code></pre>
+</div>
 <h3>Step 4: Investigate the Preemption</h3>
 <p>Wait about 5-10 seconds, then run:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pods -l app=high
 kubectl get pods -l app=low
 </code></pre>
+</div>
 <p><strong>Your Task:</strong></p>
 <ul>
 <li>Did the <code>high-priority-vip</code> pod successfully start running?</li>
@@ -3105,11 +4279,14 @@ kubectl get pods -l app=low
 </ul>
 <p>(Answer: 1. Yes. 2. One low-priority pod was deleted. The ReplicaSet tries to recreate it to maintain 4 replicas, but the new pod stays Pending because the VIP took the CPU. 3. The events show <code>Preempted</code> and list the victim pod name).</p>
 <h3>Step 5: Cleanup</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl delete pod high-priority-vip
 kubectl delete deployment low-priority-app
 kubectl delete priorityclass high-priority low-priority
 </code></pre>
+</div>
 <h2>Commands</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash"># Lists all PriorityClasses in the cluster
 kubectl get priorityclasses
 
@@ -3122,7 +4299,9 @@ kubectl get pod &lt;name&gt; -o yaml | grep priorityClassName
 # Check PriorityClass details
 kubectl get priorityclass &lt;name&gt; -o yaml
 </code></pre>
+</div>
 <h2>YAML Explanation</h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-yaml">apiVersion: scheduling.k8s.io/v1
 kind: PriorityClass
 metadata:
@@ -3138,22 +4317,23 @@ metadata:
 spec:
   replicas: 4
   selector:
-    matchLabels:
-      app: low
+ matchLabels:
+   app: low
   template:
-    metadata:
-      labels:
-        app: low
-    spec:
-      priorityClassName: low-priority
-      containers:
-      - name: app
-        image: busybox:latest
-        command: [&quot;sleep&quot;, &quot;3600&quot;]
-        resources:
-          requests:
-            cpu: &quot;1000m&quot;
+ metadata:
+   labels:
+  app: low
+ spec:
+   priorityClassName: low-priority
+   containers:
+   - name: app
+  image: busybox:latest
+  command: [&quot;sleep&quot;, &quot;3600&quot;]
+  resources:
+ requests:
+   cpu: &quot;1000m&quot;
 </code></pre>
+</div>
 <h3>Field-by-Field Explanation</h3>
 <ul>
 <li><code>PriorityClass.value</code>: The integer priority. Higher = more important.</li>
@@ -3224,19 +4404,25 @@ spec:
 <h2>Troubleshooting</h2>
 <p><strong>Symptom: High-priority Pod stays Pending despite low-priority Pods running</strong></p>
 <p>Cause: The low-priority Pods have the same or higher priority.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pod &lt;name&gt; -o yaml | grep priorityClassName
 kubectl get priorityclass &lt;name&gt; -o yaml | grep value
 </code></pre>
+</div>
 <p>Fix: Ensure the low-priority Pods actually have a lower priority value.</p>
 <p><strong>Symptom: Preemption not happening</strong></p>
 <p>Cause: <code>preemptionPolicy: Never</code> is set.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get priorityclass &lt;name&gt; -o yaml | grep preemptionPolicy
 </code></pre>
+</div>
 <p>Fix: Change <code>preemptionPolicy</code> to <code>PreemptLowerPriority</code> if you want preemption.</p>
 <p><strong>Symptom: Victim Pod not being recreated</strong></p>
 <p>Cause: The ReplicaSet is trying to recreate it, but it stays Pending.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-bash">kubectl get pods -l app=&lt;low-priority-label&gt;
 </code></pre>
+</div>
 <p>Fix: This is expected behavior. The new low-priority Pod will stay Pending until resources are freed.</p>
 <h2>Interview Questions</h2>
 <p><strong>Q: What is a PriorityClass in Kubernetes?</strong></p>
@@ -3366,6 +4552,825 @@ kubectl get priorityclass &lt;name&gt; -o yaml | grep value
 </ul>
 <h2>Coming Next</h2>
 <p>Now that you understand how to prioritize workloads, the next lesson covers Storage — how to persist data in Kubernetes using Volumes, Persistent Volumes, and Storage Classes.</p>
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<h1><strong>درس ۱۷ – اولویت‌بندی Podها و پیش‌دستی (Pod Priority and Preemption)</strong></h1>
+<h2><strong>فهرست مطالب</strong></h2>
+<ol>
+<li>اهداف یادگیری</li>
+<li>پیش‌نیازها</li>
+<li>انگیزه و کاربرد در دنیای واقعی</li>
+<li>مفاهیم اصلی</li>
+<li>معماری</li>
+<li>نمودارهای ASCII</li>
+<li>تمرین عملی</li>
+<li>دستورات</li>
+<li>توضیح YAML</li>
+<li>نکات محیط Production</li>
+<li>بهترین روش‌ها</li>
+<li>اشتباهات رایج</li>
+<li>عیب‌یابی</li>
+<li>سؤالات مصاحبه</li>
+<li>سؤالات سناریومحور</li>
+<li>آزمون</li>
+<li>مرور</li>
+<li>برگه تقلب (Cheat Sheet)</li>
+<li>منابع</li>
+<li>درس‌های مرتبط</li>
+<li>درس بعدی</li>
+</ol>
+<h2><strong>۱. اهداف یادگیری (Learning Objectives)</strong></h2>
+<p>در پایان این درس می‌توانید:</p>
+<ul>
+<li>توضیح دهید Kubernetes زمانی که منابع یک Node پر شده‌اند، چگونه تصمیم می‌گیرد کدام Podها حذف شوند.</li>
+<li>توضیح دهید <code>PriorityClass</code> چیست و چگونه آن را به یک Pod اختصاص می‌دهیم.</li>
+<li>سازوکار <code>Preemption</code> را توضیح دهید: حذف Podهای با اولویت پایین‌تر برای ایجاد فضا برای Podهای با اولویت بالاتر.</li>
+<li>منابع کلاستر را عمداً به اتمام برسانید و مشاهده کنید که چگونه یک Pod با اولویت بالا باعث حذف یک Pod با اولویت پایین می‌شود.</li>
+</ul>
+<h2><strong>۲. پیش‌نیازها (Prerequisites)</strong></h2>
+<ul>
+<li>تکمیل درس‌های ۱ تا ۱۶.</li>
+<li>داشتن یک کلاستر فعال <code>kind</code> (ترجیحاً کلاستر چندگرهی که در درس ۳ ساخته شد).</li>
+<li>نصب و پیکربندی <code>kubectl</code>.</li>
+</ul>
+<h2><strong>۳. انگیزه و کاربرد در دنیای واقعی (Real-world Motivation)</strong></h2>
+<h3><strong>مشکل کاربر ویژه (The Blocked VIP)</strong></h3>
+<p>تصور کنید کلاستری دارید که ۹۵ درصد ظرفیت آن مصرف شده است.</p>
+<p>۵ درصد باقی‌مانده منابع نیز توسط یک Job تحلیل داده با اولویت پایین مصرف می‌شود که در پس‌زمینه در حال اجراست.</p>
+<p>ناگهان ترافیک ورودی به API محیط Production افزایش پیدا می‌کند.</p>
+<p>ابزار <code>Horizontal Pod Autoscaler (HPA)</code> تلاش می‌کند با اضافه کردن یک Pod جدید، تعداد نمونه‌های API را افزایش دهد.</p>
+<p>اما چون کلاستر عملاً پر شده است، <code>kube-scheduler</code>، Pod حیاتی API را در وضعیت <code>Pending</code> نگه می‌دارد.</p>
+<p>در نتیجه API نمی‌تواند به ترافیک پاسخ دهد و کاربران با خطای Timeout مواجه می‌شوند.</p>
+<p>در همین زمان، Job تحلیل داده با اولویت پایین بدون توجه به اختلالی که در سرویس Production ایجاد شده، همچنان به کار خود ادامه می‌دهد!</p>
+<h3><strong>چرا این قابلیت وجود دارد؟ (Why This Exists)</strong></h3>
+<p>Kubernetes به مکانیزمی برای اولویت‌بندی Workloadها نیاز داشت.</p>
+<p>با استفاده از <code>PriorityClass</code> می‌توانید به Scheduler بگویید:</p>
+<p>«اگر کلاستر پر شده است، حذف Job تحلیل داده با اولویت پایین برای ایجاد فضا جهت اجرای API حیاتی محیط Production قابل قبول است.»</p>
+<p>این قابلیت به شرکت‌ها اجازه می‌دهد کلاسترهای خود را با ظرفیت ۱۰۰ درصدی استفاده کنند و فضاهای خالی را با Jobهای پس‌زمینه‌ای پر کنند که در صورت نیاز می‌توان آن‌ها را حذف کرد.</p>
+<p>به این ترتیب، بهره‌وری منابع افزایش پیدا می‌کند و هزینه‌های زیرساخت ابری کاهش می‌یابد.</p>
+<h3><strong>نمونه‌هایی از شرکت‌های واقعی (Real Company Examples)</strong></h3>
+<p><strong>شرکت Yelp:</strong></p>
+<p>شرکت Yelp از Pipelineهای بزرگ پردازش داده استفاده می‌کند.</p>
+<p>Podهای مربوط به این Pipelineها دارای <code>PriorityClass</code> بسیار پایینی هستند.</p>
+<p>در طول روز، زمانی که ترافیک کاربران افزایش پیدا می‌کند و سرویس‌های اصلی وب به منابع بیشتری نیاز دارند، Kubernetes به‌صورت خودکار Podهای پردازش داده را با استفاده از مکانیزم Preemption حذف می‌کند.</p>
+<p>سرویس‌های وب می‌توانند افزایش ظرفیت پیدا کنند و Pipelineهای پردازش داده در زمان کاهش ترافیک، مثلاً در شب، دوباره اجرا شوند.</p>
+<h2><strong>۴. مفاهیم اصلی (Core Concepts)</strong></h2>
+<h3><strong>توضیح ساده، مثل اینکه بخواهیم برای یک کودک ۱۲ ساله توضیح دهیم</strong></h3>
+<p>یک قایق نجات را تصور کنید که در حال حرکت از یک کشتی در حال غرق شدن است.</p>
+<p>این قایق فقط ظرفیت ۵ نفر را دارد.</p>
+<p>اگر یک شخص مهم (VIP)، مثلاً ناخدای کشتی، برسد و قایق پر باشد، یکی از مسافران عادی مجبور می‌شود از قایق خارج شود تا ناخدا بتواند سوار شود.</p>
+<p>چرا؟</p>
+<p>چون ناخدا اولویت بالاتری دارد.</p>
+<h3><strong>توضیح برای یک مهندس تازه‌کار (Junior Engineer)</strong></h3>
+<p><code>PriorityClass</code> یک آبجکت در Kubernetes است که یک مقدار عددی اولویت به Pod اختصاص می‌دهد؛ مثلاً:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>value: 1000000
+</code></pre>
+</div>
+<p>زمانی که Scheduler تلاش می‌کند یک Pod را روی یکی از Nodeها قرار دهد، اما هیچ Nodeای منابع کافی ندارد، اولویت Pod در وضعیت <code>Pending</code> را بررسی می‌کند.</p>
+<p>اگر اولویت این Pod از Podهای در حال اجرای روی Node بیشتر باشد، Scheduler می‌تواند Podهای با اولویت پایین‌تر را حذف کند تا منابع آزاد شوند.</p>
+<p>به این فرایند <code>Preemption</code> گفته می‌شود.</p>
+<h3><strong>توضیح فنی (Explain Technically)</strong></h3>
+<p><strong>PriorityClass:</strong></p>
+<p>یک آبجکت در سطح کلاستر (<code>Cluster-scoped</code>) است که یک نام را به یک مقدار عددی اولویت متصل می‌کند.</p>
+<p><strong>Preemption:</strong></p>
+<p>فرایندی دو مرحله‌ای در <code>kube-scheduler</code> برای Podهای با اولویت بالا که در وضعیت <code>Pending</code> قرار دارند:</p>
+<ol>
+<li>Scheduler، Nodeهایی را پیدا می‌کند که با حذف Podهای دارای اولویت پایین‌تر، امکان اجرای Pod جدید در آن‌ها فراهم می‌شود.</li>
+<li>Scheduler از طریق API Server درخواست‌های <code>DELETE</code> را برای Podهای قربانی (Victim) ارسال می‌کند.</li>
+</ol>
+<p>فیلد <code>preemptionPolicy</code> می‌تواند یکی از مقادیر زیر را داشته باشد:</p>
+<ul>
+<li><code>PreemptLowerPriority</code>: مقدار پیش‌فرض؛ اجازه حذف Podهای با اولویت پایین‌تر را می‌دهد.</li>
+<li><code>Never</code>: از حذف Podهای دیگر برای آزاد کردن منابع جلوگیری می‌کند.</li>
+</ul>
+<h3><strong>Kubernetes این قابلیت را در داخل چگونه پیاده‌سازی می‌کند؟</strong></h3>
+<p><code>kube-scheduler</code> امتیاز Nodeها را محاسبه می‌کند.</p>
+<p>اگر یک Node ظرفیت کافی برای Pod جدید نداشته باشد، Scheduler بررسی می‌کند که آیا با حذف یک یا چند Pod با اولویت پایین‌تر می‌توان منابع کافی آزاد کرد یا خیر.</p>
+<p>اگر این کار امکان‌پذیر باشد:</p>
+<ol>
+<li>Scheduler آن Node را برای Pod با اولویت بالا نامزد می‌کند.</li>
+<li>درخواست‌های <code>DELETE</code> برای Podهای قربانی به API Server ارسال می‌شوند.</li>
+<li>Podهای قربانی فرصت دارند در مدت زمان مشخص‌شده توسط <code>gracePeriodSeconds</code> خاتمه پیدا کنند.</li>
+</ol>
+<h3><strong>چرا Kubernetes به این شکل طراحی شده است؟</strong></h3>
+<p>Kubernetes به‌گونه‌ای طراحی شده که امکان استفاده بیش از حد بهینه از منابع کلاستر (Overcommitment) را فراهم کند.</p>
+<p>با پر کردن Nodeها توسط Workloadهای کم‌اولویت و قابل حذف، می‌توان از منابع موجود حداکثر استفاده را کرد.</p>
+<p>هر زمان که Workloadهای حیاتی به فضا نیاز داشته باشند، Scheduler به‌صورت خودکار با حذف Workloadهای کم‌اولویت، فضای موردنیاز را ایجاد می‌کند.</p>
+<h2><strong>۵. معماری (Architecture)</strong></h2>
+<p>فرایند کلی به شکل زیر است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ New Pod: High Priority (VIP) ]
+ |
+ v
+[ Scheduler: &quot;No nodes have enough CPU!&quot; ]
+ |
+ v
+  [ Preemption Phase ]
+ |
+ v
+   +------------------------------+
+   |                              |
+   v                              |
+[ بررسی Node A ]                  |
+[ دارای 3 Pod کم‌اولویت ]         |
+[ با حذف یکی، VIP جا می‌شود! ]    |
+   |                              |
+   v                              |
+[ API Server ]                    |
+[ حذف یک Pod کم‌اولویت (Victim) ] |
+   |                              |
+   v                              |
+[ Scheduler ]                    |
+[ اتصال Pod با اولویت بالا به Node A ]
+</code></pre>
+</div>
+<h3><strong>اصطلاحات (Terminology)</strong></h3>
+<table>
+<thead>
+<tr>
+<th>اصطلاح</th>
+<th>تعریف</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PriorityClass</code></td>
+<td>آبجکتی در سطح کلاستر که یک مقدار عددی اولویت به Pod اختصاص می‌دهد.</td>
+</tr>
+<tr>
+<td><code>Preemption</code></td>
+<td>فرایند خاتمه دادن به Podهای کم‌اولویت برای آزاد کردن منابع جهت اجرای Podهای با اولویت بالاتر.</td>
+</tr>
+<tr>
+<td><code>Victim</code></td>
+<td>Podی که در فرایند Preemption حذف می‌شود.</td>
+</tr>
+<tr>
+<td><code>globalDefault</code></td>
+<td>یک فیلد Boolean در PriorityClass است. اگر مقدار آن <code>true</code> باشد، Podهایی که اولویت مشخصی ندارند از این کلاس استفاده می‌کنند.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>عملکرد داخلی (How It Works Internally)</strong></h3>
+<p>فرض کنید مراحل زیر اتفاق می‌افتد:</p>
+<ol>
+<li>یک PriorityClass با نام <code>high-priority</code> و مقدار <code>1000000</code> ایجاد می‌کنید.</li>
+<li>یک PriorityClass با نام <code>low-priority</code> و مقدار <code>100</code> ایجاد می‌کنید.</li>
+<li>یک Pod با مقدار زیر ایجاد می‌کنید:</li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>priorityClassName: low-priority
+</code></pre>
+</div>
+<p>این Pod با موفقیت روی یکی از Nodeها اجرا می‌شود.
+4. ظرفیت کلاستر به ۱۰۰ درصد می‌رسد.
+5. یک Pod با مقدار زیر ایجاد می‌کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>priorityClassName: high-priority
+</code></pre>
+</div>
+<ol start="6">
+<li>
+<p>Scheduler تلاش می‌کند یک Node مناسب پیدا کند، اما تمام Nodeها پر هستند.</p>
+</li>
+<li>
+<p>Scheduler وارد مرحله <code>Preemption</code> می‌شود.</p>
+<p>در این مرحله، Nodeهایی را بررسی می‌کند که با حذف Podهای کم‌اولویت، منابع کافی برای اجرای Pod جدید در آن‌ها آزاد می‌شود.</p>
+</li>
+<li>
+<p>Scheduler یک Node دارای Pod کم‌اولویت پیدا می‌کند و آن را به‌عنوان Node نامزد انتخاب می‌کند.</p>
+</li>
+<li>
+<p>Scheduler درخواست <code>DELETE</code> مربوط به Pod کم‌اولویت را به API Server ارسال می‌کند.</p>
+</li>
+<li>
+<p>API Server، Pod قربانی را حذف می‌کند.</p>
+</li>
+</ol>
+<p>اگر این Pod تحت مدیریت یک <code>ReplicaSet</code> باشد، ReplicaSet تلاش می‌کند یک Pod جدید ایجاد کند تا تعداد Replicaها به مقدار موردنظر برگردد.</p>
+<p>اما Pod جدید در وضعیت <code>Pending</code> باقی می‌ماند؛ زیرا Pod با اولویت بالا منابع آزادشده را مصرف کرده است.
+11. در نهایت Pod با اولویت بالا به Node متصل می‌شود و شروع به اجرا می‌کند.</p>
+<h3><strong>گردش کار مرحله‌به‌مرحله (Step-by-Step Workflow)</strong></h3>
+<ol>
+<li>مدیر کلاستر، PriorityClassهای موردنیاز را ایجاد می‌کند.</li>
+<li>توسعه‌دهنده برنامه را Deploy می‌کند و در آن مقدار زیر را مشخص می‌کند:</li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>priorityClassName: high-priority
+</code></pre>
+</div>
+<ol start="3">
+<li>اگر کلاستر فضای کافی داشته باشد، Pod به روش معمولی Schedule می‌شود.</li>
+<li>اگر کلاستر پر باشد، Scheduler به دنبال Podهای قربانی می‌گردد.</li>
+<li>Podهای قربانی حذف می‌شوند.</li>
+<li>Pod با اولویت بالا Schedule می‌شود.</li>
+</ol>
+<h3><strong>چرخه عمر (Lifecycle)</strong></h3>
+<table>
+<thead>
+<tr>
+<th>وضعیت</th>
+<th>توضیحات</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Creation</td>
+<td>PriorityClass ایجاد می‌شود و Podها به آن ارجاع می‌دهند.</td>
+</tr>
+<tr>
+<td>Scheduling</td>
+<td>اگر منابع کافی موجود باشند، Pod به‌صورت عادی Schedule می‌شود.</td>
+</tr>
+<tr>
+<td>Preemption</td>
+<td>زمانی فعال می‌شود که یک Pod با اولویت بالاتر در وضعیت Pending باشد و بتوان با حذف Podهای کم‌اولویت برای آن فضا ایجاد کرد.</td>
+</tr>
+<tr>
+<td>Deletion</td>
+<td>PriorityClass حذف می‌شود. Podهای موجود اولویت خود را حفظ می‌کنند، اما Podهای جدید دیگر نمی‌توانند از آن کلاس استفاده کنند.</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>تفاوت QoS و PriorityClass</strong></h3>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th>QoS Class</th>
+<th>PriorityClass</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>چه چیزی را کنترل می‌کند؟</td>
+<td>مشخص می‌کند هنگام کمبود حافظه در Node، کدام Pod حذف شود (Eviction).</td>
+<td>مشخص می‌کند Scheduler برای اجرای یک Pod مهم‌تر، کدام Pod را حذف کند.</td>
+</tr>
+<tr>
+<td>چه زمانی فعال می‌شود؟</td>
+<td>هنگام فشار بر حافظه یا دیسک Node</td>
+<td>زمانی که کلاستر پر است و Pod جدید در وضعیت Pending قرار دارد.</td>
+</tr>
+<tr>
+<td>مکانیزم</td>
+<td>Kubelet ابتدا Podهای BestEffort را حذف می‌کند.</td>
+<td>Scheduler، Podهای دارای کمترین اولویت را به‌عنوان قربانی انتخاب می‌کند.</td>
+</tr>
+<tr>
+<td>محدوده</td>
+<td>درخواست‌ها و محدودیت‌های منابع Pod</td>
+<td>مقدار عددی PriorityClass</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>باورهای اشتباه رایج (Common Myths)</strong></h3>
+<table>
+<thead>
+<tr>
+<th>باور اشتباه</th>
+<th>واقعیت</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>«Preemption همان OOMKilling است.»</td>
+<td>اشتباه است. OOMKilling عملیاتی در سطح Kernel است که به دلیل عبور یک Container از محدودیت حافظه رخ می‌دهد. اما Preemption عملیاتی در سطح Scheduler است که به دلیل نیاز یک Pod با اولویت بالا به منابع کلاستر انجام می‌شود.</td>
+</tr>
+<tr>
+<td>«اگر اولویت Pod را بالا ببرم، سریع‌تر اجرا می‌شود.»</td>
+<td>اشتباه است. Priority فقط بر ترتیب زمان‌بندی و انتخاب Podهای قربانی تأثیر دارد. پس از شروع اجرا، محدودیت‌های CPU و Memory عملکرد Pod را تعیین می‌کنند، نه PriorityClass.</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۶. نمودارهای ASCII</strong></h2>
+<h3><strong>مدل ذهنی</strong></h3>
+<p>یک صف VIP در یک باشگاه را تصور کنید.</p>
+<p>باشگاه (Node) پر شده است.</p>
+<p>یک شخص VIP (Pod با اولویت بالا) وارد می‌شود.</p>
+<p>مسئول ورودی (Scheduler) یک مشتری عادی (Pod با اولویت پایین) را بیرون می‌کند تا شخص VIP بتواند وارد شود.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[ Node (CPU Capacity: 2 cores) ]
+
+   - Pod A (Low Priority, Request: 1 core)
+   - Pod B (Low Priority, Request: 1 core)
+
+   (Node is 100% full)
+
+
+[ New Pod C (High Priority, Request: 1 core) arrives ]
+  |
+  v
+[ Scheduler: &quot;Node is full. Can I evict victims?&quot; ]
+  |
+  v
+  (Kills Pod B)
+  |
+  v
+[ Pod C is scheduled and starts running ]
+</code></pre>
+</div>
+<h2><strong>۷. تمرین عملی (Hands-on)</strong></h2>
+<h3><strong>هدف (Objective)</strong></h3>
+<p>یک برنامه با اولویت پایین ایجاد می‌کنیم که منابع کلاستر را پر کند.</p>
+<p>سپس یک برنامه با اولویت بالا Deploy می‌کنیم که باعث حذف برنامه کم‌اولویت شود.</p>
+<p><strong>نکته:</strong></p>
+<p>این آزمایش فرض می‌کند یک کلاستر Kind با ۲ Worker Node دارید.</p>
+<p>هر Worker Node معمولاً حدود ۲ هسته CPU در اختیار دارد.</p>
+<p>برای پر کردن ظرفیت Nodeها، در این تمرین برای هر Pod درخواست ۱ هسته CPU در نظر می‌گیریم.</p>
+<h3><strong>مرحله اول: ایجاد PriorityClassها</strong></h3>
+<p>فایل زیر را ایجاد کنید:</p>
+<p><code>priority.yaml</code></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority
+value: 1000000
+globalDefault: false
+description: &quot;Critical apps that must schedule.&quot;
+---
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: low-priority
+value: 100
+globalDefault: false
+description: &quot;Background batch jobs.&quot;
+</code></pre>
+</div>
+<p><strong>توضیح فیلدها:</strong></p>
+<ul>
+<li><code>value</code>: مقدار عددی اولویت است. مقدار <code>1000000</code> از <code>100</code> بزرگ‌تر است؛ بنابراین اولویت بالاتری دارد.</li>
+<li><code>globalDefault: false</code>: نمی‌خواهیم این PriorityClass به‌صورت خودکار برای تمام Podهای کلاستر اعمال شود.</li>
+</ul>
+<p>اکنون آن را اعمال کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl apply -f priority.yaml
+</code></pre>
+</div>
+<h3><strong>مرحله دوم: پر کردن کلاستر با Podهای کم‌اولویت</strong></h3>
+<p>فایل زیر را ایجاد کنید:</p>
+<p><code>low-app.yaml</code></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: low-priority-app
+spec:
+  replicas: 4
+  selector:
+ matchLabels:
+   app: low
+  template:
+ metadata:
+   labels:
+  app: low
+ spec:
+   priorityClassName: low-priority
+   containers:
+   - name: app
+  image: busybox:latest
+  command: [&quot;sleep&quot;, &quot;3600&quot;]
+  resources:
+ requests:
+   cpu: &quot;1000m&quot;
+</code></pre>
+</div>
+<p><strong>توضیح فیلدها:</strong></p>
+<ul>
+<li><code>priorityClassName</code>: Pod را به PriorityClass موردنظر متصل می‌کند.</li>
+<li><code>requests.cpu: &quot;1000m&quot;</code>: مقدار زیادی CPU درخواست می‌کنیم تا کلاستر سریع‌تر پر شود.</li>
+</ul>
+<p>نکته: مقدار <code>1000m</code> معادل یک هسته CPU است.</p>
+<p>فایل را اعمال کنید و منتظر بمانید تا Podها اجرا شوند:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl apply -f low-app.yaml
+
+kubectl get pods -l app=low -o wide
+</code></pre>
+</div>
+<p>باید ۴ Pod در وضعیت <code>Running</code> مشاهده کنید که بین دو Worker Node توزیع شده‌اند.</p>
+<h3><strong>مرحله سوم: Deploy کردن Pod با اولویت بالا (VIP)</strong></h3>
+<p>فایل زیر را ایجاد کنید:</p>
+<p><code>high-app.yaml</code></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>apiVersion: v1
+kind: Pod
+metadata:
+  name: high-priority-vip
+  labels:
+ app: high
+spec:
+  priorityClassName: high-priority
+  containers:
+  - name: app
+ image: busybox:latest
+ command: [&quot;sleep&quot;, &quot;3600&quot;]
+ resources:
+   requests:
+  cpu: &quot;1000m&quot;
+</code></pre>
+</div>
+<p>اکنون آن را اعمال کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl apply -f high-app.yaml
+</code></pre>
+</div>
+<h3><strong>مرحله چهارم: بررسی Preemption</strong></h3>
+<p>حدود ۵ تا ۱۰ ثانیه صبر کنید و سپس دستورات زیر را اجرا کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pods -l app=high
+
+kubectl get pods -l app=low
+</code></pre>
+</div>
+<p><strong>وظایف شما:</strong></p>
+<ol>
+<li>آیا Pod با نام <code>high-priority-vip</code> با موفقیت شروع به اجرا کرده است؟</li>
+<li>چه اتفاقی برای Podهای <code>low-priority-app</code> افتاده است؟ آیا تعداد Replicaها کاهش پیدا کرده یا یکی از Podها حذف و جایگزین شده است؟</li>
+<li>دستور زیر را اجرا کنید:</li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe pod high-priority-vip
+</code></pre>
+</div>
+<p>بخش <code>Events</code> را بررسی کنید. پیام مربوط به Preemption و Podهای قربانی چه چیزی را نشان می‌دهد؟</p>
+<p><strong>پاسخ:</strong></p>
+<ol>
+<li>بله، Pod با اولویت بالا باید اجرا شود.</li>
+<li>یکی از Podهای کم‌اولویت حذف می‌شود. ReplicaSet تلاش می‌کند آن را دوباره ایجاد کند تا تعداد Replicaها به ۴ برسد؛ اما Pod جدید در وضعیت <code>Pending</code> باقی می‌ماند، زیرا Pod VIP منابع CPU را اشغال کرده است.</li>
+<li>در Eventها پیام <code>Preempted</code> نمایش داده می‌شود و نام Pod قربانی مشخص می‌شود.</li>
+</ol>
+<h3><strong>مرحله پنجم: پاک‌سازی (Cleanup)</strong></h3>
+<p>برای حذف منابع ایجادشده، دستورات زیر را اجرا کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl delete pod high-priority-vip
+
+kubectl delete deployment low-priority-app
+
+kubectl delete priorityclass high-priority low-priority
+</code></pre>
+</div>
+<h2><strong>۸. دستورات (Commands)</strong></h2>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code># نمایش تمام PriorityClassهای موجود در کلاستر
+kubectl get priorityclasses
+
+# بررسی Eventهای مربوط به Preempted
+# برای تشخیص اینکه یک Pod قربانی بوده یا باعث حذف Pod دیگری شده است
+kubectl describe pod &lt;name&gt;
+
+# بررسی PriorityClass مورد استفاده یک Pod
+kubectl get pod &lt;name&gt; -o yaml | grep priorityClassName
+
+# بررسی جزئیات یک PriorityClass
+kubectl get priorityclass &lt;name&gt; -o yaml
+</code></pre>
+</div>
+<h2><strong>۹. توضیح YAML (YAML Explanation)</strong></h2>
+<h3><strong>نمونه PriorityClass</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: high-priority
+value: 1000000
+globalDefault: false
+description: &quot;Critical apps that must schedule.&quot;
+</code></pre>
+</div>
+<h3><strong>نمونه Deployment با اولویت پایین</strong></h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: low-priority-app
+spec:
+  replicas: 4
+  selector:
+ matchLabels:
+   app: low
+  template:
+ metadata:
+   labels:
+  app: low
+ spec:
+   priorityClassName: low-priority
+   containers:
+   - name: app
+  image: busybox:latest
+  command: [&quot;sleep&quot;, &quot;3600&quot;]
+  resources:
+ requests:
+   cpu: &quot;1000m&quot;
+</code></pre>
+</div>
+<h3><strong>توضیح تک‌تک فیلدها (Field-by-Field Explanation)</strong></h3>
+<ul>
+<li>
+<p><code>PriorityClass.value</code>:</p>
+<p>مقدار عددی اولویت است. هرچه مقدار بزرگ‌تر باشد، اولویت Pod بالاتر خواهد بود.</p>
+</li>
+<li>
+<p><code>PriorityClass.globalDefault</code>:</p>
+<p>اگر مقدار آن <code>true</code> باشد، هر Podی که اولویت مشخصی نداشته باشد، از این PriorityClass استفاده می‌کند.</p>
+</li>
+<li>
+<p><code>Deployment.spec.template.spec.priorityClassName</code>:</p>
+<p>Pod ایجادشده توسط Deployment را به PriorityClass موردنظر متصل می‌کند.</p>
+</li>
+<li>
+<p><code>resources.requests.cpu</code>:</p>
+<p>مقدار CPU موردنیاز Pod را مشخص می‌کند و Scheduler با توجه به این مقدار تصمیم می‌گیرد آیا فضای کافی برای اجرای Pod وجود دارد یا خیر.</p>
+</li>
+</ul>
+<h2><strong>۱۰. نکات محیط Production</strong></h2>
+<h3><strong>همه‌چیز را با اولویت بالا اجرا نکنید</strong></h3>
+<p>اگر تمام برنامه‌ها اولویت بالا داشته باشند، Preemption عملاً کارایی خود را از دست می‌دهد و ممکن است Podها در وضعیت <code>Pending</code> باقی بمانند.</p>
+<p>اولویت بالا را فقط برای سرویس‌های حیاتی مانند درگاه‌های پرداخت و APIهای اصلی استفاده کنید.</p>
+<h3><strong>از preemptionPolicy: Never با احتیاط استفاده کنید</strong></h3>
+<p>اگر می‌خواهید یک Pod در صف زمان‌بندی اولویت بالاتری داشته باشد، اما باعث حذف Podهای دیگر نشود، از این Policy استفاده کنید.</p>
+<p>در این حالت Pod همچنان هنگام آزاد شدن طبیعی منابع، نسبت به Podهای کم‌اولویت در اولویت قرار می‌گیرد.</p>
+<h3><strong>Grace Period مناسب تعیین کنید</strong></h3>
+<p>اگر Jobهای پردازش داده با اولویت پایین به زمان نیاز دارند تا قبل از خاتمه، وضعیت خود را ذخیره کنند، مقدار <code>terminationGracePeriodSeconds</code> را به‌اندازه کافی بالا در نظر بگیرید.</p>
+<p>با این حال، Scheduler ممکن است در صورت طولانی شدن انتظار Pod با اولویت بالا، فرایند خاتمه را با اجبار بیشتری پیش ببرد.</p>
+<h3><strong>چه زمانی از PriorityClass استفاده کنیم و چه زمانی نکنیم؟</strong></h3>
+<p><strong>از PriorityClass استفاده کنید، زمانی که:</strong></p>
+<ul>
+<li>می‌خواهید اجزای حیاتی سیستم را از برنامه‌های معمولی کاربران جدا کنید.</li>
+<li>Jobهای پردازش داده را در کنار برنامه‌های Production روی یک Node اجرا می‌کنید و می‌خواهید هنگام افزایش ترافیک، Jobهای پس‌زمینه امکان حذف شدن داشته باشند.</li>
+<li>می‌خواهید محیط‌های توسعه را اولویت‌بندی کنید؛ مثلاً:</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Production &gt; Staging &gt; Development
+</code></pre>
+</div>
+<p><strong>از Preemption سخت‌گیرانه اجتناب کنید، زمانی که:</strong></p>
+<ul>
+<li>Jobهای پردازش داده قابل قطع شدن نیستند.</li>
+<li>از دست دادن پیشرفت یک Job چهار ساعته قابل قبول نیست.</li>
+</ul>
+<p>در چنین شرایطی نباید آن Job را به‌عنوان یک Pod کم‌اولویت و قابل حذف اجرا کنید.</p>
+<h3><strong>ملاحظات عملکرد و امنیت (Performance and Security Considerations)</strong></h3>
+<p><strong>عملکرد (Performance):</strong></p>
+<p>محاسبات مربوط به Preemption برای Scheduler نسبتاً پرهزینه هستند.</p>
+<p>در کلاسترهای بسیار بزرگ (بیش از ۱۰۰۰ Node)، قوانین پیچیده اولویت‌بندی می‌توانند باعث کند شدن فرایند زمان‌بندی شوند.</p>
+<p><strong>امنیت (Security):</strong></p>
+<p>اگر یک توسعه‌دهنده بتواند PriorityClass با مقداری بالاتر از Podهای سیستمی ایجاد کند، ممکن است بتواند باعث حذف Podهای حیاتی مانند CoreDNS یا API Server شود.</p>
+<p>بنابراین، ایجاد PriorityClass باید از طریق RBAC به مدیران کلاستر محدود شود.</p>
+<h2><strong>۱۱. بهترین روش‌ها (Best Practices)</strong></h2>
+<ul>
+<li>اولویت بالا را فقط برای سرویس‌های حیاتی رزرو کنید.</li>
+<li>برای Workloadهایی که حیاتی نیستند اما زمان اجرای آن‌ها اهمیت دارد، از <code>preemptionPolicy: Never</code> استفاده کنید.</li>
+<li>برای Jobهای پردازش داده، مقدار مناسبی برای <code>terminationGracePeriodSeconds</code> تعیین کنید.</li>
+<li>ایجاد PriorityClass را به مدیران کلاستر محدود کنید.</li>
+<li>Eventهای مربوط به Preemption را با دستور زیر بررسی و پایش کنید:</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl describe pod &lt;name&gt;
+</code></pre>
+</div>
+<h2><strong>۱۲. اشتباهات رایج (Common Mistakes)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>اشتباه</th>
+<th>دلیل رخ دادن</th>
+<th>راه جلوگیری</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>اختصاص اولویت بالا به Jobهای پردازش داده</td>
+<td>درک نکردن عملکرد Preemption</td>
+<td>اولویت بالا را فقط به سرویس‌های حیاتی اختصاص دهید.</td>
+</tr>
+<tr>
+<td>فراموش کردن <code>globalDefault</code></td>
+<td>تصور اینکه تمام Podها باید PriorityClass مشخصی داشته باشند</td>
+<td>برای Workloadهای معمولی، یک مقدار پیش‌فرض منطقی در نظر بگیرید.</td>
+</tr>
+<tr>
+<td>مسدود شدن Preemption توسط PDB</td>
+<td>اشتباه گرفتن اختلال‌های داوطلبانه و غیرداوطلبانه</td>
+<td>PDB از اختلال‌های داوطلبانه محافظت می‌کند؛ Preemption می‌تواند از این محدودیت عبور کند.</td>
+</tr>
+<tr>
+<td>اختصاص اولویت بالا به تمام برنامه‌ها</td>
+<td>تلاش برای مهم جلوه دادن تمام برنامه‌ها</td>
+<td>اولویت بالا را فقط برای برنامه‌هایی استفاده کنید که واقعاً حیاتی هستند.</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۳. عیب‌یابی (Troubleshooting)</strong></h2>
+<h3><strong>مشکل اول: Pod با اولویت بالا در وضعیت Pending باقی می‌ماند، در حالی که Podهای کم‌اولویت در حال اجرا هستند.</strong></h3>
+<p><strong>علت:</strong></p>
+<p>Podهای کم‌اولویت در واقع دارای اولویت برابر یا بالاتر هستند.</p>
+<p><strong>بررسی:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pod &lt;name&gt; -o yaml | grep priorityClassName
+
+kubectl get priorityclass &lt;name&gt; -o yaml | grep value
+</code></pre>
+</div>
+<p><strong>راه‌حل:</strong></p>
+<p>اطمینان حاصل کنید که مقدار اولویت Podهای کم‌اولویت واقعاً کمتر است.</p>
+<h3><strong>مشکل دوم: Preemption اتفاق نمی‌افتد.</strong></h3>
+<p><strong>علت:</strong></p>
+<p>مقدار <code>preemptionPolicy: Never</code> تنظیم شده است.</p>
+<p><strong>بررسی:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get priorityclass &lt;name&gt; -o yaml | grep preemptionPolicy
+</code></pre>
+</div>
+<p><strong>راه‌حل:</strong></p>
+<p>اگر می‌خواهید Preemption انجام شود، مقدار Policy را به شکل زیر تغییر دهید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>preemptionPolicy: PreemptLowerPriority
+</code></pre>
+</div>
+<h3><strong>مشکل سوم: Pod قربانی دوباره ایجاد نمی‌شود.</strong></h3>
+<p><strong>علت:</strong></p>
+<p>ReplicaSet در حال تلاش برای ایجاد مجدد Pod است، اما Pod جدید در وضعیت <code>Pending</code> باقی می‌ماند.</p>
+<p><strong>بررسی:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>kubectl get pods -l app=&lt;low-priority-label&gt;
+</code></pre>
+</div>
+<p><strong>راه‌حل:</strong></p>
+<p>این رفتار طبیعی است.</p>
+<p>Pod جدید با اولویت پایین تا زمانی که منابع آزاد نشوند، در وضعیت <code>Pending</code> باقی خواهد ماند.</p>
+<h2><strong>۱۴. سؤالات مصاحبه (Interview Questions)</strong></h2>
+<h3><strong>سؤال ۱: PriorityClass در Kubernetes چیست؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>یک آبجکت در سطح کلاستر است که یک نام را به یک مقدار عددی اولویت متصل می‌کند.</p>
+<p>این قابلیت امکان تعریف اهمیت نسبی Podها را فراهم می‌کند.</p>
+<h3><strong>سؤال ۲: Preemption چیست؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>فرایند خاتمه دادن به Podهای با اولویت پایین‌تر برای آزاد کردن منابع Node است تا یک Pod با اولویت بالاتر که در وضعیت Pending قرار دارد، بتواند اجرا شود.</p>
+<h3><strong>سؤال ۳: تفاوت QoS و PriorityClass چیست؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>QoS مشخص می‌کند که هنگام کمبود حافظه در یک Node، Kubelet کدام Podها را حذف کند.</p>
+<p>اما PriorityClass مشخص می‌کند که Scheduler برای ایجاد فضا جهت اجرای یک Pod مهم‌تر، کدام Podها را حذف کند.</p>
+<h3><strong>سؤال ۴: اگر یک Pod با اولویت پایین توسط Preemption حذف شود، آیا ReplicaSet تلاش می‌کند آن را دوباره ایجاد کند؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>بله.</p>
+<p>ReplicaSet متوجه حذف شدن Pod می‌شود و یک Pod جدید ایجاد می‌کند.</p>
+<p>اما چون Pod با اولویت بالا منابع آزادشده را مصرف کرده است، Pod جدید با اولویت پایین احتمالاً در وضعیت <code>Pending</code> باقی می‌ماند.</p>
+<h3><strong>سؤال ۵: فرض کنید کلاستر با Jobهای پس‌زمینه به ظرفیت ۱۰۰ درصد رسیده است. یک API حیاتی نیاز دارد تعداد Podهای خود را افزایش دهد، اما Podهای جدید در وضعیت Pending باقی مانده‌اند. چگونه بدون اضافه کردن Node این مشکل را حل می‌کنید؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>از PriorityClass استفاده می‌کنم.</p>
+<p>یک PriorityClass با اولویت بالا به Podهای API حیاتی اختصاص می‌دهم و یک PriorityClass با اولویت پایین به Jobهای پس‌زمینه اختصاص می‌دهم.</p>
+<p>هنگامی که API تلاش می‌کند ظرفیت خود را افزایش دهد، Scheduler، Jobهای کم‌اولویت را با استفاده از Preemption حذف می‌کند و در نتیجه Podهای API می‌توانند اجرا شوند.</p>
+<h3><strong>سؤال ۶: آیا زمانی که حافظه یک Node تمام می‌شود، Preemption فعال می‌شود؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>خیر.</p>
+<p>این وضعیت مربوط به Eviction یا OOMKill است.</p>
+<p>Preemption زمانی توسط Scheduler فعال می‌شود که یک Pod با اولویت بالا برای اجرا به منابع بیشتری نیاز داشته باشد.</p>
+<h2><strong>۱۵. سؤالات سناریومحور (Scenario Questions)</strong></h2>
+<h3><strong>سناریو ۱: شما یک کلاستر دارید که APIهای محیط Production و Jobهای پردازش داده در آن اجرا می‌شوند. چگونه اطمینان حاصل می‌کنید که APIها همیشه به منابع موردنیاز دسترسی داشته باشند؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>یک PriorityClass با اولویت بالا برای APIها و یک PriorityClass با اولویت پایین برای Jobهای پردازش داده ایجاد می‌کنم.</p>
+<p>زمانی که کلاستر پر باشد و APIها به منابع بیشتری برای افزایش ظرفیت نیاز داشته باشند، Scheduler، Jobهای پردازش داده را با استفاده از Preemption حذف می‌کند.</p>
+<h3><strong>سناریو ۲: یک توسعه‌دهنده می‌خواهد برای Pod غیرحیاتی خود اولویت </strong><code>1000000</code><strong> تعیین کند. چگونه از این کار جلوگیری می‌کنید؟</strong></h3>
+<p><strong>پاسخ:</strong></p>
+<p>ایجاد PriorityClass را با استفاده از RBAC به مدیران کلاستر محدود می‌کنم.</p>
+<p>توسعه‌دهندگان نباید اجازه ایجاد PriorityClass داشته باشند.</p>
+<h3><strong>سناریو ۳: پروژه کوچک – صف بدون Preemption (The Non-Preempting Queue)</strong></h3>
+<p>یک PriorityClass با نام <code>queue-only</code> ایجاد کنید که دارای مشخصات زیر باشد:</p>
+<ul>
+<li>مقدار اولویت بالا</li>
+<li>مقدار <code>preemptionPolicy: Never</code></li>
+</ul>
+<p>کلاستر خود را با Podهایی که از اولویت پیش‌فرض استفاده می‌کنند، پر کنید.</p>
+<p>سپس یک Pod با استفاده از PriorityClass به نام <code>queue-only</code> ایجاد کنید.</p>
+<p>مشاهده کنید که:</p>
+<ul>
+<li>Pod جدید در وضعیت <code>Pending</code> باقی می‌ماند.</li>
+<li>این Pod در صف زمان‌بندی اولویت بالاتری دارد.</li>
+<li>اما Podهای موجود را حذف نمی‌کند.</li>
+</ul>
+<p>اکنون یکی از Podهای دارای اولویت پیش‌فرض را به‌صورت دستی حذف کنید.</p>
+<p>Pod مربوط به <code>queue-only</code> باید بلافاصله در فضای آزادشده Schedule شود.</p>
+<h2><strong>۱۶. آزمون (Quiz)</strong></h2>
+<h3><strong>سؤال ۱: PriorityClass چیست؟</strong></h3>
+<p>A. محدودیت منابع یک Pod</p>
+<p>B. یک آبجکت در سطح کلاستر که به Podها اولویت اختصاص می‌دهد.</p>
+<p>C. یک Label مربوط به Node</p>
+<p>D. یک NetworkPolicy</p>
+<h3><strong>سؤال ۲: هنگام Preemption چه اتفاقی می‌افتد؟</strong></h3>
+<p>A. Kubelet، Podها را حذف می‌کند.</p>
+<p>B. Scheduler، Podهای دارای اولویت پایین‌تر را حذف می‌کند.</p>
+<p>C. API Server، Podها را حذف می‌کند.</p>
+<p>D. Controller Manager، Podها را Restart می‌کند.</p>
+<h3><strong>سؤال ۳: تفاوت QoS و PriorityClass چیست؟</strong></h3>
+<p>A. هر دو یکسان هستند.</p>
+<p>B. QoS برای Eviction مربوط به حافظه است و PriorityClass برای زمان‌بندی (Scheduling) استفاده می‌شود.</p>
+<p>C. QoS برای Scheduling است و PriorityClass برای Eviction مربوط به حافظه استفاده می‌شود.</p>
+<p>D. هیچ‌کدام بر چرخه عمر Pod تأثیر ندارند.</p>
+<h3><strong>سؤال ۴: مقدار </strong><code>preemptionPolicy: Never</code><strong> به چه معناست؟</strong></h3>
+<p>A. Preemption را به‌طور کامل غیرفعال می‌کند.</p>
+<p>B. این Pod باعث حذف Podهای دیگر نمی‌شود، اما وقتی فضا آزاد شود، با اولویت بالاتری Schedule خواهد شد.</p>
+<p>C. این Pod همیشه توسط Podهای دیگر حذف می‌شود.</p>
+<p>D. این Pod قابل حذف شدن نیست.</p>
+<h3><strong>سؤال ۵: چه کسی باید PriorityClass ایجاد کند؟</strong></h3>
+<p>A. توسعه‌دهندگان</p>
+<p>B. مدیران کلاستر (Cluster Admins)</p>
+<p>C. Kubelet</p>
+<p>D. Scheduler</p>
+<h3><strong>پاسخ‌ها</strong></h3>
+<table>
+<thead>
+<tr>
+<th>سؤال</th>
+<th>پاسخ صحیح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>۱</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۲</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۳</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۴</td>
+<td>B</td>
+</tr>
+<tr>
+<td>۵</td>
+<td>B</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۷. مرور (Revision)</strong></h2>
+<h3><strong>مرور یک‌دقیقه‌ای</strong></h3>
+<ul>
+<li><code>PriorityClass</code> = مقدار عددی اولویت</li>
+<li><code>Preemption</code> = Pod با اولویت بالا باعث حذف Pod با اولویت پایین می‌شود.</li>
+<li><code>Victim</code> = Podی که حذف می‌شود.</li>
+<li>به تمام برنامه‌ها اولویت بالا ندهید.</li>
+</ul>
+<h3><strong>روش ساده برای به خاطر سپردن</strong></h3>
+<p><code>PriorityClass</code> را مانند یک دستبند VIP در یک کنسرت تصور کنید.</p>
+<p><code>Preemption</code> مانند این است که مسئول سالن، یک تماشاگر عادی را از ردیف جلویی بیرون کند تا شخص VIP بتواند روی صندلی بنشیند.</p>
+<h3><strong>نکات کلیدی</strong></h3>
+<ul>
+<li><code>PriorityClass</code> = مقدار اولویت</li>
+<li><code>Preemption</code> = Scheduler، Pod کم‌اولویت را حذف می‌کند.</li>
+<li><code>Victim</code> = Pod حذف‌شده</li>
+<li><code>QoS</code> = Eviction مربوط به حافظه</li>
+<li><code>PriorityClass</code> = اولویت زمان‌بندی</li>
+</ul>
+<h2><strong>۱۸. برگه تقلب (Cheat Sheet)</strong></h2>
+<table>
+<thead>
+<tr>
+<th>دستور</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kubectl get priorityclasses</code></td>
+<td>نمایش تمام PriorityClassهای موجود در کلاستر</td>
+</tr>
+<tr>
+<td><code>kubectl describe pod &lt;name&gt;</code></td>
+<td>بررسی Eventهای مربوط به Preempted برای تشخیص Pod قربانی یا Podی که باعث حذف Pod دیگری شده است.</td>
+</tr>
+</tbody>
+</table>
+<h2><strong>۱۹. منابع (References)</strong></h2>
+<ul>
+<li>مستندات Kubernetes: Pod Priority and Preemption</li>
+<li>مستندات Kubernetes: PriorityClass</li>
+<li>مستندات Kubernetes: Pod Disruption Budgets</li>
+</ul>
+<h2><strong>۲۰. درس‌های مرتبط (Related Lessons)</strong></h2>
+<ul>
+<li><strong>درس ۳ – کنترل محل اجرای Podها (Scheduling and Taints):</strong> نحوه عملکرد Scheduler.</li>
+<li><strong>درس ۲۱ – مدیریت منابع و OOMKiller (Requests vs Limits):</strong> درخواست‌ها و محدودیت‌های منابع.</li>
+<li><strong>درس ۳۶ – Probes و Health Checks:</strong> بررسی سلامت برنامه‌ها.</li>
+</ul>
+<h2><strong>۲۱. درس بعدی (Coming Next)</strong></h2>
+<p>اکنون که با اولویت‌بندی Workloadها آشنا شدید، در درس بعدی به موضوع Storage می‌پردازیم.</p>
+<p>در آن درس یاد می‌گیریم چگونه داده‌ها را در Kubernetes به‌صورت دائمی ذخیره کنیم.</p>
+<p>مباحث اصلی درس بعدی عبارت‌اند از:</p>
+<ul>
+<li><code>Volumes</code></li>
+<li><code>Persistent Volumes (PV)</code></li>
+<li><code>Storage Classes</code></li>
+</ul>
+<p><strong>پایان درس ۱۷ – Pod Priority and Preemption</strong></p>
+</div>
 <!-- SOURCE: 2.s1.5.md -->
 <h1>File: 2.s1.5.md</h1>
 <h1>Location: pragraming\javaCore\collection</h1>
