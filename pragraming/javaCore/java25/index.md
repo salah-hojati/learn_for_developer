@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [1](1.md)
+- [Java 25 is the direct successor to Java 21, and both are **Long-Term Support (LTS)** releases.](1.md)
 

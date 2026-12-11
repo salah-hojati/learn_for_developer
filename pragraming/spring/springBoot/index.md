@@ -8,7 +8,7 @@
 
 ## 📄 فایل‌ها
 
-- [1](1.md)
-- [start](start.md)
-- [start2](start2.md)
+- [Lesson 1: Your First Spring Boot Application — "Hello World"](1.md)
+- [Learning Spring Boot step by step is very achievable, especially if you already have some Java found](start.md)
+- [Lesson 1: Your First Spring Boot Application — "Hello World"](start2.md)
 

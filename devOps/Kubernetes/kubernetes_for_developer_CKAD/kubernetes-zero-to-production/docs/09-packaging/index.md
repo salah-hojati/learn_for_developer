@@ -4,7 +4,7 @@
 
 ## 📄 فایل‌ها
 
-- [README](README.md)
-- [lesson-29-helm](lesson-29-helm.md)
-- [lesson-30-helm-deep-dive-writing-production-charts](lesson-30-helm-deep-dive-writing-production-charts.md)
+- [Module 09 - Packaging](README.md)
+- [Lesson 33 - Helm](lesson-29-helm.md)
+- [Lesson 30 - Helm Deep Dive (Writing Production Charts)](lesson-30-helm-deep-dive-writing-production-charts.md)
 

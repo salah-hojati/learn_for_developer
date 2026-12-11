@@ -4,6 +4,6 @@
 
 ## 📄 فایل‌ها
 
-- [1](1.md)
-- [2](2.md)
+- [Java Threads — Step by Step](1.md)
+- [Deep Dive: `CompletableFuture` — Step by Step](2.md)
 

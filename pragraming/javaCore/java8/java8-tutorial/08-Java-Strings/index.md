@@ -8,5 +8,5 @@
 
 ## 📄 فایل‌ها
 
-- [README](README.md)
+- [Chapter 8: Strings in Java](README.md)
 

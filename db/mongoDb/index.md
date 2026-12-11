@@ -9,7 +9,7 @@
 
 ## 📄 فایل‌ها
 
-- [1](1.md)
-- [2](2.md)
-- [start](start.md)
+- [🚀 Complete Simple Project: Task Manager](1.md)
+- [Here is a step-by-step tutorial to learn MongoDB with Java and Spring Boot.](2.md)
+- [Learning MongoDB with Java and Spring Boot is a very practical and in-demand skill.](start.md)
 

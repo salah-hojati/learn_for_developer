@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [start](start.md)
+- [Learning for the **Certified Kubernetes Security Specialist (CKS)** is a demanding but highly reward](start.md)
 

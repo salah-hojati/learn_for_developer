@@ -9,13 +9,13 @@
 
 ## 📄 فایل‌ها
 
-- [1](1.md)
-- [2](2.md)
-- [3](3.md)
-- [4](4.md)
-- [5](5.md)
-- [6](6.md)
-- [7](7.md)
-- [8](8.md)
-- [9](9.md)
+- [آموزش جامع JPA](1.md)
+- [پروژه کامل JPA — سیستم وبلاگ](2.md)
+- [TagRepository — چیزی که جا افتاد 😅](3.md)
+- [UserSummary — DTO جا افتاده 😅](4.md)
+- [PostSummary — نسخه تعریف‌شده + دو باگ که تو JPQL و Criteria قبلی داشتم 🐛](5.md)
+- [BlogApplication — کلاس main پروژه](6.md)
+- [علت و فیکس خطای `data.](7.md)
+- [علت اصلی: enum literal داخل JPQL ❌](8.md)
+- [`EntityGraph` یکی از مفاهیم JPA 2.](9.md)
 

@@ -8,5 +8,5 @@
 
 ## 📄 فایل‌ها
 
-- [README](README.md)
+- [React + TypeScript + Vite](README.md)
 

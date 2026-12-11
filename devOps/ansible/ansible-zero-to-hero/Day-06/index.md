@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [01-prereq](01-prereq.md)
+- [Setup EC2 Collection and Authentication](01-prereq.md)
 

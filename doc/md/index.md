@@ -9,13 +9,13 @@
 
 ## 📄 فایل‌ها
 
-- [1](1.md)
-- [2](2.md)
-- [3](3.md)
-- [4](4.md)
-- [5](5.md)
-- [5en](5en.md)
-- [6](6.md)
-- [7](7.md)
-- [7.test](7.test.md)
+- [عالیه!](1.md)
+- [جلسه ۲: ساختاردهی سند حرفه‌ای](2.md)
+- [جلسه ۳: ویژگی‌های اسناد فنی](3.md)
+- [جلسه ۴: اسناد حرفه‌ای و قابل انتشار](4.md)
+- [جلسه ۵: پروژه عملی، بهترین شیوه‌ها و چک‌لیست نهایی](5.md)
+- [Session 5: Practical Project, Best Practices, and Final Checklist](5en.md)
+- [نوشتن دستورات ساخت فایل در Markdown](6.md)
+- [Here is a complete Markdown document that you can save as `README.](7.md)
+- [Simple JSF Project — Fully Scripted Setup](7.test.md)
 

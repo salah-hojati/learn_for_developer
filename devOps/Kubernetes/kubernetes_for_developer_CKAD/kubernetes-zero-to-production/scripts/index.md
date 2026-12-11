@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [README](README.md)
+- [Scripts](README.md)
 

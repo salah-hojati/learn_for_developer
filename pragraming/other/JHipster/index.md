@@ -4,6 +4,6 @@
 
 ## 📄 فایل‌ها
 
-- [0](0.md)
-- [1](1.md)
+- [Learning JHipster step by step is an excellent way to master full-stack development, as it automates](0.md)
+- [I understand the interactive wizard can feel overwhelming.](1.md)
 

@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [1](1.md)
+- [Learning logging in Java can feel confusing at first because the ecosystem has two separate layers:](1.md)
 

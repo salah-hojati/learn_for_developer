@@ -8,5 +8,5 @@
 
 ## 📄 فایل‌ها
 
-- [start](start.md)
+- [Ansible is a powerful, open-source automation engine that has become a cornerstone of DevOps practic](start.md)
 

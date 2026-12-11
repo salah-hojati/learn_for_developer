@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [1](1.md)
+- [در **Kubernetes**، تفاوت اصلی **Deployment** و **StatefulSet** در این است که `Deployment` برای **بار](1.md)
 

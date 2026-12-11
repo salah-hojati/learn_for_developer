@@ -4,7 +4,7 @@
 
 ## 📄 فایل‌ها
 
-- [README](README.md)
-- [lesson-33-extending-kubernetes-crds-and-operators](lesson-33-extending-kubernetes-crds-and-operators.md)
-- [lesson-34-operators-in-practice](lesson-34-operators-in-practice.md)
+- [Module 11 - Operators](README.md)
+- [Lesson 32 - Extending Kubernetes (CRDs and Operators)](lesson-33-extending-kubernetes-crds-and-operators.md)
+- [Lesson 34 - Operators in Practice (Managing Stateful Apps)](lesson-34-operators-in-practice.md)
 

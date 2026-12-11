@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [01-push-role-to-galaxy](01-push-role-to-galaxy.md)
+- [Push your Ansible roles to Ansible Galaxy](01-push-role-to-galaxy.md)
 

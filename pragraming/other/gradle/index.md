@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [1](1.md)
+- [Learning Gradle as a Java developer is a great investment—it's the standard build tool for Android a](1.md)
 

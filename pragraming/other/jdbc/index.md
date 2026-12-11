@@ -4,6 +4,6 @@
 
 ## 📄 فایل‌ها
 
-- [1](1.md)
-- [start](start.md)
+- [Below is a complete, step-by-step guide covering all the areas from the overview.](1.md)
+- [JDBC (Java Database Connectivity) — A Complete Introduction](start.md)
 

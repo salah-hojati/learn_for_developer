@@ -151,7 +151,7 @@ public class MdIndexer {
             node.files.sort(Comparator.comparing(p -> p.getFileName().toString()));
             sb.append("## 📄 فایل‌ها\n\n");
             for (Path f : node.files) {
-                String label = stripMd(f.getFileName().toString());
+                String label = firstSentence(f);
                 sb.append("- [").append(label).append("](")
                   .append(encode(f.getFileName().toString())).append(")\n");
             }
@@ -221,4 +221,122 @@ public class MdIndexer {
             System.out.println("ℹ️  بررسی git انجام نشد: " + e.getMessage());
         }
     }
+
+    /**
+     * اولین جمله‌ی فایل را برای استفاده به‌عنوان برچسب لینک برمی‌گرداند.
+     * - YAML frontmatter حذف می‌شود
+     * - تگ‌های HTML ابتدای فایل (مثل <div>) نادیده گرفته می‌شوند
+     * - مارکرهای heading (#)، blockquote (>), list (- * +)، تصویر (![]())
+     * - بلوک back-link خودمان هم حذف می‌شود
+     * - اگر جمله‌ای پیدا نشد، به نام فایل (بدون .md) برمی‌گردد
+     */
+    static String firstSentence(Path file) {
+        String fallback = stripMd(file.getFileName().toString());
+        String content;
+        try {
+            content = Files.readString(file, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            return fallback;
+        }
+        if (content.isBlank()) return fallback;
+
+        String text = content;
+
+        // 1) حذف YAML frontmatter
+        if (text.startsWith("---")) {
+            int end = text.indexOf("\n---", 3);
+            if (end >= 0) text = text.substring(end + 4);
+        }
+
+        // 2) حذف بلوک back-link (که در انتهای فایل است ولی محض احتیاط)
+        text = BACK_PATTERN.matcher(text).replaceAll("");
+
+        // 3) رد کردن نویز ابتدای متن
+        int i = skipLeadingNoise(text);
+        int n = text.length();
+        if (i >= n) return fallback;
+
+        // 4) پیدا کردن اولین جمله (تا نقطه/علامت تعجب/سوال یا انتهای خط)
+        String terminators = ".!?؟。";
+        int start = i, end = i;
+        int maxLen = 100; // برای جلوگیری از برچسب‌های خیلی بلند
+        while (end < n && (end - start) < maxLen) {
+            char c = text.charAt(end);
+            if (c == '\n') break;
+            if (terminators.indexOf(c) >= 0) { end++; break; }
+            end++;
+        }
+
+        String result = text.substring(start, end).trim();
+
+        // حذف تگ‌های HTML باقی‌مانده داخل جمله (مثل </span>)
+        result = result.replaceAll("</?[a-zA-Z][^>]*>", "").trim();
+
+        if (result.isEmpty()) return fallback;
+
+        // بریدن اگر خیلی بلند بود
+        if (result.length() > maxLen) {
+            result = result.substring(0, maxLen).trim() + "…";
+        }
+
+        // escape کاراکترهایی که لینک markdown را می‌شکنند
+        result = result.replace("[", "\\[").replace("]", "\\]");
+
+        return result;
+    }
+
+    /** ایندکس اولین کاراکترِ معنادار متن را برمی‌گرداند و نویز ابتدای متن را رد می‌کند. */
+    private static int skipLeadingNoise(String text) {
+        int i = 0, n = text.length();
+        while (i < n) {
+            char c = text.charAt(i);
+
+            if (Character.isWhitespace(c)) { i++; continue; }
+
+            // تگ HTML: <tag ...> یا </tag>
+            if (c == '<') {
+                int close = text.indexOf('>', i);
+                if (close < 0) return i;
+                i = close + 1;
+                continue;
+            }
+
+            // heading: #، ##، ...
+            if (c == '#') {
+                while (i < n && text.charAt(i) == '#') i++;
+                if (i < n && text.charAt(i) == ' ') i++;
+                continue;
+            }
+
+            // blockquote: > text
+            if (c == '>') { i++; continue; }
+
+            // تصویر: ![alt](url)
+            if (c == '!' && i + 1 < n && text.charAt(i + 1) == '[') {
+                int close = text.indexOf(')', i);
+                if (close >= 0) { i = close + 1; continue; }
+            }
+
+            // خط افقی: --- / *** / ___  (سه تا یا بیشتر، تنها در خط)
+            if (c == '-' || c == '*' || c == '_') {
+                int j = i;
+                while (j < n && text.charAt(j) == c) j++;
+                if (j - i >= 3 && (j >= n || text.charAt(j) == '\n')) {
+                    i = j;
+                    continue;
+                }
+            }
+
+            // list marker: "- item" / "* item" / "+ item"
+            if ((c == '-' || c == '*' || c == '+') && i + 1 < n && text.charAt(i + 1) == ' ') {
+                i += 2;
+                continue;
+            }
+
+            return i;
+        }
+        return i;
+    }
+
+
 }

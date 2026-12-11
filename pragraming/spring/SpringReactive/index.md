@@ -4,8 +4,8 @@
 
 ## 📄 فایل‌ها
 
-- [1.r300](1.r300.md)
-- [2](2.md)
-- [2.pom](2.pom.md)
-- [start](start.md)
+- [Let's set up the project and walk through building a reactive "Product" API step by step.](1.r300.md)
+- [Here is the complete setup for the reactive "Product" API project we discussed.](2.md)
+- [Here's the complete `pom.](2.pom.md)
+- [Learning Spring Reactive is a journey that starts with a fundamental shift in how you think about da](start.md)
 

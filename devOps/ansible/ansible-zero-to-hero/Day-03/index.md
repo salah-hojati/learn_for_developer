@@ -4,6 +4,6 @@
 
 ## 📄 فایل‌ها
 
-- [01-yaml-basics](01-yaml-basics.md)
-- [02-ansible-playbook-components](02-ansible-playbook-components.md)
+- [Understanding YAML](01-yaml-basics.md)
+- [Ansible Concepts: Playbook, Play, Modules, Tasks, and Collections](02-ansible-playbook-components.md)
 

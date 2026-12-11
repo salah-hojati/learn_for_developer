@@ -8,5 +8,5 @@
 
 ## 📄 فایل‌ها
 
-- [README](README.md)
+- [Chapter 3: Java Basics – Syntax, Variables, Data Types, and Operators](README.md)
 

@@ -15,6 +15,6 @@
 
 ## 📄 فایل‌ها
 
-- [1-1](1-1.md)
-- [INDEX](INDEX.md)
+- [File: 1.](1-1.md)
+- [learn_for_developer](INDEX.md)
 

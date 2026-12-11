@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [design](design.md)
+- [Design Notes](design.md)
 

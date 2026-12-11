@@ -4,8 +4,8 @@
 
 ## 📄 فایل‌ها
 
-- [README](README.md)
-- [lesson-03-worker-node-architecture](lesson-03-worker-node-architecture.md)
-- [lesson-04-pod-priority-and-preemption](lesson-04-pod-priority-and-preemption.md)
-- [lesson-05-node-affinity-and-anti-affinity](lesson-05-node-affinity-and-anti-affinity.md)
+- [Module 02 - Architecture](README.md)
+- [title: Lesson 3 - Controlling Where Pods Run (Scheduling and Taints)](lesson-03-worker-node-architecture.md)
+- [title: Lesson 4 - Pod Priority and Preemption](lesson-04-pod-priority-and-preemption.md)
+- [Lesson 25 - Node Affinity and Pod Anti-Affinity](lesson-05-node-affinity-and-anti-affinity.md)
 

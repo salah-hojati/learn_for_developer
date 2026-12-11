@@ -4,7 +4,7 @@
 
 ## 📄 فایل‌ها
 
-- [README](README.md)
-- [lesson-20-configmaps-and-secrets](lesson-20-configmaps-and-secrets.md)
-- [lesson-21-resource-requests-limits-and-quotas](lesson-21-resource-requests-limits-and-quotas.md)
+- [Module 06 - Configuration](README.md)
+- [Lesson 23 - ConfigMaps and Secrets](lesson-20-configmaps-and-secrets.md)
+- [Lesson 25 - Resource Management and the OOMKiller (Requests vs Limits)](lesson-21-resource-requests-limits-and-quotas.md)
 

@@ -9,6 +9,6 @@
 
 ## 📄 فایل‌ها
 
-- [0](0.md)
-- [start](start.md)
+- [Let's break this down into a practical, step-by-step learning plan.](0.md)
+- [Learning JSF and PrimeFaces is a great path for building enterprise Java web applications.](start.md)
 

@@ -4,6 +4,6 @@
 
 ## 📄 فایل‌ها
 
-- [README](README.md)
-- [lesson-19-persistent-storage-pv-pvc-sc](lesson-19-persistent-storage-pv-pvc-sc.md)
+- [Module 05 - Storage](README.md)
+- [Lesson 19 - Persistent Storage (PVs, PVCs, and StorageClasses)](lesson-19-persistent-storage-pv-pvc-sc.md)
 

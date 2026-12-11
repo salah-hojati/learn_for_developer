@@ -4,7 +4,7 @@
 
 ## 📄 فایل‌ها
 
-- [tip1.s4.8](tip1.s4.8.md)
-- [tip2.s4.9](tip2.s4.9.md)
-- [tip3.s4.10](tip3.s4.10.md)
+- [Sure — here’s the English version.](tip1.s4.8.md)
+- [تفاوت `COPY` و `ADD` در Dockerfile](tip2.s4.9.md)
+- [تفاوت `CMD` و `ENTRYPOINT` در Dockerfile](tip3.s4.10.md)
 

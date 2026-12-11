@@ -8,5 +8,5 @@
 
 ## 📄 فایل‌ها
 
-- [README](README.md)
+- [Chapter 7: Arrays in Java](README.md)
 

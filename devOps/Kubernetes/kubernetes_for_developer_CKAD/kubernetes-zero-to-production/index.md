@@ -16,10 +16,10 @@
 
 ## 📄 فایل‌ها
 
-- [AGENTS](AGENTS.md)
-- [CODE_OF_CONDUCT](CODE_OF_CONDUCT.md)
+- [AGENTS.](AGENTS.md)
+- [Code of Conduct](CODE_OF_CONDUCT.md)
 - [CONTRIBUTING](CONTRIBUTING.md)
-- [README](README.md)
+- [Kubernetes Zero to Production](README.md)
 - [ROADMAP](ROADMAP.md)
-- [SECURITY](SECURITY.md)
+- [Security Policy](SECURITY.md)
 

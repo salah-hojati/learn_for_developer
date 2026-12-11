@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [lesson-template](lesson-template.md)
+- [Lesson Template](lesson-template.md)
 

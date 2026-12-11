@@ -4,5 +4,5 @@
 
 ## 📄 فایل‌ها
 
-- [javadoc.1](javadoc.1.md)
+- [/**](javadoc.1.md)
 

@@ -4,6 +4,6 @@
 
 ## 📄 فایل‌ها
 
-- [INSTALLATION](INSTALLATION.md)
-- [QUICKSTART](QUICKSTART.md)
+- [راهنمای نصب تفصیلی](INSTALLATION.md)
+- [شروع سریع](QUICKSTART.md)
 

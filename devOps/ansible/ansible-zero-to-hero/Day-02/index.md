@@ -4,6 +4,6 @@
 
 ## 📄 فایل‌ها
 
-- [01-passwordless-authentication](01-passwordless-authentication.md)
-- [02-inventory](02-inventory.md)
+- [How to setup Passwordless Authentication](01-passwordless-authentication.md)
+- [Inventory](02-inventory.md)
 

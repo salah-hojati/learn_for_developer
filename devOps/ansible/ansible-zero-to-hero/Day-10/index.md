@@ -4,6 +4,6 @@
 
 ## 📄 فایل‌ها
 
-- [01-install-and-setup](01-install-and-setup.md)
-- [README](README.md)
+- [Install and Setup Ansible for Implementing Policy as Code on AWS](01-install-and-setup.md)
+- [Policy as Code](README.md)
 
