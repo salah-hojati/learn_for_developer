@@ -152,8 +152,14 @@ public class MdIndexer {
             sb.append("## 📄 فایل‌ها\n\n");
             for (Path f : node.files) {
                 String label = firstSentence(f);
-                sb.append("- [").append(label).append("](")
-                  .append(encode(f.getFileName().toString())).append(")\n");
+                String link  = encode(f.getFileName().toString());
+                if (isPersian(label)) {
+                    sb.append("\n <div dir=\"rtl\" style=\"text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;\">\n\n")
+                            .append("[").append(label).append("](").append(link).append(")")
+                            .append("\n\n</div>\n");
+                } else {
+                    sb.append("- [").append(label).append("](").append(link).append(")\n");
+                }
             }
             sb.append("\n");
         }
@@ -338,5 +344,12 @@ public class MdIndexer {
         return i;
     }
 
-
+    /** آیا رشته حداقل یک حرف در بازه‌ی عربی/فارسی دارد؟ */
+    static boolean isPersian(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (c >= '\u0600' && c <= '\u06FF') return true;
+        }
+        return false;
+    }
 }

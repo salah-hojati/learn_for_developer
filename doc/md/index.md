@@ -9,13 +9,43 @@
 
 ## 📄 فایل‌ها
 
-- [عالیه!](1.md)
-- [جلسه ۲: ساختاردهی سند حرفه‌ای](2.md)
-- [جلسه ۳: ویژگی‌های اسناد فنی](3.md)
-- [جلسه ۴: اسناد حرفه‌ای و قابل انتشار](4.md)
-- [جلسه ۵: پروژه عملی، بهترین شیوه‌ها و چک‌لیست نهایی](5.md)
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[عالیه!](1.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[جلسه ۲: ساختاردهی سند حرفه‌ای](2.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[جلسه ۳: ویژگی‌های اسناد فنی](3.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[جلسه ۴: اسناد حرفه‌ای و قابل انتشار](4.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[جلسه ۵: پروژه عملی، بهترین شیوه‌ها و چک‌لیست نهایی](5.md)
+
+</div>
 - [Session 5: Practical Project, Best Practices, and Final Checklist](5en.md)
-- [نوشتن دستورات ساخت فایل در Markdown](6.md)
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[نوشتن دستورات ساخت فایل در Markdown](6.md)
+
+</div>
 - [Here is a complete Markdown document that you can save as `README.](7.md)
 - [Simple JSF Project — Fully Scripted Setup](7.test.md)
 

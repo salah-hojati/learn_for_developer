@@ -8,5 +8,10 @@
 
 ## 📄 فایل‌ها
 
-- [سامانه مدیریت وظایف](README.md)
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[سامانه مدیریت وظایف](README.md)
+
+</div>
 

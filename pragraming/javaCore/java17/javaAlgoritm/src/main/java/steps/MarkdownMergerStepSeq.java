@@ -40,15 +40,12 @@ public class MarkdownMergerStepSeq {
     }
 
     private static ArrayList<String>    getStep0(int x, int y) throws IOException {
-        ArrayList<String> step0 = getStep0(x, y,"step.properties");
-        step0.addAll( getStep10(x   , y  , "step.properties"));
-        step0.addAll( getStep10000(x   , y  , "step.properties"));
-        step0.addAll( getStep10000(x   , y  , "step3.properties"));
-        step0.addAll( getStep10000(x   , y  , "step4.properties"));
-        step0.addAll( getStep10000(x   , y  , "step8.properties"));
-        step0.addAll( getStep10000(x   , y  , "step10.properties"));
-        for (int i = 1; i <11 ; i++) {
+
+        ArrayList<String> step0 = getStep10(x, y, "step0.properties");
+      
+        for (int i = 0; i <11 ; i++) {
             step0.addAll(getStep0(x , y ,"step" + i+".properties"));
+            step0.addAll(getStep10000(x , y ,"step" + i+".properties"));
         }
 
 

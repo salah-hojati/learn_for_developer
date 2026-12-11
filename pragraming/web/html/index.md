@@ -4,13 +4,58 @@
 
 ## 📄 فایل‌ها
 
-- [عالی!](1.s7.12.md)
-- [**درس ۲: لینک، تصویر و لیست**](2.md)
-- [**درس ۳: جدول‌ها و تگ‌های معنایی**](3.md)
-- [**درس ۴: فرم‌ها (Forms)** — مهم‌ترین بخش HTML برای گرفتن اطلاعات از کاربر.](4.md)
-- [**درس ۵: رسانه‌ها — ویدیو، صدا و iframe**](5.md)
-- [آفرین!](6.md)
-- [عالی!](7.md)
-- [عالی!](8.md)
-- [۱.](start.md)
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[عالی!](1.s7.12.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[**درس ۲: لینک، تصویر و لیست**](2.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[**درس ۳: جدول‌ها و تگ‌های معنایی**](3.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[**درس ۴: فرم‌ها (Forms)** — مهم‌ترین بخش HTML برای گرفتن اطلاعات از کاربر.](4.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[**درس ۵: رسانه‌ها — ویدیو، صدا و iframe**](5.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[آفرین!](6.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[عالی!](7.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[عالی!](8.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[۱.](start.md)
+
+</div>
 

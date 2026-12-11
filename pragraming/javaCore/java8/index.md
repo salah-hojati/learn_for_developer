@@ -15,6 +15,16 @@
 - [Java 8 Core — Coding Quiz (30 Problems with Expected Output)](5.s1.7.md)
 - [Debug Lab: Streams Collectors + CompletableFuture](6.s1.8.md)
 - [Java 8 Core — Debugging Exercise Set (30 Problems)](7.s1.11.md)
-- [در ادامه، مجموعه‌ای جامع و طبقه‌بندی‌شده از سوالات مربوط به **جاوا ۸** برای آمادگی مصاحبه‌های فنی گر](interView.s1.9.md)
-- [آموزش `CompletableFuture` در Java](tip1.s1.12.md)
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[در ادامه، مجموعه‌ای جامع و طبقه‌بندی‌شده از سوالات مربوط به **جاوا ۸** برای آمادگی مصاحبه‌های فنی گر](interView.s1.9.md)
+
+</div>
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[آموزش `CompletableFuture` در Java](tip1.s1.12.md)
+
+</div>
 

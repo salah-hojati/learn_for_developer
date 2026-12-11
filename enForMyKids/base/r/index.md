@@ -4,5 +4,10 @@
 
 ## 📄 فایل‌ها
 
-- [عالی.](start.md)
+
+ <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+
+[عالی.](start.md)
+
+</div>
 
