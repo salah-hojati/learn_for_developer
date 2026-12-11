@@ -11,9 +11,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [تفاوت اصلی در **زمان اجرای مجدد افکت** است.](2.md)
 
 </div>
+
 

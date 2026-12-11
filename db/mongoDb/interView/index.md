@@ -11,9 +11,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [تفاوت اصلی در **استفاده از ایندکس (Index) و حجم داده‌هایی است که باید پردازش شوند**。](2.s3.10002.md)
 
 </div>
+
 

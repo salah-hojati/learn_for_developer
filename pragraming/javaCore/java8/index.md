@@ -22,9 +22,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [آموزش `CompletableFuture` در Java](tip1.s1.12.md)
 
 </div>
+
 

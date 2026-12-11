@@ -11,11 +11,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در JSF و PrimeFaces، AJAX این امکان را فراهم می‌کند که فقط بخشی از صفحه بدون Reload کامل مرورگر پردا](2.s5.2.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -23,11 +25,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در JSF، دو مفهوم **Converter** و **Validator** برای کنترل و مدیریت داده‌های ورودی فرم استفاده می‌شون](4.s5.4.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -35,9 +39,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [نگهداری یک اپلیکیشن قدیمی **JSF (JavaServer Faces)** معمولاً چالش‌برانگیز است؛ چون در بسیاری از پروژ](6.s5.6.md)
 
 </div>
+
 

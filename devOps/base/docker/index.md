@@ -15,11 +15,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [انتخاب پروژه برای تمرین عملی 🎯](2.p.1.s4.3.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -27,11 +29,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [مرحله ۳: Volume و Network — قلب Docker عملی 🗄️🌐](3.s4.4.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -39,11 +43,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [مرحله ۵: امنیت، بهینه‌سازی، BuildKit پیشرفته و CI/CD 🔐⚙️](5.s4.6.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -51,9 +57,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [نقشه راه یادگیری کامل Docker 🐳](start.md)
 
 </div>
+
 

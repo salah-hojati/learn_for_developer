@@ -11,11 +11,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در **Spring Security**، annotations های `@PreAuthorize` و `@PostAuthorize` برای پیاده‌سازی **مجوزدهی](2.r10002.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -23,11 +25,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [برای پیاده‌سازی **امنیت سطح ردیف (Row-Level Security)** مستقیماً در کوئری‌های **Spring Data JPA** به](4.r10004.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -35,9 +39,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در **Kafka Streams**، تفاوت اصلی **KStream** و **KTable** به مدل ذهنی و نحوه تفسیر رکوردها (کلید و م](6.md)
 
 </div>
+
 

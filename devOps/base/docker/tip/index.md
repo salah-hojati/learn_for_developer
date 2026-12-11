@@ -12,9 +12,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [تفاوت `CMD` و `ENTRYPOINT` در Dockerfile](tip3.s4.10.md)
 
 </div>
+
 

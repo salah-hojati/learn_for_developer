@@ -11,11 +11,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [**Cache-Aside، Write-Through و TTL / Eviction در Redis**](2.s6.2.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -23,9 +25,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [ریس استریم (Redis Streams) یک ساختار داده **لاگ‌محور (append-only log)** است که از نسخه ۵.](tip1.md)
 
 </div>
+
 

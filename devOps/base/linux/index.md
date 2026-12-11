@@ -17,6 +17,7 @@
 [در لینوکس، **کاربر (User)** و **گروه (Group)** دو مفهوم بنیادین برای مدیریت دسترسی به منابع سیستم هس](2.userGroup.md)
 
 </div>
+
 - [---](3.test.2.md)
 - [---](3.test.3.md)
 - [Here is a **20-question multiple-choice test in English** based on **Session 3: User and Group Manag](3.test.md)
@@ -27,11 +28,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [بریم سراغ **جلسه ۵: اسکریپت‌نویسی Bash — از صفر تا اتوماسیون حرفه‌ای**.](5.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -39,11 +42,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [بریم سراغ **جلسه ۷: مبانی شبکه در لینوکس — IP، DNS، فایروال و عیب‌یابی**.](7.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -51,11 +56,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [بسیار خوب، می‌رویم سراغ **فاز ۱: مبانی لینوکس و ترمینال**.](s2.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -63,15 +70,18 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [عالی، بریم سراغ **جلسه ۲: مجوزها و مالکیت**.](t2.md)
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [عالی، بریم سراغ **جلسه ۳: مدیریت کاربران و گروه‌ها**.](t3.md)
 
 </div>
+
 

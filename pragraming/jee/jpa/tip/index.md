@@ -11,9 +11,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [بله، این کاملاً **درست است** و یک رفتار پذیرفته‌شده در JPA/Hibernate محسوب می‌شود.](2.md)
 
 </div>
+
 

@@ -11,11 +11,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [**MDB (Message-Driven Bean)** یکی از انواع Enterprise JavaBeans (EJB) در Java EE / Jakarta EE است که](10.s2.10.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -23,11 +25,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [تغییر **JPA Provider** مثلاً از Hibernate به EclipseLink، در ظاهر ممکن است فقط تغییر یک dependency و](12.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -35,11 +39,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [این دو مفهوم از مهم‌ترین مکانیزم‌های Hibernate هستند و تقریباً در هر پروژه JPA واقعی با آن‌ها سروکار](14.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -47,11 +53,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [مهاجرت از **EclipseLink به Hibernate یا برعکس** را یک پروژه Migration در لایه Persistence در نظر می‌](16.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -59,11 +67,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [**Persistence Context** یک **محیط مدیریت‌شده و درون‌حافظه‌ای** است که موجودیت‌ها (Entities) را در طو](3.s2.3.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -71,11 +81,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [تفاوت اصلی `FetchType.](5.s2.5.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -83,11 +95,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [تفاوت JPQL، Criteria API و Native Query در JPA](7.s2.7.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -95,9 +109,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [مدیریت تراکنش در EJB به دو روش اصلی **مدیریتشده توسط کانتینر (CMT)** و **مدیریتشده توسط Bean (BMT)**](9.s2.9.md)
 
 </div>
+
 

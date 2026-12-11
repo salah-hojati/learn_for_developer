@@ -11,9 +11,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در Neo4j، `MERGE` دقیقاً برای همین هدف طراحی شده است: **"اگر وجود دارد، استفاده کن؛ اگر نه، بساز"**](2.s6.8.md)
 
 </div>
+
 

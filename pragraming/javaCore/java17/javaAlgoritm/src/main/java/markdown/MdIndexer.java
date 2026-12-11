@@ -156,7 +156,7 @@ public class MdIndexer {
                 if (isPersian(label)) {
                     sb.append("\n <div dir=\"rtl\" style=\"text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;\">\n\n")
                             .append("[").append(label).append("](").append(link).append(")")
-                            .append("\n\n</div>\n");
+                            .append("\n\n</div>\n\n");
                 } else {
                     sb.append("- [").append(label).append("](").append(link).append(")\n");
                 }

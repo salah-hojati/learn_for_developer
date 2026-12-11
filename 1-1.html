@@ -1815,20 +1815,20 @@ ZADD product:ranking 300 product:1002
 <h1>File: week2.s7.10002.md</h1>
 <h1>Location: pragraming\javaCore\java17\doc</h1>
 <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
-<p>عالی! هفته‌ی دوم روی <strong>Sealed Classes</strong>, <strong>Pattern Matching for <code>switch</code></strong>, و <strong>HashMap / Sliding Window</strong> تمرکز دارد. این هفته نقطه‌ی اوج Java 17 است چون Sealed + Pattern Matching + Records یک trio قدرتمند می‌سازند که در مصاحبه‌ها خیلی دیده می‌شود.</p>
+<p>هفته‌ی دوم روی <strong>Sealed Classes</strong>, <strong>Pattern Matching for <code>switch</code></strong>, و <strong>HashMap / Sliding Window</strong> تمرکز دارد. این هفته نقطه‌ی اوج Java 17 است چون Sealed + Pattern Matching + Records یک trio قدرتمند می‌سازند که در مصاحبه‌ها خیلی دیده می‌شود.</p>
 <hr />
 <h2>📅 هفته ۲ — روز ۱: Sealed Classes (مقدمه)</h2>
 <h3>🎓 بخش Java 17 (۳۰ دقیقه)</h3>
 <p><strong>Sealed Class</strong> به تو اجازه می‌دهد کنترل کنی چه کلاس‌هایی می‌توانند از آن ارث‌بری کنند. این یک انقلاب در طراحی domain model است.</p>
 <p><strong>سینتکس:</strong></p>
-</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public sealed class Shape permits Circle, Rectangle, Triangle {}
 
 public final class Circle extends Shape {}
 public final class Rectangle extends Shape {}
 public final class Triangle extends Shape {}
 </code></pre>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+</div>
 <p><strong>سه حالت برای زیرکلاس‌ها:</strong></p>
 <ul>
 <li><code>final</code> — دیگر کسی نمی‌تواند ارث‌بری کند</li>
@@ -1844,46 +1844,46 @@ public final class Triangle extends Shape {}
 <li>مکمل عالی برای Records</li>
 </ul>
 <p><strong>مثال کاربردی:</strong></p>
-</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public sealed interface PaymentMethod permits Card, Cash, Crypto {}
 
 public record Card(String number, String cvv) implements PaymentMethod {}
 public record Cash(double amount) implements PaymentMethod {}
 public record Crypto(String wallet, double amount) implements PaymentMethod {}
 </code></pre>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+</div>
 <p><strong>نکته‌ی مصاحبه:</strong> Sealed + Record + Pattern Matching = replacement برای Visitor Pattern و <code>enum</code> های سنگین.</p>
 <h3>🧩 بخش DSA (۶۰ دقیقه) — Valid Anagram</h3>
 <p><strong>مسئله:</strong> دو رشته‌ی <code>s</code> و <code>t</code> داده شده. آیا anagram یکدیگرند؟</p>
 <p><strong>راه‌حل ۱ — شمارش با آرایه:</strong></p>
-</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public boolean isAnagram(String s, String t) {
-    if (s.length() != t.length()) return false;
-    var count = new int[26];
-    for (var i = 0; i &lt; s.length(); i++) {
-        count[s.charAt(i) - 'a']++;
-        count[t.charAt(i) - 'a']--;
-    }
-    for (var c : count) if (c != 0) return false;
-    return true;
+ if (s.length() != t.length()) return false;
+ var count = new int[26];
+ for (var i = 0; i &lt; s.length(); i++) {
+  count[s.charAt(i) - 'a']++;
+  count[t.charAt(i) - 'a']--;
+ }
+ for (var c : count) if (c != 0) return false;
+ return true;
 }
 </code></pre>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+</div>
 <p><strong>راه‌حل ۲ — HashMap (برای یونیکد):</strong></p>
-</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public boolean isAnagram(String s, String t) {
-    if (s.length() != t.length()) return false;
-    var freq = new HashMap&lt;Character, Integer&gt;();
-    for (var c : s.toCharArray()) freq.merge(c, 1, Integer::sum);
-    for (var c : t.toCharArray()) {
-        var v = freq.get(c);
-        if (v == null || v == 0) return false;
-        freq.put(c, v - 1);
-    }
-    return true;
+ if (s.length() != t.length()) return false;
+ var freq = new HashMap&lt;Character, Integer&gt;();
+ for (var c : s.toCharArray()) freq.merge(c, 1, Integer::sum);
+ for (var c : t.toCharArray()) {
+  var v = freq.get(c);
+  if (v == null || v == 0) return false;
+  freq.put(c, v - 1);
+ }
+ return true;
 }
 </code></pre>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+</div>
 <ul>
 <li><strong>پیچیدگی:</strong> زمان O(n)، فضا O(1) یا O(k)</li>
 <li><strong>الگو:</strong> Frequency Count</li>
@@ -1894,7 +1894,7 @@ public record Crypto(String wallet, double amount) implements PaymentMethod {}
 <h2>📅 روز ۲: Sealed + Records با هم</h2>
 <h3>🎓 بخش Java 17 (۳۰ دقیقه)</h3>
 <p><strong>ترکیب Sealed + Record</strong> یک الگوی idiomatic است:</p>
-</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public sealed interface Expr permits Num, Add, Mul, Neg {}
 
 public record Num(double value) implements Expr {}
@@ -1902,7 +1902,7 @@ public record Add(Expr left, Expr right) implements Expr {}
 public record Mul(Expr left, Expr right) implements Expr {}
 public record Neg(Expr operand) implements Expr {}
 </code></pre>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+</div>
 <p><strong>چرا عالی است؟</strong></p>
 <ul>
 <li><code>record</code> برای داده‌ی immutable</li>
@@ -1912,45 +1912,48 @@ public record Neg(Expr operand) implements Expr {}
 </ul>
 <p><strong>نکته:</strong> <code>record</code> خودش <code>final</code> است، پس <code>permits</code> نیازی به <code>final</code> اضافی ندارد.</p>
 <p><strong>مثال: ارزیابی expression</strong></p>
-</div>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public double eval(Expr e) {
-    return switch (e) {
-        case Num n -&gt; n.value();
-        case Add a -&gt; eval(a.left()) + eval(a.right());
-        case Mul m -&gt; eval(m.left()) * eval(m.right());
-        case Neg n -&gt; -eval(n.operand());
-    };
+ return switch (e) {
+  case Num n -&gt; n.value();
+  case Add a -&gt; eval(a.left()) + eval(a.right());
+  case Mul m -&gt; eval(m.left()) * eval(m.right());
+  case Neg n -&gt; -eval(n.operand());
+ };
 }
 </code></pre>
-<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+</div>
 <p>هیچ <code>default</code> لازم نیست — این قدرت Sealed + Pattern Matching است.</p>
 <h3>🧩 بخش DSA (۶۰ دقیقه) — Group Anagrams</h3>
 <p><strong>مسئله:</strong> آرایه‌ای از رشته‌ها. آن‌ها را به گروه‌های anagram تقسیم کن.</p>
 <p><strong>راه‌حل — HashMap با کلید مرتب‌شده:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
+ var map = new HashMap&lt;String, List&lt;String&gt;&gt;();
+ for (var s : strs) {
+  var chars = s.toCharArray();
+  Arrays.sort(chars);
+  var key = new String(chars);
+  map.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(s);
+ }
+ return new ArrayList&lt;&gt;(map.values());
+}
+</code></pre>
 </div>
-<pre><code class="language-java">public List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
-    var map = new HashMap&lt;String, List&lt;String&gt;&gt;();
-    for (var s : strs) {
-        var chars = s.toCharArray();
-        Arrays.sort(chars);
-        var key = new String(chars);
-        map.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(s);
-    }
-    return new ArrayList&lt;&gt;(map.values());
-}
-</code></pre>
 <p><strong>راه‌حل پیشرفته — کلید شمارشی (سریع‌تر):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
-    var map = new HashMap&lt;String, List&lt;String&gt;&gt;();
-    for (var s : strs) {
-        var count = new int[26];
-        for (var c : s.toCharArray()) count[c - 'a']++;
-        var key = Arrays.toString(count);
-        map.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(s);
-    }
-    return new ArrayList&lt;&gt;(map.values());
+ var map = new HashMap&lt;String, List&lt;String&gt;&gt;();
+ for (var s : strs) {
+  var count = new int[26];
+  for (var c : s.toCharArray()) count[c - 'a']++;
+  var key = Arrays.toString(count);
+  map.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(s);
+ }
+ return new ArrayList&lt;&gt;(map.values());
 }
 </code></pre>
+</div>
 <ul>
 <li><strong>پیچیدگی:</strong> زمان O(n·k) (با شمارش)، فضا O(n·k)</li>
 <li><strong>الگو:</strong> HashMap + Canonical Key</li>
@@ -1961,27 +1964,32 @@ public record Neg(Expr operand) implements Expr {}
 <h2>📅 روز ۳: Pattern Matching for <code>switch</code></h2>
 <h3>🎓 بخش Java 17 (۳۰ دقیقه)</h3>
 <p><strong>قبل (Java 8):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">double area(Shape s) {
-    if (s instanceof Circle) {
-        Circle c = (Circle) s;
-        return Math.PI * c.radius() * c.radius();
-    } else if (s instanceof Rectangle) {
-        Rectangle r = (Rectangle) s;
-        return r.width() * r.height();
-    }
-    throw new IllegalArgumentException();
+ if (s instanceof Circle) {
+  Circle c = (Circle) s;
+  return Math.PI * c.radius() * c.radius();
+ } else if (s instanceof Rectangle) {
+  Rectangle r = (Rectangle) s;
+  return r.width() * r.height();
+ }
+ throw new IllegalArgumentException();
 }
 </code></pre>
+</div>
 <p><strong>حالا (Java 17 preview، Java 21 stable):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">double area(Shape s) {
-    return switch (s) {
-        case Circle c -&gt; Math.PI * c.radius() * c.radius();
-        case Rectangle r -&gt; r.width() * r.height();
-        case Triangle t -&gt; 0.5 * t.base() * t.height();
-    };
+ return switch (s) {
+  case Circle c -&gt; Math.PI * c.radius() * c.radius();
+  case Rectangle r -&gt; r.width() * r.height();
+  case Triangle t -&gt; 0.5 * t.base() * t.height();
+ };
 }
 </code></pre>
+</div>
 <p><strong>انواع pattern:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">// Type pattern
 case Circle c -&gt; ...
 
@@ -1995,43 +2003,48 @@ case null -&gt; &quot;null!&quot;;
 // Constant
 case Integer i when i == 0 -&gt; &quot;zero&quot;;
 </code></pre>
+</div>
 <p><strong>نکته‌ی مهم:</strong> در Java 17 این ویژگی <strong>preview</strong> است و باید با <code>--enable-preview</code> کامپایل شود. در Java 21 رسماً stable شد. اگر مصاحبه‌ات Java 17 است، بگو که با آن آشنا هستی و در Java 21 کامل شده.</p>
 <p><strong>Exhaustiveness:</strong> اگر selector از نوع sealed باشد و همه‌ی زیرکلاس‌ها پوشش داده شوند، <code>default</code> لازم نیست.</p>
 <h3>🧩 بخش DSA (۶۰ دقیقه) — Longest Substring Without Repeating Characters</h3>
 <p><strong>مسئله:</strong> طولانی‌ترین زیررشته‌ی بدون کاراکتر تکراری را برگردان.</p>
 <p><strong>راه‌حل — Sliding Window + HashMap:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public int lengthOfLongestSubstring(String s) {
-    var lastSeen = new HashMap&lt;Character, Integer&gt;();
-    var maxLen = 0;
-    var left = 0;
-    for (var right = 0; right &lt; s.length(); right++) {
-        var c = s.charAt(right);
-        if (lastSeen.containsKey(c) &amp;&amp; lastSeen.get(c) &gt;= left) {
-            left = lastSeen.get(c) + 1;
-        }
-        lastSeen.put(c, right);
-        maxLen = Math.max(maxLen, right - left + 1);
-    }
-    return maxLen;
+ var lastSeen = new HashMap&lt;Character, Integer&gt;();
+ var maxLen = 0;
+ var left = 0;
+ for (var right = 0; right &lt; s.length(); right++) {
+  var c = s.charAt(right);
+  if (lastSeen.containsKey(c) &amp;&amp; lastSeen.get(c) &gt;= left) {
+   left = lastSeen.get(c) + 1;
+  }
+  lastSeen.put(c, right);
+  maxLen = Math.max(maxLen, right - left + 1);
+ }
+ return maxLen;
 }
 </code></pre>
+</div>
 <p><strong>راه‌حل بهینه — آرایه برای ASCII:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public int lengthOfLongestSubstring(String s) {
-    var lastSeen = new int[128];
-    Arrays.fill(lastSeen, -1);
-    var maxLen = 0;
-    var left = 0;
-    for (var right = 0; right &lt; s.length(); right++) {
-        var c = s.charAt(right);
-        if (lastSeen[c] &gt;= left) {
-            left = lastSeen[c] + 1;
-        }
-        lastSeen[c] = right;
-        maxLen = Math.max(maxLen, right - left + 1);
-    }
-    return maxLen;
+ var lastSeen = new int[128];
+ Arrays.fill(lastSeen, -1);
+ var maxLen = 0;
+ var left = 0;
+ for (var right = 0; right &lt; s.length(); right++) {
+  var c = s.charAt(right);
+  if (lastSeen[c] &gt;= left) {
+   left = lastSeen[c] + 1;
+  }
+  lastSeen[c] = right;
+  maxLen = Math.max(maxLen, right - left + 1);
+ }
+ return maxLen;
 }
 </code></pre>
+</div>
 <ul>
 <li><strong>پیچیدگی:</strong> زمان O(n)، فضا O(min(n, alphabet))</li>
 <li><strong>الگو:</strong> Sliding Window + HashMap/Array</li>
@@ -2048,18 +2061,20 @@ case Integer i when i == 0 -&gt; &quot;zero&quot;;
 <h2>📅 روز ۴: Sealed + Switch + Record (ترکیب کامل)</h2>
 <h3>🎓 بخش Java 17 (۳۰ دقیقه)</h3>
 <p><strong>الگوی کامل:</strong> Sealed + Record + Pattern Matching</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public sealed interface Result&lt;T&gt; permits Success, Failure {}
 
 public record Success&lt;T&gt;(T value) implements Result&lt;T&gt; {}
 public record Failure&lt;T&gt;(String error) implements Result&lt;T&gt; {}
 
 public &lt;T&gt; T unwrap(Result&lt;T&gt; result) {
-    return switch (result) {
-        case Success&lt;T&gt; s -&gt; s.value();
-        case Failure&lt;T&gt; f -&gt; throw new RuntimeException(f.error());
-    };
+ return switch (result) {
+  case Success&lt;T&gt; s -&gt; s.value();
+  case Failure&lt;T&gt; f -&gt; throw new RuntimeException(f.error());
+ };
 }
 </code></pre>
+</div>
 <p><strong>مزایا:</strong></p>
 <ul>
 <li>کامپایلر مطمئن می‌شود همه‌ی حالت‌ها پوشش داده شده</li>
@@ -2070,24 +2085,26 @@ public &lt;T&gt; T unwrap(Result&lt;T&gt; result) {
 <h3>🧩 بخش DSA (۶۰ دقیقه) — Longest Repeating Character Replacement</h3>
 <p><strong>مسئله:</strong> رشته‌ی <code>s</code> و عدد <code>k</code>. می‌توانی حداکثر <code>k</code> کاراکتر را عوض کنی. طولانی‌ترین زیررشته‌ی با کاراکتر یکسان را برگردان.</p>
 <p><strong>راه‌حل — Sliding Window:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public int characterReplacement(String s, int k) {
-    var count = new int[26];
-    var left = 0;
-    var maxCount = 0;
-    var maxLen = 0;
-    for (var right = 0; right &lt; s.length(); right++) {
-        count[s.charAt(right) - 'A']++;
-        maxCount = Math.max(maxCount, count[s.charAt(right) - 'A']);
-        // پنجره نامعتبر: (طول - maxCount) &gt; k
-        while ((right - left + 1) - maxCount &gt; k) {
-            count[s.charAt(left) - 'A']--;
-            left++;
-        }
-        maxLen = Math.max(maxLen, right - left + 1);
-    }
-    return maxLen;
+ var count = new int[26];
+ var left = 0;
+ var maxCount = 0;
+ var maxLen = 0;
+ for (var right = 0; right &lt; s.length(); right++) {
+  count[s.charAt(right) - 'A']++;
+  maxCount = Math.max(maxCount, count[s.charAt(right) - 'A']);
+  // پنجره نامعتبر: (طول - maxCount) &gt; k
+  while ((right - left + 1) - maxCount &gt; k) {
+   count[s.charAt(left) - 'A']--;
+   left++;
+  }
+  maxLen = Math.max(maxLen, right - left + 1);
+ }
+ return maxLen;
 }
 </code></pre>
+</div>
 <ul>
 <li><strong>پیچیدگی:</strong> زمان O(n)، فضا O(1)</li>
 <li><strong>الگو:</strong> Sliding Window با frequency</li>
@@ -2099,14 +2116,16 @@ public &lt;T&gt; T unwrap(Result&lt;T&gt; result) {
 <h2>📅 روز ۵: <code>List.of</code>, <code>Map.of</code>, <code>Set.of</code></h2>
 <h3>🎓 بخش Java 17 (۳۰ دقیقه)</h3>
 <p><strong>کارخانه‌های Collection (از Java 9):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">var list = List.of(1, 2, 3);              // immutable
 var map = Map.of(&quot;a&quot;, 1, &quot;b&quot;, 2);         // immutable
 var set = Set.of(1, 2, 3);                // immutable
 var mapOfEntries = Map.ofEntries(
-    Map.entry(&quot;a&quot;, 1),
-    Map.entry(&quot;b&quot;, 2)
+ Map.entry(&quot;a&quot;, 1),
+ Map.entry(&quot;b&quot;, 2)
 );
 </code></pre>
+</div>
 <p><strong>ویژگی‌ها:</strong></p>
 <ul>
 <li><strong>Immutable</strong> — هر تغییر <code>UnsupportedOperationException</code> می‌دهد</li>
@@ -2115,64 +2134,72 @@ var mapOfEntries = Map.ofEntries(
 <li><strong>Random iteration order</strong> برای Set و Map</li>
 </ul>
 <p><strong>تفاوت با <code>Arrays.asList</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">var a = Arrays.asList(1, 2, 3); // fixed-size, قابل set
 var b = List.of(1, 2, 3);        // immutable کامل
 </code></pre>
+</div>
 <p><strong>نکته‌ی مصاحبه:</strong> <code>List.of</code> برای داده‌های ثابت (constant lists) عالی است. برای داده‌های متغیر، <code>new ArrayList&lt;&gt;(List.of(...))</code> بساز.</p>
 <p><strong>متدهای مفید Java 8+:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">map.getOrDefault(key, 0);
 map.putIfAbsent(key, value);
 map.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;());
 map.merge(key, 1, Integer::sum);
 list.removeIf(x -&gt; x &lt; 0);
 </code></pre>
+</div>
 <h3>🧩 بخش DSA (۶۰ دقیقه) — Top K Frequent Elements</h3>
 <p><strong>مسئله:</strong> آرایه و عدد <code>k</code>. <code>k</code> عنصر پرتکرار را برگردان.</p>
 <p><strong>راه‌حل ۱ — Heap:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public int[] topKFrequent(int[] nums, int k) {
-    var freq = new HashMap&lt;Integer, Integer&gt;();
-    for (var n : nums) freq.merge(n, 1, Integer::sum);
-    
-    var heap = new PriorityQueue&lt;Map.Entry&lt;Integer, Integer&gt;&gt;(
-        Comparator.comparingInt(Map.Entry::getValue)
-    );
-    for (var e : freq.entrySet()) {
-        heap.offer(e);
-        if (heap.size() &gt; k) heap.poll();
-    }
-    
-    var result = new int[k];
-    for (var i = k - 1; i &gt;= 0; i--) {
-        result[i] = heap.poll().getKey();
-    }
-    return result;
+ var freq = new HashMap&lt;Integer, Integer&gt;();
+ for (var n : nums) freq.merge(n, 1, Integer::sum);
+ 
+ var heap = new PriorityQueue&lt;Map.Entry&lt;Integer, Integer&gt;&gt;(
+  Comparator.comparingInt(Map.Entry::getValue)
+ );
+ for (var e : freq.entrySet()) {
+  heap.offer(e);
+  if (heap.size() &gt; k) heap.poll();
+ }
+ 
+ var result = new int[k];
+ for (var i = k - 1; i &gt;= 0; i--) {
+  result[i] = heap.poll().getKey();
+ }
+ return result;
 }
 </code></pre>
+</div>
 <p><strong>راه‌حل ۲ — Bucket Sort (بهینه‌تر):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public int[] topKFrequent(int[] nums, int k) {
-    var freq = new HashMap&lt;Integer, Integer&gt;();
-    for (var n : nums) freq.merge(n, 1, Integer::sum);
-    
-    var buckets = new List[nums.length + 1];
-    for (var e : freq.entrySet()) {
-        var f = e.getValue();
-        if (buckets[f] == null) buckets[f] = new ArrayList&lt;&gt;();
-        buckets[f].add(e.getKey());
-    }
-    
-    var result = new int[k];
-    var idx = 0;
-    for (var i = buckets.length - 1; i &gt;= 0 &amp;&amp; idx &lt; k; i--) {
-        if (buckets[i] != null) {
-            for (var n : buckets[i]) {
-                result[idx++] = n;
-                if (idx == k) return result;
-            }
-        }
-    }
-    return result;
+ var freq = new HashMap&lt;Integer, Integer&gt;();
+ for (var n : nums) freq.merge(n, 1, Integer::sum);
+ 
+ var buckets = new List[nums.length + 1];
+ for (var e : freq.entrySet()) {
+  var f = e.getValue();
+  if (buckets[f] == null) buckets[f] = new ArrayList&lt;&gt;();
+  buckets[f].add(e.getKey());
+ }
+ 
+ var result = new int[k];
+ var idx = 0;
+ for (var i = buckets.length - 1; i &gt;= 0 &amp;&amp; idx &lt; k; i--) {
+  if (buckets[i] != null) {
+   for (var n : buckets[i]) {
+ result[idx++] = n;
+ if (idx == k) return result;
+   }
+  }
+ }
+ return result;
 }
 </code></pre>
+</div>
 <ul>
 <li><strong>پیچیدگی راه‌حل ۱:</strong> زمان O(n log k)، فضا O(n)</li>
 <li><strong>پیچیدگی راه‌حل ۲:</strong> زمان O(n)، فضا O(n)</li>
@@ -2185,11 +2212,14 @@ list.removeIf(x -&gt; x &lt; 0);
 <h3>🎓 بخش Java 17 (۳۰ دقیقه)</h3>
 <p><strong>Optional</strong> یک container است که ممکن است مقدار داشته باشد یا نداشته باشد. برای جلوگیری از <code>NullPointerException</code> طراحی شده.</p>
 <p><strong>ساخت:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">var present = Optional.of(&quot;hello&quot;);
 var empty = Optional.empty();
 var nullable = Optional.ofNullable(maybeNull);
 </code></pre>
+</div>
 <p><strong>استفاده:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">optional.ifPresent(System.out::println);
 optional.orElse(&quot;default&quot;);
 optional.orElseGet(() -&gt; computeDefault());
@@ -2197,12 +2227,15 @@ optional.orElseThrow(() -&gt; new RuntimeException(&quot;missing&quot;));
 optional.map(String::length).orElse(0);
 optional.filter(s -&gt; s.length() &gt; 3);
 </code></pre>
+</div>
 <p><strong>زنجیره‌سازی:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">var result = findUser(id)
-    .map(User::getAddress)
-    .map(Address::getCity)
-    .orElse(&quot;Unknown&quot;);
+ .map(User::getAddress)
+ .map(Address::getCity)
+ .orElse(&quot;Unknown&quot;);
 </code></pre>
+</div>
 <p><strong>اشتباهات رایج:</strong></p>
 <ul>
 <li>❌ <code>optional.get()</code> بدون <code>isPresent()</code></li>
@@ -2214,22 +2247,24 @@ optional.filter(s -&gt; s.length() &gt; 3);
 <h3>🧩 بخش DSA (۶۰ دقیقه) — Two Sum II (Sorted Array)</h3>
 <p><strong>مسئله:</strong> آرایه‌ی <strong>مرتب</strong> و <code>target</code>. دو ایندکس (۱-based) را برگردان.</p>
 <p><strong>راه‌حل — Two Pointers:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public int[] twoSum(int[] numbers, int target) {
-    var left = 0;
-    var right = numbers.length - 1;
-    while (left &lt; right) {
-        var sum = numbers[left] + numbers[right];
-        if (sum == target) {
-            return new int[]{left + 1, right + 1};
-        } else if (sum &lt; target) {
-            left++;
-        } else {
-            right--;
-        }
-    }
-    return new int[]{};
+ var left = 0;
+ var right = numbers.length - 1;
+ while (left &lt; right) {
+  var sum = numbers[left] + numbers[right];
+  if (sum == target) {
+   return new int[]{left + 1, right + 1};
+  } else if (sum &lt; target) {
+   left++;
+  } else {
+   right--;
+  }
+ }
+ return new int[]{};
 }
 </code></pre>
+</div>
 <ul>
 <li><strong>پیچیدگی:</strong> زمان O(n)، فضا O(1)</li>
 <li><strong>الگو:</strong> Two Pointers</li>
@@ -2242,18 +2277,20 @@ optional.filter(s -&gt; s.length() &gt; 3);
 <h3>🎯 کارهای امروز</h3>
 <ol>
 <li><strong>مرور Java 17</strong>: Sealed, Pattern Matching, <code>List.of</code>, Optional</li>
-<li><strong>بازنویسی DSA</strong>: این ۳ مسئله را دوباره حل کن:
+<li><strong>بازنویسی DSA</strong>: این ۳ مسئله را دوباره حل کن:</li>
+</ol>
 <ul>
 <li>Longest Substring Without Repeating Characters</li>
 <li>Group Anagrams</li>
 <li>Top K Frequent Elements</li>
 </ul>
-</li>
+<ol start="3">
 <li><strong>Mock Interview</strong>: با تایمر ۴۵ دقیقه، <code>Longest Repeating Character Replacement</code> را حل کن.</li>
 <li><strong>پروژه‌ی هفته: Expression Evaluator</strong></li>
 </ol>
 <h3>🎁 پروژه‌ی هفته: Expression Evaluator</h3>
 <p>یک ارزیاب expression ساده با Sealed + Record + Pattern Matching بساز:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">public sealed interface Expr permits Num, Add, Sub, Mul, Div, Neg {}
 
 public record Num(double value) implements Expr {}
@@ -2264,27 +2301,28 @@ public record Div(Expr left, Expr right) implements Expr {}
 public record Neg(Expr operand) implements Expr {}
 
 public class Evaluator {
-    public static double eval(Expr e) {
-        return switch (e) {
-            case Num n -&gt; n.value();
-            case Add a -&gt; eval(a.left()) + eval(a.right());
-            case Sub s -&gt; eval(s.left()) - eval(s.right());
-            case Mul m -&gt; eval(m.left()) * eval(m.right());
-            case Div d -&gt; eval(d.left()) / eval(d.right());
-            case Neg n -&gt; -eval(n.operand());
-        };
-    }
-    
-    public static void main(String[] args) {
-        // (2 + 3) * 4
-        Expr e = new Mul(
-            new Add(new Num(2), new Num(3)),
-            new Num(4)
-        );
-        System.out.println(eval(e)); // 20.0
-    }
+ public static double eval(Expr e) {
+  return switch (e) {
+   case Num n -&gt; n.value();
+   case Add a -&gt; eval(a.left()) + eval(a.right());
+   case Sub s -&gt; eval(s.left()) - eval(s.right());
+   case Mul m -&gt; eval(m.left()) * eval(m.right());
+   case Div d -&gt; eval(d.left()) / eval(d.right());
+   case Neg n -&gt; -eval(n.operand());
+  };
+ }
+ 
+ public static void main(String[] args) {
+  // (2 + 3) * 4
+  Expr e = new Mul(
+   new Add(new Num(2), new Num(3)),
+   new Num(4)
+  );
+  System.out.println(eval(e)); // 20.0
+ }
 }
 </code></pre>
+</div>
 <p><strong>توسعه‌ی اختیاری:</strong></p>
 <ul>
 <li><code>simplify(Expr)</code> — ساده‌سازی</li>
@@ -2353,8 +2391,7 @@ public class Evaluator {
 <li>یک <strong>پروژه‌ی Maven</strong> آماده کنم که این کدها را در آن نگه داری</li>
 <li>یک <strong>بانک سؤال Mock Interview</strong> برای Java 17 بسازم</li>
 </ul>
-<p>کدام را اول شروع کنیم؟</p>
-</div>
+<p>کدام را اول شروع کنیم؟</div></p>
 <!-- mdindex-back-start -->
 <p><a href="index.md">⬅ بازگشت به فهرست</a></p>
 <!-- mdindex-back-end -->

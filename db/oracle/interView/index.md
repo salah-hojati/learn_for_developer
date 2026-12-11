@@ -11,11 +11,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در Oracle، از `Materialized View` برای ذخیره نتایج یک Query از قبل استفاده می‌کنیم تا هنگام اجرای گز](10.s9.10.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -23,11 +25,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [**Isolation Levelها و Lock در Oracle**](3.s9.3.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -35,11 +39,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در Oracle، هر دو `ROWNUM` و `ROW_NUMBER()` برای شماره‌گذاری ردیف‌ها استفاده می‌شوند، اما **نحوه عملک](5.s9.5.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -47,11 +53,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در Oracle، هر سه دستور `DELETE`، `TRUNCATE` و `DROP` برای حذف استفاده می‌شوند، اما تفاوت آن‌ها در **](7.s9.7.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -59,9 +67,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در Oracle، تفاوت اصلی `INDEX UNIQUE SCAN` و `INDEX RANGE SCAN` در **نحوه جست‌وجو و تعداد رکوردهایی ا](9.s9.9.md)
 
 </div>
+
 

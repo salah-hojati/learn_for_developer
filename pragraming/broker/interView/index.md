@@ -11,15 +11,18 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [حتماً.](2.s6.2.md)
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [**جزوه مصاحبه RabbitMQ و Kafka با Java Spring Boot**](3.md)
 
 </div>
+
 

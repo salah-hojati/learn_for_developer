@@ -11,11 +11,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در ادامه یک **مجموعه جدید از سوالات مصاحبه** بر اساس رزومه‌ات آمده است.](2.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -23,11 +25,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در ادامه برای هر ۱۵ سناریو، **پاسخ ۳۰ ثانیه‌ای** و **پاسخ عمیق ۲ دقیقه‌ای** آمده است.](4.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -35,11 +39,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در ادامه **پاسخ‌های نمونه و کوتاه** برای سوالات مصاحبه بر اساس رزومه‌ات آمده است.](a1.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -47,9 +53,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در ادامه برای **هر سوال** یک پاسخ کوتاه حدوداً ۳۰ ثانیه‌ای (۶۰–۸۰ کلمه) آمده است.](aa1.md)
 
 </div>
+
 

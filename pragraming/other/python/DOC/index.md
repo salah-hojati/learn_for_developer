@@ -11,17 +11,20 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [**مرحله ۲: ساختار داده‌ها و توابع حرفه‌ای‌تر**.](2.md)
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
-[عالی!](3.md)
+[بریم **مرحله ۳: فایل، خطا، کلاس و ماژول**.](3.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -29,9 +32,11 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [**مرحله ۷: ساختار پروژه حرفه‌ای + پروژه نهایی واقعی (API + دیتابیس + تست)**.](5.md)
 
 </div>
+
 

@@ -11,11 +11,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [`@ConfigurationProperties` و `@Value` دو روش اصلی برای خواندن مقادیر از فایل‌های配置 در Spring Boot هس](10.r15.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -23,11 +25,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [تفاوت اساسی این دو در **استقلال کامل** در برابر **همبستگی در یک تراکنش مشترک** است.](12.r17.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -35,11 +39,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [تفاوت اصلی این دو در یک جمله خلاصه می‌شود: **`@RestControllerAdvice` یک Annotation میان‌بر (Syntacti](14.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -47,11 +53,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [تفاوت اصلی این دو در **محیط اجرای تست** است: حالت `MOCK` یک محیط شبیه‌سازی‌شده و سریع بدون سرور واقع](16.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -59,11 +67,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [برای استفاده از `@Retryable` و `@Recover` در Spring Boot، باید وابستگی‌های لازم را اضافه کنید، قابلی](18.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -71,11 +81,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [هر چهار Annotation در Spring برای معرفی یک کلاس به‌عنوان **Spring Bean** استفاده می‌شوند؛ اما هرکدام](2.r2.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -83,11 +95,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [برای استفاده از `@Scheduled` در Spring Boot، ابتدا باید قابلیت زمان‌بندی را فعال کنید، سپس متدهای مو](21.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -95,11 +109,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در Spring Boot، استفاده از `@Profile` روی متدهای `@Bean` راهی قدرتمند برای فعال یا غیرفعال کردن تعری](23.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -107,11 +123,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [Annotation `@Transactional` در Spring برای مدیریت خودکار Transactionهای دیتابیس استفاده می‌شود؛ اما](3.r3.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -119,11 +137,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در Spring Boot، ابزار **Spring Boot Actuator** برای مانیتورینگ، بررسی سلامت (Health Check)، مشاهده و](5.5r.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -131,11 +151,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [این سه مفهوم در تست‌نویسی Spring Boot کاربرد زیادی دارند، اما وظیفه یکسانی ندارند:](7.r7.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -143,11 +165,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [در Spring Security، من پیاده‌سازی امنیت را بر اساس دو مفهوم اصلی طراحی می‌کنم:](9.r9.md)
 
 </div>
+
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
@@ -155,11 +179,13 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [**«آیا فراخوانی داخلی متد در Java EE نیز پروکسی تراکنش را دور می‌زند و رفتار `@Transactional` / `@Tr](tip2.r11.md)
 
 </div>
+
 - [```](tip3.r12.md)
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
@@ -168,15 +194,18 @@
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [**سؤال تمرینی مصاحبه**](tip5.r15.md)
 
 </div>
 
+
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
 [این سؤال دقیقاً یکی از سناریوهای مهم در مهاجرت سیستم‌های Legacy به معماری جدید است.](tip6.md)
 
 </div>
+
 
