@@ -91,68 +91,71 @@
 <h3>📝 Lambda Expressions &amp; Functional Interfaces</h3>
 <p>These are the foundation of Java 8's functional style.</p>
 <ul>
-<li><strong>Lambda Expressions</strong>: These allow you to treat functionality as a method argument or code as data. They provide a clear and concise way to represent a single method interface using an expression. The basic syntax is <code>(parameters) -&gt; expression</code> or <code>(parameters) -&gt; { statements; }</code>.
+<li><strong>Lambda Expressions</strong>: These allow you to treat functionality as a method argument or code as data. They provide a clear and concise way to represent a single method interface using an expression. The basic syntax is <code>(parameters) -&gt; expression</code> or <code>(parameters) -&gt; { statements; }</code>.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">// Before Java 8: Anonymous inner class
 Runnable r = new Runnable() {
-    @Override
-    public void run() {
-        System.out.println(&quot;Hello, Java 8!&quot;);
-    }
+ @Override
+ public void run() {
+  System.out.println(&quot;Hello, Java 8!&quot;);
+ }
 };
 
 // With Java 8 Lambda
 Runnable r = () -&gt; System.out.println(&quot;Hello, Java 8!&quot;);
 </code></pre>
-</li>
-<li><strong>Functional Interfaces</strong>: A functional interface is any interface that contains <strong>exactly one abstract method</strong> (it can still have multiple default or static methods). This is the type that a lambda expression targets. The <code>@FunctionalInterface</code> annotation is optional but helps the compiler enforce the single-abstract-method rule.
+</div>
+<ul>
+<li><strong>Functional Interfaces</strong>: A functional interface is any interface that contains <strong>exactly one abstract method</strong> (it can still have multiple default or static methods). This is the type that a lambda expression targets. The <code>@FunctionalInterface</code> annotation is optional but helps the compiler enforce the single-abstract-method rule.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">@FunctionalInterface
 interface MathOperation {
-    int operate(int a, int b);
+ int operate(int a, int b);
 }
 
 MathOperation addition = (a, b) -&gt; a + b; // Lambda targets the functional interface
 </code></pre>
-</li>
+</div>
+<ul>
 <li><strong>Method References</strong>: A shorthand notation for a lambda expression that simply calls an existing method. It uses the <code>::</code> operator and makes code even more readable. There are four main types: static method reference (<code>Integer::parseInt</code>), instance method of a particular object (<code>System.out::println</code>), instance method of an arbitrary object of a type (<code>String::toUpperCase</code>), and constructor reference (<code>ArrayList::new</code>).</li>
 </ul>
 <h3>🌊 The Stream API</h3>
 <p>The Stream API provides a powerful, declarative way to process sequences of elements (like collections) with functional-style operations.</p>
 <ul>
-<li><strong>Key Concepts</strong>:
-<ul>
+<li><strong>Key Concepts</strong>:</li>
 <li><strong>Declarative</strong>: You specify <em>what</em> you want to do, not <em>how</em> to do it (unlike traditional loops).</li>
 <li><strong>Lazy Evaluation</strong>: Intermediate operations (like <code>filter</code>, <code>map</code>) are not executed until a terminal operation (like <code>collect</code>, <code>forEach</code>) is called.</li>
 <li><strong>Parallel Processing</strong>: Streams can easily leverage multiple cores with <code>.parallelStream()</code>.</li>
-</ul>
-</li>
-<li><strong>Common Operations</strong>:
-<ul>
+<li><strong>Common Operations</strong>:</li>
 <li><strong>Intermediate Operations</strong> (return a new Stream): <code>filter()</code>, <code>map()</code>, <code>flatMap()</code>, <code>distinct()</code>, <code>sorted()</code>, <code>limit()</code>, <code>skip()</code>.</li>
 <li><strong>Terminal Operations</strong> (produce a result or side-effect): <code>forEach()</code>, <code>collect()</code>, <code>reduce()</code>, <code>count()</code>, <code>anyMatch()</code>, <code>findFirst()</code>.</li>
 </ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">List&lt;String&gt; names = Arrays.asList(&quot;Alice&quot;, &quot;Bob&quot;, &quot;Charlie&quot;, &quot;David&quot;);
 
 // Imperative style (pre-Java 8)
 for (String name : names) {
-    if (name.startsWith(&quot;A&quot;)) {
-        System.out.println(name.toUpperCase());
-    }
+ if (name.startsWith(&quot;A&quot;)) {
+  System.out.println(name.toUpperCase());
+ }
 }
 
 // Functional style with Stream API
 names.stream()
-     .filter(name -&gt; name.startsWith(&quot;A&quot;))
-     .map(String::toUpperCase)
-     .forEach(System.out::println);
+  .filter(name -&gt; name.startsWith(&quot;A&quot;))
+  .map(String::toUpperCase)
+  .forEach(System.out::println);
 </code></pre>
-</li>
-</ul>
+</div>
 <h3>🛡️ Optional Class</h3>
 <p><code>Optional&lt;T&gt;</code> is a container object that may or may not contain a non-null value. Its primary purpose is to provide a <strong>clearer API signal</strong> that a method might return no result, and to help avoid <code>NullPointerException</code>.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">// Instead of returning null, a method can return an Optional
 public Optional&lt;String&gt; findUserById(int id) {
-    // ... lookup logic
-    return Optional.ofNullable(user); // Wraps a possibly null value
+ // ... lookup logic
+ return Optional.ofNullable(user); // Wraps a possibly null value
 }
 
 // Using the Optional
@@ -160,17 +163,18 @@ Optional&lt;String&gt; user = findUserById(123);
 String name = user.orElse(&quot;Guest&quot;); // Provides a default value if empty
 user.ifPresent(System.out::println); // Executes only if a value is present
 </code></pre>
+</div>
 <h3>⏰ New Date and Time API (<code>java.time</code>)</h3>
 <p>This API was introduced to fix the design flaws of the old <code>java.util.Date</code> and <code>Calendar</code> classes. It is <strong>immutable and thread-safe</strong>, providing a fluent interface for date-time manipulation.</p>
 <ul>
-<li><strong>Core Classes</strong>:
-<ul>
+<li><strong>Core Classes</strong>:</li>
 <li><code>LocalDate</code>, <code>LocalTime</code>, <code>LocalDateTime</code>: Represent date and/or time without a timezone.</li>
 <li><code>ZonedDateTime</code>: Represents a date-time with a specific timezone.</li>
 <li><code>Instant</code>: Represents a point in time (machine-readable timestamp).</li>
 <li><code>Duration</code> and <code>Period</code>: Used to represent amounts of time.</li>
 <li><code>DateTimeFormatter</code>: For parsing and formatting date-time objects.</li>
 </ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">LocalDate today = LocalDate.now();
 LocalDate nextWeek = today.plusWeeks(1);
 LocalTime now = LocalTime.of(14, 30);
@@ -178,20 +182,21 @@ LocalTime now = LocalTime.of(14, 30);
 DateTimeFormatter formatter = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd&quot;);
 String formattedDate = today.format(formatter);
 </code></pre>
-</li>
-</ul>
+</div>
 <h3>⚡ Concurrency: CompletableFuture</h3>
 <p><code>CompletableFuture&lt;T&gt;</code> is a major enhancement for asynchronous programming. It implements both <code>Future</code> and <code>CompletionStage</code>, allowing you to <strong>compose, combine, and chain asynchronous computations</strong> in a non-blocking way.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
 <pre><code class="language-java">// Start an asynchronous task
 CompletableFuture&lt;String&gt; future = CompletableFuture.supplyAsync(() -&gt; {
-    // Simulate a long-running task
-    return &quot;Result&quot;;
+ // Simulate a long-running task
+ return &quot;Result&quot;;
 });
 
 // Chain another operation to run when the first completes
 future.thenApply(result -&gt; result + &quot; Processed&quot;)
-      .thenAccept(finalResult -&gt; System.out.println(finalResult));
+   .thenAccept(finalResult -&gt; System.out.println(finalResult));
 </code></pre>
+</div>
 <h3>🔧 Other Core Enhancements</h3>
 <ul>
 <li><strong>Default Methods</strong>: Allow interfaces to have method implementations without breaking existing implementing classes. This enables library evolution (e.g., adding <code>forEach</code> to <code>Iterable</code>).</li>
@@ -203,9 +208,2944 @@ future.thenApply(result -&gt; result + &quot; Processed&quot;)
 <h3>💎 Summary</h3>
 <p>For a core review, focus on mastering <strong>Lambdas, Functional Interfaces, and the Stream API</strong>, as they are the most transformative features. Then, ensure you are comfortable using <strong><code>Optional</code></strong> for null safety and the <strong><code>java.time</code></strong> API for all date/time operations. Understanding <strong><code>CompletableFuture</code></strong> is crucial for writing modern, non-blocking asynchronous code. These features together define the modern Java programming paradigm.</p>
 <p>If you'd like to dive deeper into any specific area, such as advanced Stream collectors or <code>CompletableFuture</code> composition patterns, feel free to ask.</p>
+<div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<h1><strong>جاوا ۸ (Java 8) — ویژگی‌های مهم و اساسی</strong></h1>
+<p>جاوا ۸ یکی از نسخه‌های نقطه‌عطف (Landmark Release) در تاریخ جاوا بود که شیوه کدنویسی توسعه‌دهندگان جاوا را به‌طور اساسی تغییر داد و مفاهیم برنامه‌نویسی تابعی (Functional Programming) را وارد این زبان کرد.</p>
+<p>برای مرور مباحث Core Java، ضروری است مهم‌ترین ویژگی‌های این نسخه را بشناسیم. این ویژگی‌ها عمدتاً حول سه محور اصلی قرار دارند:</p>
+<ul>
+<li>عبارات لامبدا (Lambda Expressions)</li>
+<li>رابط برنامه‌نویسی Stream (Stream API)</li>
+<li>مجموعه‌ای از APIهای جدید برای توسعه برنامه‌های مدرن</li>
+</ul>
+<h3><strong>📝 عبارات لامبدا و رابط‌های تابعی (Lambda Expressions &amp; Functional Interfaces)</strong></h3>
+<p>این دو مفهوم، پایه و اساس سبک برنامه‌نویسی تابعی در جاوا هستند.</p>
+<p><strong>۱. عبارات لامبدا (Lambda Expressions)</strong></p>
+<p>عبارات لامبدا به شما اجازه می‌دهند یک قابلیت یا عملکرد (Functionality) را به‌عنوان آرگومان یک متد ارسال کنید؛ یعنی کد را مانند داده در نظر بگیرید.</p>
+<p>لامبدا روشی ساده و خوانا برای پیاده‌سازی یک رابط تک‌متدی (Single Method Interface) با استفاده از یک عبارت است.</p>
+<p>ساختار کلی آن به شکل زیر است:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>(parameters) -&gt; expression
+</code></pre>
+</div>
+<p>یا:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>(parameters) -&gt; {
+ statements;
+}
+</code></pre>
+</div>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>// قبل از Java 8: استفاده از کلاس داخلی ناشناس
+Runnable r = new Runnable() {
+ @Override
+ public void run() {
+  System.out.println(&quot;Hello, Java 8!&quot;);
+ }
+};
+
+// با استفاده از Lambda در Java 8
+Runnable r = () -&gt; System.out.println(&quot;Hello, Java 8!&quot;);
+</code></pre>
+</div>
+<p>همان‌طور که می‌بینید، لامبدا باعث کاهش کدهای اضافی (Boilerplate Code) و افزایش خوانایی برنامه می‌شود.</p>
+<p><strong>۲. رابط‌های تابعی (Functional Interfaces)</strong></p>
+<p>یک رابط تابعی، رابطی است که دقیقاً شامل <strong>یک متد انتزاعی (Abstract Method)</strong> باشد.</p>
+<p>البته همچنان می‌تواند چندین متد <code>default</code> یا <code>static</code> داشته باشد.</p>
+<p>عبارات لامبدا برای پیاده‌سازی چنین رابط‌هایی استفاده می‌شوند.</p>
+<p>Annotation مربوط به <code>@FunctionalInterface</code> اختیاری است، اما به کامپایلر کمک می‌کند قانون تک‌متد انتزاعی را بررسی و اعمال کند.</p>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@FunctionalInterface
+interface MathOperation {
+ int operate(int a, int b);
+}
+
+MathOperation addition = (a, b) -&gt; a + b;
+// Lambda برای پیاده‌سازی رابط تابعی استفاده شده است.
+</code></pre>
+</div>
+<p><strong>۳. ارجاع به متد (Method References)</strong></p>
+<p>Method Reference شکل کوتاه‌تری از یک عبارت لامبدا است که صرفاً یک متد موجود را فراخوانی می‌کند.</p>
+<p>برای این کار از عملگر <code>::</code> استفاده می‌شود و باعث خواناتر شدن کد می‌شود.</p>
+<p>چهار نوع اصلی Method Reference عبارت‌اند از:</p>
+<table>
+<thead>
+<tr>
+<th>نوع</th>
+<th>مثال</th>
+<th>توضیح</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ارجاع به متد استاتیک</td>
+<td><code>Integer::parseInt</code></td>
+<td>ارجاع به یک متد static</td>
+</tr>
+<tr>
+<td>ارجاع به متد یک شیء مشخص</td>
+<td><code>System.out::println</code></td>
+<td>ارجاع به متد یک نمونه مشخص</td>
+</tr>
+<tr>
+<td>ارجاع به متد یک شیء دلخواه از یک نوع</td>
+<td><code>String::toUpperCase</code></td>
+<td>ارجاع به متد نمونه‌ای از یک کلاس</td>
+</tr>
+<tr>
+<td>ارجاع به سازنده</td>
+<td><code>ArrayList::new</code></td>
+<td>ارجاع به Constructor</td>
+</tr>
+</tbody>
+</table>
+<h3><strong>🌊 رابط Stream API</strong></h3>
+<p>Stream API یک روش قدرتمند و اعلانی (Declarative) برای پردازش دنباله‌ای از عناصر، مانند اعضای Collectionها، با استفاده از عملیات به سبک برنامه‌نویسی تابعی فراهم می‌کند.</p>
+<p><strong>مفاهیم کلیدی:</strong></p>
+<p><strong>۱. Declarative (اعلانی)</strong></p>
+<p>شما مشخص می‌کنید <em>چه کاری</em> می‌خواهید انجام دهید، نه اینکه <em>چگونه</em> آن را انجام دهید.</p>
+<p>این موضوع در مقابل حلقه‌های سنتی قرار دارد.</p>
+<p><strong>۲. Lazy Evaluation (ارزیابی تنبل)</strong></p>
+<p>عملیات میانی (Intermediate Operations) مانند <code>filter</code> و <code>map</code> تا زمانی که یک عملیات پایانی (Terminal Operation) فراخوانی نشود، اجرا نمی‌شوند.</p>
+<p><strong>۳. پردازش موازی (Parallel Processing)</strong></p>
+<p>Streamها می‌توانند به‌سادگی از چندین هسته پردازنده استفاده کنند.</p>
+<p>برای این کار می‌توان از متد زیر استفاده کرد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>.parallelStream()
+</code></pre>
+</div>
+<p><strong>عملیات رایج Stream:</strong></p>
+<p>عملیات Stream به دو دسته اصلی تقسیم می‌شوند:</p>
+<ul>
+<li><strong>Intermediate Operations (عملیات میانی):</strong> یک Stream جدید برمی‌گردانند.</li>
+<li><code>filter()</code></li>
+<li><code>map()</code></li>
+<li><code>flatMap()</code></li>
+<li><code>distinct()</code></li>
+<li><code>sorted()</code></li>
+<li><code>limit()</code></li>
+<li><code>skip()</code></li>
+<li><strong>Terminal Operations (عملیات پایانی):</strong> یک نتیجه تولید می‌کنند یا یک اثر جانبی (Side Effect) ایجاد می‌کنند.</li>
+<li><code>forEach()</code></li>
+<li><code>collect()</code></li>
+<li><code>reduce()</code></li>
+<li><code>count()</code></li>
+<li><code>anyMatch()</code></li>
+<li><code>findFirst()</code></li>
+</ul>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>List&lt;String&gt; names = Arrays.asList(&quot;Alice&quot;, &quot;Bob&quot;, &quot;Charlie&quot;, &quot;David&quot;);
+
+// روش دستوری (Imperative) - قبل از Java 8
+for (String name : names) {
+ if (name.startsWith(&quot;A&quot;)) {
+  System.out.println(name.toUpperCase());
+ }
+}
+
+// روش تابعی با استفاده از Stream API
+names.stream()
+  .filter(name -&gt; name.startsWith(&quot;A&quot;))
+  .map(String::toUpperCase)
+  .forEach(System.out::println);
+</code></pre>
+</div>
+<p>در مثال دوم، به‌جای استفاده از حلقه و شرط، عملیات موردنظر را به‌صورت زنجیره‌ای تعریف کرده‌ایم.</p>
+<h3><strong>🛡️ کلاس Optional</strong></h3>
+<p>کلاس <code>Optional&lt;T&gt;</code> یک شیء ظرف‌مانند (Container Object) است که ممکن است یک مقدار غیر <code>null</code> داشته باشد یا خالی باشد.</p>
+<p>هدف اصلی آن این است که به‌صورت واضح نشان دهد ممکن است یک متد هیچ نتیجه‌ای برنگرداند و همچنین به جلوگیری از خطای <code>NullPointerException</code> کمک کند.</p>
+<p>مثال:</p>
+<p>به‌جای اینکه یک متد مستقیماً <code>null</code> برگرداند، می‌تواند یک <code>Optional</code> برگرداند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>// به‌جای برگرداندن null، متد می‌تواند Optional برگرداند
+public Optional&lt;String&gt; findUserById(int id) {
+ // ... منطق جستجو
+ return Optional.ofNullable(user);
+ // یک مقدار احتمالا null را داخل Optional قرار می‌دهد
+}
+
+// استفاده از Optional
+Optional&lt;String&gt; user = findUserById(123);
+
+String name = user.orElse(&quot;Guest&quot;);
+// اگر Optional خالی باشد، مقدار پیش‌فرض Guest برگردانده می‌شود.
+
+user.ifPresent(System.out::println);
+// فقط در صورتی اجرا می‌شود که مقداری وجود داشته باشد.
+</code></pre>
+</div>
+<p>نکته مهم: استفاده از <code>Optional</code> تضمین نمی‌کند که دیگر هیچ‌وقت با <code>NullPointerException</code> مواجه نشوید؛ بلکه مدیریت مقادیر احتمالا خالی را شفاف‌تر می‌کند.</p>
+<h3><strong>⏰ API جدید تاریخ و زمان (java.time)</strong></h3>
+<p>این API برای رفع مشکلات طراحی کلاس‌های قدیمی <code>java.util.Date</code> و <code>Calendar</code> معرفی شد.</p>
+<p>ویژگی‌های مهم آن عبارت‌اند از:</p>
+<ul>
+<li><strong>Immutable:</strong> اشیاء آن تغییرناپذیر هستند.</li>
+<li><strong>Thread-Safe:</strong> استفاده از آن‌ها در محیط چندنخی ایمن است.</li>
+<li><strong>Fluent Interface:</strong> امکان انجام عملیات زنجیره‌ای و خوانا روی تاریخ و زمان را فراهم می‌کند.</li>
+</ul>
+<p><strong>کلاس‌های اصلی:</strong></p>
+<table>
+<thead>
+<tr>
+<th>کلاس</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LocalDate</code></td>
+<td>نمایش تاریخ بدون منطقه زمانی</td>
+</tr>
+<tr>
+<td><code>LocalTime</code></td>
+<td>نمایش زمان بدون منطقه زمانی</td>
+</tr>
+<tr>
+<td><code>LocalDateTime</code></td>
+<td>نمایش تاریخ و زمان بدون منطقه زمانی</td>
+</tr>
+<tr>
+<td><code>ZonedDateTime</code></td>
+<td>نمایش تاریخ و زمان همراه با منطقه زمانی مشخص</td>
+</tr>
+<tr>
+<td><code>Instant</code></td>
+<td>نمایش یک نقطه مشخص در زمان (Timestamp قابل استفاده برای ماشین)</td>
+</tr>
+<tr>
+<td><code>Duration</code></td>
+<td>نمایش فاصله زمانی بر اساس ثانیه و نانوثانیه</td>
+</tr>
+<tr>
+<td><code>Period</code></td>
+<td>نمایش فاصله زمانی بر اساس سال، ماه و روز</td>
+</tr>
+<tr>
+<td><code>DateTimeFormatter</code></td>
+<td>قالب‌بندی و تجزیه (Parsing) تاریخ و زمان</td>
+</tr>
+</tbody>
+</table>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>LocalDate today = LocalDate.now();
+
+LocalDate nextWeek = today.plusWeeks(1);
+
+LocalTime now = LocalTime.of(14, 30);
+
+DateTimeFormatter formatter =
+ DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd&quot;);
+
+String formattedDate = today.format(formatter);
+</code></pre>
+</div>
+<p>در این مثال:</p>
+<ul>
+<li>تاریخ امروز دریافت می‌شود.</li>
+<li>تاریخ یک هفته بعد محاسبه می‌شود.</li>
+<li>زمان ساعت ۱۴:۳۰ ساخته می‌شود.</li>
+<li>تاریخ با قالب <code>yyyy-MM-dd</code> به رشته تبدیل می‌شود.</li>
+</ul>
+<h3><strong>⚡ برنامه‌نویسی هم‌زمان (Concurrency): کلاس CompletableFuture</strong></h3>
+<p>کلاس <code>CompletableFuture&lt;T&gt;</code> یکی از پیشرفت‌های مهم جاوا ۸ در زمینه برنامه‌نویسی غیرهم‌زمان (Asynchronous Programming) است.</p>
+<p>این کلاس هر دو رابط <code>Future</code> و <code>CompletionStage</code> را پیاده‌سازی می‌کند.</p>
+<p>با استفاده از آن می‌توان محاسبات غیرهم‌زمان را به شکل زیر مدیریت کرد:</p>
+<ul>
+<li>ترکیب (Compose)</li>
+<li>ادغام (Combine)</li>
+<li>زنجیره‌سازی (Chain)</li>
+</ul>
+<p>این عملیات بدون نیاز به مسدود کردن (Blocking) جریان اصلی اجرای برنامه قابل انجام هستند.</p>
+<p>مثال:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>// شروع یک عملیات غیرهم‌زمان
+CompletableFuture&lt;String&gt; future =
+ CompletableFuture.supplyAsync(() -&gt; {
+
+  // شبیه‌سازی یک عملیات زمان‌بر
+  return &quot;Result&quot;;
+ });
+
+// اجرای عملیات بعدی پس از اتمام عملیات اول
+future.thenApply(result -&gt; result + &quot; Processed&quot;)
+   .thenAccept(finalResult -&gt;
+ System.out.println(finalResult));
+</code></pre>
+</div>
+<p>توضیح:</p>
+<ol>
+<li>متد <code>supplyAsync()</code> یک عملیات غیرهم‌زمان را شروع می‌کند.</li>
+<li>متد <code>thenApply()</code> پس از تکمیل عملیات قبلی، نتیجه را دریافت کرده و آن را تغییر می‌دهد.</li>
+<li>متد <code>thenAccept()</code> نتیجه نهایی را دریافت می‌کند و یک عملیات روی آن انجام می‌دهد.</li>
+</ol>
+<h3><strong>🔧 سایر بهبودهای اساسی Java 8</strong></h3>
+<p><strong>۱. متدهای پیش‌فرض (Default Methods)</strong></p>
+<p>امکان تعریف پیاده‌سازی متدها را داخل Interface فراهم می‌کنند، بدون اینکه کلاس‌هایی که قبلاً آن Interface را پیاده‌سازی کرده‌اند، دچار مشکل شوند.</p>
+<p>این قابلیت امکان توسعه کتابخانه‌ها را فراهم می‌کند.</p>
+<p>برای مثال، اضافه شدن متد <code>forEach()</code> به رابط <code>Iterable</code>.</p>
+<p><strong>۲. متدهای استاتیک در Interface</strong></p>
+<p>از Java 8 به بعد، Interfaceها می‌توانند متدهای کمکی (Helper Methods) از نوع <code>static</code> داشته باشند.</p>
+<p><strong>۳. توسعه API مربوط به Map</strong></p>
+<p>متدهای جدیدی به <code>Map</code> اضافه شدند که کار با Mapها را ساده‌تر می‌کنند:</p>
+<table>
+<thead>
+<tr>
+<th>متد</th>
+<th>کاربرد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getOrDefault()</code></td>
+<td>دریافت مقدار یا برگرداندن مقدار پیش‌فرض</td>
+</tr>
+<tr>
+<td><code>forEach()</code></td>
+<td>پیمایش اعضای Map</td>
+</tr>
+<tr>
+<td><code>computeIfAbsent()</code></td>
+<td>محاسبه و ثبت مقدار در صورت نبود کلید</td>
+</tr>
+<tr>
+<td><code>merge()</code></td>
+<td>ادغام مقدار جدید با مقدار موجود</td>
+</tr>
+<tr>
+<td><code>replaceAll()</code></td>
+<td>جایگزینی تمام مقادیر Map</td>
+</tr>
+</tbody>
+</table>
+<p><strong>۴. تکرارپذیری و Annotationهای نوع (Repeating &amp; Type Annotations)</strong></p>
+<ul>
+<li>Repeating Annotations: امکان استفاده از یک Annotation چندین بار روی یک اعلان (Declaration) را فراهم می‌کنند.</li>
+<li>Type Annotations: امکان قرار دادن Annotation روی استفاده از انواع داده (Type Use) را فراهم می‌کنند.</li>
+</ul>
+<p><strong>۵. موتور JavaScript به نام Nashorn</strong></p>
+<p>یک موتور اجرای JavaScript جدید و سریع‌تر بود که در JVM ادغام شد و امکان تعامل بین Java و JavaScript را فراهم می‌کرد.</p>
+<p>نکته: Nashorn در نسخه Java 11 منسوخ (Deprecated) و در Java 15 حذف شد.</p>
+<h3><strong>💎 جمع‌بندی</strong></h3>
+<p>برای مرور مباحث Java Core، بهتر است بیشترین تمرکز خود را روی تسلط بر مفاهیم زیر قرار دهید:</p>
+<ol>
+<li><strong>Lambda Expressions:</strong> برای نوشتن کدهای کوتاه‌تر و استفاده از سبک برنامه‌نویسی تابعی.</li>
+<li><strong>Functional Interfaces:</strong> برای درک نحوه عملکرد Lambdaها.</li>
+<li><strong>Stream API:</strong> برای پردازش مجموعه‌ای از داده‌ها به شکل تابعی و اعلانی.</li>
+<li><strong>Optional:</strong> برای مدیریت شفاف‌تر مقادیر Null و جلوگیری از خطاهای <code>NullPointerException</code>.</li>
+<li><strong>java.time API:</strong> برای مدیریت استاندارد تاریخ و زمان.</li>
+<li><strong>CompletableFuture:</strong> برای نوشتن کدهای غیرهم‌زمان و غیرمسدودکننده (Non-Blocking).</li>
+</ol>
+<p>این ویژگی‌ها در کنار یکدیگر، پارادایم برنامه‌نویسی مدرن در جاوا را شکل می‌دهند.</p>
+<p><strong>نکته مهم برای آمادگی مصاحبه Java Core:</strong></p>
+<p>صرفاً حفظ کردن تعریف این مفاهیم کافی نیست. باید بتوانید تفاوت‌ها، کاربردها، محدودیت‌ها و مثال‌های عملی هرکدام را توضیح دهید؛ به‌خصوص در مورد <code>Stream API</code>، تفاوت <code>map()</code> و <code>flatMap()</code>، مفهوم Lazy Evaluation، تفاوت <code>Future</code> و <code>CompletableFuture</code> و نحوه استفاده صحیح از <code>Optional</code>.</p>
+<p>اگر بخواهی وارد مباحث عمیق‌تر شوی، موضوعاتی مانند Collectorهای پیشرفته در Stream و الگوهای ترکیب (Composition) در CompletableFuture از مباحث مهم بعدی هستند.</p>
+<h1>آزمون جامع Java 8 – Java Core — پاسخنامه کامل</h1>
+<p><strong>سطح:</strong> مقدماتی تا پیشرفته و مصاحبه‌ای<br />
+<strong>موضوعات:</strong> Lambda، Stream، Optional، Date/Time، CompletableFuture، Default Methods، Map API، سناریوهای مصاحبه<br />
+<strong>روش استفاده:</strong> ابتدا صورت سؤال را پاسخ دهید؛ سپس روی «نمایش پاسخ» کلیک کنید.</p>
+<blockquote>
+<p><strong>نکته درباره نمایش پاسخ‌ها:</strong> پاسخ هر سؤال داخل تگ استاندارد HTML یعنی <code>&lt;details&gt;</code> قرار گرفته است. این ساختار در GitHub و بسیاری از Markdown Previewها به‌صورت بخش بازشونده کار می‌کند. عنصر <code>&lt;summary&gt;</code> نقش عنوان/دکمه باز و بسته کردن پاسخ را دارد.</p>
+</blockquote>
+<hr />
+<h2>بخش اول — Lambda Expressions و Functional Interfaces</h2>
+<h3>سؤال ۱. Lambda Expression چیست و چه مشکلی را در Java حل می‌کند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>Lambda Expression یک ویژگی در Java 8 است که امکان پیاده‌سازی کوتاه و خوانا برای <strong>Functional Interface</strong>ها را فراهم می‌کند. در واقع Lambda یک تابع ناشناس (Anonymous Function) است که می‌تواند به عنوان یک مقدار به متغیر اختصاص یابد یا به عنوان آرگومان به متد پاس داده شود.</p>
+<p><strong>مشکلاتی که حل می‌کند:</strong></p>
+<ul>
+<li><strong>حذف کدهای تکراری (Boilerplate Code):</strong> قبل از Java 8 برای پیاده‌سازی یک Interface تک‌متدی باید کلاس ناشناس با تمام جزئیات می‌نوشتیم.</li>
+<li><strong>افزایش خوانایی:</strong> کد کوتاه‌تر و خواناتر می‌شود.</li>
+<li><strong>پشتیبانی از برنامه‌نویسی تابعی:</strong> امکان پاس دادن رفتار به متدها.</li>
+<li><strong>امکان استفاده از Stream API:</strong> بدون Lambda استفاده از Stream‌ها بسیار دشوار بود.</li>
+<li><strong>تأخیر در اجرا (Lazy Evaluation):</strong> کد فقط زمانی اجرا می‌شود که فراخوانی شود.</li>
+</ul>
+</details>
+<h3>سؤال ۲. ساختار دستوری Lambda Expression را بنویسید و هر دو شکل آن را توضیح دهید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>ساختار کلی Lambda:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>(parameters) -&gt; expression
+(parameters) -&gt; { statements; }
+</code></pre>
+</div>
+<p><strong>شکل اول – بدنه‌ی Expression:</strong></p>
+<ul>
+<li>وقتی بدنه فقط یک عبارت است و نیازی به <code>return</code> و <code>{}</code> نیست.</li>
+<li>مثال: <code>(a, b) -&gt; a + b</code></li>
+</ul>
+<p><strong>شکل دوم – بدنه‌ی Block:</strong></p>
+<ul>
+<li>وقتی چند دستور داریم یا نیاز به <code>return</code> صریح است.</li>
+<li>مثال:</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">(a, b) -&gt; {
+ int sum = a + b;
+ return sum;
+}
+</code></pre>
+</div>
+<p><strong>انواع حالت‌های پارامتر:</strong></p>
+<ul>
+<li>بدون پارامتر: <code>() -&gt; System.out.println(&quot;Hi&quot;)</code></li>
+<li>یک پارامتر (بدون پرانتز): <code>x -&gt; x * 2</code></li>
+<li>یک پارامتر (با پرانتز): <code>(x) -&gt; x * 2</code></li>
+<li>چند پارامتر: <code>(a, b) -&gt; a + b</code></li>
+<li>با نوع صریح: <code>(int a, int b) -&gt; a + b</code></li>
+</ul>
+</details>
+<h3>سؤال ۳. کد زیر را بدون Lambda و با استفاده از Anonymous Inner Class بنویسید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>کد اصلی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Runnable r = () -&gt; System.out.println(&quot;Hello Java 8&quot;);
+</code></pre>
+</div>
+<p>معادل با Anonymous Inner Class:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Runnable r = new Runnable() {
+ @Override
+ public void run() {
+  System.out.println(&quot;Hello Java 8&quot;);
+ }
+};
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۴. خروجی کد زیر چیست؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Runnable r = () -&gt; System.out.println(&quot;Java 8&quot;);
+
+System.out.println(&quot;Start&quot;);
+
+r.run();
+
+System.out.println(&quot;End&quot;);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Start
+Java 8
+End
+</code></pre>
+</div>
+<p><strong>توضیح:</strong> ابتدا <code>&quot;Start&quot;</code> چاپ می‌شود، سپس <code>r.run()</code> فراخوانی می‌شود که <code>&quot;Java 8&quot;</code> را چاپ می‌کند و در نهایت <code>&quot;End&quot;</code> چاپ می‌شود. توجه کنید که <code>r.run()</code> در همین Thread اصلی اجرا می‌شود (چون Runnable فقط یک تابع است و اجرای آن به Thread جدید مربوط نیست).</p>
+</details>
+<h3>سؤال ۵. Functional Interface چیست؟ چه شرایطی باید داشته باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Functional Interface</strong> یک Interface است که <strong>دقیقاً یک متد abstract</strong> دارد. این Interface می‌تواند هر تعداد متد <code>default</code> یا <code>static</code> داشته باشد، اما فقط یک متد abstract.</p>
+<p><strong>شرایط:</strong></p>
+<ol>
+<li>فقط یک متد abstract داشته باشد.</li>
+<li>می‌تواند متدهای <code>default</code> و <code>static</code> داشته باشد.</li>
+<li>می‌تواند متدهای <code>Object</code> مثل <code>equals</code>، <code>hashCode</code> و <code>toString</code> را بازتعریف کند (این‌ها جزو متدهای abstract حساب نمی‌شوند).</li>
+<li>استفاده از annotation <code>@FunctionalInterface</code> اختیاری است اما توصیه می‌شود.</li>
+</ol>
+<p><strong>مثال‌های رایج:</strong> <code>Runnable</code>، <code>Callable</code>، <code>Comparator</code>، <code>Function&lt;T,R&gt;</code>، <code>Predicate&lt;T&gt;</code>، <code>Consumer&lt;T&gt;</code>، <code>Supplier&lt;T&gt;</code>.</p>
+</details>
+<h3>سؤال ۶. آیا کد زیر کامپایل می‌شود؟ چرا؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@FunctionalInterface
+interface MyInterface {
+
+ void execute();
+
+ default void print() {
+  System.out.println(&quot;Print&quot;);
+ }
+
+ static void test() {
+  System.out.println(&quot;Test&quot;);
+ }
+}
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>بله، کامپایل می‌شود.</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">@FunctionalInterface
+interface MyInterface {
+ void execute();  // تنها متد abstract
+
+ default void print() {
+  System.out.println(&quot;Print&quot;);
+ }
+
+ static void test() {
+  System.out.println(&quot;Test&quot;);
+ }
+}
+</code></pre>
+</div>
+<p><strong>دلیل:</strong> شرط Functional Interface داشتن <strong>دقیقاً یک متد abstract</strong> است. در این Interface فقط <code>execute()</code> متد abstract است. متدهای <code>print()</code> (default) و <code>test()</code> (static) جزو متدهای abstract محسوب نمی‌شوند. بنابراین این Interface یک Functional Interface معتبر است.</p>
+</details>
+<h3>سؤال ۷. آیا استفاده از <code>@FunctionalInterface</code> اجباری است؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>@FunctionalInterface
+interface MathOperation {
+ int operate(int a, int b);
+}
+
+public class Main {
+ public static void main(String[] args) {
+
+  MathOperation addition = (a, b) -&gt; a + b;
+
+  System.out.println(addition.operate(10, 20));
+ }
+}
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>خیر، اجباری نیست.</strong></p>
+<ul>
+<li>این annotation فقط یک <strong>راهنمای کامپایلری</strong> است.</li>
+<li>اگر Interface شرایط Functional Interface را داشته باشد، بدون این annotation هم می‌توانید از Lambda استفاده کنید.</li>
+<li><strong>مزیت استفاده:</strong> اگر به اشتباه متد abstract دوم اضافه کنید، کامپایلر خطا می‌دهد.</li>
+<li><strong>بهترین روش:</strong> استفاده از آن توصیه می‌شود چون مستندسازی می‌کند که این Interface برای Lambda طراحی شده است.</li>
+</ul>
+</details>
+<h3>سؤال ۸. خروجی کد زیر چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>30
+</code></pre>
+</div>
+<p><strong>توضیح:</strong> Lambda <code>(a, b) -&gt; a + b</code> متد <code>operate</code> را پیاده‌سازی می‌کند و با فراخوانی <code>addition.operate(10, 20)</code> مقدار <code>10 + 20 = 30</code> محاسبه و چاپ می‌شود.</p>
+</details>
+<h3>سؤال ۹. آیا می‌توان Lambda را با چند دستور نوشت؟ مثال بزنید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>بله.</strong> اگر Lambda چند دستور داشته باشد، باید از بلوک <code>{}</code> استفاده کرد و در صورت نیاز مقدار برگرداند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Function&lt;Integer, Integer&gt; squareAndAdd = x -&gt; {
+ int square = x * x;
+ int result = square + 10;
+ return result;
+};
+
+System.out.println(squareAndAdd.apply(5)); // 35
+</code></pre>
+</div>
+<p><strong>نکته:</strong> در بدنه‌ی بلوکی، اگر متد abstract مقدار برگرداند (مثل <code>Function</code>)، حتماً باید <code>return</code> صریح داشته باشیم. در بدنه‌ی Expression، <code>return</code> ضمنی است.</p>
+</details>
+<h3>سؤال ۱۰. منظور از Effectively Final در Lambda چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Effectively Final</strong> به متغیری گفته می‌شود که مقدار آن پس از مقداردهی اولیه تغییر نکرده باشد، حتی اگر صریحاً با کلمه کلیدی <code>final</code> تعریف نشده باشد.</p>
+<p><strong>قانون در Lambda:</strong> یک Lambda فقط می‌تواند به متغیرهای محلی <strong>final</strong> یا <strong>effectively final</strong> دسترسی داشته باشد.</p>
+<p><strong>مثال درست:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">int x = 10;  // effectively final
+Runnable r = () -&gt; System.out.println(x);
+</code></pre>
+</div>
+<p><strong>مثال نادرست (خطای کامپایل):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">int x = 10;
+x = 20;  // x دیگر effectively final نیست
+Runnable r = () -&gt; System.out.println(x); // ❌ خطا
+</code></pre>
+</div>
+<p><strong>دلیل:</strong> Lambda ممکن است در Thread دیگری اجرا شود؛ اگر متغیر تغییرپذیر باشد، رفتار برنامه غیرقابل پیش‌بینی می‌شود.</p>
+</details>
+<h3>سؤال ۱۱. تفاوت Lambda Expression و Anonymous Inner Class چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th>Lambda Expression</th>
+<th>Anonymous Inner Class</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>حجم کد</strong></td>
+<td>بسیار کوتاه</td>
+<td>حجیم و پرجزئیات</td>
+</tr>
+<tr>
+<td><strong>ماهیت</strong></td>
+<td>یک تابع</td>
+<td>یک شیء</td>
+</tr>
+<tr>
+<td><strong><code>this</code></strong></td>
+<td>به شیء enclosing اشاره می‌کند</td>
+<td>به خود کلاس ناشناس اشاره می‌کند</td>
+</tr>
+<tr>
+<td><strong>سایه‌انداختن</strong></td>
+<td>نمی‌تواند متغیرهای enclosing را سایه بیندازد</td>
+<td>می‌تواند فیلدهای هم‌نام داشته باشد</td>
+</tr>
+<tr>
+<td><strong>Scope متغیرها</strong></td>
+<td>همان scope بیرونی</td>
+<td>scope جدید کلاس</td>
+</tr>
+<tr>
+<td><strong>حالت کامپایل</strong></td>
+<td>معمولاً با <code>invokedynamic</code></td>
+<td>کلاس جداگانه (مثل <code>Outer$1.class</code>)</td>
+</tr>
+<tr>
+<td><strong>چند متد</strong></td>
+<td>فقط برای Interface تک‌متدی</td>
+<td>می‌تواند چند متد داشته باشد</td>
+</tr>
+<tr>
+<td><strong>دسترسی به متغیر محلی</strong></td>
+<td>فقط final/effectively final</td>
+<td>فقط final/effectively final</td>
+</tr>
+</tbody>
+</table>
+<p><strong>مثال تفاوت <code>this</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public class Test {
+ int x = 100;
+ void m() {
+  Runnable lambda = () -&gt; System.out.println(this.x); // 100
+  Runnable anon = new Runnable() {
+   int x = 200;
+   public void run() {
+ System.out.println(this.x); // 200
+   }
+  };
+ }
+}
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۱۲. Method Reference چیست و چه تفاوتی با Lambda دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Method Reference</strong> یک شکل کوتاه‌تر از Lambda است که وقتی Lambda فقط یک متد موجود را فراخوانی می‌کند، می‌توان از آن استفاده کرد. نشانه‌ی آن <code>::</code> است.</p>
+<p><strong>تفاوت با Lambda:</strong></p>
+<ul>
+<li>Method Reference <strong>فقط یک ارجاع</strong> به متد موجود است؛ در حالی که Lambda می‌تواند منطق دلخواه داشته باشد.</li>
+<li>Method Reference <strong>کوتاه‌تر و خواناتر</strong> است، اما محدودتر.</li>
+<li>هر Method Reference را می‌توان به Lambda تبدیل کرد، اما برعکس آن همیشه ممکن نیست.</li>
+</ul>
+<p><strong>مثال:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// Lambda
+Consumer&lt;String&gt; c1 = s -&gt; System.out.println(s);
+
+// Method Reference
+Consumer&lt;String&gt; c2 = System.out::println;
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۱۳. چهار نوع Method Reference را همراه مثال توضیح دهید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>۱. Reference to a Static Method:</strong> <code>ClassName::staticMethod</code></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Function&lt;Integer, Integer&gt; abs = Math::abs;
+System.out.println(abs.apply(-5)); // 5
+</code></pre>
+</div>
+<p><strong>۲. Reference to an Instance Method of a Particular Object:</strong> <code>instance::instanceMethod</code></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">String str = &quot;Hello&quot;;
+Supplier&lt;String&gt; s = str::toUpperCase;
+System.out.println(s.get()); // HELLO
+</code></pre>
+</div>
+<p><strong>۳. Reference to an Instance Method of an Arbitrary Object of a Particular Type:</strong> <code>ClassName::instanceMethod</code></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;String&gt; names = Arrays.asList(&quot;ali&quot;, &quot;sara&quot;);
+names.forEach(System.out::println);
+</code></pre>
+</div>
+<p><strong>۴. Reference to a Constructor:</strong> <code>ClassName::new</code></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Supplier&lt;ArrayList&lt;String&gt;&gt; listFactory = ArrayList::new;
+ArrayList&lt;String&gt; list = listFactory.get();
+
+Function&lt;String, String&gt; strFactory = String::new;
+System.out.println(strFactory.apply(&quot;test&quot;)); // test
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۱۴. خروجی کد زیر چیست؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>List&lt;String&gt; names =
+ Arrays.asList(&quot;ali&quot;, &quot;reza&quot;, &quot;sara&quot;);
+
+names.stream()
+  .map(String::toUpperCase)
+  .forEach(System.out::println);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>ALI
+REZA
+SARA
+</code></pre>
+</div>
+<p><strong>توضیح:</strong></p>
+<ul>
+<li><code>map(String::toUpperCase)</code> هر نام را به حروف بزرگ تبدیل می‌کند.</li>
+<li><code>forEach(System.out::println)</code> هر نتیجه را در یک خط جدید چاپ می‌کند.</li>
+<li><code>String::toUpperCase</code> یک Method Reference از نوع «Instance Method of an Arbitrary Object» است.</li>
+</ul>
+</details>
+<hr />
+<h2>بخش دوم — Stream API</h2>
+<h3>سؤال ۱۵. Stream API چیست و چه تفاوتی با Collection دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Stream API</strong> یک API برای پردازش داده‌ها به سبک <strong>Declarative</strong> و <strong>Functional</strong> است که در Java 8 معرفی شد. Stream یک دنباله از عناصر است که می‌توان روی آن عملیات‌هایی مثل فیلتر، تبدیل، مرتب‌سازی و تجمیع انجام داد.</p>
+<p><strong>تفاوت‌های اصلی:</strong></p>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th>Collection</th>
+<th>Stream</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ذخیره‌سازی داده</strong></td>
+<td>داده‌ها را در حافظه ذخیره می‌کند</td>
+<td>داده‌ها را ذخیره نمی‌کند، فقط جریان دارد</td>
+</tr>
+<tr>
+<td><strong>هدف</strong></td>
+<td>ذخیره و مدیریت داده</td>
+<td>پردازش داده</td>
+</tr>
+<tr>
+<td><strong>پیمایش</strong></td>
+<td>چند بار قابل پیمایش</td>
+<td>فقط یک بار قابل مصرف</td>
+</tr>
+<tr>
+<td><strong>Lazy</strong></td>
+<td>عملیات فوری</td>
+<td>عملیات میانی Lazy</td>
+</tr>
+<tr>
+<td><strong>تغییر منبع</strong></td>
+<td>می‌توان تغییر داد</td>
+<td>منبع را تغییر نمی‌دهد</td>
+</tr>
+<tr>
+<td><strong>موازی‌سازی</strong></td>
+<td>دستی</td>
+<td>با <code>parallelStream()</code> ساده</td>
+</tr>
+</tbody>
+</table>
+</details>
+<h3>سؤال ۱۶. Declarative Programming چیست؟ تفاوت آن با Imperative Programming را توضیح دهید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Declarative (اعلانی):</strong> به کامپیوتر می‌گوییم <strong>چه چیزی</strong> می‌خواهیم، نه <strong>چگونه</strong>. جزئیات پیاده‌سازی پنهان است.</p>
+<p><strong>Imperative (دستوری):</strong> به کامپیوتر می‌گوییم <strong>چگونه</strong> کاری را مرحله به مرحله انجام دهد.</p>
+<p><strong>مثال – پیدا کردن نام افراد بالای ۱۸ سال:</strong></p>
+<p>Imperative:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;String&gt; result = new ArrayList&lt;&gt;();
+for (Person p : people) {
+ if (p.getAge() &gt; 18) {
+  result.add(p.getName());
+ }
+}
+</code></pre>
+</div>
+<p>Declarative (Stream):</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;String&gt; result = people.stream()
+ .filter(p -&gt; p.getAge() &gt; 18)
+ .map(Person::getName)
+ .collect(Collectors.toList());
+</code></pre>
+</div>
+<p><strong>مزایای Declarative:</strong> خوانایی بیشتر، تمرکز روی منطق کسب‌وکار، موازی‌سازی راحت‌تر، کاهش باگ‌های حلقه.</p>
+</details>
+<h3>سؤال ۱۷. Intermediate Operation و Terminal Operation چه تفاوتی دارند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Intermediate (میانی):</strong></p>
+<ul>
+<li>خروجی آن یک Stream جدید است.</li>
+<li><strong>Lazy</strong> هستند؛ تا Terminal Operation اجرا نشود، اجرا نمی‌شوند.</li>
+<li>قابل زنجیره‌سازی هستند.</li>
+<li>مثال‌ها: <code>filter()</code>، <code>map()</code>، <code>flatMap()</code>، <code>distinct()</code>، <code>sorted()</code>، <code>limit()</code>، <code>skip()</code>، <code>peek()</code>.</li>
+</ul>
+<p><strong>Terminal (پایانی):</strong></p>
+<ul>
+<li>Stream را مصرف می‌کند و نتیجه نهایی تولید می‌کند.</li>
+<li>پس از اجرا، Stream <strong>بسته</strong> می‌شود.</li>
+<li>اجرای آن باعث اجرای تمام Intermediate Operationها می‌شود.</li>
+<li>مثال‌ها: <code>collect()</code>، <code>forEach()</code>، <code>reduce()</code>، <code>count()</code>، <code>findFirst()</code>، <code>anyMatch()</code>، <code>min()</code>، <code>max()</code>.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">list.stream()                       // Stream
+ .filter(x -&gt; x &gt; 0)             // Intermediate
+ .map(x -&gt; x * 2)                // Intermediate
+ .collect(Collectors.toList());  // Terminal → اجرا
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۱۸. Lazy Evaluation چیست؟ با مثال توضیح دهید.</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Lazy Evaluation</strong> یعنی عملیات تا زمانی که واقعاً به نتیجه نیاز نباشد، اجرا نمی‌شوند. در Stream، عملیات‌های میانی Lazy هستند و تنها با رسیدن به یک Terminal Operation، کل زنجیره اجرا می‌شود.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Stream&lt;Integer&gt; stream = Stream.of(1, 2, 3, 4, 5)
+ .filter(n -&gt; {
+  System.out.println(&quot;Filter: &quot; + n);
+  return n % 2 == 0;
+ })
+ .map(n -&gt; {
+  System.out.println(&quot;Map: &quot; + n);
+  return n * 10;
+ });
+
+// تا اینجا هیچ چاپی رخ نمی‌دهد
+
+stream.forEach(System.out::println);
+// خروجی: Filter:1, Filter:2, Map:2, 20, Filter:3, ...
+</code></pre>
+</div>
+<p><strong>نکته مهم:</strong> اجرا به صورت «عنصر به عنصر» است، نه مرحله به مرحله.</p>
+<p><strong>مزایا:</strong> صرفه‌جویی در محاسبات، کار با Streamهای بی‌نهایت، بهبود کارایی با <code>limit()</code> و <code>findFirst()</code>.</p>
+</details>
+<h3>سؤال ۱۹. خروجی کد زیر چیست؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>List&lt;Integer&gt; numbers =
+ Arrays.asList(1, 2, 3, 4, 5, 6);
+
+numbers.stream()
+ .filter(n -&gt; n % 2 == 0)
+ .forEach(System.out::println);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>2
+4
+6
+</code></pre>
+</div>
+<p><strong>توضیح:</strong> <code>filter(n -&gt; n % 2 == 0)</code> فقط اعداد زوج را نگه می‌دارد و <code>forEach</code> آن‌ها را در خطوط جداگانه چاپ می‌کند.</p>
+</details>
+<h3>سؤال ۲۰. تفاوت <code>map()</code> و <code>flatMap()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong><code>map()</code>:</strong> هر عنصر را به <strong>یک</strong> عنصر دیگر تبدیل می‌کند (یک‌به‌یک).</p>
+<p><strong><code>flatMap()</code>:</strong> هر عنصر را به یک <strong>Stream</strong> تبدیل می‌کند و سپس همه‌ی Streamهای حاصل را در یک Stream واحد «مسطح» می‌کند (یک‌به‌چند).</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;List&lt;Integer&gt;&gt; nested = Arrays.asList(
+ Arrays.asList(1, 2, 3),
+ Arrays.asList(4, 5, 6)
+);
+
+// map → Stream&lt;Stream&lt;Integer&gt;&gt;
+nested.stream().map(List::stream).forEach(System.out::println);
+
+// flatMap → Stream&lt;Integer&gt;
+nested.stream().flatMap(List::stream).forEach(System.out::println); // 1 2 3 4 5 6
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۲۱. خروجی کد زیر چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>[1, 2, 3]
+</code></pre>
+</div>
+<p><strong>توضیح:</strong> <code>distinct()</code> عناصر تکراری را حذف می‌کند و ترتیب اولین ظهور را حفظ می‌کند.</p>
+</details>
+<h3>سؤال ۲۲. تفاوت <code>sorted()</code> و <code>distinct()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>sorted()</code></th>
+<th><code>distinct()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>کار</strong></td>
+<td>مرتب‌سازی عناصر</td>
+<td>حذف عناصر تکراری</td>
+</tr>
+<tr>
+<td><strong>ترتیب</strong></td>
+<td>بر اساس natural order یا Comparator</td>
+<td>حفظ ترتیب اولین ظهور</td>
+</tr>
+<tr>
+<td><strong>Stateful</strong></td>
+<td>بله</td>
+<td>بله</td>
+</tr>
+<tr>
+<td><strong>پارامتر</strong></td>
+<td>بدون پارامتر یا با Comparator</td>
+<td>بدون پارامتر</td>
+</tr>
+</tbody>
+</table>
+<p>هر دو Intermediate و Lazy هستند.</p>
+</details>
+<h3>سؤال ۲۳. تفاوت <code>limit()</code> و <code>skip()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong><code>limit(n)</code>:</strong> حداکثر <code>n</code> عنصر اول را نگه می‌دارد.</p>
+<p><strong><code>skip(n)</code>:</strong> <code>n</code> عنصر اول را رد می‌کند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;Integer&gt; list = Arrays.asList(1,2,3,4,5,6,7,8);
+
+list.stream().limit(3).forEach(System.out::print);  // 123
+System.out.println();
+list.stream().skip(5).forEach(System.out::print);   // 678
+</code></pre>
+</div>
+<p>هر دو Intermediate و Lazy هستند. <code>limit()</code> برای Streamهای بی‌نهایت ضروری است.</p>
+</details>
+<h3>سؤال ۲۴. متد <code>reduce()</code> چه کاربردی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>reduce()</code> یک <strong>Terminal Operation</strong> است که عناصر Stream را با یک عملیات دوتایی به یک مقدار واحد تبدیل می‌کند.</p>
+<p><strong>سه شکل اصلی:</strong></p>
+<ol>
+<li><code>reduce(BinaryOperator&lt;T&gt;)</code> → <code>Optional&lt;T&gt;</code></li>
+<li><code>reduce(T identity, BinaryOperator&lt;T&gt;)</code> → <code>T</code></li>
+<li><code>reduce(U identity, BiFunction, BinaryOperator)</code> → <code>U</code></li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;Integer&gt; nums = Arrays.asList(1, 2, 3, 4, 5);
+
+int sum = nums.stream().reduce(0, Integer::sum);            // 15
+Optional&lt;Integer&gt; sumOpt = nums.stream().reduce(Integer::sum);
+Optional&lt;Integer&gt; max = nums.stream().reduce(Integer::max);
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۲۵. تفاوت <code>findFirst()</code> و <code>findAny()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong><code>findFirst()</code>:</strong> همیشه <strong>اولین</strong> عنصر Stream را برمی‌گرداند. در حالت parallel هم ترتیب را حفظ می‌کند.</p>
+<p><strong><code>findAny()</code>:</strong> <strong>هر</strong> عنصری را برمی‌گرداند. برای parallel Stream سریع‌تر است.</p>
+<p><strong>خروجی هر دو:</strong> <code>Optional&lt;T&gt;</code></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Optional&lt;Integer&gt; first = nums.stream().findFirst();  // همیشه 1
+Optional&lt;Integer&gt; any  = nums.parallelStream().findAny();
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۲۶. تفاوت <code>anyMatch()</code>، <code>allMatch()</code> و <code>noneMatch()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>هر سه <strong>Terminal Operation</strong> هستند و <code>boolean</code> برمی‌گردانند:</p>
+<ul>
+<li><strong><code>anyMatch(predicate)</code>:</strong> اگر <strong>حداقل یک</strong> عنصر شرط را برآورده کند، <code>true</code>.</li>
+<li><strong><code>allMatch(predicate)</code>:</strong> اگر <strong>همه‌ی</strong> عناصر شرط را برآورده کنند، <code>true</code>.</li>
+<li><strong><code>noneMatch(predicate)</code>:</strong> اگر <strong>هیچ</strong> عنصری شرط را برآورده نکند، <code>true</code>.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;Integer&gt; nums = Arrays.asList(2, 4, 6);
+
+nums.stream().anyMatch(n -&gt; n &gt; 5);       // true
+nums.stream().allMatch(n -&gt; n % 2 == 0);  // true
+nums.stream().noneMatch(n -&gt; n &lt; 0);      // true
+</code></pre>
+</div>
+<p>هر سه <strong>short-circuit</strong> هستند.</p>
+</details>
+<h3>سؤال ۲۷. خروجی کد زیر چیست؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>List&lt;Integer&gt; numbers =
+ Arrays.asList(1, 3, 5, 8);
+
+boolean result = numbers.stream()
+ .anyMatch(n -&gt; n % 2 == 0);
+
+System.out.println(result);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>true
+</code></pre>
+</div>
+<p><strong>توضیح:</strong> <code>anyMatch(n -&gt; n % 2 == 0)</code> بررسی می‌کند آیا حداقل یک عدد زوج وجود دارد. لیست <code>[1, 3, 5, 8]</code> شامل <code>8</code> است که زوج است، پس نتیجه <code>true</code> است. این عملیات short-circuit است.</p>
+</details>
+<h3>سؤال ۲۸. آیا می‌توان یک Stream را چند بار استفاده کرد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>خیر.</strong> هر Stream فقط <strong>یک بار</strong> قابل مصرف است. پس از اجرای Terminal Operation، Stream بسته می‌شود و استفاده مجدد باعث <code>IllegalStateException</code> می‌شود.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Stream&lt;Integer&gt; s = Stream.of(1, 2, 3);
+s.forEach(System.out::println);
+s.forEach(System.out::println); // ❌ IllegalStateException
+</code></pre>
+</div>
+<p><strong>راه حل:</strong> برای هر بار پردازش، از منبع یک Stream جدید بسازید یا از <code>Supplier&lt;Stream&lt;T&gt;&gt;</code> استفاده کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Supplier&lt;Stream&lt;Integer&gt;&gt; supplier = () -&gt; Stream.of(1, 2, 3);
+supplier.get().forEach(System.out::println);
+supplier.get().forEach(System.out::println);
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۲۹. تفاوت <code>stream()</code> و <code>parallelStream()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>stream()</code></th>
+<th><code>parallelStream()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>اجرا</strong></td>
+<td>Sequential</td>
+<td>Parallel</td>
+</tr>
+<tr>
+<td><strong>ForkJoinPool</strong></td>
+<td>خیر</td>
+<td>بله (Common Pool)</td>
+</tr>
+<tr>
+<td><strong>ترتیب</strong></td>
+<td>حفظ ترتیب</td>
+<td>ممکن است حفظ نشود</td>
+</tr>
+<tr>
+<td><strong>کارایی</strong></td>
+<td>برای داده کم</td>
+<td>برای داده زیاد</td>
+</tr>
+<tr>
+<td><strong>Overhead</strong></td>
+<td>کم</td>
+<td>زیاد</td>
+</tr>
+</tbody>
+</table>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">list.stream().forEach(System.out::println);         // Sequential
+list.parallelStream().forEach(System.out::println); // Parallel
+</code></pre>
+</div>
+<p><strong>نکته:</strong> برای داده‌های کم یا عملیات سریع، <code>parallelStream()</code> ممکن است <strong>کندتر</strong> باشد.</p>
+</details>
+<h3>سؤال ۳۰. تفاوت <code>forEach()</code> و <code>forEachOrdered()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong><code>forEach()</code>:</strong> عناصر را به ترتیب <strong>نامشخص</strong> پردازش می‌کند. در parallel Stream، ترتیب حفظ نمی‌شود.</p>
+<p><strong><code>forEachOrdered()</code>:</strong> ترتیب اصلی Stream را حتی در parallel Stream <strong>حفظ می‌کند</strong>.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">nums.parallelStream().forEach(System.out::print);        // ترتیب نامشخص
+nums.parallelStream().forEachOrdered(System.out::print); // 12345
+</code></pre>
+</div>
+<p><strong>هزینه:</strong> <code>forEachOrdered()</code> در parallel Stream ممکن است کارایی کمتری داشته باشد.</p>
+</details>
+<h3>سؤال ۳۱. متد <code>collect()</code> چه کاربردی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>collect()</code> یک <strong>Terminal Operation</strong> است که عناصر Stream را در یک ساختار داده یا نتیجه نهایی جمع می‌کند. انعطاف‌پذیرترین عملیات پایانی است.</p>
+<p><strong>دو شکل:</strong></p>
+<ol>
+<li><code>collect(Collector)</code> – با <code>Collectors</code> (رایج‌ترین)</li>
+<li><code>collect(Supplier, BiConsumer, BiConsumer)</code> – شکل دستی</li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;String&gt; list = stream.collect(Collectors.toList());
+Set&lt;String&gt; set   = stream.collect(Collectors.toSet());
+String joined     = stream.collect(Collectors.joining(&quot;, &quot;));
+Map&lt;K, List&lt;V&gt;&gt; g = stream.collect(Collectors.groupingBy(...));
+long count        = stream.collect(Collectors.counting());
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۳۲. چگونه با استفاده از Stream یک لیست را به Map تبدیل می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>با استفاده از <code>Collectors.toMap(keyMapper, valueMapper)</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;Integer, String&gt; idToName = employees.stream()
+ .collect(Collectors.toMap(
+  Employee::getId,
+  Employee::getName
+ ));
+</code></pre>
+</div>
+<p><strong>مدیریت کلید تکراری:</strong> اگر کلید تکراری وجود داشته باشد، <code>toMap</code> پیش‌فرض <code>IllegalStateException</code> می‌دهد. باید Merge Function بدهید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;Integer, String&gt; map = employees.stream()
+ .collect(Collectors.toMap(
+  Employee::getId,
+  Employee::getName,
+  (existing, replacement) -&gt; existing
+ ));
+</code></pre>
+</div>
+<p><strong>نسخه با Map دلخواه:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Collectors.toMap(keyMapper, valueMapper, mergeFunction, LinkedHashMap::new);
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۳۳. چگونه با <code>groupingBy()</code> عناصر را گروه‌بندی می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>Collectors.groupingBy()</code> یک Collector است که عناصر را بر اساس یک تابع (Classifier) در <code>Map</code> گروه‌بندی می‌کند.</p>
+<p><strong>شکل ساده:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, List&lt;Employee&gt;&gt; byDept = employees.stream()
+ .collect(Collectors.groupingBy(Employee::getDepartment));
+</code></pre>
+</div>
+<p><strong>با Collector پایین‌دستی:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// گروه‌بندی + شمارش
+Map&lt;String, Long&gt; countByDept = employees.stream()
+ .collect(Collectors.groupingBy(
+  Employee::getDepartment,
+  Collectors.counting()
+ ));
+
+// گروه‌بندی + مجموع حقوق
+Map&lt;String, Double&gt; salaryByDept = employees.stream()
+ .collect(Collectors.groupingBy(
+  Employee::getDepartment,
+  Collectors.summingDouble(Employee::getSalary)
+ ));
+
+// گروه‌بندی + فقط نام‌ها
+Map&lt;String, List&lt;String&gt;&gt; namesByDept = employees.stream()
+ .collect(Collectors.groupingBy(
+  Employee::getDepartment,
+  Collectors.mapping(Employee::getName, Collectors.toList())
+ ));
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۳۴. آیا عملیات Stream منبع اصلی داده را تغییر می‌دهد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>خیر.</strong> Stream منبع اصلی داده را تغییر نمی‌دهد. Stream یک <strong>view</strong> روی داده است و عملیات‌های آن <strong>non-interfering</strong> و <strong>side-effect-free</strong> طراحی شده‌اند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;Integer&gt; original = Arrays.asList(1, 2, 3, 4);
+List&lt;Integer&gt; doubled = original.stream()
+ .map(n -&gt; n * 2)
+ .collect(Collectors.toList());
+
+System.out.println(original); // [1, 2, 3, 4]  ← تغییر نکرده
+System.out.println(doubled);  // [2, 4, 6, 8]
+</code></pre>
+</div>
+<p><strong>استثناها:</strong> اگر خود عناصر mutable باشند و متد روی آن‌ها تغییر ایجاد کند، یا از <code>peek()</code>/<code>forEach()</code> برای تغییر استفاده کنید (ضدالگو).</p>
+</details>
+<hr />
+<h2>بخش سوم — Optional</h2>
+<h3>سؤال ۳۵. کلاس Optional چیست و چرا در Java 8 معرفی شد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>Optional&lt;T&gt;</code> یک <strong>Container</strong> است که ممکن است مقدار داشته باشد یا نداشته باشد. در Java 8 معرفی شد تا:</p>
+<ol>
+<li><strong>کاهش NullPointerException:</strong> به جای برگرداندن <code>null</code>، یک <code>Optional</code> برگردانید.</li>
+<li><strong>مستندسازی صریح:</strong> امضای متد نشان می‌دهد ممکن است مقدار وجود نداشته باشد.</li>
+<li><strong>وادار کردن به بررسی:</strong> کلاینت نمی‌تواند بدون بررسی، مقدار را استفاده کند.</li>
+<li><strong>پشتیبانی از Functional Style:</strong> متدهایی مثل <code>map</code>، <code>filter</code>، <code>ifPresent</code> امکان زنجیره‌سازی می‌دهند.</li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public Optional&lt;User&gt; findUserById(int id) {
+ return Optional.ofNullable(database.get(id));
+}
+
+findUserById(1)
+ .map(User::getName)
+ .ifPresent(System.out::println);
+</code></pre>
+</div>
+<p><strong>هشدار:</strong> <code>Optional</code> برای <strong>return type</strong> طراحی شده، نه برای فیلد یا پارامتر.</p>
+</details>
+<h3>سؤال ۳۶. تفاوت <code>Optional.of()</code> و <code>Optional.ofNullable()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong><code>Optional.of(value)</code>:</strong></p>
+<ul>
+<li>اگر <code>value == null</code> باشد، <strong><code>NullPointerException</code></strong> پرتاب می‌کند.</li>
+<li>برای مقادیری که <strong>قطعاً non-null</strong> هستند.</li>
+</ul>
+<p><strong><code>Optional.ofNullable(value)</code>:</strong></p>
+<ul>
+<li>اگر <code>value == null</code> باشد، <code>Optional.empty()</code> برمی‌گرداند.</li>
+<li>برای مقادیری که <strong>ممکن است null باشند</strong>.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Optional.of(&quot;test&quot;);           // ✅ Optional[test]
+Optional.of(null);             // ❌ NullPointerException
+
+Optional.ofNullable(&quot;test&quot;);   // ✅ Optional[test]
+Optional.ofNullable(null);     // ✅ Optional.empty
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۳۷. متد <code>orElse()</code> چه کاری انجام می‌دهد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>orElse(T other)</code> اگر <code>Optional</code> مقدار داشته باشد، آن را برمی‌گرداند؛ در غیر این صورت، <code>defaultValue</code> را.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Optional&lt;String&gt; opt = Optional.empty();
+String result = opt.orElse(&quot;Default&quot;); // &quot;Default&quot;
+
+Optional&lt;String&gt; opt2 = Optional.of(&quot;Ali&quot;);
+String result2 = opt2.orElse(&quot;Default&quot;); // &quot;Ali&quot;
+</code></pre>
+</div>
+<p><strong>نکته مهم:</strong> <code>other</code> همیشه ارزیابی می‌شود (Eager Evaluation)، حتی اگر <code>Optional</code> مقدار داشته باشد.</p>
+</details>
+<h3>سؤال ۳۸. تفاوت <code>orElse()</code> و <code>orElseGet()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>orElse(T other)</code></th>
+<th><code>orElseGet(Supplier&lt;T&gt;)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>پارامتر</strong></td>
+<td>مقدار ثابت</td>
+<td>Supplier</td>
+</tr>
+<tr>
+<td><strong>زمان ارزیابی</strong></td>
+<td><strong>Eager</strong> – همیشه</td>
+<td><strong>Lazy</strong> – فقط در صورت خالی بودن Optional</td>
+</tr>
+<tr>
+<td><strong>کارایی</strong></td>
+<td>اگر مقدار پیش‌فرض سنگین باشد، اتلاف</td>
+<td>بهتر</td>
+</tr>
+</tbody>
+</table>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public String getDefault() {
+ System.out.println(&quot;Computing default...&quot;);
+ return &quot;Default&quot;;
+}
+
+Optional&lt;String&gt; opt = Optional.of(&quot;Ali&quot;);
+
+opt.orElse(getDefault());            // چاپ می‌شود (اتلاف)
+opt.orElseGet(() -&gt; getDefault());   // چاپ نمی‌شود ✅
+</code></pre>
+</div>
+<p><strong>توصیه:</strong> برای مقادیر ثابت ساده <code>orElse</code>، برای محاسبات <code>orElseGet</code>.</p>
+</details>
+<h3>سؤال ۳۹. متد <code>ifPresent()</code> چه کاربردی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>ifPresent(Consumer&lt;T&gt;)</code> اگر <code>Optional</code> مقدار داشته باشد، آن را به Consumer می‌دهد؛ در غیر این صورت کاری نمی‌کند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Optional&lt;User&gt; user = findUser(1);
+user.ifPresent(u -&gt; System.out.println(&quot;Found: &quot; + u.getName()));
+</code></pre>
+</div>
+<p><strong>نسخه پیشرفته – <code>ifPresentOrElse</code> (Java 9):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">user.ifPresentOrElse(
+ u -&gt; System.out.println(&quot;Found: &quot; + u.getName()),
+ () -&gt; System.out.println(&quot;Not found&quot;)
+);
+</code></pre>
+</div>
+<p><strong>مزیت:</strong> جایگزین تمیز برای الگوی <code>if (opt.isPresent()) { ... }</code>.</p>
+</details>
+<h3>سؤال ۴۰. تفاوت <code>isPresent()</code> و <code>ifPresent()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong><code>isPresent()</code>:</strong></p>
+<ul>
+<li>یک <code>boolean</code> برمی‌گرداند.</li>
+<li>خودش هیچ عملی انجام نمی‌دهد.</li>
+<li>نیاز به استفاده از <code>if</code> دارد.</li>
+</ul>
+<p><strong><code>ifPresent(Consumer)</code>:</strong></p>
+<ul>
+<li>یک <code>Consumer</code> می‌گیرد و در صورت وجود مقدار آن را اجرا می‌کند.</li>
+<li>یک <strong>الگوی Functional</strong>.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// با isPresent
+if (opt.isPresent()) {
+ System.out.println(opt.get());
+}
+
+// با ifPresent (بهتر)
+opt.ifPresent(System.out::println);
+</code></pre>
+</div>
+<p><strong>توصیه:</strong> از <code>ifPresent</code> استفاده کنید؛ خواناتر است و از <code>get()</code> (که خطرناک است) جلوگیری می‌کند.</p>
+</details>
+<h3>سؤال ۴۱. آیا استفاده از Optional تضمین می‌کند که NullPointerException رخ ندهد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>خیر، تضمین نمی‌کند.</strong></p>
+<p><strong>دلایل:</strong></p>
+<ol>
+<li><strong><code>Optional.get()</code> بدون بررسی</strong> می‌تواند <code>NoSuchElementException</code> بدهد.</li>
+<li><strong>مقدار داخل Optional می‌تواند null باشد</strong> اگر از <code>Optional.of(null)</code> استفاده شود.</li>
+<li><strong><code>Optional</code> فقط برای return type است.</strong></li>
+<li><strong>متدهای داخلی ممکن است null برگردانند.</strong></li>
+<li><strong>استفاده نادرست:</strong> <code>opt.get().getSomething()</code> اگر <code>get()</code> خالی باشد خطا می‌دهد.</li>
+</ol>
+<p><strong>توصیه:</strong> از <code>orElse</code>، <code>orElseGet</code>، <code>ifPresent</code>، <code>map</code>، <code>flatMap</code> به جای <code>get()</code> استفاده کنید.</p>
+</details>
+<h3>سؤال ۴۲. متد <code>orElseThrow()</code> چه کاربردی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>orElseThrow(Supplier&lt;X&gt;)</code> اگر <code>Optional</code> مقدار داشته باشد آن را برمی‌گرداند؛ در غیر این صورت، Exception تولیدشده توسط Supplier را پرتاب می‌کند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public User getUser(int id) {
+ return findUser(id)
+  .orElseThrow(() -&gt; new UserNotFoundException(&quot;User not found: &quot; + id));
+}
+</code></pre>
+</div>
+<p><strong>کاربرد اصلی:</strong> در لایه‌های Service یا Controller که نبودِ مقدار یک <strong>خطای منطقی</strong> است. این روش بسیار بهتر از <code>get()</code> است چون Exception معنادار می‌دهد.</p>
+</details>
+<hr />
+<h2>بخش چهارم — Date and Time API</h2>
+<h3>سؤال ۴۳. چرا Java 8 یک API جدید برای تاریخ و زمان معرفی کرد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>API قدیمی (<code>java.util.Date</code> و <code>Calendar</code>) مشکلات جدی داشت:</p>
+<ol>
+<li><strong>غیر Thread-Safe:</strong> <code>SimpleDateFormat</code> و <code>Calendar</code> thread-safe نیستند.</li>
+<li><strong>طراحی ضعیف:</strong> ماه از ۰ شروع می‌شود؛ سال از ۱۹۰۰.</li>
+<li><strong>API گیج‌کننده:</strong> متدهای <code>Calendar</code> رفتار غیرشهودی دارند.</li>
+<li><strong>عدم پشتیبانی از تقویم‌های مختلف.</strong></li>
+<li><strong>مدیریت دشوار Time Zone.</strong></li>
+<li><strong>عدم Immutability.</strong></li>
+</ol>
+<p><strong>راه‌حل Java 8 (<code>java.time</code>):</strong></p>
+<ul>
+<li>Immutable و Thread-Safe</li>
+<li>API تمیز و خوانا</li>
+<li>پشتیبانی از تقویم‌های مختلف</li>
+<li>پشتیبانی کامل از Time Zone و DST</li>
+<li>مبتنی بر JSR-310</li>
+</ul>
+</details>
+<h3>سؤال ۴۴. چرا کلاس‌های <code>java.time</code> Immutable و Thread-Safe هستند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>کلاس‌های <code>java.time</code> مثل <code>LocalDate</code>, <code>LocalDateTime</code>, <code>Instant</code> <strong>immutable</strong> طراحی شده‌اند:</p>
+<ol>
+<li><strong>تمام فیلدها <code>final</code></strong> و پس از ساخت تغییر نمی‌کنند.</li>
+<li><strong>متدهای modifier</strong> به جای تغییر شیء، <strong>یک شیء جدید</strong> برمی‌گردانند.</li>
+<li><strong>بدون setter.</strong></li>
+<li><strong>عدم اشتراک وضعیت قابل تغییر</strong> – بنابراین در چند Thread قابل استفاده‌اند.</li>
+</ol>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">LocalDate date = LocalDate.of(2026, 12, 10);
+LocalDate nextWeek = date.plusWeeks(1);  // date تغییر نمی‌کند
+</code></pre>
+</div>
+<p><strong>مزایا:</strong> Thread-Safety رایگان، قابل استفاده به عنوان کلید Map، بدون نیاز به همگام‌سازی.</p>
+</details>
+<h3>سؤال ۴۵. تفاوت <code>LocalDate</code>، <code>LocalTime</code> و <code>LocalDateTime</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>کلاس</th>
+<th>شامل</th>
+<th>مثال</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>LocalDate</code></td>
+<td>فقط تاریخ</td>
+<td><code>2026-12-10</code></td>
+</tr>
+<tr>
+<td><code>LocalTime</code></td>
+<td>فقط زمان</td>
+<td><code>14:30:45</code></td>
+</tr>
+<tr>
+<td><code>LocalDateTime</code></td>
+<td>تاریخ + زمان</td>
+<td><code>2026-12-10T14:30:45</code></td>
+</tr>
+</tbody>
+</table>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">LocalDate date = LocalDate.of(2026, 12, 10);
+LocalTime time = LocalTime.of(14, 30);
+LocalDateTime dateTime = LocalDateTime.of(date, time);
+</code></pre>
+</div>
+<p><strong>نکته:</strong> این کلاس‌ها <strong>Time Zone ندارند</strong>؛ برای مدیریت منطقه زمانی از <code>ZonedDateTime</code> یا <code>OffsetDateTime</code> استفاده کنید.</p>
+</details>
+<h3>سؤال ۴۶. تفاوت <code>LocalDateTime</code> و <code>ZonedDateTime</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong><code>LocalDateTime</code>:</strong> تاریخ و زمان بدون منطقه زمانی. برای نمایش محلی مناسب، اما برای ثبت «لحظه» دقیق مناسب نیست.</p>
+<p><strong><code>ZonedDateTime</code>:</strong> تاریخ و زمان <strong>همراه با منطقه زمانی</strong> و قواعد DST. برای ثبت لحظه‌ی دقیق رویدادها مناسب است.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">LocalDateTime local = LocalDateTime.of(2026, 12, 10, 14, 30);
+ZonedDateTime zoned = ZonedDateTime.of(local, ZoneId.of(&quot;Asia/Tehran&quot;));
+
+System.out.println(local); // 2026-12-10T14:30
+System.out.println(zoned); // 2026-12-10T14:30+03:30[Asia/Tehran]
+</code></pre>
+</div>
+<p><strong>تفاوت کلیدی:</strong> دو <code>LocalDateTime</code> یکسان در دو منطقه زمانی مختلف، دو لحظه‌ی متفاوت هستند.</p>
+</details>
+<h3>سؤال ۴۷. کلاس <code>Instant</code> چه کاربردی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>Instant</code> یک <strong>لحظه‌ی دقیق در زمان</strong> (Timestamp) را نشان می‌دهد و بر اساس <strong>Epoch</strong> (۱ ژانویه ۱۹۷۰ UTC) اندازه‌گیری می‌شود. از ثانیه و نانوثانیه تشکیل شده و <strong>همیشه UTC</strong> است.</p>
+<p><strong>کاربردها:</strong></p>
+<ul>
+<li>ثبت زمان دقیق رویدادها (لاگ)</li>
+<li>ذخیره در دیتابیس</li>
+<li>محاسبه اختلاف زمان</li>
+<li>تبدیل به/از انواع دیگر</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Instant now = Instant.now();
+long seconds = now.getEpochSecond();
+
+// تبدیل
+ZonedDateTime zdt = now.atZone(ZoneId.of(&quot;Asia/Tehran&quot;));
+LocalDateTime ldt = LocalDateTime.ofInstant(now, ZoneId.systemDefault());
+</code></pre>
+</div>
+<p><strong>نکته:</strong> <code>Instant</code> نمی‌تواند ماه، روز، ساعت محلی را نشان دهد چون Time Zone ندارد.</p>
+</details>
+<h3>سؤال ۴۸. تفاوت <code>Duration</code> و <code>Period</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>Duration</code></th>
+<th><code>Period</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>واحد</strong></td>
+<td>زمان (ثانیه، نانوثانیه)</td>
+<td>تاریخ (سال، ماه، روز)</td>
+</tr>
+<tr>
+<td><strong>کاربرد</strong></td>
+<td>اختلاف بین دو <code>Instant</code> یا <code>LocalTime</code></td>
+<td>اختلاف بین دو <code>LocalDate</code></td>
+</tr>
+<tr>
+<td><strong>مثال</strong></td>
+<td><code>Duration.ofHours(5)</code></td>
+<td><code>Period.ofDays(10)</code></td>
+</tr>
+</tbody>
+</table>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// Duration – برای زمان
+Duration d = Duration.between(
+ LocalTime.of(10, 0), LocalTime.of(14, 30));
+System.out.println(d.toMinutes()); // 270
+
+// Period – برای تاریخ
+Period p = Period.between(
+ LocalDate.of(2026, 1, 1), LocalDate.of(2026, 12, 10));
+System.out.println(p); // P11M9D
+</code></pre>
+</div>
+<p><strong>نکته:</strong> <code>Duration</code> مبتنی بر زمان دقیق (۲۴ ساعت = ۱ روز)؛ <code>Period</code> مبتنی بر تقویم.</p>
+</details>
+<h3>سؤال ۴۹. چگونه تاریخ را با فرمت مشخص به String تبدیل می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>با استفاده از <code>DateTimeFormatter</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">LocalDate date = LocalDate.of(2026, 12, 10);
+
+// فرمت سفارشی
+DateTimeFormatter formatter = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);
+String formatted = date.format(formatter);
+System.out.println(formatted); // 10/12/2026
+
+// با الگوهای دیگر
+DateTimeFormatter f2 = DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm:ss&quot;);
+LocalDateTime dt = LocalDateTime.of(2026, 12, 10, 14, 30, 45);
+System.out.println(dt.format(f2)); // 2026-12-10 14:30:45
+
+// فرمت‌های پیش‌فرض
+String iso = date.format(DateTimeFormatter.ISO_LOCAL_DATE);
+</code></pre>
+</div>
+<p><strong>الگوهای رایج:</strong> <code>yyyy</code> سال، <code>MM</code> ماه، <code>dd</code> روز، <code>HH</code> ساعت ۲۴، <code>mm</code> دقیقه، <code>ss</code> ثانیه.</p>
+<p><strong>نکته:</strong> <code>DateTimeFormatter</code> <strong>Thread-Safe</strong> است، برخلاف <code>SimpleDateFormat</code>.</p>
+</details>
+<h3>سؤال ۵۰. چگونه یک String را به LocalDate تبدیل می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>با استفاده از <code>LocalDate.parse()</code> و <code>DateTimeFormatter</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// با فرمت ISO (پیش‌فرض)
+LocalDate date1 = LocalDate.parse(&quot;2026-12-10&quot;);
+
+// با فرمت سفارشی
+DateTimeFormatter formatter = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);
+LocalDate date2 = LocalDate.parse(&quot;10/12/2026&quot;, formatter);
+
+// برای LocalDateTime
+LocalDateTime dt = LocalDateTime.parse(
+ &quot;2026-12-10 14:30&quot;,
+ DateTimeFormatter.ofPattern(&quot;yyyy-MM-dd HH:mm&quot;)
+);
+</code></pre>
+</div>
+<p><strong>نکته مهم:</strong> اگر رشته با فرمت مطابقت نداشته باشد، <code>DateTimeParseException</code> پرتاب می‌شود. برای ورودی کاربر، همیشه آن را در <code>try-catch</code> قرار دهید.</p>
+</details>
+<h3>سؤال ۵۱. خروجی کد زیر چیست؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>LocalDate date =
+ LocalDate.of(2026, 12, 10);
+
+LocalDate nextWeek =
+ date.plusWeeks(1);
+
+System.out.println(date);
+System.out.println(nextWeek);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>2026-12-10
+2026-12-17
+</code></pre>
+</div>
+<p><strong>توضیح:</strong> کلاس <code>LocalDate</code> <strong>Immutable</strong> است. متد <code>plusWeeks(1)</code> شیء جدید برمی‌گرداند و <code>date</code> اصلی را تغییر نمی‌دهد.</p>
+</details>
+<h3>سؤال ۵۲. چگونه اختلاف دو تاریخ را محاسبه می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>با <code>ChronoUnit</code> (محاسبه دقیق):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">LocalDate d1 = LocalDate.of(2026, 1, 1);
+LocalDate d2 = LocalDate.of(2026, 12, 10);
+
+long days = ChronoUnit.DAYS.between(d1, d2);       // 343
+long months = ChronoUnit.MONTHS.between(d1, d2);   // 11
+long years = ChronoUnit.YEARS.between(d1, d2);     // 0
+</code></pre>
+</div>
+<p><strong>با <code>Period</code> (سال/ماه/روز تفکیک‌شده):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Period period = Period.between(d1, d2);
+// 0 سال، 11 ماه، 9 روز
+</code></pre>
+</div>
+<p><strong>برای زمان (LocalTime/Instant) با <code>Duration</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Duration duration = Duration.between(
+ LocalTime.of(10, 0), LocalTime.of(14, 30));
+long minutes = duration.toMinutes(); // 270
+</code></pre>
+</div>
+<p><strong>نکته:</strong> <code>ChronoUnit</code> تعداد کل واحدها را می‌دهد؛ <code>Period</code>/<code>Duration</code> تفکیک‌شده را.</p>
+</details>
+<hr />
+<h2>بخش پنجم — CompletableFuture و Concurrency</h2>
+<h3>سؤال ۵۳. CompletableFuture چیست و چرا در Java 8 معرفی شد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>CompletableFuture&lt;T&gt;</code> یک پیاده‌سازی از <code>Future</code> و <code>CompletionStage</code> است که <strong>برنامه‌نویسی ناهمزمان</strong> و <strong>ترکیب‌پذیر</strong> را ممکن می‌کند.</p>
+<p><strong>مشکلات <code>Future</code> قدیمی که حل می‌کند:</strong></p>
+<ol>
+<li><strong>عدم امکان زنجیره‌سازی.</strong></li>
+<li><strong>عدم امکان callback.</strong></li>
+<li><strong>عدم امکان ترکیب.</strong></li>
+<li><strong>مسدودکننده (Blocking).</strong></li>
+<li><strong>عدم مدیریت Exception به صورت Functional.</strong></li>
+</ol>
+<p><strong>مزایای CompletableFuture:</strong></p>
+<ul>
+<li>زنجیره‌سازی با <code>thenApply</code>, <code>thenCompose</code>, <code>thenCombine</code></li>
+<li>مدیریت Exception با <code>exceptionally</code>, <code>handle</code>, <code>whenComplete</code></li>
+<li>اجرای Parallel و ترکیب نتایج</li>
+<li>متدهای <code>supplyAsync</code>, <code>runAsync</code></li>
+<li>غیرمسدودکننده در صورت استفاده صحیح</li>
+</ul>
+</details>
+<h3>سؤال ۵۴. تفاوت Future و CompletableFuture چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>Future</code></th>
+<th><code>CompletableFuture</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>زنجیره‌سازی</strong></td>
+<td>ندارد</td>
+<td>دارد</td>
+</tr>
+<tr>
+<td><strong>Callback</strong></td>
+<td>ندارد</td>
+<td>دارد</td>
+</tr>
+<tr>
+<td><strong>ترکیب چند Future</strong></td>
+<td>ندارد</td>
+<td>دارد (<code>thenCombine</code>, <code>allOf</code>, <code>anyOf</code>)</td>
+</tr>
+<tr>
+<td><strong>مدیریت Exception</strong></td>
+<td>فقط <code>try-catch</code></td>
+<td><code>exceptionally</code>, <code>handle</code></td>
+</tr>
+<tr>
+<td><strong>غیرمسدودکننده</strong></td>
+<td><code>get()</code> مسدودکننده</td>
+<td>متدهای زنجیره‌ای غیرمسدودکننده</td>
+</tr>
+<tr>
+<td><strong>ساخت دستی</strong></td>
+<td>فقط از ExecutorService</td>
+<td><code>new CompletableFuture&lt;&gt;()</code></td>
+</tr>
+</tbody>
+</table>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// Future – دستی و مسدودکننده
+Future&lt;String&gt; f = executor.submit(() -&gt; &quot;Hello&quot;);
+String s = f.get(); // مسدود می‌شود
+
+// CompletableFuture – زنجیره‌ای
+CompletableFuture.supplyAsync(() -&gt; &quot;Hello&quot;)
+ .thenApply(s -&gt; s + &quot; World&quot;)
+ .thenAccept(System.out::println);
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۵۵. تفاوت <code>supplyAsync()</code> و <code>runAsync()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>supplyAsync(Supplier&lt;T&gt;)</code></th>
+<th><code>runAsync(Runnable)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ورودی</strong></td>
+<td><code>Supplier&lt;T&gt;</code></td>
+<td><code>Runnable</code></td>
+</tr>
+<tr>
+<td><strong>خروجی</strong></td>
+<td><code>CompletableFuture&lt;T&gt;</code></td>
+<td><code>CompletableFuture&lt;Void&gt;</code></td>
+</tr>
+<tr>
+<td><strong>مقدار برگشتی</strong></td>
+<td>دارد</td>
+<td>ندارد</td>
+</tr>
+</tbody>
+</table>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture&lt;String&gt; f1 = CompletableFuture.supplyAsync(() -&gt; &quot;Result&quot;);
+CompletableFuture&lt;Void&gt; f2 = CompletableFuture.runAsync(() -&gt; System.out.println(&quot;Running...&quot;));
+</code></pre>
+</div>
+<p><strong>نکته:</strong> هر دو به طور پیش‌فرض از <code>ForkJoinPool.commonPool()</code> استفاده می‌کنند.</p>
+</details>
+<h3>سؤال ۵۶. خروجی کد زیر چیست؟</h3>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>CompletableFuture&lt;String&gt; future =
+ CompletableFuture.supplyAsync(() -&gt; &quot;Result&quot;);
+
+future.thenApply(result -&gt; result + &quot; Processed&quot;)
+   .thenAccept(System.out::println);
+</code></pre>
+</div>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code>Result Processed
+</code></pre>
+</div>
+<p><strong>توضیح:</strong></p>
+<ul>
+<li><code>supplyAsync</code> یک <code>CompletableFuture&lt;String&gt;</code> با مقدار <code>&quot;Result&quot;</code> می‌سازد.</li>
+<li><code>thenApply</code> مقدار را به <code>&quot;Result Processed&quot;</code> تبدیل می‌کند.</li>
+<li><code>thenAccept</code> نتیجه را چاپ می‌کند.</li>
+</ul>
+<p><strong>نکته:</strong> چون <code>thenAccept</code> ناهمزمان اجرا می‌شود، در عمل باید <code>.join()</code> یا <code>.get()</code> در انتها فراخوانی شود تا اطمینان حاصل شود.</p>
+</details>
+<h3>سؤال ۵۷. تفاوت <code>thenApply()</code> و <code>thenAccept()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>thenApply(Function)</code></th>
+<th><code>thenAccept(Consumer)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ورودی</strong></td>
+<td><code>Function&lt;T, R&gt;</code></td>
+<td><code>Consumer&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td><strong>خروجی</strong></td>
+<td><code>CompletableFuture&lt;R&gt;</code></td>
+<td><code>CompletableFuture&lt;Void&gt;</code></td>
+</tr>
+<tr>
+<td><strong>مقدار برگشتی</strong></td>
+<td>دارد</td>
+<td>ندارد</td>
+</tr>
+<tr>
+<td><strong>کاربرد</strong></td>
+<td>تبدیل نتیجه</td>
+<td>مصرف نتیجه</td>
+</tr>
+</tbody>
+</table>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture&lt;String&gt; future = CompletableFuture.supplyAsync(() -&gt; &quot;Hello&quot;);
+
+CompletableFuture&lt;Integer&gt; length = future.thenApply(String::length);
+future.thenAccept(System.out::println);
+</code></pre>
+</div>
+<p><strong>قاعده:</strong> اگر می‌خواهید <strong>نتیجه را به مرحله بعد بدهید</strong> → <code>thenApply</code>؛ اگر <strong>فقط کاری انجام دهید</strong> → <code>thenAccept</code>.</p>
+</details>
+<h3>سؤال ۵۸. تفاوت <code>thenApply()</code> و <code>thenCompose()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong><code>thenApply(Function&lt;T, R&gt;)</code>:</strong> یک تابع معمولی می‌گیرد. اگر تابع خودش <code>CompletableFuture</code> برگرداند، نتیجه یک <code>CompletableFuture&lt;CompletableFuture&lt;R&gt;&gt;</code> (تودرتو) می‌شود.</p>
+<p><strong><code>thenCompose(Function&lt;T, CompletableFuture&lt;R&gt;&gt;)</code>:</strong> یک تابع می‌گیرد که <code>CompletableFuture</code> برمی‌گرداند و نتیجه را <strong>مسطح</strong> می‌کند. معادل <code>flatMap</code> در Stream.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// thenApply – تودرتو
+CompletableFuture&lt;CompletableFuture&lt;String&gt;&gt; nested = 
+ getUserAsync(1).thenApply(user -&gt; getOrdersAsync(user));
+
+// thenCompose – مسطح
+CompletableFuture&lt;String&gt; flat = 
+ getUserAsync(1).thenCompose(user -&gt; getOrdersAsync(user));
+</code></pre>
+</div>
+<p><strong>قاعده:</strong> <code>thenApply</code> برای تبدیل ساده، <code>thenCompose</code> برای <strong>زنجیره‌سازی عملیات‌های Async</strong>.</p>
+</details>
+<h3>سؤال ۵۹. تفاوت <code>thenCombine()</code> و <code>thenCompose()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>thenCombine()</code></th>
+<th><code>thenCompose()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>وابستگی</strong></td>
+<td>دو Future <strong>مستقل</strong></td>
+<td>Future دوم <strong>وابسته</strong> به اولی</td>
+</tr>
+<tr>
+<td><strong>ورودی</strong></td>
+<td><code>CompletionStage&lt;U&gt;</code> + <code>BiFunction</code></td>
+<td><code>Function&lt;T, CompletionStage&lt;U&gt;&gt;</code></td>
+</tr>
+<tr>
+<td><strong>کاربرد</strong></td>
+<td>ترکیب نتایج دو عملیات موازی</td>
+<td>زنجیره‌سازی عملیات وابسته</td>
+</tr>
+</tbody>
+</table>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// thenCombine – دو عملیات مستقل
+CompletableFuture&lt;String&gt; result = name.thenCombine(age, 
+ (n, a) -&gt; n + &quot; is &quot; + a + &quot; years old&quot;);
+
+// thenCompose – عملیات وابسته
+CompletableFuture&lt;String&gt; r = getUserAsync(1)
+ .thenCompose(user -&gt; getOrdersAsync(user.getId()));
+</code></pre>
+</div>
+<p><strong>قاعده:</strong> <code>thenCombine</code> = «هر دو را بگیر، ترکیب کن»؛ <code>thenCompose</code> = «اولی را بگیر، دومی را بر اساس آن بساز».</p>
+</details>
+<h3>سؤال ۶۰. چگونه Exceptionهای CompletableFuture را مدیریت می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>۱. <code>exceptionally(Function&lt;Throwable, T&gt;)</code></strong> – فقط در صورت خطا اجرا می‌شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture.supplyAsync(() -&gt; 1/0)
+ .exceptionally(ex -&gt; {
+  System.out.println(&quot;Error: &quot; + ex.getMessage());
+  return 0;
+ });
+</code></pre>
+</div>
+<p><strong>۲. <code>handle(BiFunction&lt;T, Throwable, R&gt;)</code></strong> – همیشه اجرا می‌شود:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">future.handle((result, ex) -&gt; {
+ if (ex != null) return &quot;Error: &quot; + ex.getMessage();
+ return &quot;Success: &quot; + result;
+});
+</code></pre>
+</div>
+<p><strong>۳. <code>whenComplete(BiConsumer&lt;T, Throwable&gt;)</code></strong> – همیشه اجرا می‌شود، نتیجه را تغییر نمی‌دهد:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">future.whenComplete((result, ex) -&gt; {
+ if (ex != null) log.error(&quot;Failed&quot;, ex);
+ else log.info(&quot;Success: &quot; + result);
+});
+</code></pre>
+</div>
+<p><strong>۴. <code>completeExceptionally(Throwable)</code></strong> – پرتاب خطا به صورت دستی:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture&lt;String&gt; f = new CompletableFuture&lt;&gt;();
+f.completeExceptionally(new RuntimeException(&quot;Custom error&quot;));
+</code></pre>
+</div>
+<p><strong>۵. <code>join()</code> / <code>get()</code></strong> – پرتاب <code>CompletionException</code> یا <code>ExecutionException</code>.</p>
+</details>
+<h3>سؤال ۶۱. تفاوت <code>whenComplete()</code> و <code>handle()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>whenComplete()</code></th>
+<th><code>handle()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ورودی</strong></td>
+<td><code>BiConsumer&lt;T, Throwable&gt;</code></td>
+<td><code>BiFunction&lt;T, Throwable, R&gt;</code></td>
+</tr>
+<tr>
+<td><strong>خروجی</strong></td>
+<td><code>CompletableFuture&lt;T&gt;</code></td>
+<td><code>CompletableFuture&lt;R&gt;</code></td>
+</tr>
+<tr>
+<td><strong>امکان بازگشت مقدار</strong></td>
+<td>ندارد</td>
+<td>دارد</td>
+</tr>
+<tr>
+<td><strong>کاربرد</strong></td>
+<td>side-effect (لاگ، پاکسازی)</td>
+<td>تبدیل/جبران خطا</td>
+</tr>
+</tbody>
+</table>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// whenComplete – فقط مشاهده
+future.whenComplete((res, ex) -&gt; {
+ if (ex != null) log.error(&quot;Failed&quot;, ex);
+});
+
+// handle – جبران خطا + تغییر نتیجه
+CompletableFuture&lt;String&gt; handled = future.handle((res, ex) -&gt; {
+ if (ex != null) return &quot;Fallback&quot;;
+ return &quot;Result: &quot; + res;
+});
+</code></pre>
+</div>
+<p><strong>قاعده:</strong> <code>whenComplete</code> برای <strong>مشاهده</strong> و <code>handle</code> برای <strong>تبدیل/جبران</strong>.</p>
+</details>
+<h3>سؤال ۶۲. آیا CompletableFuture همیشه یک Thread جدید ایجاد می‌کند؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>خیر، همیشه Thread جدید ایجاد نمی‌کند.</strong></p>
+<p><strong>بستگی به متد دارد:</strong></p>
+<ol>
+<li>
+<p><strong><code>supplyAsync</code> / <code>runAsync</code> بدون Executor:</strong> از <code>ForkJoinPool.commonPool()</code> استفاده می‌کند. تضمینی برای Thread جدید نیست.</p>
+</li>
+<li>
+<p><strong><code>supplyAsync(supplier, executor)</code>:</strong> از Executor داده‌شده استفاده می‌کند.</p>
+</li>
+<li>
+<p><strong><code>thenApply</code>, <code>thenAccept</code>, <code>thenCompose</code>:</strong> در <strong>همان Threadی</strong> که Future قبلی در آن تکمیل شده اجرا می‌شوند. <strong>Thread جدید ایجاد نمی‌کنند.</strong></p>
+</li>
+<li>
+<p><strong><code>thenApplyAsync</code>, ...:</strong> این‌ها <strong>همیشه</strong> در Thread دیگری اجرا می‌شوند.</p>
+</li>
+<li>
+<p><strong><code>new CompletableFuture&lt;&gt;()</code> و <code>complete()</code>:</strong> در همان Thread فراخواننده اجرا می‌شوند.</p>
+</li>
+</ol>
+<p><strong>خلاصه:</strong> فقط متدهای <code>*Async</code> تضمین اجرای در Thread دیگر را می‌دهند (و آن هم بسته به Executor).</p>
+</details>
+<hr />
+<h2>بخش ششم — Default Methods و Static Methods در Interface</h2>
+<h3>سؤال ۶۳. Default Method چیست و چرا در Java 8 معرفی شد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Default Method</strong> یک متد در Interface است که <strong>بدنه دارد</strong> و با کلمه کلیدی <code>default</code> مشخص می‌شود. کلاس‌های پیاده‌ساز می‌توانند آن را <strong>بازنویسی کنند</strong> یا <strong>استفاده کنند</strong>.</p>
+<p><strong>دلیل معرفی:</strong> در Java 8 برای افزودن Stream API به Collection‌ها، نیاز بود متدهای جدیدی مثل <code>stream()</code> و <code>forEach()</code> به Interfaceهای موجود اضافه شود. اما اگر متد abstract اضافه می‌شد، <strong>تمام</strong> کلاس‌های پیاده‌ساز موجود باید پیاده‌سازی می‌کردند → <strong>شکست سازگاری (Backward Compatibility)</strong>.</p>
+<p><strong>راه‌حل:</strong> Default Method اجازه می‌دهد متد جدید با <strong>پیاده‌سازی پیش‌فرض</strong> به Interface اضافه شود.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public interface Vehicle {
+ void start();
+ 
+ default void horn() {
+  System.out.println(&quot;Beep beep!&quot;);
+ }
+}
+
+public class Car implements Vehicle {
+ public void start() { System.out.println(&quot;Car started&quot;); }
+ // horn() را به ارث می‌برد
+}
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۶۴. آیا یک Interface می‌تواند چند Default Method داشته باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>بله، یک Interface می‌تواند هر تعداد Default Method داشته باشد.</strong></p>
+<p>تنها محدودیت مربوط به متدهای <strong>abstract</strong> است: برای Functional Interface فقط <strong>یک</strong> متد abstract مجاز است. اما Default Methodها (و Static Methodها) محدودیتی ندارند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public interface MyInterface {
+ void abstractMethod();  // 1 abstract
+ 
+ default void method1() { System.out.println(&quot;1&quot;); }
+ default void method2() { System.out.println(&quot;2&quot;); }
+ default void method3() { System.out.println(&quot;3&quot;); }
+}
+</code></pre>
+</div>
+<p><strong>نکته:</strong> این Interface همچنان Functional Interface است چون فقط یک متد abstract دارد.</p>
+</details>
+<h3>سؤال ۶۵. اگر دو Interface دارای Default Method هم‌نام باشند و یک کلاس هر دو را پیاده‌سازی کند، چه اتفاقی می‌افتد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>این وضعیت یک <strong>تعارض (Conflict)</strong> ایجاد می‌کند و <strong>کلاس باید آن را حل کند</strong>، وگرنه <strong>خطای کامپایل</strong> رخ می‌دهد.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">interface A {
+ default void hello() { System.out.println(&quot;A&quot;); }
+}
+interface B {
+ default void hello() { System.out.println(&quot;B&quot;); }
+}
+
+class C implements A, B { }  // ❌ خطای کامپایل
+</code></pre>
+</div>
+<p><strong>راه‌حل‌ها:</strong></p>
+<p><strong>۱. بازنویسی متد در کلاس:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">class C implements A, B {
+ @Override
+ public void hello() {
+  A.super.hello();  // یا B.super.hello()
+ }
+}
+</code></pre>
+</div>
+<p><strong>۲. اگر یکی از Interfaceها متد abstract داشته باشد:</strong> آن پیاده‌سازی برنده است.</p>
+<p><strong>قانون کلی:</strong> اگر کلاس از یک superclass (غیر از Object) متدی را به ارث ببرد و Interface هم Default Method داشته باشد، <strong>متد superclass برنده است</strong> (Class Wins Rule).</p>
+</details>
+<h3>سؤال ۶۶. آیا Interface می‌تواند Static Method داشته باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>بله، از Java 8 به بعد Interface می‌تواند Static Method داشته باشد.</strong></p>
+<p><strong>ویژگی‌ها:</strong></p>
+<ul>
+<li>با <code>static</code> تعریف می‌شود و <strong>بدنه</strong> دارد.</li>
+<li>از طریق <code>InterfaceName.methodName()</code> فراخوانی می‌شود.</li>
+<li><strong>به ارث نمی‌رسد</strong> (نه به کلاس پیاده‌ساز و نه به Interface فرزند).</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public interface MathUtils {
+ static int square(int x) {
+  return x * x;
+ }
+}
+
+int result = MathUtils.square(5);  // 25
+</code></pre>
+</div>
+<p><strong>کاربرد:</strong> متدهای کمکی مرتبط با Interface، بدون نیاز به کلاس جداگانه.</p>
+<p><strong>تفاوت با Default Method:</strong> Default Methodها به ارث می‌رسند و قابل بازنویسی هستند؛ Static Methodها نه.</p>
+</details>
+<h3>سؤال ۶۷. آیا Static Method یک Interface توسط کلاس پیاده‌ساز به ارث می‌رسد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>خیر، به ارث نمی‌رسد.</strong></p>
+<p>Static Methodهای Interface <strong>فقط از طریق نام خود Interface</strong> قابل فراخوانی هستند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">interface MyInterface {
+ static void staticMethod() {
+  System.out.println(&quot;Static&quot;);
+ }
+}
+
+class MyClass implements MyInterface { }
+
+MyInterface.staticMethod();  // ✅
+MyClass.staticMethod();      // ❌ خطای کامپایل
+</code></pre>
+</div>
+<p><strong>دلیل:</strong> Static Methodهای Interface بخشی از قرارداد Interface نیستند؛ فقط متدهای کمکی هستند. حتی Interface فرزند هم آن‌ها را به ارث نمی‌برد.</p>
+</details>
+<hr />
+<h2>بخش هفتم — Map API و سایر ویژگی‌های Java 8</h2>
+<h3>سؤال ۶۸. متد <code>getOrDefault()</code> در Map چه کاربردی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>getOrDefault(Object key, V defaultValue)</code> اگر کلید در Map وجود داشته باشد، مقدار آن را برمی‌گرداند؛ در غیر این صورت، <code>defaultValue</code> را.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, Integer&gt; map = new HashMap&lt;&gt;();
+map.put(&quot;apple&quot;, 10);
+
+int a = map.getOrDefault(&quot;apple&quot;, 0);   // 10
+int b = map.getOrDefault(&quot;banana&quot;, 0);  // 0
+</code></pre>
+</div>
+<p><strong>مزایا:</strong></p>
+<ul>
+<li>جایگزین تمیز برای الگوی <code>if (map.containsKey(k)) map.get(k) else default</code></li>
+<li>جلوگیری از <code>NullPointerException</code> هنگام unboxing</li>
+</ul>
+<p><strong>نکته:</strong> <code>defaultValue</code> همیشه ارزیابی می‌شود (Eager). برای مقادیر سنگین، از <code>computeIfAbsent</code> استفاده کنید.</p>
+</details>
+<h3>سؤال ۶۹. متد <code>computeIfAbsent()</code> چه کاربردی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>computeIfAbsent(K key, Function&lt;K, V&gt; mappingFunction)</code> اگر کلید وجود نداشته باشد یا مقدارش <code>null</code> باشد، تابع را اجرا می‌کند و نتیجه را در Map قرار می‌دهد؛ سپس مقدار موجود را برمی‌گرداند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, List&lt;String&gt;&gt; map = new HashMap&lt;&gt;();
+
+// الگوی کلاسیک
+if (!map.containsKey(&quot;fruits&quot;)) {
+ map.put(&quot;fruits&quot;, new ArrayList&lt;&gt;());
+}
+map.get(&quot;fruits&quot;).add(&quot;apple&quot;);
+
+// با computeIfAbsent (تمیزتر)
+map.computeIfAbsent(&quot;fruits&quot;, k -&gt; new ArrayList&lt;&gt;()).add(&quot;apple&quot;);
+</code></pre>
+</div>
+<p><strong>کاربرد اصلی:</strong> ساخت <strong>Multi-Map</strong>، کش (Cache)، ساخت مقادیر پیچیده به صورت Lazy.</p>
+<p><strong>نکته:</strong> اگر mappingFunction مقدار <code>null</code> برگرداند، هیچ مقداری در Map قرار نمی‌گیرد.</p>
+</details>
+<h3>سؤال ۷۰. تفاوت <code>putIfAbsent()</code> و <code>computeIfAbsent()</code> چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>putIfAbsent(K, V)</code></th>
+<th><code>computeIfAbsent(K, Function)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ورودی دوم</strong></td>
+<td>مقدار ثابت</td>
+<td>تابع (Function)</td>
+</tr>
+<tr>
+<td><strong>زمان ارزیابی</strong></td>
+<td>مقدار <strong>همیشه</strong> ساخته/ارزیابی می‌شود (Eager)</td>
+<td>تابع <strong>فقط در صورت نبود کلید</strong> اجرا می‌شود (Lazy)</td>
+</tr>
+<tr>
+<td><strong>کارایی</strong></td>
+<td>اگر ساخت مقدار سنگین باشد، اتلاف</td>
+<td>بهینه</td>
+</tr>
+<tr>
+<td><strong>برگشتی</strong></td>
+<td>مقدار قبلی (یا null)</td>
+<td>مقدار فعلی</td>
+</tr>
+</tbody>
+</table>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// putIfAbsent – ArrayList همیشه ساخته می‌شود
+map.putIfAbsent(&quot;key&quot;, new ArrayList&lt;&gt;());
+
+// computeIfAbsent – ArrayList فقط در صورت نیاز ساخته می‌شود
+map.computeIfAbsent(&quot;key&quot;, k -&gt; new ArrayList&lt;&gt;());
+</code></pre>
+</div>
+<p><strong>توصیه:</strong> برای مقادیر ساده <code>putIfAbsent</code>، برای مقادیر پیچیده <code>computeIfAbsent</code>.</p>
+</details>
+<h3>سؤال ۷۱. متد <code>merge()</code> در Map چه کاربردی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>merge(K key, V value, BiFunction&lt;V, V, V&gt; remappingFunction)</code> یک عملیات ترکیبی قدرتمند است:</p>
+<ul>
+<li>اگر کلید وجود نداشته باشد → مقدار <code>value</code> را قرار می‌دهد.</li>
+<li>اگر وجود داشته باشد → مقدار فعلی و <code>value</code> جدید را با <code>remappingFunction</code> ترکیب می‌کند.</li>
+<li>اگر نتیجه ترکیب <code>null</code> باشد → کلید حذف می‌شود.</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, Integer&gt; wordCount = new HashMap&lt;&gt;();
+
+// شمارش کلمات
+for (String word : words) {
+ wordCount.merge(word, 1, Integer::sum);
+}
+// معادل: اگر وجود داشت، +1؛ اگر نه، 1
+</code></pre>
+</div>
+<p><strong>مثال دیگر – جمع مقادیر:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">map.merge(&quot;a&quot;, 5, Integer::sum);  // a → 15
+map.merge(&quot;b&quot;, 5, Integer::sum);  // b → 5 (جدید)
+</code></pre>
+</div>
+<p><strong>کاربرد:</strong> شمارش، جمع، ادغام داده‌ها، به‌روزرسانی هوشمند.</p>
+</details>
+<h3>سؤال ۷۲. متد <code>replaceAll()</code> در Map چه کاربردی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>replaceAll(BiFunction&lt;K, V, V&gt; function)</code> تمام مقادیر Map را با نتیجه‌ی اعمال تابع روی هر جفت (کلید، مقدار) جایگزین می‌کند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, Integer&gt; map = new HashMap&lt;&gt;();
+map.put(&quot;a&quot;, 1);
+map.put(&quot;b&quot;, 2);
+
+map.replaceAll((k, v) -&gt; v * 10);
+// map = {a=10, b=20}
+</code></pre>
+</div>
+<p><strong>مثال – تبدیل به حروف بزرگ:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">names.replaceAll((k, v) -&gt; v.toUpperCase());
+// {1=ALI, 2=SARA}
+</code></pre>
+</div>
+<p><strong>نکته:</strong> این متد <strong>in-place</strong> عمل می‌کند (Map را تغییر می‌دهد).</p>
+</details>
+<h3>سؤال ۷۳. متد <code>forEach()</code> در Map چه کاربردی دارد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><code>forEach(BiConsumer&lt;K, V&gt; action)</code> یک <strong>Terminal Operation</strong> است که روی هر جفت کلید-مقدار Map عمل می‌کند.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, Integer&gt; map = new HashMap&lt;&gt;();
+map.put(&quot;apple&quot;, 10);
+map.put(&quot;banana&quot;, 20);
+
+// روش قدیمی
+for (Map.Entry&lt;String, Integer&gt; e : map.entrySet()) {
+ System.out.println(e.getKey() + &quot; = &quot; + e.getValue());
+}
+
+// با forEach (Java 8)
+map.forEach((k, v) -&gt; System.out.println(k + &quot; = &quot; + v));
+</code></pre>
+</div>
+<p><strong>مزایا:</strong> کد کوتاه‌تر، امکان استفاده از Lambda و Method Reference، دسترسی مستقیم به کلید و مقدار.</p>
+<p><strong>نکته:</strong> ترتیب پیمایش بستگی به پیاده‌سازی Map دارد (HashMap ترتیب ندارد).</p>
+</details>
+<h3>سؤال ۷۴. Repeating Annotations چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Repeating Annotations</strong> امکان استفاده از <strong>یک annotation چند بار</strong> روی یک عنصر را فراهم می‌کند. این ویژگی در Java 8 معرفی شد.</p>
+<p><strong>نحوه تعریف:</strong> باید یک <strong>Container Annotation</strong> بسازید که آرایه‌ای از annotation اصلی داشته باشد.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// 1. تعریف annotation قابل تکرار
+@Repeatable(Schedules.class)
+@interface Schedule {
+ String day();
+}
+
+// 2. تعریف Container
+@interface Schedules {
+ Schedule[] value();
+}
+
+// 3. استفاده چندباره
+@Schedule(day = &quot;Monday&quot;)
+@Schedule(day = &quot;Wednesday&quot;)
+@Schedule(day = &quot;Friday&quot;)
+public void weeklyMeeting() { }
+</code></pre>
+</div>
+<p><strong>پردازش در Reflection:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Schedule[] schedules = method.getAnnotationsByType(Schedule.class);
+</code></pre>
+</div>
+<p><strong>کاربرد:</strong> وقتی یک تنظیمات تکراری دارید (مثل چند Schedule، چند Role، چند Permission).</p>
+</details>
+<h3>سؤال ۷۵. Type Annotations چیست؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Type Annotations</strong> annotationهایی هستند که می‌توانند <strong>هر جایی که یک Type استفاده می‌شود</strong> اعمال شوند، نه فقط روی تعریف کلاس/متد/فیلد. در Java 8 معرفی شدند.</p>
+<p><strong>مکان‌های قابل استفاده:</strong></p>
+<ul>
+<li>تعریف نوع: <code>class Test</code></li>
+<li>پارامتر نوع: <code>List&lt;@NonNull String&gt;</code></li>
+<li>Cast: <code>(@NonNull String) obj</code></li>
+<li><code>implements</code> / <code>extends</code></li>
+<li><code>throws</code></li>
+<li><code>new</code> expression</li>
+</ul>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">@Target(ElementType.TYPE_USE)
+@interface NonNull { }
+
+List&lt;@NonNull String&gt; names;
+String s = (@NonNull String) obj;
+Map&lt;@NonNull String, @Nullable Integer&gt; map;
+</code></pre>
+</div>
+<p><strong>کاربرد اصلی:</strong> ابزارهای تحلیل استاتیک (مثل Checker Framework) می‌توانند با Type Annotationها قوانین دقیق‌تری اعمال کنند.</p>
+<p><strong>نکته:</strong> خود Java 8 مکانیزم را فراهم می‌کند، اما ابزار تحلیل باید از آن پشتیبانی کند.</p>
+</details>
+<h3>سؤال ۷۶. Nashorn چیست و چه اتفاقی برای آن افتاد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>Nashorn</strong> یک موتور <strong>JavaScript</strong> بود که در Java 8 معرفی شد (جایگزین Rhino). این موتور به Java اجازه می‌داد کد JavaScript را درون JVM اجرا کند (JSR-223).</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">ScriptEngine engine = new ScriptEngineManager()
+ .getEngineByName(&quot;nashorn&quot;);
+engine.eval(&quot;print('Hello from JavaScript!');&quot;);
+</code></pre>
+</div>
+<p><strong>سرنوشت Nashorn:</strong></p>
+<ol>
+<li><strong>Java 8:</strong> معرفی شد.</li>
+<li><strong>Java 11 (2018):</strong> به دلیل <strong>Deprecated</strong> علامت‌گذاری شد. دلایل: دشواری نگهداری، پیشرفت سریع JavaScript (ES6+)، وجود GraalVM، هزینه نگهداری در JVM.</li>
+<li><strong>Java 15 (2020):</strong> <strong>حذف شد</strong> (JEP 372). دیگر در JDK استاندارد وجود ندارد.</li>
+</ol>
+<p><strong>جایگزین‌ها:</strong></p>
+<ul>
+<li><strong>GraalVM</strong> با موتور JavaScript (Graal.js)</li>
+<li>کتابخانه‌های مستقل JavaScript برای JVM (مثل Rhino)</li>
+</ul>
+<p><strong>نکته:</strong> از Java 15 به بعد، استفاده از Nashorn نیاز به افزودن وابستگی جداگانه دارد.</p>
+</details>
+<hr />
+<h2>بخش هشتم — سؤالات سناریومحور و ترکیبی مصاحبه</h2>
+<h3>سؤال ۷۷. فرض کنید یک لیست از کارمندان دارید. چگونه با Stream فقط کارمندانی را انتخاب می‌کنید که حقوقشان بیشتر از 5000 است؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;Employee&gt; employees = ...;
+
+List&lt;Employee&gt; highPaid = employees.stream()
+ .filter(e -&gt; e.getSalary() &gt; 5000)
+ .collect(Collectors.toList());
+</code></pre>
+</div>
+<p><strong>توضیح:</strong></p>
+<ul>
+<li><code>filter()</code> یک Intermediate Operation است که Predicate می‌گیرد.</li>
+<li><code>collect(Collectors.toList())</code> نتیجه را در یک List جدید جمع می‌کند.</li>
+</ul>
+<p><strong>نکته:</strong> لیست اصلی تغییر نمی‌کند (Stream منبع را دستکاری نمی‌کند).</p>
+<p><strong>نسخه با <code>toList()</code> (Java 16+):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;Employee&gt; highPaid = employees.stream()
+ .filter(e -&gt; e.getSalary() &gt; 5000)
+ .toList();  // Unmodifiable List
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۷۸. چگونه نام کارمندانی را که حقوقشان بیشتر از 5000 است به حروف بزرگ تبدیل می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;String&gt; names = employees.stream()
+ .filter(e -&gt; e.getSalary() &gt; 5000)
+ .map(Employee::getName)
+ .map(String::toUpperCase)
+ .collect(Collectors.toList());
+</code></pre>
+</div>
+<p><strong>توضیح:</strong></p>
+<ol>
+<li><code>filter</code> – فیلتر حقوق &gt; 5000</li>
+<li><code>map(Employee::getName)</code> – تبدیل Employee به String (نام)</li>
+<li><code>map(String::toUpperCase)</code> – تبدیل به حروف بزرگ</li>
+<li><code>collect</code> – جمع‌آوری در List</li>
+</ol>
+<p><strong>نسخه ادغام‌شده:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;String&gt; names = employees.stream()
+ .filter(e -&gt; e.getSalary() &gt; 5000)
+ .map(e -&gt; e.getName().toUpperCase())
+ .collect(Collectors.toList());
+</code></pre>
+</div>
+<p><strong>نکته:</strong> جدا نوشتن خوانایی را افزایش می‌دهد (هر مرحله یک کار).</p>
+</details>
+<h3>سؤال ۷۹. چگونه مجموع حقوق تمام کارمندان را با Stream محاسبه می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>روش ۱: <code>mapToDouble</code> + <code>sum</code> (توصیه‌شده):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">double total = employees.stream()
+ .mapToDouble(Employee::getSalary)
+ .sum();
+</code></pre>
+</div>
+<p><strong>روش ۲: <code>reduce</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">double total = employees.stream()
+ .map(Employee::getSalary)
+ .reduce(0.0, Double::sum);
+</code></pre>
+</div>
+<p><strong>روش ۳: <code>Collectors.summingDouble</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">double total = employees.stream()
+ .collect(Collectors.summingDouble(Employee::getSalary));
+</code></pre>
+</div>
+<p><strong>روش ۴: <code>Collectors.summarizingDouble</code> (آمار کامل):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">DoubleSummaryStatistics stats = employees.stream()
+ .collect(Collectors.summarizingDouble(Employee::getSalary));
+
+System.out.println(&quot;Sum: &quot; + stats.getSum());
+System.out.println(&quot;Avg: &quot; + stats.getAverage());
+System.out.println(&quot;Max: &quot; + stats.getMax());
+</code></pre>
+</div>
+<p><strong>توصیه:</strong> برای <code>double</code> از <code>mapToDouble().sum()</code> (کاراتر)، برای <code>int</code> از <code>mapToInt().sum()</code>.</p>
+</details>
+<h3>سؤال ۸۰. چگونه بیشترین حقوق را با Stream پیدا می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>روش ۱: <code>max</code> + <code>Comparator</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Optional&lt;Employee&gt; highest = employees.stream()
+ .max(Comparator.comparingDouble(Employee::getSalary));
+
+highest.ifPresent(e -&gt; System.out.println(&quot;Highest: &quot; + e.getSalary()));
+</code></pre>
+</div>
+<p><strong>روش ۲: <code>mapToDouble</code> + <code>max</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">OptionalDouble maxSalary = employees.stream()
+ .mapToDouble(Employee::getSalary)
+ .max();
+</code></pre>
+</div>
+<p><strong>روش ۳: <code>reduce</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Optional&lt;Employee&gt; highest = employees.stream()
+ .reduce((e1, e2) -&gt; 
+  e1.getSalary() &gt; e2.getSalary() ? e1 : e2);
+</code></pre>
+</div>
+<p><strong>توصیه:</strong> روش ۱ بهترین است چون هم کارمند کامل و هم حقوق را می‌دهد. خروجی <code>Optional</code> است چون ممکن است لیست خالی باشد.</p>
+<p><strong>نکته:</strong> برای کمترین حقوق از <code>min</code> با همان Comparator استفاده کنید.</p>
+</details>
+<h3>سؤال ۸۱. چگونه کارمندان را بر اساس Department گروه‌بندی می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>گروه‌بندی ساده:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, List&lt;Employee&gt;&gt; byDept = employees.stream()
+ .collect(Collectors.groupingBy(Employee::getDepartment));
+</code></pre>
+</div>
+<p><strong>گروه‌بندی + شمارش:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, Long&gt; countByDept = employees.stream()
+ .collect(Collectors.groupingBy(
+  Employee::getDepartment,
+  Collectors.counting()
+ ));
+</code></pre>
+</div>
+<p><strong>گروه‌بندی + مجموع حقوق:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, Double&gt; salaryByDept = employees.stream()
+ .collect(Collectors.groupingBy(
+  Employee::getDepartment,
+  Collectors.summingDouble(Employee::getSalary)
+ ));
+</code></pre>
+</div>
+<p><strong>گروه‌بندی + فقط نام‌ها:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, List&lt;String&gt;&gt; namesByDept = employees.stream()
+ .collect(Collectors.groupingBy(
+  Employee::getDepartment,
+  Collectors.mapping(Employee::getName, Collectors.toList())
+ ));
+</code></pre>
+</div>
+<p><strong>گروه‌بندی + میانگین حقوق:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">Map&lt;String, Double&gt; avgSalaryByDept = employees.stream()
+ .collect(Collectors.groupingBy(
+  Employee::getDepartment,
+  Collectors.averagingDouble(Employee::getSalary)
+ ));
+</code></pre>
+</div>
+<p><strong>نکته:</strong> <code>groupingBy</code> سه پارامتر دارد: <code>classifier</code>، <code>mapFactory</code> (اختیاری)، <code>downstream</code> (اختیاری).</p>
+</details>
+<h3>سؤال ۸۲. فرض کنید متدی برای جستجوی کاربر دارید. چرا بهتر است به‌جای Null از Optional استفاده کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>دلایل استفاده از <code>Optional</code> به جای <code>null</code>:</strong></p>
+<p><strong>۱. مستندسازی صریح در API:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// بدون Optional – آیا ممکن است null برگردد؟ نامشخص
+public User findUser(int id) { ... }
+
+// با Optional – صریحاً می‌گوید ممکن است نباشد
+public Optional&lt;User&gt; findUser(int id) { ... }
+</code></pre>
+</div>
+<p><strong>۲. جلوگیری از فراموشی بررسی null:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// با null – ممکن است فراموش کنید بررسی کنید
+User user = findUser(1);
+System.out.println(user.getName()); // ❌ NPE
+
+// با Optional – کامپایلر وادار می‌کند بررسی کنید
+findUser(1).map(User::getName).ifPresent(System.out::println);
+</code></pre>
+</div>
+<p><strong>۳. API تمیزتر و Functional:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">String name = findUser(1)
+ .map(User::getName)
+ .orElse(&quot;Unknown&quot;);
+</code></pre>
+</div>
+<p><strong>۴. زنجیره‌سازی امن:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">findUser(1)
+ .map(User::getAddress)
+ .map(Address::getCity)
+ .orElse(&quot;No city&quot;);
+</code></pre>
+</div>
+<p><strong>۵. معنای بهتر:</strong> <code>Optional.empty()</code> یعنی «وجود ندارد»؛ <code>null</code> می‌تواند معانی مختلفی داشته باشد.</p>
+<p><strong>نکته:</strong> <code>Optional</code> برای <strong>return type</strong> طراحی شده. نباید برای فیلد یا پارامتر متد استفاده شود.</p>
+</details>
+<h3>سؤال ۸۳. در یک سیستم بانکی، برای اجرای دو عملیات مستقل مانند دریافت اطلاعات حساب و دریافت اطلاعات مشتری، چگونه از CompletableFuture استفاده می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>از <code>thenCombine</code> یا <code>CompletableFuture.allOf</code> استفاده می‌کنیم تا دو عملیات <strong>موازی</strong> اجرا شوند.</p>
+<p><strong>روش ۱: <code>thenCombine</code> (ترکیب دو نتیجه):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture&lt;Account&gt; accountFuture = 
+ CompletableFuture.supplyAsync(() -&gt; accountService.getAccount(accountId));
+
+CompletableFuture&lt;Customer&gt; customerFuture = 
+ CompletableFuture.supplyAsync(() -&gt; customerService.getCustomer(customerId));
+
+CompletableFuture&lt;AccountInfo&gt; result = accountFuture.thenCombine(
+ customerFuture,
+ (account, customer) -&gt; new AccountInfo(account, customer)
+);
+
+AccountInfo info = result.join();
+</code></pre>
+</div>
+<p><strong>روش ۲: <code>allOf</code> (برای بیش از دو عملیات):</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture&lt;Account&gt; f1 = CompletableFuture.supplyAsync(...);
+CompletableFuture&lt;Customer&gt; f2 = CompletableFuture.supplyAsync(...);
+
+CompletableFuture&lt;Void&gt; all = CompletableFuture.allOf(f1, f2);
+all.join();  // منتظر اتمام هر دو
+
+Account account = f1.join();
+Customer customer = f2.join();
+</code></pre>
+</div>
+<p><strong>مزایا:</strong></p>
+<ul>
+<li><strong>موازی‌سازی:</strong> هر دو عملیات همزمان اجرا می‌شوند → زمان کل = max(زمان1، زمان2).</li>
+<li><strong>مدیریت خطا:</strong> با <code>exceptionally</code> یا <code>handle</code> می‌توان هر خطا را مدیریت کرد.</li>
+<li><strong>عدم مسدودسازی:</strong> با <code>thenCombine</code> کد اصلی بلوکه نمی‌شود.</li>
+</ul>
+<p><strong>مدیریت خطا:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">accountFuture.thenCombine(customerFuture, AccountInfo::new)
+ .exceptionally(ex -&gt; {
+  log.error(&quot;Failed to fetch data&quot;, ex);
+  return AccountInfo.empty();
+ });
+</code></pre>
+</div>
+</details>
+<h3>سؤال ۸۴. اگر عملیات دوم به نتیجه عملیات اول وابسته باشد، از کدام متد CompletableFuture استفاده می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>از <strong><code>thenCompose()</code></strong> استفاده می‌کنیم. چون عملیات دوم یک <code>CompletableFuture</code> برمی‌گرداند و ما می‌خواهیم نتیجه را <strong>مسطح</strong> کنیم.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture&lt;User&gt; userFuture = 
+ CompletableFuture.supplyAsync(() -&gt; userService.getUser(userId));
+
+CompletableFuture&lt;List&lt;Order&gt;&gt; ordersFuture = userFuture.thenCompose(
+ user -&gt; CompletableFuture.supplyAsync(
+  () -&gt; orderService.getOrders(user.getId())
+ )
+);
+
+List&lt;Order&gt; orders = ordersFuture.join();
+</code></pre>
+</div>
+<p><strong>چرا <code>thenCompose</code> و نه <code>thenApply</code>؟</strong></p>
+<p>اگر از <code>thenApply</code> استفاده کنیم:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture&lt;CompletableFuture&lt;List&lt;Order&gt;&gt;&gt; nested = 
+ userFuture.thenApply(user -&gt; 
+  CompletableFuture.supplyAsync(() -&gt; orderService.getOrders(user.getId()))
+ );
+// خروجی تودرتو → نیاز به join اضافی
+</code></pre>
+</div>
+<p>با <code>thenCompose</code>:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">CompletableFuture&lt;List&lt;Order&gt;&gt; flat = userFuture.thenCompose(...);
+// خروجی مسطح ✅
+</code></pre>
+</div>
+<p><strong>قاعده:</strong> <code>thenCompose</code> = معادل <code>flatMap</code> در Stream – برای زنجیره‌سازی عملیات‌های Async وابسته.</p>
+</details>
+<h3>سؤال ۸۵. در یک پروژه چندنخی، چرا استفاده از LocalDate به‌جای SimpleDateFormat می‌تواند انتخاب بهتری باشد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>مشکل <code>SimpleDateFormat</code>:</strong></p>
+<ul>
+<li><strong>غیر Thread-Safe:</strong> اگر یک نمونه در چند Thread استفاده شود، نتیجه‌های نادرست یا Exception می‌دهد.</li>
+<li>نیاز به <strong>همگام‌سازی</strong> یا <strong>ThreadLocal</strong> برای هر Thread.</li>
+<li>وضعیت داخلی قابل تغییر دارد (Mutable).</li>
+</ul>
+<p><strong>مثال مشکل:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// خطرناک – SimpleDateFormat مشترک بین Threadها
+SimpleDateFormat sdf = new SimpleDateFormat(&quot;dd/MM/yyyy&quot;);
+// در چند Thread → نتایج نادرست یا ParseException
+</code></pre>
+</div>
+<p><strong>راه‌حل با <code>java.time</code>:</strong></p>
+<ul>
+<li>کلاس‌های <code>java.time</code> <strong>Immutable</strong> و <strong>Thread-Safe</strong> هستند.</li>
+<li><strong>بدون نیاز به همگام‌سازی</strong> می‌توان بین Threadها به اشتراک گذاشت.</li>
+<li>API تمیزتر و Functional.</li>
+</ul>
+<p><strong>مثال امن:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">DateTimeFormatter formatter = DateTimeFormatter.ofPattern(&quot;dd/MM/yyyy&quot;);
+LocalDate date = LocalDate.parse(&quot;10/12/2026&quot;, formatter);
+</code></pre>
+</div>
+<p><strong>مقایسه:</strong></p>
+<table>
+<thead>
+<tr>
+<th>ویژگی</th>
+<th><code>SimpleDateFormat</code></th>
+<th><code>DateTimeFormatter</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thread-Safe</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>Immutable</td>
+<td>❌</td>
+<td>✅</td>
+</tr>
+<tr>
+<td>نیاز به همگام‌سازی</td>
+<td>✅</td>
+<td>❌</td>
+</tr>
+</tbody>
+</table>
+<p><strong>نتیجه:</strong> در محیط‌های چندنخی (مثل Spring Boot با Tomcat)، استفاده از <code>LocalDate</code> + <code>DateTimeFormatter</code> انتخاب بهتری است.</p>
+</details>
+<h3>سؤال ۸۶. آیا استفاده از Parallel Stream برای پردازش یک لیست 100 عضوی همیشه بهتر از Stream معمولی است؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>خیر، همیشه بهتر نیست.</strong> برای لیست ۱۰۰ عضوی، معمولاً <code>stream()</code> معمولی <strong>بهتر</strong> است.</p>
+<p><strong>دلایل:</strong></p>
+<p><strong>۱. Overhead موازی‌سازی:</strong> تقسیم کار، ساخت Thread، همگام‌سازی و ادغام نتایج هزینه دارد.</p>
+<p><strong>۲. اندازه داده کوچک:</strong> قانون تجربی: حداقل <strong>۱۰,۰۰۰ عنصر</strong> یا عملیات سنگین تا Parallel Stream سود بدهد.</p>
+<p><strong>۳. نوع عملیات:</strong></p>
+<ul>
+<li><strong>عملیات سریع</strong> (مثل <code>n -&gt; n * 2</code>): overhead بیشتر از سود.</li>
+<li><strong>عملیات سنگین</strong> (مثل I/O، محاسبات پیچیده): Parallel Stream سود می‌دهد حتی برای داده کمتر.</li>
+</ul>
+<p><strong>۴. هزینه تقسیم داده:</strong> <code>ArrayList</code> و آرایه‌ها خوب تقسیم می‌شوند؛ اما <code>LinkedList</code>، <code>Stream.iterate</code>، <code>BufferedReader.lines</code> بد تقسیم می‌شوند.</p>
+<p><strong>۵. استفاده از <code>ForkJoinPool.commonPool()</code>:</strong> ممکن است با سایر بخش‌های برنامه رقابت کند.</p>
+<p><strong>۶. رفتار غیرقابل پیش‌بینی:</strong> ترتیب، Thread-Safety، و دیباگ سخت‌تر.</p>
+<p><strong>قاعده کلی:</strong></p>
+<ul>
+<li>داده کم (&lt; 10K) + عملیات سبک → <code>stream()</code></li>
+<li>داده زیاد + عملیات سنگین → <code>parallelStream()</code></li>
+<li>همیشه <strong>اندازه‌گیری کنید</strong> (Benchmark)؛ حدس نزنید.</li>
+</ul>
+<p><strong>هشدار:</strong> در Spring Boot، <code>parallelStream()</code> روی Request Threadها می‌تواند باعث اشباع Common Pool شود.</p>
+</details>
+<h3>سؤال ۸۷. در یک پروژه Spring Boot، اگر متدی از Repository مقدار Optional برگرداند، چگونه نتیجه را مدیریت می‌کنید؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p>بسته به سناریو، چند رویکرد وجود دارد:</p>
+<p><strong>سناریو ۱: موجود نبودن = خطای منطقی (404) → <code>orElseThrow</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public UserDto getUser(Long id) {
+ return repo.findById(id)
+  .map(this::toDto)
+  .orElseThrow(() -&gt; new ResourceNotFoundException(&quot;User not found: &quot; + id));
+}
+</code></pre>
+</div>
+<p><strong>سناریو ۲: موجود نبودن = مقدار پیش‌فرض → <code>orElse</code> / <code>orElseGet</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public String getUserName(Long id) {
+ return repo.findById(id)
+  .map(User::getName)
+  .orElse(&quot;Unknown&quot;);
+}
+</code></pre>
+</div>
+<p><strong>سناریو ۳: فقط در صورت وجود، عملیات انجام بده → <code>ifPresent</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public void updateUserEmail(Long id, String email) {
+ repo.findById(id).ifPresent(user -&gt; {
+  user.setEmail(email);
+  repo.save(user);
+ });
+}
+</code></pre>
+</div>
+<p><strong>سناریو ۴: زنجیره‌سازی چندین مرحله → <code>map</code> + <code>orElse</code>:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">public String getCity(Long userId) {
+ return repo.findById(userId)
+  .map(User::getAddress)
+  .map(Address::getCity)
+  .orElse(&quot;No city&quot;);
+}
+</code></pre>
+</div>
+<p><strong>سناریو ۵: در Controller با <code>@RestControllerAdvice</code>:</strong></p>
+<p>بهترین رویکرد: Exception پرتاب کنید و در <code>@RestControllerAdvice</code> آن را به پاسخ HTTP مناسب تبدیل کنید:</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">@RestControllerAdvice
+public class GlobalExceptionHandler {
+ @ExceptionHandler(ResourceNotFoundException.class)
+ public ResponseEntity&lt;ErrorResponse&gt; handleNotFound(ResourceNotFoundException ex) {
+  return ResponseEntity.status(HttpStatus.NOT_FOUND)
+   .body(new ErrorResponse(ex.getMessage()));
+ }
+}
+</code></pre>
+</div>
+<p><strong>توصیه‌ها:</strong></p>
+<ul>
+<li><strong>هرگز</strong> از <code>Optional.get()</code> بدون بررسی استفاده نکنید.</li>
+<li><code>orElseThrow</code> را در لایه Service ترجیح دهید.</li>
+<li><code>orElse</code> را برای مقادیر پیش‌فرض ساده استفاده کنید.</li>
+<li>در Controller، Optional را به DTO تبدیل کنید (نه به Entity).</li>
+<li>از <code>@Transactional</code> برای عملیات‌های تغییردهنده استفاده کنید.</li>
+</ul>
+</details>
+<h3>سؤال ۸۸. آیا می‌توان داخل Stream عملیات خارجی مانند ذخیره‌سازی در دیتابیس انجام داد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>از نظر فنی بله، اما از نظر طراحی توصیه نمی‌شود.</strong></p>
+<p><strong>مشکلات:</strong></p>
+<p><strong>۱. نقض اصل Side-Effect-Free:</strong> Stream برای عملیات <strong>Pure</strong> طراحی شده. ذخیره در DB یک side-effect است.</p>
+<p><strong>۲. مشکل با Parallel Stream:</strong> ذخیره در DB ممکن است به ترتیب اشتباه انجام شود، باعث رقابت شود، Transactionها به هم بریزند، N+1 مشکل ایجاد کند.</p>
+<p><strong>۳. مدیریت Exception:</strong> Exceptionهای DB در Stream به راحتی قابل مدیریت نیستند.</p>
+<p><strong>۴. Lazy Evaluation:</strong> اگر Terminal Operation اجرا نشود، ذخیره هم انجام نمی‌شود.</p>
+<p><strong>۵. شکست Atomicity:</strong> اگر در وسط ذخیره خطا رخ دهد، نمی‌توان به راحتی rollback کرد.</p>
+<p><strong>مثال بد:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// ❌ ضدالگو
+users.stream()
+ .filter(u -&gt; u.getAge() &gt; 18)
+ .forEach(repo::save);  // side-effect در Stream
+</code></pre>
+</div>
+<p><strong>روش بهتر:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">// ✅ استخراج داده‌ها، سپس ذخیره
+List&lt;User&gt; adults = users.stream()
+ .filter(u -&gt; u.getAge() &gt; 18)
+ .collect(Collectors.toList());
+
+repo.saveAll(adults);  // Batch Save
+</code></pre>
+</div>
+<p><strong>اگر مجبورید داخل Stream ذخیره کنید:</strong></p>
+<ul>
+<li>از <code>stream()</code> معمولی (نه parallel) استفاده کنید.</li>
+<li>در Transaction مناسب قرار دهید.</li>
+<li>Batch Operation ترجیح دهید.</li>
+<li>Exceptionها را در Lambda به Unchecked تبدیل کنید.</li>
+</ul>
+<p><strong>نتیجه:</strong> Stream را برای <strong>پردازش داده</strong> استفاده کنید، نه برای <strong>ذخیره‌سازی</strong>.</p>
+</details>
+<h3>سؤال ۸۹. اگر در یک Stream از <code>map()</code> استفاده کنیم اما هیچ Terminal Operation اجرا نکنیم، چه اتفاقی می‌افتد؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>هیچ اتفاقی نمی‌افتد.</strong> Streamها <strong>Lazy</strong> هستند؛ تا زمانی که یک Terminal Operation فراخوانی نشود، هیچ عملیاتی اجرا نمی‌شود.</p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">List&lt;Integer&gt; nums = Arrays.asList(1, 2, 3);
+
+nums.stream()
+ .map(n -&gt; {
+  System.out.println(&quot;Processing: &quot; + n);
+  return n * 2;
+ });
+// هیچ چاپی رخ نمی‌دهد!
+</code></pre>
+</div>
+<p><strong>با افزودن Terminal Operation:</strong></p>
+<div dir="ltr" style="text-align: left; font-family: 'B Nazanin', Tahoma, sans-serif;">
+<pre><code class="language-java">nums.stream()
+ .map(n -&gt; {
+  System.out.println(&quot;Processing: &quot; + n);
+  return n * 2;
+ })
+ .collect(Collectors.toList());
+// حالا چاپ می‌شود:
+// Processing: 1
+// Processing: 2
+// Processing: 3
+</code></pre>
+</div>
+<p><strong>دلایل Lazy بودن:</strong></p>
+<ol>
+<li><strong>کارایی:</strong> جلوگیری از محاسبات غیرضروری (مخصوصاً با <code>limit</code>, <code>findFirst</code>).</li>
+<li><strong>پشتیبانی از Streamهای بی‌نهایت.</strong></li>
+<li><strong>بهینه‌سازی:</strong> ترکیب چندین عملیات در یک پاس (Loop Fusion).</li>
+</ol>
+<p><strong>نتیجه:</strong> نوشتن <code>map</code> بدون Terminal Operation یک <strong>خطای منطقی</strong> است که به راحتی نادیده گرفته می‌شود. IDEها معمولاً هشدار می‌دهند.</p>
+</details>
+<h3>سؤال ۹۰. مهم‌ترین ویژگی‌های Java 8 برای یک مصاحبه Java Core کدام‌اند و چرا؟</h3>
+<details>
+<summary>نمایش پاسخ</summary>
+<p><strong>مهم‌ترین ویژگی‌ها به ترتیب اهمیت برای مصاحبه:</strong></p>
+<p><strong>۱. Lambda Expressions و Functional Interfaces ⭐⭐⭐⭐⭐</strong></p>
+<ul>
+<li>پایه‌ی تمام ویژگی‌های دیگر.</li>
+<li>سؤالات رایج: تفاوت با Anonymous Class، Effectively Final، <code>@FunctionalInterface</code>، Method Reference.</li>
+<li>چرا: نشان‌دهنده‌ی درک برنامه‌نویسی تابعی.</li>
+</ul>
+<p><strong>۲. Stream API ⭐⭐⭐⭐⭐</strong></p>
+<ul>
+<li>پرکاربردترین ویژگی در کد روزمره.</li>
+<li>سؤالات رایج: <code>map</code> vs <code>flatMap</code>، Intermediate vs Terminal، Lazy Evaluation، <code>parallelStream</code>، <code>reduce</code>، <code>Collectors</code>.</li>
+<li>چرا: تسلط بر Stream = کد تمیزتر و کاراتر.</li>
+</ul>
+<p><strong>۳. Optional ⭐⭐⭐⭐⭐</strong></p>
+<ul>
+<li>جلوگیری از NPE و طراحی API بهتر.</li>
+<li>سؤالات رایج: <code>orElse</code> vs <code>orElseGet</code>، <code>of</code> vs <code>ofNullable</code>، <code>ifPresent</code> vs <code>isPresent</code>.</li>
+<li>چرا: در Spring Boot و کد مدرن بسیار رایج است.</li>
+</ul>
+<p><strong>۴. CompletableFuture ⭐⭐⭐⭐</strong></p>
+<ul>
+<li>برنامه‌نویسی ناهمزمان.</li>
+<li>سؤالات رایج: <code>thenApply</code> vs <code>thenCompose</code>، <code>thenCombine</code>، <code>handle</code> vs <code>whenComplete</code>، مدیریت Exception.</li>
+<li>چرا: برای سیستم‌های High-Concurrency ضروری است.</li>
+</ul>
+<p><strong>۵. Default Methods و Static Methods در Interface ⭐⭐⭐⭐</strong></p>
+<ul>
+<li>توسعه‌ی Interface بدون شکستن سازگاری.</li>
+<li>سؤالات رایج: تعارض Default Method، Class Wins Rule، <code>InterfaceName.super.method()</code>.</li>
+<li>چرا: در طراحی API و Interfaceهای مدرن مهم است.</li>
+</ul>
+<p><strong>۶. Date and Time API (<code>java.time</code>) ⭐⭐⭐</strong></p>
+<ul>
+<li>Immutable، Thread-Safe.</li>
+<li>سؤالات رایج: <code>LocalDate</code> vs <code>ZonedDateTime</code>، <code>Duration</code> vs <code>Period</code>، <code>DateTimeFormatter</code>.</li>
+<li>چرا: جایگزین <code>SimpleDateFormat</code> در کد مدرن.</li>
+</ul>
+<p><strong>۷. Map API جدید ⭐⭐⭐</strong></p>
+<ul>
+<li><code>computeIfAbsent</code>، <code>merge</code>، <code>getOrDefault</code>.</li>
+<li>سؤالات رایج: تفاوت <code>putIfAbsent</code> و <code>computeIfAbsent</code>.</li>
+<li>چرا: در کد واقعی بسیار کاربردی.</li>
+</ul>
+<p><strong>۸. Method References ⭐⭐⭐</strong></p>
+<ul>
+<li>شکل کوتاه Lambda.</li>
+<li>چهار نوع آن را باید بدانید.</li>
+</ul>
+<p><strong>۹. Parallel Stream ⭐⭐⭐</strong></p>
+<ul>
+<li>چه زمانی استفاده کنیم و چه زمانی نه.</li>
+<li>سؤالات رایج: مشکلات و محدودیت‌ها.</li>
+</ul>
+<p><strong>۱۰. Repeating/Type Annotations، Nashorn ⭐</strong></p>
+<ul>
+<li>کم‌اهمیت‌تر برای مصاحبه‌های معمول.</li>
+</ul>
+<p><strong>توصیه نهایی برای مصاحبه:</strong></p>
+<ul>
+<li><strong>عمیق:</strong> Lambda، Stream، Optional، CompletableFuture.</li>
+<li><strong>متوسط:</strong> Default Method، Date/Time، Map API.</li>
+<li><strong>سطحی:</strong> Repeating Annotations، Nashorn.</li>
+<li><strong>مهم‌تر از حفظ کردن:</strong> درک <strong>چرا</strong> و <strong>کی</strong> از هر ویژگی استفاده کنیم.</li>
+</ul>
+</details>
+<hr />
+<h2>جدول جمع‌بندی نکات کلیدی مصاحبه</h2>
+<table>
+<thead>
+<tr>
+<th>موضوع</th>
+<th>نکته کلیدی</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>map()</code> vs <code>flatMap()</code></td>
+<td>map = 1 به 1، flatMap = 1 به N + مسطح‌سازی</td>
+</tr>
+<tr>
+<td><code>orElse()</code> vs <code>orElseGet()</code></td>
+<td>orElse = Eager، orElseGet = Lazy</td>
+</tr>
+<tr>
+<td><code>thenApply()</code> vs <code>thenCompose()</code></td>
+<td>thenApply = تبدیل، thenCompose = flatMap Async</td>
+</tr>
+<tr>
+<td><code>thenCombine()</code></td>
+<td>ترکیب دو Future مستقل</td>
+</tr>
+<tr>
+<td>Lazy Evaluation</td>
+<td>Stream تا Terminal Operation اجرا نمی‌شود</td>
+</tr>
+<tr>
+<td>Intermediate vs Terminal</td>
+<td>Intermediate = Stream برمی‌گرداند، Terminal = نتیجه</td>
+</tr>
+<tr>
+<td>Parallel Stream</td>
+<td>برای داده‌های کم مضر است، برای سنگین مفید</td>
+</tr>
+<tr>
+<td>Functional Interface</td>
+<td>دقیقاً یک متد abstract</td>
+</tr>
+<tr>
+<td>Default Method Conflicts</td>
+<td>کلاس باید حل کند: <code>A.super.method()</code></td>
+</tr>
+<tr>
+<td><code>Duration</code> vs <code>Period</code></td>
+<td>Duration = زمان، Period = تاریخ</td>
+</tr>
+<tr>
+<td><code>computeIfAbsent()</code> vs <code>putIfAbsent()</code></td>
+<td>compute = Lazy، put = Eager</td>
+</tr>
+<tr>
+<td><code>Future</code> vs <code>CompletableFuture</code></td>
+<td>CF = زنجیره‌سازی + ترکیب + callback</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2>پایان آزمون</h2>
+<p><strong>تعداد سؤال‌ها: ۹۰</strong></p>
+<p>پیشنهاد می‌شود آزمون را در چند نوبت انجام دهید:</p>
+<ul>
+<li>نوبت اول: سؤالات ۱ تا ۱۴ — Lambda و Functional Interface</li>
+<li>نوبت دوم: سؤالات ۱۵ تا ۳۴ — Stream API</li>
+<li>نوبت سوم: سؤالات ۳۵ تا ۵۲ — Optional و Date/Time</li>
+<li>نوبت چهارم: سؤالات ۵۳ تا ۷۶ — Concurrency، Default Methods، Map API و سایر ویژگی‌ها</li>
+<li>نوبت پنجم: سؤالات ۷۷ تا ۹۰ — سناریوهای مصاحبه</li>
+</ul>
+<p>برای آمادگی مصاحبه، سعی کنید قبل از باز کردن پاسخ، جواب هر سؤال را با صدای بلند و همراه با مثال توضیح دهید.</p>
+<p>موفق باشید! 🚀</p>
 <!-- mdindex-back-start -->
 <p><a href="index.md">⬅ بازگشت به فهرست</a></p>
 <!-- mdindex-back-end -->
+</div>
 <!-- SOURCE: 1.s7.1.md -->
 <h1>File: 1.s7.1.md</h1>
 <h1>Location: pragraming\web\react</h1>
