@@ -5,7 +5,7 @@
 ## 📁 زیرپوشه‌ها
 
 - [interView](interView/index.md)
-- [just monogodb](just%20monogodb/index.md)
+- [justـmonogodb](justـmonogodb/index.md)
 
 ## 📄 فایل‌ها
 
