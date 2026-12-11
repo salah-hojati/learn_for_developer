@@ -65,10 +65,10 @@ public class MarkdownMergerStepSeq {
 
         for (var i = Math.max(1,x); i <= y; i++) {
             String p=props.getProperty(SequenceIndex.valueAt(i) + "");
-            if(p==null) {
+            if(p!=null) {
                 System.out.println("null path for step="+step);
             }else {
-                throw new FileNotFoundException("there is no md file for method getStep0 in step :"+step);
+                throw new FileNotFoundException("there is no md file for method getStep0 in step :"+step+ "  index="+(SequenceIndex.valueAt(i)));
             }
             step0.add(p);
         }
@@ -87,10 +87,10 @@ public class MarkdownMergerStepSeq {
 
         for (var i =Math.max(x,1) ; i <= y; i++) {
             String p=props.getProperty(SequenceIndex.valueAt(i)+10000 + "");
-            if(p==null) {
+            if(p!=null) {
                 System.out.println("null path for step="+step);
             }else {
-                throw new FileNotFoundException("there is no md file for method getStep10000 in step :"+step);
+                throw new FileNotFoundException("there is no md file for method getStep10000 in step :"+step+"  index="+(SequenceIndex.valueAt(i)+10000));
             }
             step0.add(p);
         }
@@ -109,10 +109,10 @@ public class MarkdownMergerStepSeq {
         ArrayList<String> step0 = new ArrayList<>();
         for (var i = x; i <= y; i++) {
           String p=  props.getProperty(SequenceIndex.valueAt(i)+10 + "");
-          if(p==null) {
+          if(p!=null) {
               System.out.println("null path for step="+step);
           }else {
-              throw new FileNotFoundException("there is no md file for method getStep10 in step :"+step);
+              throw new FileNotFoundException("there is no md file for method getStep10 in step :"+step+"  index="+(SequenceIndex.valueAt(i)+10));
           }
             step0.add(p);
         }

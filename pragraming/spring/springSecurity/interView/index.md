@@ -35,14 +35,14 @@
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
-[در **Apache Kafka**، تفاوت **at-least-once** و **exactly-once** در نحوه برخورد با خطاها، ارسال مجدد](5.md)
+[در **Apache Kafka**، تفاوت **at-least-once** و **exactly-once** در نحوه برخورد با خطاها، ارسال مجدد](5.r10005.md)
 
 </div>
 
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
-[در **Kafka Streams**، تفاوت اصلی **KStream** و **KTable** به مدل ذهنی و نحوه تفسیر رکوردها (کلید و م](6.md)
+[در **Kafka Streams**، تفاوت اصلی **KStream** و **KTable** به مدل ذهنی و نحوه تفسیر رکوردها (کلید و م](6.r10006.md)
 
 </div>
 

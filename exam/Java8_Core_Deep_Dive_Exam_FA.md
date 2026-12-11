@@ -1904,3 +1904,7 @@ boolean hasNonEmpty = words.stream()
 
 برای آمادگی مصاحبه، سعی کنید قبل از باز کردن پاسخ، جواب هر سؤال را با صدای بلند و همراه با مثال توضیح دهید.
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

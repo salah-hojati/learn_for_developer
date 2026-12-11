@@ -35,21 +35,21 @@
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
-[برای افزودن یک `Filter` سفارشی در Spring Boot و کنترل ترتیب آن، سه روش اصلی وجود دارد.](13.md)
+[برای افزودن یک `Filter` سفارشی در Spring Boot و کنترل ترتیب آن، سه روش اصلی وجود دارد.](13.r18.md)
 
 </div>
 
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
-[تفاوت اصلی این دو در یک جمله خلاصه می‌شود: **`@RestControllerAdvice` یک Annotation میان‌بر (Syntacti](14.md)
+[تفاوت اصلی این دو در یک جمله خلاصه می‌شود: **`@RestControllerAdvice` یک Annotation میان‌بر (Syntacti](14.r19.md)
 
 </div>
 
 
  <div dir="rtl" style="text-align: right; font-family: 'B Nazanin', Tahoma, sans-serif;">
 
-[برای استفاده از `ProblemDetail` در Spring Boot (نسخه ۳ به بالا)، دو رویکرد اصلی وجود دارد: **فعال‌سا](15.md)
+[برای استفاده از `ProblemDetail` در Spring Boot (نسخه ۳ به بالا)، دو رویکرد اصلی وجود دارد: **فعال‌سا](15.r20.md)
 
 </div>
 
