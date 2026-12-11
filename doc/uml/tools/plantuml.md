@@ -59,3 +59,7 @@ A common issue is the plugin failing to locate Graphviz, even after installation
 You can maintain consistent styling across your diagrams by defining colors in a separate `.puml` file and including it in your main diagram files. For example, create a `Style.puml` and use `!include Style.puml` in other files.
 
 This setup will allow you to create and edit PlantUML diagrams directly within IntelliJ IDEA on your Ubuntu system. If you run into any specific errors during the process, feel free to ask.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

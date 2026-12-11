@@ -415,3 +415,7 @@ Suggestions, improvements, and contributions are welcome! Please read the [Contr
 **Happy Learning & Happy Coding!** ☕💻
 
 *Learn Java step by step. Practice consistently. Build something amazing.*
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

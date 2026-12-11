@@ -307,3 +307,7 @@ public class Config {
 
 اگر سؤال دیگری درباره جزئیات خاصی از این انوتیشن (مثلاً نحوه تست کردن آن یا ادغام با Spring Cloud Config) دارید، بپرسید تا بیشتر توضیح دهم.
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

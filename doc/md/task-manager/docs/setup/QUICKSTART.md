@@ -27,3 +27,7 @@ date: 2026-10-22
 
 ```bash
 git clone https://github.com/example/task-manager.git
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

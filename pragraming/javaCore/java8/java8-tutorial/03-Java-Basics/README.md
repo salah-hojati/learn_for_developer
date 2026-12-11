@@ -3239,3 +3239,6 @@ Topics we will cover:
 
 **Happy Learning, Keep Practicing, and Keep Coding!**
 
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

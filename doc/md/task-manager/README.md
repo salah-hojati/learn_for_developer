@@ -32,3 +32,7 @@ git clone https://github.com/example/task-manager.git
 cd task-manager
 npm install
 npm run dev
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

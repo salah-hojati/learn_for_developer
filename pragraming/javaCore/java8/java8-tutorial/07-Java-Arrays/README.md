@@ -2200,3 +2200,7 @@ Topics to explore:
 13. Practice Exercises.
 
 **Learning Tip:** Arrays are one of the most frequently tested topics in coding interviews. Practice searching, sorting, reversing, rotating, and finding elements without relying entirely on built-in methods. Understanding the logic will prepare you for more advanced data structures and algorithms.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -154,3 +154,7 @@ Once you are comfortable with the steps above, you can explore these advanced to
 *   **Advanced Widgets**: Master `Table`, `Tree`, and `StyledText` for complex data display.
 
 **Recommended Resource:** For a much deeper dive with many more examples, bookmark the **Vogella SWT Tutorial**. It is the most comprehensive and up-to-date free resource for learning SWT.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

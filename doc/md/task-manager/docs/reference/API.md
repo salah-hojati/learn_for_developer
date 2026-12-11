@@ -64,3 +64,7 @@ Content-Type: application/json
 
 
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

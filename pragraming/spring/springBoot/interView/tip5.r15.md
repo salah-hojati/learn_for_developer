@@ -245,3 +245,7 @@ SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
 مستندات رسمی: [Spring Boot Actuator — Endpoints & Security](https://docs.spring.io/spring-boot/reference/actuator/endpoints.html?utm_source=chatgpt.com)
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

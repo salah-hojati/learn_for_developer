@@ -59,3 +59,7 @@ Suggestions, improvements, and additional practice problems are welcome.
 If you find these programs helpful, consider giving this repository a ⭐ Star.
 
 **Happy Coding!** ☕
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

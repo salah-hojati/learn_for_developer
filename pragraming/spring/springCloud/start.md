@@ -80,3 +80,7 @@ After learning the core components, you need to connect them through a complete 
 4. **Understand the ideas behind each component**: When learning each component, think more about what specific problem it solves in microservice architecture—for example, how services find each other, how configuration is managed centrally, and how failures are isolated. This is more important than memorizing configuration items.
 
 This roadmap provides a clear framework. You can learn in phases at your own pace. If you get stuck on a specific component, we can discuss it in more depth.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -110,3 +110,7 @@ Below are two Q&A sets per lesson: a **quick recall** question and a **deeper/sc
 ---
 
 Would you like me to generate **flashcards** (one-line Q/A format for quick drilling), a **quiz with multiple-choice answers**, or a **coding exercise** based on these lessons?
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

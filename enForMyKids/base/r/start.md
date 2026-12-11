@@ -70,3 +70,7 @@ sink, tap, kettle, stove, blanket, pillow, elbow, ankle, lawn, fence, bucket, la
 **بخش D: ۵ جملهٔ ساده دربارهٔ کار روزانه‌ات به انگلیسی بنویس.**
 
 جواب‌ها را بفرست. بعد از آن، اولین درس واقعی را با هم شروع می‌کنیم: ۱۰ کلمهٔ روزمره + ۵ قاعدهٔ املا + ۵ تمرین گرامر.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

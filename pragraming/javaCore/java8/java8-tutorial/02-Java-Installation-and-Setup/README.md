@@ -428,3 +428,7 @@ Try answering these questions to test your understanding.
 In the next tutorial, we will learn how to write Java statements, declare variables, understand primitive and non-primitive data types, and perform operations using Java operators.
 
 **Keep Learning, Keep Practicing, and Keep Coding!**
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

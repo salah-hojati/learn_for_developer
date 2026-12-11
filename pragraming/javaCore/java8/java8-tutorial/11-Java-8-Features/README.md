@@ -2570,3 +2570,7 @@ Topics covered in the next chapter:
 18. Interview Questions and Practice Exercises.
 
 **Keep learning, keep coding, and build strong Java fundamentals one chapter at a time.**
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

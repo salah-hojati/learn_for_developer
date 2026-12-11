@@ -187,3 +187,7 @@ dot -V
 ```
 
 Once these are green, `README.md` in IntelliJ will show a live diagram from the ```` ```plantuml ```` block, and the same `.puml` files remain reusable from any other tool.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

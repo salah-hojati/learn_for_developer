@@ -61,3 +61,7 @@ java MergeSort
 38. [Maximum Row and Column Sum](38-MaxRowAndColumnSum.java)
 39. [Rotate Matrix](39-RotateMatrix.java)
 40. [Student Marks Management](40-StudentMarksManagement.java)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

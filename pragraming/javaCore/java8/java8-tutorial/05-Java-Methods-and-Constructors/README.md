@@ -1605,3 +1605,7 @@ Topics to explore:
 9. OOP interview questions and practice exercises.
 
 Keep practicing each concept by writing your own programs. Understanding how and why the code works is more important than memorizing syntax.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -37,3 +37,7 @@
 5. هفته‌ای یک Mock Interview.
 
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

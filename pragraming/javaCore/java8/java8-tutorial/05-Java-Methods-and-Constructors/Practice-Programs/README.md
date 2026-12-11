@@ -43,3 +43,7 @@ java Welcome
 | 28 | [28-GCD.java](28-GCD.java) | Recursive greatest common divisor |
 | 29 | [29-PalindromeString.java](29-PalindromeString.java) | Recursive palindrome check |
 | 30 | [30-BankingMenu.java](30-BankingMenu.java) | Menu-driven banking application |
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -164,3 +164,7 @@ Here are some high-quality resources to guide your learning journey.
 Start with **Java fundamentals**, set up a **Maven project**, and write your **first script**. Then, deeply learn **locators** and **explicit waits**. Finally, structure your growing test suite using **TestNG and the Page Object Model**. Consistent practice is the key to mastering Selenium.
 
 If you get stuck on a specific concept or error, feel free to ask. Happy testing
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

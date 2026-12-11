@@ -80,3 +80,7 @@
 
 جواب‌ها را بفرست. بعد می‌رویم سراغ ۵ کلمهٔ روزمرهٔ بعدی:  
 `kettle, tap, blanket, pillow, elbow`
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

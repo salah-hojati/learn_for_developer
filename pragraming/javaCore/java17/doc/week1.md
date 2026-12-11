@@ -401,3 +401,7 @@ public void moveZeroes(int[] nums) {
 کدام را اول شروع کنیم؟
 
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

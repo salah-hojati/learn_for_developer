@@ -1777,3 +1777,7 @@ Topics to explore:
 22. Practice Exercises.
 
 **Learning Tip:** Exception handling is not just about preventing program crashes. Learn to identify the cause of an exception, choose the correct exception type, and handle it at the appropriate level of your application.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -111,3 +111,7 @@ in summer i use sheet instead of blanket
     - spoon / spon
 
 جواب‌ها را بفرست. اگر کلمه‌ای را نمی‌دانستی، بنویس «نمی‌دانم». بعد می‌رویم سراغ ۵ کلمهٔ بعدی.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

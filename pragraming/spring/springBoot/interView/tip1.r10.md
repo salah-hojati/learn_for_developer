@@ -67,3 +67,7 @@ public class MyAutoConfiguration {
 
 اگر هر دو کلاس از جنس Auto-Configuration بودند یا ترتیب پردازش به‌دلیل `@Import` یا تنظیمات صریح `@AutoConfigureBefore/After` تغییر می‌کرد، ممکن بود نتیجه متفاوت شود. در آن حالت ممکن بود هر دو Bean ثبت شوند و در تزریق بر اساس نوع، خطای `NoUniqueBeanDefinitionException` رخ دهد. اما در حالت عادی که `AppConfig` یک Configuration کاربر است و `MyAutoConfiguration` یک Auto-Configuration واقعی است، پاسخ همان **یک Bean** است.
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

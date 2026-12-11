@@ -524,3 +524,7 @@ In the next tutorial, we will learn:
 - How to write and execute your first Java program.
 
 **Keep Learning, Keep Practicing, and Keep Coding!** ☕
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

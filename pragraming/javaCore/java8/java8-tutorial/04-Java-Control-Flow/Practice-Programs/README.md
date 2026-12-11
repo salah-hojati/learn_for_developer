@@ -42,3 +42,7 @@ java EvenOdd
 21. [ATM Menu](21-ATMMenu.java)
 
 Use these programs to practice `if`, `switch`, `for`, `while`, `do-while`, `break`, and `continue`.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

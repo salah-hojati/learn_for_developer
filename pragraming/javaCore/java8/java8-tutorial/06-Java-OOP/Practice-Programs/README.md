@@ -43,3 +43,7 @@ java Student
 | 28 | [28-Relationships.java](28-Relationships.java) | Association, aggregation, composition |
 | 29 | [29-ShapeManagement.java](29-ShapeManagement.java) | Polymorphic shape area system |
 | 30 | [30-StudentManagement.java](30-StudentManagement.java) | Complete student management system |
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

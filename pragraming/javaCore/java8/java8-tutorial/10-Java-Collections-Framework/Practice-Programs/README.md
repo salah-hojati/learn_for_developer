@@ -48,3 +48,7 @@ java ArrayListStudentNames
 28. [Browser History Using Deque](28-BrowserHistoryDeque.java)
 29. [LRU Cache Using LinkedHashMap](29-LruCache.java)
 30. [HashMap Custom Key](30-HashMapCustomKey.java)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

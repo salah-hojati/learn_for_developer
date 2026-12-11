@@ -483,3 +483,7 @@ Markdown is a **tool**, not a goal. The best document is the one that takes the 
 🎓 **Congratulations!** If you have made it this far, you can now write professional Markdown documents.
 
 If you want, I can give you a **ready-made template** that you just fill in — just say the word and I’ll create it for you.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

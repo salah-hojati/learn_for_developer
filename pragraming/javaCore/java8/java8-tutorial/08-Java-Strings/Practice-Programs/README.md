@@ -64,3 +64,7 @@ java LongestSubstringWithoutRepeating
 43. [Password Validation](43-PasswordValidation.java)
 44. [Word Frequency Counter](44-WordFrequencyCounter.java)
 45. [Simple Text Processor](45-SimpleTextProcessor.java)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

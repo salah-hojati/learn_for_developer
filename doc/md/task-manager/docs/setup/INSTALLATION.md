@@ -18,3 +18,7 @@ title: "راهنمای نصب تفصیلی"
 git clone https://github.com/example/task-manager.git
 cd task-manager
 npm install
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

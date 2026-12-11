@@ -69,3 +69,7 @@ As you go through the tutorials, pay special attention to these core areas:
 A great way to begin is to generate a project on `start.vaadin.com` and follow the official tutorial step-by-step. As you build, refer to the practical examples and best-practice guides to deepen your understanding.
 
 I hope this roadmap gives you a clear path forward. Best of luck with your learning!
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

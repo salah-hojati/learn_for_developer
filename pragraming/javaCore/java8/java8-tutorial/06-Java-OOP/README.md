@@ -1981,3 +1981,7 @@ Topics to explore:
 10. Practice Exercises.
 
 **Learning Tip:** Don't just memorize the four pillars of OOP. Try to identify where each principle is used in real applications such as banking systems, shopping apps, employee management systems, and payment gateways.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

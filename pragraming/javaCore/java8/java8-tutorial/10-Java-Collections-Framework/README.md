@@ -2073,3 +2073,7 @@ In the next chapter, we will explore:
 13. Interview questions and practice exercises.
 
 **Keep practicing every concept by writing and executing the programs yourself. Understanding when and why to choose a particular collection is just as important as knowing its methods.**
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

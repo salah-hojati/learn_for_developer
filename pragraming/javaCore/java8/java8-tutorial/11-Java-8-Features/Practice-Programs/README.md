@@ -58,3 +58,7 @@ java HelloJava8Lambda
 38. [Duration Between Times](38-DurationBetweenTimes.java)
 39. [Sequential and Parallel Streams](39-SequentialParallelStreams.java)
 40. [Student Management System](40-StudentManagementSystem.java)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

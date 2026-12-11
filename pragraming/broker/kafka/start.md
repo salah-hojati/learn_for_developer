@@ -89,3 +89,7 @@ public NewTopic myTopic() {
 
 ---
 **One small note:** If you later switch from `String` to JSON objects, you'll need to configure `JsonSerializer` and `JsonDeserializer` in your properties or via a custom `ProducerFactory`/`ConsumerFactory` .
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

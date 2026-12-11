@@ -79,3 +79,7 @@
 * @since   1.8
   */
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

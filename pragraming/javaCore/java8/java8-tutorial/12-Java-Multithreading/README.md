@@ -2205,3 +2205,7 @@ Topics:
 17. Interview Questions and Practice Exercises.
 
 **Final Note:** Multithreading is not just about creating multiple threads. The real skill is coordinating them safely, preventing data corruption, and managing shared resources efficiently. Practice synchronization, deadlocks, and ExecutorService carefully because these concepts are widely used in real-world Java applications.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

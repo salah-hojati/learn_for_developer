@@ -68,3 +68,7 @@ public class PaymentService {
 اگر `processPayment()` اصلاً `@Transactional` نداشت، باز هم `savePayment()` به‌خاطر نادیده گرفته شدن انوتیشن، **تراکنش جدیدی شروع نمی‌کرد** و ممکن بود بدون تراکنش (یا با تراکنش ضمنیِ خودکار) اجرا شود؛ اما در سناریوی شما که متد بیرونی تراکنش‌دار است، `Payment` قطعاً Rollback می‌شود.
 
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

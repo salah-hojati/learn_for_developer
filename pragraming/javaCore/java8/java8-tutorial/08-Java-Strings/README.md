@@ -2310,3 +2310,7 @@ Topics to explore:
 16. Practice Exercises.
 
 **Learning Tip:** String questions are extremely common in Java coding interviews. Practice reversing Strings, checking palindromes, finding duplicate characters, anagrams, and character frequencies. Also understand why Strings are immutable and when to use StringBuilder instead of String.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

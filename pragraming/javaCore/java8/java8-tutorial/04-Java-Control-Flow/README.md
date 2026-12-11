@@ -3394,3 +3394,7 @@ Topics we will cover:
 **Remember:** Don't just memorize syntax. Understand why a particular statement is used, write the code yourself, and experiment with different inputs.
 
 **Happy Learning, Keep Practicing, and Keep Coding!**
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

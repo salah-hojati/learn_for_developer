@@ -67,3 +67,7 @@ You have many excellent, free resources to guide you along this path.
     - **Coursera's "Learn Spring Boot in 100 Steps"**: A structured video course for beginners.
 
 The journey is very structured. The key is to start with the prerequisites, build your first simple app, and then gradually add layers of complexity (REST, Database, Security) through hands-on projects. Good luck
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

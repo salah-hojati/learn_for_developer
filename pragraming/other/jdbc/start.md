@@ -296,3 +296,7 @@ Want me to go deeper on any specific area? For example:
 - **JDBC + transactions + isolation levels**
 - **Batch processing / performance tuning**
 - **Using JDBC with a specific database** (MySQL/PostgreSQL/Oracle)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->
