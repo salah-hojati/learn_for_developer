@@ -30,71 +30,26 @@ public class MarkdownMergerStepSeq {
             String htmlName = args[0];
             int x = Integer.parseInt(htmlName.split("-")[0]);
             int y = Integer.parseInt(htmlName.split("-")[1]);
-//            if(x>16){
-//                MarkdownMergerStepSeqS1.main(new String[]{(x-16)+"-"+(y-16)});
-//            }
-//            if(x>17){
-//                MarkdownMergerStepSeqS2.main(new String[]{(x-17)+"-"+(y-17)});
-//            }
-//            if(x>18){
-//                MarkdownMergerStepSeqS3.main(new String[]{(x-18)+"-"+(y-18)});
-//            }
-//            if(x>20){
-//                MarkdownMergerStepSeqS4.main(new String[]{(x-20)+"-"+(y-20)});
-//            }
-//
-//            if(x>21){
-//                MarkdownMergerStepSeqS5.main(new String[]{(x-21)+"-"+(y-21)});
-//            }
-//            if(x>22){
-//                MarkdownMergerStepSeqS6.main(new String[]{(x-22)+"-"+(y-22)});
-//            }
+
             ArrayList<String> step0 = getStep0(x, y);
-            if(x>26){
-            step0.addAll(getStep0(x-26,y-26))   ;
-            }
+
             generateHtml(htmlName, step0);
         } catch (Exception e) {
             System.err.println("خطایی رخ داد: " + e.getMessage());
         }
     }
 
-    private static ArrayList<String> getStep0(int x, int y) throws IOException {
+    private static ArrayList<String>    getStep0(int x, int y) throws IOException {
         ArrayList<String> step0 = getStep0(x, y,"step.properties");
-        if(x> 28) {
-             step0.addAll( getStep10000(x - 28  , y - 28 , "step.properties"));
+       step0.addAll( getStep10000(x   , y  , "step.properties"));
+        step0.addAll( getStep10000(x   , y  , "step4.properties"));
+        step0.addAll( getStep10000(x   , y  , "step8.properties"));
+        step0.addAll( getStep10000(x   , y  , "10.properties"));
+        for (int i = 1; i <11 ; i++) {
+            step0.addAll(getStep0(x , y ,"step" + i+".properties"));
         }
-        if(x >16){
-            step0.addAll(getStep0(x -16, y -16,"step1.properties"));
-        }
-        if(x >17){
-            step0.addAll(getStep0(x -17, y -17,"step2.properties"));
-        }
-        if(x >18){
-            step0.addAll(getStep0(x -18, y -18,"step3.properties"));
-        }
-        if(x >20){
-            step0.addAll(getStep0(x -20, y -20,"step4.properties"));
-        }
-        if(x> 30) {
-            step0.addAll( getStep10000(x - 30  , y - 30 , "step4.properties"));
-        }
-        if(x >21){
-            step0.addAll(getStep0(x -21, y -21,"step5.properties"));
 
-        }
-        if(x >22){
-            step0.addAll(getStep0(x -22, y -22,"step6.properties"));
-        }
-        if(x >23){
-            step0.addAll(getStep0(x -23, y -23,"step7.properties"));
-        }
-        if(x >25){
-            step0.addAll(getStep0(x -25, y -25,"step8.properties"));
-        }
-        if(x >27){
-            step0.addAll(getStep0(x -27, y -27,"step9.properties"));
-        }
+
 
         return step0;
     }
