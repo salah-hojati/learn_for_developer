@@ -43,6 +43,7 @@ public class MarkdownMergerStepSeq {
         ArrayList<String> step0 = getStep0(x, y,"step.properties");
         step0.addAll( getStep10(x   , y  , "step.properties"));
         step0.addAll( getStep10000(x   , y  , "step.properties"));
+        step0.addAll( getStep10000(x   , y  , "step3.properties"));
         step0.addAll( getStep10000(x   , y  , "step4.properties"));
         step0.addAll( getStep10000(x   , y  , "step8.properties"));
         step0.addAll( getStep10000(x   , y  , "step10.properties"));
