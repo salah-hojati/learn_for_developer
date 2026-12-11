@@ -46,3 +46,7 @@ You’re learning operators like `find`, `$gt`, `$lookup` — database operation
 - Day 6–7: Start MongoDB University M001 and learn basic query operators.
 
 Start with **Atlas + Compass + MongoDB University M001**. That combination is the most direct, gives fast feedback, and requires no programming language.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

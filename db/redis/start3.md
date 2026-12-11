@@ -145,3 +145,7 @@ The `version` field in Compose is now **obsolete** in Docker Compose v2 (it's ig
 - [ ] Run a simple Spring Boot `StringRedisTemplate` test
 
 Once you've confirmed the connection from IntelliJ, the Spring Boot side is trivial. Want me to give you a minimal Spring Boot example (a REST controller that does `SET`/`GET`) to validate the full path end-to-end?
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

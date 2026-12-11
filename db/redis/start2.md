@@ -93,3 +93,7 @@ With your environment now set up for remote development, you can follow a struct
 - **Consider a `docker-compose.yml`:** Even though Redis is on a separate machine, using Docker Compose on the Linux host to manage Redis (and potentially other services) makes it easier to configure and restart.
 
 If you run into connection issues, the most common culprits are the firewall on the Linux machine or using `localhost` in your Spring Boot configuration. Double-check both.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

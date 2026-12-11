@@ -44,3 +44,7 @@ This is where you'll integrate Redis into real-world Spring Boot applications. *
 *   **Leverage Community Resources**: The **toBeBetterJavaer** GitHub repository lists some highly-regarded community courses, including a popular one from "黑马程序员" (Heima) that covers practical scenarios like flash sales and distributed locks.
 
 I hope this roadmap helps you get started. Would you like me to go into more detail on any of these specific stages or resources?
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -67,3 +67,7 @@ While not mandatory, certifications can validate your skills for employers.
 - **Use Official Documentation**: The **Oracle Database documentation** is the ultimate source of truth. Learn to search it effectively as you progress.
 
 This roadmap provides a clear path. The key is to start with the fundamentals, set up your environment, and then progressively build your skills through consistent, hands-on practice.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->
