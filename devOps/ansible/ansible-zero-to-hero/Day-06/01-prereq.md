@@ -26,7 +26,6 @@ openssl rand -base64 2048 > vault.pass
 ansible-vault create group_vars/all/pass.yml --vault-password-file vault.pass
 ```
 
-
-
-
-
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

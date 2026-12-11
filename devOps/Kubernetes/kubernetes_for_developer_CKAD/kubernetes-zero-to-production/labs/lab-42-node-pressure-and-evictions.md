@@ -312,3 +312,7 @@ After completing this lab:
 - Return to the [Lesson 42 file](../docs/13-troubleshooting/lesson-42-node-pressure-and-evictions.md) to review the concepts
 - Try the Mini Project: deploy a Guaranteed QoS Pod alongside the hog and confirm it survives while the BestEffort Pod is evicted first
 - Proceed to the next lesson to learn about troubleshooting networking and cluster-level issues
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

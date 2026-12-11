@@ -571,3 +571,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Lesson 43 (tentatively) continues with production concerns; the next lessons explore how charts are adopted and managed at scale via GitOps.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

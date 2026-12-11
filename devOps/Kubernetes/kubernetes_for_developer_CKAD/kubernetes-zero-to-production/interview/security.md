@@ -142,3 +142,7 @@ A: The namespace label enforces the tier, so Pod spec must satisfy the `restrict
 - [Lesson 23 - Locking Down the Container (Security Contexts)](../docs/07-security/lesson-23-locking-down-the-container-security-contexts.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

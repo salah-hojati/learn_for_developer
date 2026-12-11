@@ -237,3 +237,7 @@ After completing this lab:
 - Return to the [Lesson 37 file](../docs/12-production/lesson-37-cluster-upgrades-and-maintenance.md) to review cordon, drain, and PodDisruptionBudget concepts
 - Try the Mini Project: define a PodDisruptionBudget with `minAvailable: 3` and observe a drain holding at the PDB
 - Proceed to the next lesson to learn about high availability and multi-zone deployments
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

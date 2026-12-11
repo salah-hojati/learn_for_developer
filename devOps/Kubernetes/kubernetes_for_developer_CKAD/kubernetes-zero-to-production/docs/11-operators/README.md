@@ -35,3 +35,7 @@ After completing this module you will be able to:
 [Module 12 - Production](../12-production/README.md) - running Kubernetes in production.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

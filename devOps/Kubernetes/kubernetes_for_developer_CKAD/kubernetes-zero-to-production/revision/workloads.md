@@ -344,3 +344,7 @@ Field-by-field: `clusterIP: None` makes the Service **headless**, so DNS resolve
 - [Interview - Workloads](../interview/workloads.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

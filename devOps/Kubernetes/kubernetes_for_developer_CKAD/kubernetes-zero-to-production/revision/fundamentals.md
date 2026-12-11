@@ -345,3 +345,7 @@ How kubectl talks to the cluster:
 - [Interview - Fundamentals](../interview/fundamentals.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

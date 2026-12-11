@@ -65,3 +65,7 @@ A common and effective way to learn Ansible is through a structured roadmap, mov
 *   **Online Courses**: Platforms like Coursera, Pluralsight, and Educative offer structured video courses that cover Ansible from zero to production-ready.
 
 I hope this roadmap gives you a clear and confident path to learning Ansible for DevOps. Feel free to ask if you want to dive deeper into any specific area, such as writing your first playbook or understanding roles.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -33,3 +33,7 @@ After completing this module you will be able to:
 [Module 06 - Configuration](../06-configuration/README.md) - ConfigMaps, Secrets, and resource management.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

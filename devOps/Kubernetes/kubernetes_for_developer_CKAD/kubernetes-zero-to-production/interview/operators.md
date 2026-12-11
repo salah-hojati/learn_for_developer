@@ -187,3 +187,7 @@ The maturity model helps assess whether an operator design is senior-grade: Oper
 - [Interview - GitOps and Packaging](gitops.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

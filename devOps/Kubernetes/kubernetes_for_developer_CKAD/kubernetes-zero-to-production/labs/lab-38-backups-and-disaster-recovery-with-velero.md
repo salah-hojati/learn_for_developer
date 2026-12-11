@@ -524,3 +524,7 @@ After completing this lab:
 - Return to the [Lesson 38 file](../docs/12-production/lesson-38-backups-and-disaster-recovery-with-velero.md) to review the concepts
 - Try the Mini Project: Create a Velero `Schedule` that backs up the default namespace every 5 minutes, delete a ConfigMap by hand, and restore it from the latest scheduled backup
 - Proceed to the next lesson in Module 12 to learn about production hardening and security best practices
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

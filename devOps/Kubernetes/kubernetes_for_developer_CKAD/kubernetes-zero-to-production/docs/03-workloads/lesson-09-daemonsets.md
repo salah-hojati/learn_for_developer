@@ -560,3 +560,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand DaemonSets for node-level infrastructure, the next lesson covers Jobs and CronJobs, which run finite tasks to completion on a schedule.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

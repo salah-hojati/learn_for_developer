@@ -568,3 +568,7 @@ After completing this lab:
 - Return to the Lesson 17 concepts in [lesson-17-end-to-end-traffic-flow-and-the-502-bad-gateway.md](../docs/04-networking/lesson-17-end-to-end-traffic-flow-and-the-502-bad-gateway.md)
 - Try the Mini Project: Deploy two namespaces and use host-based Ingress rules to assert that 404 appears when a hostname is not defined
 - Proceed to [Lab 18 - Service Mesh](lab-18-service-mesh-istio-and-linkerd.md) to add mTLS and L7 observability on top of this traffic path
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

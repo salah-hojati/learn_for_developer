@@ -172,3 +172,7 @@ A: The StorageClass parameters or CSI driver version moved to an incompatible co
 - [Module 05 - Storage index](../docs/05-storage/README.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

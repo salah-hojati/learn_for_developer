@@ -235,3 +235,7 @@ kubectl create token app-sa -n dev   # request a service account token
 kubectl describe pod <name>          # check SecurityContext and SA
 kubectl get secrets
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

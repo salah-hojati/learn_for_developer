@@ -180,3 +180,7 @@ kubectl wait --for=condition=complete job/pi --timeout=60s
 kubectl delete pod <name> --grace-period=0 --force
 kubectl delete namespace <ns> --grace-period=0 --force
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

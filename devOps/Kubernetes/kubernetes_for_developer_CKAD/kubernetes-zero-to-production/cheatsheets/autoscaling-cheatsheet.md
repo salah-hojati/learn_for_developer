@@ -162,3 +162,7 @@ kubectl get deployment web -o wide   # watch DESIRED/CURRENT
 # audit node count
 kubectl get nodes
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

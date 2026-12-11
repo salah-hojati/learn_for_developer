@@ -35,3 +35,7 @@ All revision notes are complete. Review in minutes; each links back to the full 
 | [certifications.md](certifications.md) | Module 14 - CKA/CKAD/CKS and the capstone |
 
 [Back to Repository Home](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

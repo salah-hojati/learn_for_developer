@@ -583,3 +583,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand Helm, the next lesson covers Kustomize — the Kubernetes-native alternative to templating that uses overlays instead of logic.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

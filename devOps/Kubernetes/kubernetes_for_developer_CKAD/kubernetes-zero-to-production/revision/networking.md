@@ -470,3 +470,7 @@ Use `targetPort` by a **name** (`targetPort: http`) that maps to a named `contai
 - [Interview - Networking](../interview/networking.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

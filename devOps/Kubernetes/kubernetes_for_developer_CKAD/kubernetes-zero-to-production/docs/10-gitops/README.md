@@ -36,3 +36,7 @@ After completing this module you will be able to:
 [Module 11 - Operators](../11-operators/README.md) - extending Kubernetes with custom controllers.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

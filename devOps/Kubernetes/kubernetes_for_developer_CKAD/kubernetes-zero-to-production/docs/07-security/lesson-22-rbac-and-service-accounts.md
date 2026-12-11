@@ -599,3 +599,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand RBAC and ServiceAccounts, the next lesson covers Security Contexts and Pod Security Standards, which restrict what Pods can do at the container level (running as non-root, read-only filesystem, dropping capabilities).
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

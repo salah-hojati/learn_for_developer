@@ -382,3 +382,7 @@ Proceed to [Lesson 43](../docs/14-certifications/lesson-43-cka-exam-masterclass.
 ---
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

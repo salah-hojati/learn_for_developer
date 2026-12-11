@@ -514,3 +514,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 In the next lesson we continue with the Capacity Planning and Cost Optimization lesson: rightsizing requests and limits, node scaling, and FinOps practices to control Kubernetes spend.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

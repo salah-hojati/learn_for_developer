@@ -1648,3 +1648,7 @@ D. Scheduler
 
 **پایان درس ۱۷ – Pod Priority and Preemption**
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

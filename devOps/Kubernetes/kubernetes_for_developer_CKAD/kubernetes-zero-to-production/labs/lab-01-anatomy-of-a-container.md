@@ -131,3 +131,7 @@ Note: the exact `ps` columns vary by image. The key observation is the container
 ## Related
 
 - Lesson file: [lesson-01-anatomy-of-a-container.md](../docs/01-fundamentals/lesson-01-anatomy-of-a-container.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

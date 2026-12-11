@@ -186,3 +186,7 @@ Many teams use both: Helm to install the stack, Kustomize for small environment-
 - `helm template` renders without a cluster - always use it in CI.
 - Chart `version` bumps when the chart changes; `appVersion` when the app changes.
 - For secrets in Helm, use Sealed Secrets / external-secrets rather than plain values.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

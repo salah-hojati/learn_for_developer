@@ -156,3 +156,7 @@ The scheduler can only place a Pod on a node that has enough allocatable capacit
 ```bash
 kubectl describe node <node> | grep -A10 Allocated resources
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

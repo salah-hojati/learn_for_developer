@@ -151,3 +151,7 @@ COPY . /app
 
 **نکتهٔ multi-stage:** اگر فقط میخواهید از یک ایمیج چیزی بردارید، `COPY --from=image:tag /path /dest` بهترین گزینه است — سبکتر و شفافتر از `ADD` با URL.
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

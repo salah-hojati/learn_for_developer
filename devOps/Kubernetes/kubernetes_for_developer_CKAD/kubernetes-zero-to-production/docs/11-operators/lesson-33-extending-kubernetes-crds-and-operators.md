@@ -569,3 +569,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 In the next lesson, you continue the GitOps module and apply operators and CRDs to a deployment workflow, seeing how the Operator's control loop compares to GitOps reconcilers.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

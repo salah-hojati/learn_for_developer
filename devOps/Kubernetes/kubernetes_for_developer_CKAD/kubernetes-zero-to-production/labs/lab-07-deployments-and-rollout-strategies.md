@@ -163,3 +163,7 @@ Proceed to [Lesson 8 - StatefulSets](../docs/03-workloads/lesson-08-statefulsets
 ---
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

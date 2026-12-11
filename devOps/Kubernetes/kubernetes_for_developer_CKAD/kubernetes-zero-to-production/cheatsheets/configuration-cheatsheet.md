@@ -203,3 +203,7 @@ kubectl exec -it <pod> -- env | grep KEY
 kubectl describe resourcequota quota
 kubectl apply -f quota.yaml
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

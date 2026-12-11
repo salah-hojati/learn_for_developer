@@ -136,3 +136,7 @@ Proceed to [Lesson 20 - ConfigMaps and Secrets](../docs/06-configuration/lesson-
 ---
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

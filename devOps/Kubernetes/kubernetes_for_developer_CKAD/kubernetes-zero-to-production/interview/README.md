@@ -38,3 +38,7 @@ All interview guides are complete. Each file groups questions by difficulty (beg
 | [capstone.md](capstone.md) | Module 14 - CKA, STAR method, career strategy |
 
 [Back to Repository Home](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

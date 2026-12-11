@@ -189,3 +189,7 @@ kubectl argo rollouts get rollout web
 kubectl get replicasets -l app=web
 kubectl get analysisruns -n <ns>
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

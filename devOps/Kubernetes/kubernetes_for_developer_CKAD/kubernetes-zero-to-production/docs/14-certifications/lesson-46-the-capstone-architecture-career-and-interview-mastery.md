@@ -529,3 +529,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 Congratulations. You have reached the end of the course. You started by learning what a Linux namespace is, and you ended by designing a multi-cluster, GitOps-driven, auto-scaling, self-healing, zero-trust platform with progressive delivery and centralized observability. You are no longer someone who only "uses Kubernetes." You understand how it works under the hood, how to break it, and how to fix it under pressure.
 
 Keep building the portfolio, schedule your CKA, and go earn the role. This repository is now your reference, your interview guide, and your proof of skill.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

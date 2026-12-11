@@ -620,3 +620,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand resource management and the OOMKiller, the next lessons cover security topics: RBAC, ServiceAccounts, and Pod Security Standards.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

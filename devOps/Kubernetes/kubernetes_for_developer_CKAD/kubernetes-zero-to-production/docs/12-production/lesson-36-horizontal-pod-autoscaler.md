@@ -577,3 +577,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how to automatically scale Pods based on traffic, the next lesson covers High Availability and Multi-Zone Deployments — how to protect your application from entire datacenter outages.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

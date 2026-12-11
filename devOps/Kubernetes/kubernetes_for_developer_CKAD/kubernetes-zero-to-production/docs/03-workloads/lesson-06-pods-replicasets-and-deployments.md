@@ -690,3 +690,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand Pods, ReplicaSets, and Deployments, the next lesson dives deeper into ReplicaSets and how they interact with the control plane. You will also learn about ReplicaSet garbage collection and orphaned Pod handling.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

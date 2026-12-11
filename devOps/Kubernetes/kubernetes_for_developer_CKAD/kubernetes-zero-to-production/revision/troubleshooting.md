@@ -315,3 +315,7 @@ With this in place developers run the debug funnel themselves and only escalate 
 - [Interview - Troubleshooting](../interview/troubleshooting.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

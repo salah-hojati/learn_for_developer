@@ -242,3 +242,7 @@ Check with `kubectl api-resources --namespaced=true|false`.
     line2
   ```
 - `null`, `~`, empty are treated as null. In Kubernetes maps this often removes a field on `kubectl apply`.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

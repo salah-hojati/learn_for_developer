@@ -34,3 +34,7 @@ After completing this module you will be able to:
 [Module 07 - Security](../07-security/README.md) - securing authentication, authorization, and workloads.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

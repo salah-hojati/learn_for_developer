@@ -88,3 +88,7 @@ See [lesson-template.md](_templates/lesson-template.md) for the full structure.
 - `Complete` - finished and verified
 
 [Back to top](#documentation-hub)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

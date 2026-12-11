@@ -251,3 +251,7 @@ The repository targets modern, current K8s releases and covers the terms every o
 ## License
 
 This repository is licensed under [Apache License 2.0](LICENSE). See [LICENSE](LICENSE) for details.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

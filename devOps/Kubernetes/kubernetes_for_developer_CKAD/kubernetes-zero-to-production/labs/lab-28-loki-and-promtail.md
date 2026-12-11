@@ -96,3 +96,7 @@ kubectl delete namespace loki
 ## Summary
 
 You stood up a full Loki + Promtail + Grafana logging stack, verified Promtail shipped node logs, and located a specific error using a LogQL filter across the cluster.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

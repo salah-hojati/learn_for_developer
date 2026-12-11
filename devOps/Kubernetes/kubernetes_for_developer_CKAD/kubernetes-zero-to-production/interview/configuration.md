@@ -187,3 +187,7 @@ A: Often the container has no requests and limits (BestEffort) and the app leaks
 - [Module 06 - Configuration index](../docs/06-configuration/README.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

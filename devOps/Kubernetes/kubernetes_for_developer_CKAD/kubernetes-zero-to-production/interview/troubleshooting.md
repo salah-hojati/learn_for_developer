@@ -264,3 +264,7 @@ openssl x509 -in /etc/kubernetes/pki/apiserver-etcd-client.crt -noout -enddate
 - [Lesson 17 - End-to-End Traffic Flow and the 502 Bad Gateway](../docs/04-networking/lesson-17-end-to-end-traffic-flow-and-the-502-bad-gateway.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

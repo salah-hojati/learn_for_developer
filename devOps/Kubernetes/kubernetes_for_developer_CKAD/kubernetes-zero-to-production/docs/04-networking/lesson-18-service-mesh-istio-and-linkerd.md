@@ -532,3 +532,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 In the next lesson we finish Module 04 with a deeper look at eBPF and Cilium, and how clusters increasingly run cloud-native networking and security in-kernel.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

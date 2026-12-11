@@ -466,3 +466,7 @@ After completing this lab:
 - Return to the [Lesson 34 file](../docs/11-operators/lesson-34-operators-in-practice.md) to review the concepts
 - Try the Mini Project: Install the Prometheus Operator via Helm, create a `Prometheus` CR, delete its Pod, and watch it recover
 - Proceed to the next lesson to learn about packaging with Helm
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -161,3 +161,7 @@ A: No, that is the design. Informers `list` and then `watch` from a `resourceVer
 - [Lesson 05 - Node Affinity and Anti-Affinity](../docs/02-architecture/lesson-05-node-affinity-and-anti-affinity.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

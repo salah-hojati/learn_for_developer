@@ -305,3 +305,7 @@ The `status` subresource is not declared on the CRD, or the Operator never write
 - [Interview - Operators](../interview/gitops.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

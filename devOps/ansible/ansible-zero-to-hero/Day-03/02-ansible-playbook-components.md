@@ -107,3 +107,7 @@ my_collection/
   community.general.my_module:
     option: value
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

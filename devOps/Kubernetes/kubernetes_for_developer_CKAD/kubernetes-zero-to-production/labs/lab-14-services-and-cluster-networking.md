@@ -145,3 +145,7 @@ web-svc      10.244.0.5:80,10.244.0.6:80,10.244.0.7:80   30s
 ## Related
 
 - Lesson file: [lesson-14-services-and-cluster-networking.md](../docs/04-networking/lesson-14-services-and-cluster-networking.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

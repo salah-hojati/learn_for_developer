@@ -125,3 +125,7 @@ kubectl top pods -A
 kubectl logs --prefix -l app=web --tail=50
 kubectl auth can-i get pods --as=system:serviceaccount:demo:sa
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

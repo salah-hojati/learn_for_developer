@@ -51,3 +51,7 @@ Prevent deployment of applications with known vulnerabilities.
 ### Compliance and Governance:
 Implement regulatory compliance requirements (e.g., GDPR, HIPAA) as code.
 Continuously monitor and enforce compliance across the organization.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

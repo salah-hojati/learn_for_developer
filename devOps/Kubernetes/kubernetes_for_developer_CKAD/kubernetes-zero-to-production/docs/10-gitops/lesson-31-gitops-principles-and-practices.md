@@ -564,3 +564,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand GitOps with ArgoCD, the next lesson covers the Operator pattern — how to extend Kubernetes with Custom Resource Definitions and custom controllers.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

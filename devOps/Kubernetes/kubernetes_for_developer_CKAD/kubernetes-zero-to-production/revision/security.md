@@ -337,3 +337,7 @@ Fix: add an `emptyDir` volume mounted to the path the app writes to (e.g. `/tmp`
 - [Interview - Security](../interview/security.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

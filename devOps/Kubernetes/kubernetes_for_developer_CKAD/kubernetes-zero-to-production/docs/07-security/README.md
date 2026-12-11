@@ -35,3 +35,7 @@ After completing this module you will be able to:
 [Module 08 - Observability](../08-observability/README.md) - monitoring, logging, and health probes.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

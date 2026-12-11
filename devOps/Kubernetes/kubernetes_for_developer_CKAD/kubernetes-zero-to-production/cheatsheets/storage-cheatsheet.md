@@ -162,3 +162,7 @@ kubectl get events -A | grep -i volume
 ```
 
 Common failure: PVC `Pending` - StorageClass missing, CSI not installed, or insufficient volume capacity from your provider.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

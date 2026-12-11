@@ -97,3 +97,7 @@ A phase or milestone is complete when:
 - `Planned` - not started
 - `In Progress` - actively being worked on
 - `Complete` - finished and verified
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

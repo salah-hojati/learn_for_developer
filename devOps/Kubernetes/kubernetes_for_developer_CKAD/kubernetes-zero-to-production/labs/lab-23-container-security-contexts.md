@@ -379,3 +379,7 @@ After completing this lab:
 - Review the corresponding [Lesson 23 file](../docs/07-security/lesson-23-locking-down-the-container-security-contexts.md) for the field-by-field YAML explanation
 - Read the [hardened reference manifest](../manifests/07-security/security-context.yaml) and adapt it for your own images
 - Continue to the next lesson on image security, software supply chain, and PSA/Kyverno enforcement
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

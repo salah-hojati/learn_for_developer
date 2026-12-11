@@ -170,3 +170,7 @@ A: This is a classic "why is deletion stuck" trap: the object has a `metadata.de
 - [Lesson 02 - Namespaces and Contexts](../docs/01-fundamentals/lesson-02-namespaces-and-contexts.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

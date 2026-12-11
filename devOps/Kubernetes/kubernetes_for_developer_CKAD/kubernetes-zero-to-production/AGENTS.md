@@ -231,3 +231,7 @@ Verify all of the following:
 - `README.md` - project overview and progress tracker
 - `ROADMAP.md` - delivery plan and milestones
 - `CONTRIBUTING.md` - contribution standards
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

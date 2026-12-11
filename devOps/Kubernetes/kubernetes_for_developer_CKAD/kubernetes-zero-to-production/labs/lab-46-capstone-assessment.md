@@ -56,3 +56,7 @@ Answer the following without looking back at earlier lessons.
 No cluster cleanup is required for this lab; it is portfolio and interview preparation.
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

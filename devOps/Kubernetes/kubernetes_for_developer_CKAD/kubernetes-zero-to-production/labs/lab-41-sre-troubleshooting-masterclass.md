@@ -293,3 +293,7 @@ After completing this lab:
 - Return to the [Lesson 27 file](../docs/13-troubleshooting/lesson-41-sre-troubleshooting-masterclass.md) to review the concepts
 - Try the Mini Project: Create your own broken YAML with 3 errors and fix them
 - Proceed to the next lesson to learn about networking and cluster-level troubleshooting
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

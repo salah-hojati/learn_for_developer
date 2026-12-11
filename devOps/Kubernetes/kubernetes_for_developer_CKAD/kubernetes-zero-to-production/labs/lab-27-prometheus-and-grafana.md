@@ -154,3 +154,7 @@ kubectl delete namespace monitoring
 ## Summary
 
 You installed the full monitoring stack, drove both Grafana dashboards and PromQL queries, instrumented a Service with a ServiceMonitor, and confirmed Prometheus scrapes your custom target.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

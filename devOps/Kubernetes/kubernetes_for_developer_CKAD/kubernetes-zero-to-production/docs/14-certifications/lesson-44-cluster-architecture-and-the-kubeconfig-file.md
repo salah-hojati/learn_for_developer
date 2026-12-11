@@ -508,3 +508,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Lesson 45 continues the CKA core-domain series: the control plane components (API Server, Scheduler, Controller-Manager, etcd) and how the kubelet drives them, plus the troubleshooting of a failing control-plane node.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

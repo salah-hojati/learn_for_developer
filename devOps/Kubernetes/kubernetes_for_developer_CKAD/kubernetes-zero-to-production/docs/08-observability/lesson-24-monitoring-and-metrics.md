@@ -516,3 +516,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how to monitor real-time metrics, the next lesson covers Logging — how to aggregate and query logs in Kubernetes.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

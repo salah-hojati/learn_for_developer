@@ -173,3 +173,7 @@ parallel-batch   5/5           25s        30s
 ## Related
 
 - Lesson file: [lesson-10-jobs-and-cronjobs.md](../docs/03-workloads/lesson-10-jobs-and-cronjobs.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

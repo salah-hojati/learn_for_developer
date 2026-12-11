@@ -112,3 +112,7 @@ Proceed to [Lesson 35 - kubectl Essentials and Cluster Access](../docs/01-fundam
 ---
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

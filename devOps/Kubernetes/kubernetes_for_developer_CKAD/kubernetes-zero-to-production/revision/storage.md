@@ -269,3 +269,7 @@ Always start with `kubectl describe pvc` and `kubectl get events -A` — they su
 - [Interview - Storage](../interview/storage.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

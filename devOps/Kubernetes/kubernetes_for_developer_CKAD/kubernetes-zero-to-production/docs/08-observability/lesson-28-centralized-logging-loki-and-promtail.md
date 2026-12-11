@@ -554,3 +554,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Lesson 32 continues the observability theme with tracing (Tempo/Jaeger) and how the three pillars of observability work together to correlate a single request end to end.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -185,3 +185,7 @@ kubectl describe pod | grep -i 'message\|reason'
 - `logs --previous` for the crash, `describe` for status and events, `exec` for live inspection.
 - Work outside-in: Service -> endpoints -> Pod -> container -> code.
 - Collect evidence before fixing: `get`, `describe`, `logs`, `top`, `events`.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

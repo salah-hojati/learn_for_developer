@@ -522,3 +522,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how to secure traffic between Pods, the next module covers Storage — how to persist data in Kubernetes using Volumes, Persistent Volumes, and Storage Classes.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -312,3 +312,7 @@ docker run --read-only --tmpfs /tmp myimage
 
 کدوم رو می‌خوای شروع کنیم؟
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

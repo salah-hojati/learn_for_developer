@@ -528,3 +528,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 In the next lesson we continue Module 05, Storage, with dynamic provisioning: StorageClasses, CSI drivers, and how the cloud provider delivers on-demand disks to stateful workloads.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

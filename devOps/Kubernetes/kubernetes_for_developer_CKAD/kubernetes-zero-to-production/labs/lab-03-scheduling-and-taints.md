@@ -183,3 +183,7 @@ broken-schedule   0/1     Pending
 ## Related
 
 - Lesson file: [lesson-03-worker-node-architecture.md](../docs/02-architecture/lesson-03-worker-node-architecture.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

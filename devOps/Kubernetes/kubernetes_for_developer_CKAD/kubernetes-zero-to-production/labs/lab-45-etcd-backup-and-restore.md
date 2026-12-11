@@ -107,3 +107,7 @@ rm -f /tmp/etcd-backup.db
 ## Summary
 
 You located the etcd Static Pod, took and verified a live snapshot with `ETCDCTL_API=3`, copied it off the node, and rehearsed the exact CKA restore sequence without destroying your kind cluster.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

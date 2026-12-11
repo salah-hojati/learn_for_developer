@@ -179,3 +179,7 @@ A: With `externalTrafficPolicy: Cluster` the connection can be forwarded to a di
 - [Lesson 18 - Service Mesh: Istio and Linkerd](../docs/04-networking/lesson-18-service-mesh-istio-and-linkerd.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

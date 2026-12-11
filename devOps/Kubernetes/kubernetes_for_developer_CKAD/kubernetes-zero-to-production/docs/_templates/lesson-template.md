@@ -150,3 +150,7 @@ The essential commands and YAML snippets for this lesson.
 ## Coming Next
 
 A short note about what the next lesson covers.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

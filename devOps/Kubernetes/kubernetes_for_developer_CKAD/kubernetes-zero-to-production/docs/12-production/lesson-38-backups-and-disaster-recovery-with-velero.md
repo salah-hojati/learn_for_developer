@@ -559,3 +559,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 In the next lesson we cover production hardening and security best practices: network policies, secrets management, and the hardening checklist used to secure clusters before they serve real traffic.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

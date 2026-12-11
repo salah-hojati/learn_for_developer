@@ -260,3 +260,7 @@ User -> cloud LB -> Ingress -> Service (kube-proxy DNAT) -> Pod -> container
 - [Interview - Architecture](../interview/architecture.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

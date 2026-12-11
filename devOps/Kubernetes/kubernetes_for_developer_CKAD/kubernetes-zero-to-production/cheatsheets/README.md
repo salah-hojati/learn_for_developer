@@ -34,3 +34,7 @@ All cheat sheets here are complete. They are the last stop before an interview o
 | [troubleshooting-cheatsheet.md](troubleshooting-cheatsheet.md) | Diagnosis funnel, pod/node/network/storage/RBAC debugging |
 
 [Back to Repository Home](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

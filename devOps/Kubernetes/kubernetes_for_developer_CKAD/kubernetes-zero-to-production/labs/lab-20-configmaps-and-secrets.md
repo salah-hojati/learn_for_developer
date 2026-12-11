@@ -190,3 +190,7 @@ Events:
 ## Related
 
 - Lesson file: [lesson-20-configmaps-and-secrets.md](../docs/06-configuration/lesson-20-configmaps-and-secrets.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

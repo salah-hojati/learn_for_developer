@@ -116,3 +116,7 @@ Once you're comfortable with the above, you can explore more advanced topics:
 *   **Interactive Tutorials**: The best way to learn is by doing. Try the official [GitHub Skills](https://skills.github.com/) or an interactive course like the one offered by [Scrimba](https://scrimba.com/articles/how-to-learn-git-and-github/).
 
 By following these steps and practicing regularly, you will build a solid foundation in Git and collaborative development.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

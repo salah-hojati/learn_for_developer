@@ -116,3 +116,7 @@ Proceed to [Lesson 25 - Logging](../docs/08-observability/lesson-25-logging.md) 
 ---
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -280,3 +280,7 @@ Pending -> Running -> Succeeded
 ```
 
 `kubectl get pods` states: `Pending`, `Running`, `Succeeded`, `Failed`, `Unknown`, `ContainerCreating`, `CrashLoopBackOff`, `Terminating`.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

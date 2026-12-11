@@ -459,3 +459,7 @@ Production = bounded blast radius everywhere: bound replicas, bound disruption (
 - [Interview - Production](../interview/production.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

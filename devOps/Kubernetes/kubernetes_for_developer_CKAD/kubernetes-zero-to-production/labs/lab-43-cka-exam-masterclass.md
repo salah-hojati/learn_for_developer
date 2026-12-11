@@ -141,3 +141,7 @@ kubectl delete ns exam-lab speed-test lab-test
 ## Summary
 
 You set up the `.vimrc` and `.bashrc` speed layer, generated manifests with `$do` without touching the API server, switched contexts, and completed the 60-Second Challenge. Replicate this routine before any exam task.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

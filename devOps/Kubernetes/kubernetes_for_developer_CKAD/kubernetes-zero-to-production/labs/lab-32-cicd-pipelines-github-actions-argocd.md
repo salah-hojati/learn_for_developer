@@ -112,3 +112,7 @@ kind delete cluster --name argocd-lab
 ## Summary
 
 You authored a CI pipeline that builds an image and bumps a Helm manifest, and watched how ArgoCD pulls that Git change into Kubernetes, completing the GitOps loop without any direct kubectl access from CI.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

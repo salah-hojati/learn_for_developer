@@ -287,3 +287,7 @@ data-lab38-db-postgresql-2   Bound    pvc-ghi
 - Lesson file: [lesson-12-advanced-stateful-workloads.md](../docs/03-workloads/lesson-12-advanced-stateful-workloads.md)
 - Lesson file: [lesson-08-statefulsets.md](../docs/03-workloads/lesson-08-statefulsets.md)
 - Lab 13: [lab-08-statefulsets.md](lab-08-statefulsets.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -290,3 +290,7 @@ After completing this lab:
 - Return to the [Lesson 18 file](../docs/04-networking/lesson-18-service-mesh-istio-and-linkerd.md) to review the concepts
 - Try the Mini Project: Deploy two services and verify that only mesh-injected workloads can communicate when mTLS is set to STRICT
 - Proceed to the next lesson to learn about eBPF and Cilium in Module 04
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

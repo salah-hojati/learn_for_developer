@@ -235,3 +235,7 @@ A: With automated `prune`, ArgoCD deletes the ConfigMap and every app that mount
 - [Lesson 34 - Operators in Practice](../docs/11-operators/lesson-34-operators-in-practice.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

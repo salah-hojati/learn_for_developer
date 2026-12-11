@@ -90,3 +90,7 @@ Expected: only `kind-prod-mindset` remains and is current.
 ## Summary
 
 You read a real kubeconfig, pinned a default namespace per context, introduced and diagnosed a broken `server` URL, restored it, and switched between two independent clusters to confirm workloads isolate by context.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

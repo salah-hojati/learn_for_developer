@@ -64,3 +64,7 @@ You don't need to master every tool, but you must be proficient with the ones th
 *   **Always Verify**: After completing a task, run a command to confirm the change took effect (e.g., `kubectl get`, `curl`). Never assume it worked.
 
 The CKS is a challenging but achievable certification that proves you have the practical skills to secure a Kubernetes environment. If you already have your CKA, a focused, hands-on study plan will get you across the finish line. Good luck
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

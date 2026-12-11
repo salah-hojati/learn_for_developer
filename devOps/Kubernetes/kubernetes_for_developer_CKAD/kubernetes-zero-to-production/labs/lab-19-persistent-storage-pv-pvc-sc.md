@@ -150,3 +150,7 @@ Important Database Data
 ## Related
 
 - Lesson file: [lesson-19-persistent-storage-pv-pvc-sc.md](../docs/05-storage/lesson-19-persistent-storage-pv-pvc-sc.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

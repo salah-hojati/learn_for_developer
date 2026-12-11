@@ -602,3 +602,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how Services provide stable networking for Pods, the next lesson covers Ingress and Ingress Controllers, which route external HTTP/HTTPS traffic to your Services. You will learn how to expose your applications to the internet securely.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

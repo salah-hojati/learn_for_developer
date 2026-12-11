@@ -140,3 +140,7 @@ log-agent  2         2         2       2            2           <none>          
 ## Related
 
 - Lesson file: [lesson-09-daemonsets.md](../docs/03-workloads/lesson-09-daemonsets.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

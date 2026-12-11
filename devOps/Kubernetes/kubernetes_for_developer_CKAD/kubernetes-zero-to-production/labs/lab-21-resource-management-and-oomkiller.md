@@ -157,3 +157,7 @@ Guaranteed
 ## Related
 
 - Lesson file: [lesson-21-resource-requests-limits-and-quotas.md](../docs/06-configuration/lesson-21-resource-requests-limits-and-quotas.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -483,3 +483,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Lesson 44 continues the certification track with the complete CKA Exam Guide: every exam domain mapped to this repository's lessons, plus a timed full-practice-exam strategy.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

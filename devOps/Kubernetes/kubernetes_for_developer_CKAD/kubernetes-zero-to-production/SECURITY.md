@@ -24,3 +24,7 @@ misleading content you find in the documentation, labs, or examples.
 
 - Initial acknowledgement: within 48 hours.
 - Status update and fix plan: within one week.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

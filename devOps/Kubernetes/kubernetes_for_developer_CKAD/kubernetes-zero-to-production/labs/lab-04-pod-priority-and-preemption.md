@@ -158,3 +158,7 @@ Proceed to [Lesson 15 - Ingress and Ingress Controllers](../docs/04-networking/l
 ---
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

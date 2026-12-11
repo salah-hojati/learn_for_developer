@@ -29,3 +29,7 @@ Images organized by module.
 ```
 
 [Back to Repository Home](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

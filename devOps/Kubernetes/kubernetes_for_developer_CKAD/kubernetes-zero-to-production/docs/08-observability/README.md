@@ -36,3 +36,7 @@ After completing this module you will be able to:
 [Module 09 - Packaging](../09-packaging/README.md) - Helm and Kustomize.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

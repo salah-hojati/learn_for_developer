@@ -134,3 +134,7 @@ kubectl delete namespace argo-rollouts
 ```
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

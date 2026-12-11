@@ -34,3 +34,7 @@ After completing this module you will be able to:
 ## Back to Documentation Hub
 
 [Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

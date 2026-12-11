@@ -147,3 +147,7 @@ Proceed to [Lesson 32 - CI/CD Pipelines (GitHub Actions and ArgoCD)](../docs/10-
 ---
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

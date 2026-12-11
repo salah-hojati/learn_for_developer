@@ -373,3 +373,7 @@ After completing this lab:
 - Return to the [Lesson 35 file](../docs/12-production/lesson-35-building-a-3-tier-web-application.md) to review the concepts
 - Try the advanced task: Deploy a StatefulSet database instead of a Deployment for production-grade storage
 - Proceed to the next lesson to learn about Autoscaling
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

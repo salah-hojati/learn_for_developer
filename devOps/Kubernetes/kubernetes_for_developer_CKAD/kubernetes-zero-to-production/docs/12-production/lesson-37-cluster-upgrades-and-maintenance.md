@@ -551,3 +551,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 The next lesson covers high availability and multi-zone deployments: designing clusters that survive node and zone failures while keeping the control plane and workloads available.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

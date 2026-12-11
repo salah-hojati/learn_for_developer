@@ -496,3 +496,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 The next lesson is the Troubleshooting Networking and Cluster Issues playbook: debugging DNS, Service connectivity, Ingress, and CNI problems across the control plane and data plane.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

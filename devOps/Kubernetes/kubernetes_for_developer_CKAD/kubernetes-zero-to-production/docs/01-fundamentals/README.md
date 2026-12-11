@@ -37,3 +37,7 @@ After completing this module you will be able to:
 [Module 02 - Architecture](../02-architecture/README.md) - how the control plane and worker nodes work.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

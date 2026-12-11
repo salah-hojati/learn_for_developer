@@ -1914,3 +1914,7 @@ docker run -it --memory="100m" ubuntu:22.04 /bin/bash
 
 **پیشنهاد برای یادگیری:** قبل از رفتن به درس دوم، حتماً تفاوت `Namespace` و `cgroups` را با اجرای یک کانتینر Docker و بررسی PID و محدودیت حافظه آن عملاً آزمایش کن.
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

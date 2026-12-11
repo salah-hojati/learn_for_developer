@@ -145,3 +145,7 @@ All pull requests are reviewed for:
 - Consistency with existing content
 
 Small typo and formatting fixes are merged quickly. Larger content additions are reviewed more carefully to preserve consistency across the repository.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

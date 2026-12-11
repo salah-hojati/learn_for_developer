@@ -130,3 +130,7 @@ data-db-2      Bound    pvc-ghi
 ## Related
 
 - Lesson file: [lesson-08-statefulsets.md](../docs/03-workloads/lesson-08-statefulsets.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

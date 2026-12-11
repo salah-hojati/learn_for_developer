@@ -105,3 +105,7 @@ Proceed to [Lesson 29 - Helm](../docs/09-packaging/lesson-29-helm.md) to learn a
 ---
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -39,3 +39,7 @@ After completing this module you will be able to:
 [Module 05 - Storage](../05-storage/README.md) - persistent data in Kubernetes.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -41,3 +41,7 @@ After completing this module you will be able to:
 [Module 04 - Networking](../04-networking/README.md) - how Pods, Services, and Ingress connect.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

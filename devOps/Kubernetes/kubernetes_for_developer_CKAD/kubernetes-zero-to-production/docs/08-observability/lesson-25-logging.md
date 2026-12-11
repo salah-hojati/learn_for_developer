@@ -517,3 +517,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how to capture and query logs, the next lesson covers Packaging — how to manage Kubernetes applications with Helm and Kustomize.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

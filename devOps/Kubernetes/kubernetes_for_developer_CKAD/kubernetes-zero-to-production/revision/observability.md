@@ -333,3 +333,7 @@ For each pillar:
 - [Interview - Observability](../interview/observability.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

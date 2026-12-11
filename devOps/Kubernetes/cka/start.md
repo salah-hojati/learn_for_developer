@@ -52,3 +52,7 @@ This is the most important phase. You must translate knowledge into muscle memor
 Your path to CKA is a marathon of consistent, hands-on practice. Start your lab today, follow the domain weights, and prioritize troubleshooting—that's where the most points are won and lost.
 
 If you'd like a deeper dive into any specific domain (like etcd backup or NetworkPolicy), feel free to ask.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

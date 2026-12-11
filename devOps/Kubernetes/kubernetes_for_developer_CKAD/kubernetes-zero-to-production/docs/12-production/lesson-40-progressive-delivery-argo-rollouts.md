@@ -537,3 +537,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 A more production-oriented topic continues: how Argo Rollouts' blue/green strategy and AnalysisTemplate mate with modern service meshes to give full progressive delivery in a mesh-native environment.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -577,3 +577,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how to update applications safely, the next lesson covers StatefulSets — how to run stateful applications like databases on Kubernetes.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

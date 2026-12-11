@@ -547,3 +547,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand Init Containers, the next lesson covers ConfigMaps and Secrets — how to inject configuration into Pods.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -681,3 +681,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how to build a 3-tier application, the next lesson covers Autoscaling — how to automatically scale your applications based on traffic.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

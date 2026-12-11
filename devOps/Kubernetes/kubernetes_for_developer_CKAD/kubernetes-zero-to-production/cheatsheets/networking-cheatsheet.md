@@ -223,3 +223,7 @@ kubectl get networkpolicies -A
 kubectl port-forward svc/<svc> 8080:80
 kubectl run curl --image=curlimages/curl --rm -it --restart=Never -- sh
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

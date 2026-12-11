@@ -30,3 +30,7 @@ Maintainers who do not follow the code of conduct will be held accountable.
 ## Attribution
 
 This Code of Conduct is adapted from the Contributor Covenant, version 2.1.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

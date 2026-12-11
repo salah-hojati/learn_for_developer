@@ -475,3 +475,7 @@ Memory trick: GitHub Actions is the **factory robot** that builds parts and upda
 - [Interview - GitOps](../interview/gitops.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

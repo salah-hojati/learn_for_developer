@@ -492,3 +492,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Lesson 28 continues the observability theme with centralized logging: Loki, LogQL, and how logs complete the metrics pillar for a full troubleshooting toolkit.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

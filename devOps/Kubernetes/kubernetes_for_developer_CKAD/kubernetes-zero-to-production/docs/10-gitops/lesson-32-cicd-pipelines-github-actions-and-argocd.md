@@ -537,3 +537,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 A deeper walkthrough of the CD side: configuring an ArgoCD Application, introducing the App/Config repo split, and using webhooks to move from polling to instant syncs.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

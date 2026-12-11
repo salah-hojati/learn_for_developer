@@ -76,3 +76,7 @@ Day 13: Advanced Ansible Project
 - Terraform + Ansible Project
 
 Day 14: Ansible Interview Questions
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

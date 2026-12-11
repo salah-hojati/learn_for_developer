@@ -190,3 +190,7 @@ Proceed to [Lesson 19 - Persistent Storage (PVs, PVCs, and StorageClasses)](../d
 ---
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -645,3 +645,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how to spread Pods across nodes for high availability, the next lesson covers the Kubernetes API and Controllers — the brain behind all automation in the cluster.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

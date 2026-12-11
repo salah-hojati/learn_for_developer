@@ -517,3 +517,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how CNI and kube-proxy work together, the next lesson covers Services in depth — how to expose your Pods internally and externally.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

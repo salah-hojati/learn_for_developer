@@ -296,3 +296,7 @@ spec:
 - [Interview - Configuration](../interview/configuration.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

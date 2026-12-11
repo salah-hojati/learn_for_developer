@@ -116,3 +116,7 @@ docker info
 # 5. Start services
 docker compose up -d
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

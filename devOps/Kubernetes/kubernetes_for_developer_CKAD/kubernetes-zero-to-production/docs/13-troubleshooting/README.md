@@ -35,3 +35,7 @@ After completing this module you will be able to:
 [Module 14 - Certifications](../14-certifications/README.md) - CKA, CKAD, and CKS exam preparation.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

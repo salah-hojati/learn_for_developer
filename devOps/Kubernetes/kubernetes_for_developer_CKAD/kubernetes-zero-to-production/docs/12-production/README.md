@@ -41,3 +41,7 @@ After completing this module you will be able to:
 [Module 13 - Troubleshooting](../13-troubleshooting/README.md) - diagnosing real cluster problems.
 
 [Back to Documentation Hub](../README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

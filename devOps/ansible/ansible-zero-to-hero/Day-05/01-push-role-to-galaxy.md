@@ -43,3 +43,7 @@ git push -u origin main
 ```
 ansible-galaxy role import <your_github_username> <role-name>
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

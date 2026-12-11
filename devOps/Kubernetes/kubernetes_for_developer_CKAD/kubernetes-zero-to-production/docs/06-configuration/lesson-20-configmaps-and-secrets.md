@@ -657,3 +657,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how to inject configuration into Pods, the next lesson dives deeper into Secrets, covering advanced use cases like TLS certificates, docker registry credentials, and external secret stores.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

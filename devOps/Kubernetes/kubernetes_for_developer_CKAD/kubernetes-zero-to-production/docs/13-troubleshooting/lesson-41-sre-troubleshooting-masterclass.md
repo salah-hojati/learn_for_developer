@@ -602,3 +602,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you know how to troubleshoot failing workloads, the next lesson covers how to debug networking and cluster-level issues — DNS failures, Service routing problems, and control plane health.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

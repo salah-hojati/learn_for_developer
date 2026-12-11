@@ -726,3 +726,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how Ingress routes HTTP traffic to Services, the next lesson covers Network Policies, which restrict which Pods can talk to which Services. You will learn how to implement zero-trust networking inside your cluster.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

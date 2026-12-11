@@ -439,3 +439,7 @@ After completing this lab you will be able to:
 - Try the Mini Project: register two kind clusters into a small ArgoCD-managed namespace
 - Proceed to the next lesson to learn about capacity planning and cost optimization
 - Continue to the certificate: a kubeconfig with many clusters is a core CKA skill
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

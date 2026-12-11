@@ -552,3 +552,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 In the next lesson you continue the security module with image security and the software supply chain: trusting registries, signing images, scanning for CVEs, and using Kyverno or PSA to enforce a restricted baseline end-to-end.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -299,3 +299,7 @@ Aliases (`k`, `do`) set at exam start; `dry-run=client -o yaml` generates base Y
 - [All Cheat Sheets](../cheatsheets/README.md)
 
 [Back to Revision Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -151,3 +151,7 @@ nginx-deploy-7c5bdf7458-ghi56   1/1     Running   0          30s
 ## Related
 
 - Lesson file: [lesson-06-pods-replicasets-and-deployments.md](../docs/03-workloads/lesson-06-pods-replicasets-and-deployments.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

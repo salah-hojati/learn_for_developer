@@ -495,3 +495,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Lesson 27 continues the CKA core-domain series with control-plane components (API Server, Scheduler, Controller-Manager) and high-level cluster lifecycle operations: upgrades, node drain, and context management.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

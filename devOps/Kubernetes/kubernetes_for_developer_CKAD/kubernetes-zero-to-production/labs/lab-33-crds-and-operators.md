@@ -417,3 +417,7 @@ After completing this lab:
 - Apply `kubectl explain crontab` before and after the schema, and add `spec.schedule` with a `required` list to see validation in action
 - Try the Mini Project from the lesson: install Cert-Manager, create a `Certificate` CR, and watch the operator create the TLS Secret
 - Proceed to Lesson 34 to build an operator of your own with the Operator SDK
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

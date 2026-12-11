@@ -263,3 +263,7 @@ ENTRYPOINT ["/sbin/tini", "--", "java", "-jar", "app.jar"]
 - همیشه `exec "$@"` در entrypoint script، یا tini/`--init` برای PID 1 سالم.
 - در K8s بهخاطر داشته باشید: `command` → `ENTRYPOINT`، `args` → `CMD`. این نگاشت کلید تشخیص override درست است.
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

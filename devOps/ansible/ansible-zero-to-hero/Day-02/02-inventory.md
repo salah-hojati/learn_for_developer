@@ -92,3 +92,7 @@ if __name__ == '__main__':
 ```
 ansible-playbook -i inventory <Adhoc command or Playbook.yml>
 ```
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

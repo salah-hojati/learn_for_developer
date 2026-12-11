@@ -636,3 +636,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand how to run both long-running and finite workloads, the next lesson covers DaemonSets, which ensure a Pod runs on every node in the cluster.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -199,3 +199,7 @@ A: 1) Object restore — Velero restores the app manifests, and the storage clas
 - [Lesson 40 - Progressive Delivery with Argo Rollouts](../docs/12-production/lesson-40-progressive-delivery-argo-rollouts.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

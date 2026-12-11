@@ -621,3 +621,7 @@ For a larger, reusable view of the concepts above, see these ASCII diagrams:
 ## Coming Next
 
 Now that you understand the basics of persistent storage, the next lesson dives deeper into PersistentVolumes and PersistentVolumeClaims, covering manual provisioning, reclaim policies, and volume expansion.
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

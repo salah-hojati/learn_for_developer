@@ -2261,3 +2261,7 @@ D. برای فعال‌کردن Monitoring.
 
 **پایان درس ۳**
 </div>
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

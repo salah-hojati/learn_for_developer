@@ -104,3 +104,7 @@ Proceed to [Lesson 26 - Probes and Health Checks](../docs/08-observability/lesso
 ---
 
 [Back to Labs](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -184,3 +184,7 @@ A: `Always` queries the registry on every Pod creation, so a deleted tag or purg
 - [Lesson 12 - Advanced Stateful Workloads](../docs/03-workloads/lesson-12-advanced-stateful-workloads.md)
 
 [Back to Interview Index](README.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

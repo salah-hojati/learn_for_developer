@@ -233,3 +233,7 @@ Hello from App 1
 ## Related
 
 - Lesson file: [lesson-15-ingress-and-ingress-controllers.md](../docs/04-networking/lesson-15-ingress-and-ingress-controllers.md)
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->

@@ -223,3 +223,7 @@ After completing this lab:
 - Return to the [Lesson 36 file](../docs/12-production/lesson-36-horizontal-pod-autoscaler.md) to review the concepts
 - Try the advanced task: Configure HPA with memory-based scaling
 - Proceed to the next lesson to learn about High Availability and Multi-Zone Deployments
+
+<!-- mdindex-back-start -->
+[⬅ بازگشت به فهرست](index.md)
+<!-- mdindex-back-end -->
